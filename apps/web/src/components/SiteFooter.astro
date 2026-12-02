@@ -40,6 +40,9 @@ const link = "hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors";
       <a href={langPath(lang)} class={link}>{isRu ? "Все инструменты" : "All tools"}</a>
       <a href={langPath(lang, "blog")} class={link}>{isRu ? "Блог" : "Blog"}</a>
       <a href={langPath(lang, "widgets")} class={link}>{isRu ? "Виджеты" : "Widgets"}</a>
+      <a href={langPath(lang, "extensions")} class={link}>
+        {isRu ? "Расширения для браузера" : "Browser extensions"}
+      </a>
       <a href={langPath(lang, "about")} class={link}>{isRu ? "О проекте" : "About"}</a>
       <a href={langPath(lang, "methodology")} class={link}>{isRu ? "Методика расчётов" : "Methodology"}</a>
       <a href="mailto:hello@belun.app" class={link}>hello@belun.app</a>

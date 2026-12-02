@@ -1,0 +1,34 @@
+---
+/**
+ * A screenshot of a browser extension: AVIF with a WebP fallback, both in
+ * public/images/extensions/<slug>/ under the same name.
+ */
+interface Props {
+  /** Site path without the extension, e.g. /images/extensions/image-saver/popup-en */
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+  /** The first screenshot of a page loads at once; the rest lazily. */
+  eager?: boolean;
+}
+
+const { src, width, height, alt, caption, eager = false } = Astro.props;
+---
+
+<figure class="not-prose my-6">
+  <picture>
+    <source srcset={`${src}.avif`} type="image/avif" />
+    <img
+      src={`${src}.webp`}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      class="block max-w-full h-auto mx-auto rounded-xl border border-zinc-200 dark:border-zinc-800"
+    />
+  </picture>
+  {caption && <figcaption class="mt-2 text-sm text-center text-zinc-500 dark:text-zinc-400">{caption}</figcaption>}
+</figure>

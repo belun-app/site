@@ -6,9 +6,12 @@
  *   [data-pwa-install]   the "Install app" button in the footer: hidden until the
  *                        browser offers installation (beforeinstallprompt), so it shows
  *                        only where installing is possible. No banner of our own.
- *   [data-offline-note]  "Works offline" under a local tool: its line is reserved
- *                        (invisible) and shown once the worker confirms that this page
- *                        and every build file it needs are stored ("status" message).
+ *   [data-offline-note]  "Works offline" under a local tool: hidden. Only on a page a
+ *                        worker controls from the start (the inline script below marks
+ *                        <html data-sw> before the first paint) its line is reserved
+ *                        (global.css) and filled once the worker confirms that this page
+ *                        and every build file it needs are stored ("status"). A first
+ *                        visit never shows it: no layout shift anywhere.
  *
  * On the very first visit the worker starts after the page loaded, so the page asks it
  * to store this page and the files it already fetched ("warm" message, src/sw/sw.js).
@@ -19,6 +22,13 @@
  * worker of this site is unregistered and its caches deleted from the page as well.
  */
 ---
+
+<script is:inline>
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.controller)
+      document.documentElement.setAttribute("data-sw", "");
+  } catch (e) {}
+</script>
 
 <script>
   import { off as switchedOff } from "../sw/switch.json";
@@ -54,7 +64,7 @@
   const note = document.querySelector<HTMLElement>("[data-offline-note]");
   const showNote = () => {
     if (!note) return;
-    note.classList.remove("invisible");
+    note.classList.remove("hidden", "invisible");
     note.removeAttribute("aria-hidden");
   };
 
@@ -87,11 +97,12 @@
     const worker = reg.active;
     if (!worker) return;
     if (firstVisit) {
-      const urls = [location.href, ...loadedFiles()];
-      if (await ask(worker, { type: "warm", urls }, 60_000)) showNote();
+      // Store the page now; the line is not popped in (no layout shift): it shows from
+      // the next visit, which a worker controls from the start.
+      void ask(worker, { type: "warm", urls: [location.href, ...loadedFiles()] }, 60_000);
       return;
     }
-    if (!note) return;
+    if (!note || !document.documentElement.hasAttribute("data-sw")) return;
     // The worker stores a page in the background after showing it: ask again later.
     for (const wait of [0, 3000, 10000]) {
       await new Promise((r) => setTimeout(r, wait));

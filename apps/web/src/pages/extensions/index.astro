@@ -1,0 +1,69 @@
+---
+import { buildBreadcrumbSchema, buildOrganizationSchema, langPath } from "@belun/seo";
+import { extensions } from "../../data/extensions";
+import LegalPage from "../../layouts/LegalPage.astro";
+import { pageLastmod } from "../../lib/lastmod";
+
+const title = "Browser extensions from belun.app";
+const description =
+  "Browser extensions from belun.app, one job each: Belun Image Saver saves a picture from a web page as JPG, PNG or WebP, smaller or without EXIF.";
+const url = "https://belun.app/extensions/";
+const lastmod = pageLastmod("/extensions/");
+
+const schemas = [
+  buildBreadcrumbSchema({
+    items: [
+      { name: "Home", url: "https://belun.app/" },
+      { name: "Browser extensions", url },
+    ],
+  }),
+  buildOrganizationSchema({ lang: "en" }),
+];
+---
+
+<LegalPage
+  lang="en"
+  title={title}
+  description={description}
+  canonicalUrl={url}
+  altUrl="https://belun.app/ru/extensions/"
+  lastUpdated={lastmod ? new Date(lastmod) : new Date("2026-12-02")}
+  noindex={false}
+  schemas={schemas}
+  crumbLabel="Browser extensions"
+>
+  <h1>Browser extensions</h1>
+
+  <p>
+    Each extension does a single job inside the browser and works without the belun.app website:
+    no server, no account, no analytics. The source code is public under the MIT licence at
+    <a href="https://github.com/belun-app/extensions">github.com/belun-app/extensions</a>.
+  </p>
+
+  <ul class="not-prose mt-8 space-y-3">
+    {
+      extensions.map((ext) => (
+        <li>
+          <a
+            href={langPath("en", "extensions", ext.slug)}
+            class="group flex items-start gap-4 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+          >
+            <img
+              src={`/images/extensions/${ext.slug}/logo-128.png`}
+              width="48"
+              height="48"
+              alt=""
+              class="rounded-lg shrink-0"
+            />
+            <span>
+              <span class="block font-semibold">{ext.name}</span>
+              <span class="block text-sm text-zinc-500 dark:text-zinc-400 mt-1 leading-relaxed">
+                {ext.summary.en}
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</LegalPage>

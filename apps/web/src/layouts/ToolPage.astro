@@ -22,6 +22,7 @@ import ThemeScript from "../components/ThemeScript.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import YandexMetrika from "../components/YandexMetrika.astro";
 import { embedTool } from "../data/embed";
+import { toolExtensionNote } from "../data/extensions";
 import { noindexPaths } from "../data/noindex";
 import { processingNote, serverPageUrl, usesNetwork } from "../data/tool-processing";
 import { toolGuide } from "../lib/guides";
@@ -108,6 +109,8 @@ const showProcessing = usesNetwork(category, slug) || !saysLocal(intro);
 const sendsData = usesNetwork(category, slug);
 // More tools of the same category ranked by relatedness (lib/siblings.ts),
 // beyond the hand-picked related tools.
+// One line pointing to a browser extension that does this job on web pages, if any.
+const extensionNote = toolExtensionNote(lang, category, slug);
 const siblings = siblingTools(
   lang,
   category,
@@ -326,14 +329,23 @@ const t = {
       </p>
         )
       }
-      <!-- Local tools only. Its line is reserved (invisible, no layout shift); PwaRegister.astro
-           shows it once the worker confirms the page and all its files are stored -->
+      <!-- Local tools only. Hidden; its line is reserved (invisible) only on pages a worker
+           controls (global.css, html[data-sw]); PwaRegister.astro shows it once the worker
+           confirms the page and all its files are stored -->
       {
         !sendsData && (
-          <p class="text-sm text-zinc-500 max-w-2xl mt-1 invisible" data-offline-note aria-hidden="true">
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl mt-1 hidden invisible" data-offline-note aria-hidden="true">
             {isRu
               ? "Работает без интернета: страница сохранена в браузере, и инструмент откроется даже без подключения."
               : "Works offline: this page is saved in your browser, so the tool opens and runs without a connection."}
+          </p>
+        )
+      }
+      <!-- A browser extension that does the same job for pictures on web pages (data/extensions.ts) -->
+      {
+        extensionNote && (
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 max-w-2xl mt-3" data-extension-note>
+            {extensionNote.before}<a href={extensionNote.href} class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">{extensionNote.name}</a>{extensionNote.after}
           </p>
         )
       }

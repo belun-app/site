@@ -93,9 +93,10 @@ export default defineConfig({
     sitemap({
       // Legal pages, the blog indexes, the offline pages of the service worker and the
       // embed widgets (/embed/…, /ru/embed/…)
-      // are noindex; a sitemap should list only pages meant for the index.
+      // are noindex; a sitemap should list only pages meant for the index. Only the
+      // site-level pages: an extension's own privacy policy (/extensions/…/privacy/) is indexed.
       filter: (page) =>
-        !/\/(ru\/)?(privacy|terms|blog|offline)\/$/.test(page) &&
+        !/^\/(ru\/)?(privacy|terms|blog|offline)\/$/.test(new URL(page).pathname) &&
         !/^\/(ru\/)?embed\//.test(new URL(page).pathname) &&
         !noindexPaths.has(new URL(page).pathname),
       i18n: {

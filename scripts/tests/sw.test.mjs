@@ -11,6 +11,7 @@ import vm from "node:vm";
 import { assembleOffSw, assembleSw, swSwitchedOff } from "../../apps/web/scripts/build-sw.mjs";
 import {
   LIMITS,
+  LOW_WATER,
   OFFLINE_PAGES,
   SHELL_FILES,
   assetRefs,
@@ -18,6 +19,7 @@ import {
   cacheable,
   closure,
   offlinePageFor,
+  overLimit,
   pageKey,
   pageTitle,
   route,
@@ -198,6 +200,25 @@ test("trimPlan drops the oldest entries until the cache fits", () => {
   assert.deepEqual(trimPlan([e("a"), e("b"), e("c"), e("d")], { maxEntries: 2 }, keep), ["b", "d"]);
   assert.deepEqual(trimPlan([e("a"), e("c"), e("d")], { maxEntries: 1 }, keep), ["d"]);
   assert.deepEqual(trimPlan([e("a", 90), e("b", 20)], { maxBytes: 50 }, keep), ["b"]);
+  // Low-water mark: nothing until over the limit, then down to that share of it.
+  const ten = "abcdefghij".split("").map((k) => e(k, 10));
+  assert.deepEqual(trimPlan(ten, { maxEntries: 10 }, new Set(), 0.8), []);
+  assert.deepEqual(trimPlan([...ten, e("k", 10)], { maxEntries: 10 }, new Set(), 0.8), [
+    "a",
+    "b",
+    "c",
+  ]);
+  assert.deepEqual(trimPlan([...ten, e("k", 10)], { maxBytes: 100 }, new Set(["a"]), 0.5), [
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+  ]);
+  assert.equal(overLimit(ten, { maxEntries: 10 }), false);
+  assert.equal(overLimit(ten, { maxBytes: 99 }), true);
+  assert.ok(LOW_WATER > 0.5 && LOW_WATER < 1);
 });
 
 test("closure: walks a page's scripts and reports what cannot be read", async () => {
@@ -301,13 +322,19 @@ test("caches: versioned names; activation deletes only this site's stale caches"
 function fakeCaches() {
   const store = new Map(); // name → Map(url → Response)
   const faults = { put: false, read: false };
+  /** Entries read, per cache name (what a walk of stored pages costs). */
+  const reads = new Map();
   const quota = () => Object.assign(new Error("Quota exceeded."), { name: "QuotaExceededError" });
   const keyOf = (r) => (typeof r === "string" ? r : r.url);
   const open = (name) => {
     if (!store.has(name)) store.set(name, new Map());
     const m = store.get(name);
     return {
-      match: async (r) => m.get(new URL(keyOf(r)).href)?.clone(),
+      match: async (r) => {
+        const hit = m.get(new URL(keyOf(r)).href);
+        if (hit) reads.set(name, (reads.get(name) ?? 0) + 1);
+        return hit?.clone();
+      },
       put: async (r, res) => {
         if (faults.put) throw quota();
         m.delete(new URL(keyOf(r)).href);
@@ -327,6 +354,7 @@ function fakeCaches() {
   return {
     store,
     faults,
+    reads,
     api: {
       open: async (n) => {
         if (faults.read) throw new Error("storage unavailable");
@@ -347,7 +375,7 @@ function fakeCaches() {
   };
 }
 
-function loadWorker({ timeoutMs = 60, assetsCap } = {}) {
+function loadWorker({ timeoutMs = 60, assetsCap, keepMemoMs } = {}) {
   const routes = readFileSync(join(ROOT, "apps/web/src/sw/routes.mjs"), "utf8");
   const sw = readFileSync(join(ROOT, "apps/web/src/sw/sw.js"), "utf8");
   let code = assembleSw({ routes, sw, version: "test" }).replace(
@@ -355,6 +383,8 @@ function loadWorker({ timeoutMs = 60, assetsCap } = {}) {
     `NAV_TIMEOUT_MS = ${timeoutMs}`,
   );
   if (assetsCap) code = code.replace(/\bassets: \d+,/, `assets: ${assetsCap},`);
+  if (keepMemoMs !== undefined)
+    code = code.replace(/KEEP_MEMO_MS = [\d_]+/, `KEEP_MEMO_MS = ${keepMemoMs}`);
   const listeners = {};
   const net = { online: true, hang: false, calls: [], pages: new Map() };
   const html = (title, extra = "") =>
@@ -369,6 +399,11 @@ function loadWorker({ timeoutMs = 60, assetsCap } = {}) {
   );
   net.pages.set("/text/word-counter/", html("Word Counter"));
   net.pages.set("/ru/text/word-counter/", html("Счётчик слов"));
+  // A page with 11 build files: jf.js importing jf1.js … jf10.js.
+  net.pages.set(
+    "/dev/json-formatter/",
+    '<!doctype html><title>JSON Formatter | belun.app</title><script type="module" src="/_astro/jf.js"></script>',
+  );
   const files = {
     "/_astro/page.A1.js": 'import"./chunk.B2.js";const l=()=>import("./engine.E3.js");',
     "/_astro/chunk.B2.js": "export const x=1;",
@@ -390,7 +425,14 @@ function loadWorker({ timeoutMs = 60, assetsCap } = {}) {
         headers: { "content-type": path.endsWith(".css") ? "text/css" : "text/javascript" },
       });
     // Old builds' chunks (churn), images, dictionaries, the search list, OCR files.
-    if (/^\/_astro\/old\d+\.js$/.test(path)) return new Response(`/*${path}*/`);
+    if (/^\/_astro\/(?:old\d+|new-script)\.js$/.test(path)) return new Response(`/*${path}*/`);
+    const jf = path.match(/^\/_astro\/jf(\d*)\.js$/);
+    if (jf)
+      return new Response(
+        jf[1]
+          ? `export const n=${jf[1]};`
+          : Array.from({ length: 10 }, (_, i) => `import"./jf${i + 1}.js";`).join(""),
+      );
     if (
       path.endsWith(".webmanifest") ||
       path.startsWith("/icons/") ||
@@ -491,7 +533,7 @@ function loadWorker({ timeoutMs = 60, assetsCap } = {}) {
     await Promise.all(waits);
     return answer;
   };
-  return { listeners, net, caches, lifecycle, dispatch, post };
+  return { listeners, net, caches, lifecycle, dispatch, post, fetch: fetchImpl };
 }
 
 test("worker: install caches the tiny shell with the offline pages' own files", async () => {
@@ -780,4 +822,132 @@ test("privacy policy states the page cap the worker uses (EN and RU)", () => {
     const n = readFileSync(join(ROOT, file), "utf8").match(re)?.[1];
     assert.equal(Number(n), LIMITS.pages, file);
   }
+});
+
+/**
+ * Two stored pages, then `n` new files at the assets cap. A walk of the stored pages
+ * reads each stored page once: walks = page-cache reads during the stores / pages.
+ */
+async function walksAtCap(w, n, from = 0, url = (i) => `${O}/_astro/old${i}.js`) {
+  const pages = w.caches.store.get("belun-pages-v1").size;
+  const before = w.caches.reads.get("belun-pages-v1") ?? 0;
+  for (let i = from; i < from + n; i++) await w.dispatch(url(i));
+  return ((w.caches.reads.get("belun-pages-v1") ?? 0) - before) / pages;
+}
+
+async function twoPagesStored(w) {
+  await w.lifecycle("install");
+  await w.dispatch(`${O}/text/word-counter/`, { mode: "navigate" });
+  await w.dispatch(`${O}/ru/text/word-counter/`, { mode: "navigate" });
+}
+
+test("trim at the cap: the walk of stored pages runs once per ~10% of the cap, not per file", async () => {
+  // Low-water mark alone (memo off). Before: one walk per file stored at the cap.
+  const cap = 100;
+  const w = loadWorker({ assetsCap: cap, keepMemoMs: 0 });
+  await twoPagesStored(w);
+  const n = 300;
+  const walks = await walksAtCap(w, n);
+  // One walk per tenth of the cap stored (independent of LOW_WATER: a mark of 1 must fail).
+  const expected = Math.ceil((n - cap) / (cap / 10));
+  assert.ok(walks >= 1 && walks <= expected + 2, `${walks} walks for ${n} files (≈${expected})`);
+  const size = w.caches.store.get("belun-assets-v1").size;
+  assert.ok(size <= cap, `assets ${size} ≤ cap ${cap}`);
+  // Still nothing a stored page needs was evicted.
+  assert.equal((await w.post({ type: "status", url: `${O}/text/word-counter/` }))?.offline, true);
+});
+
+test("trim at the cap: the needed-files set is reused until a page or a script is stored", async () => {
+  const w = loadWorker({ assetsCap: 100 });
+  await twoPagesStored(w);
+  const image = (i) => `${O}/images/blog/burst${i}.webp`;
+  assert.equal(await walksAtCap(w, 300, 0, image), 1, "one walk for a burst of images");
+  // A page stored: the next trim walks again (the set may have changed)…
+  await w.dispatch(`${O}/text/word-counter/`, { mode: "navigate" });
+  assert.equal(await walksAtCap(w, 30, 300, image), 1);
+  // …and a script stored: it may lead to more files of a stored page.
+  await w.dispatch(`${O}/_astro/new-script.js`);
+  assert.equal(await walksAtCap(w, 30, 330, image), 1);
+  // The pages' files are still there.
+  assert.equal((await w.post({ type: "status", url: `${O}/text/word-counter/` }))?.offline, true);
+});
+
+test("a walk at the cap keeps its own files: no 'works offline' with files just evicted", async () => {
+  // The scenario: a page with 11 build files, 10 already stored as the OLDEST entries
+  // of a full assets cache, 1 to fetch. Storing that one trims the cache; before the fix
+  // the trim evicted the page's own files and the page was still marked complete.
+  const cap = 20;
+  const w = loadWorker({ assetsCap: cap });
+  await w.lifecycle("install");
+  const assets = await w.caches.api.open("belun-assets-v1");
+  const own = ["jf", ...Array.from({ length: 10 }, (_, i) => `jf${i + 1}`)].map(
+    (n) => `${O}/_astro/${n}.js`,
+  );
+  for (const u of own.slice(0, 10)) await assets.put(u, await w.fetch(u));
+  for (let i = 0; i < cap - 10; i++) await assets.put(`${O}/_astro/old${i}.js`, new Response("x"));
+  assert.equal(w.caches.store.get("belun-assets-v1").size, cap);
+
+  const answer = await w.post({ type: "warm", urls: [`${O}/dev/json-formatter/`] });
+  const stored = new Set(w.caches.store.get("belun-assets-v1").keys());
+  assert.deepEqual(
+    own.filter((u) => !stored.has(u)).map((u) => u.replace(O, "")),
+    [],
+    "none of the page's files evicted",
+  );
+  assert.ok(stored.size <= cap, `cache trimmed (${stored.size})`);
+  assert.equal(answer?.offline, true);
+  assert.equal((await w.post({ type: "status", url: `${O}/dev/json-formatter/` }))?.offline, true);
+  assert.ok(w.caches.store.get("belun-meta-v1").has(`${O}/dev/json-formatter/`), "marked");
+});
+
+test("marks live outside the stored HTML; a trim that evicts files clears them all", async () => {
+  const w = loadWorker({ assetsCap: 30 });
+  await twoPagesStored(w);
+  const meta = () => [...(w.caches.store.get("belun-meta-v1")?.keys() ?? [])];
+  assert.equal(meta().length, 2);
+  const pagesBefore = [...w.caches.store.get("belun-pages-v1").entries()];
+  // A file gone: status says so and removes that page's mark, without rewriting the page
+  // or moving it in the page list.
+  await (await w.caches.api.open("belun-assets-v1")).delete(`${O}/_astro/chunk.B2.js`);
+  assert.equal((await w.post({ type: "status", url: `${O}/text/word-counter/` }))?.offline, false);
+  assert.deepEqual(meta(), [`${O}/ru/text/word-counter/`]);
+  const pagesAfter = [...w.caches.store.get("belun-pages-v1").entries()];
+  assert.deepEqual(
+    pagesAfter.map(([k]) => k),
+    pagesBefore.map(([k]) => k),
+  );
+  assert.equal(pagesAfter[0][1], pagesBefore[0][1], "the stored HTML is the same object");
+  // The next visit walks again and fetches the file back.
+  await w.dispatch(`${O}/text/word-counter/`, { mode: "navigate" });
+  assert.equal((await w.post({ type: "status", url: `${O}/text/word-counter/` }))?.offline, true);
+  assert.equal(meta().length, 2);
+  // A trim that evicts files (here: old builds') clears every mark, so each page, home
+  // and blog pages without a status check included, checks its files on its next visit.
+  for (let i = 0; i < 40; i++) await w.dispatch(`${O}/_astro/old${i}.js`);
+  assert.deepEqual(meta(), []);
+  const reads = () => w.caches.reads.get("belun-assets-v1") ?? 0;
+  const before = reads();
+  await w.dispatch(`${O}/ru/text/word-counter/`, { mode: "navigate" });
+  assert.ok(reads() > before, "the unmarked page was walked");
+  assert.equal(meta().length, 1);
+});
+
+test("a revisit of an unchanged, complete page skips the walk of its files", async () => {
+  const w = loadWorker();
+  await w.lifecycle("install");
+  await w.dispatch(`${O}/text/word-counter/`, { mode: "navigate" });
+  const assetReads = () =>
+    (w.caches.reads.get("belun-assets-v1") ?? 0) + (w.caches.reads.get("belun-heavy-v1") ?? 0);
+  const before = assetReads();
+  const calls = w.net.calls.length;
+  await w.dispatch(`${O}/text/word-counter/`, { mode: "navigate" });
+  assert.equal(assetReads(), before, "no file looked up");
+  assert.deepEqual(w.net.calls.slice(calls), [`${O}/text/word-counter/`]);
+  // A changed page (a new build's script) is walked again.
+  w.net.pages.set(
+    "/text/word-counter/",
+    w.net.pages.get("/text/word-counter/").replace("/_astro/page.A1.js", "/_astro/chunk.B2.js"),
+  );
+  await w.dispatch(`${O}/text/word-counter/`, { mode: "navigate" });
+  assert.ok(assetReads() > before, "the new references were walked");
 });

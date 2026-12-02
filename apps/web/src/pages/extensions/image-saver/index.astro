@@ -1,0 +1,277 @@
+---
+import { buildBreadcrumbSchema, buildOrganizationSchema, langPath } from "@belun/seo";
+import ExtensionShot from "../../../components/ExtensionShot.astro";
+import StoreButtons from "../../../components/StoreButtons.astro";
+import { categories } from "../../../data/categories";
+import { extensionBySlug, extensionSchema } from "../../../data/extensions";
+import LegalPage from "../../../layouts/LegalPage.astro";
+import { pageLastmod } from "../../../lib/lastmod";
+
+const ext = extensionBySlug("image-saver");
+const title = "Belun Image Saver: save images as JPG, PNG, WebP";
+const description =
+  "Browser extension: right-click an image to save it as JPG, PNG or WebP, make it smaller or remove EXIF. The browser does the work, nothing is uploaded.";
+const url = "https://belun.app/extensions/image-saver/";
+const lastmod = pageLastmod("/extensions/image-saver/");
+const img = "/images/extensions/image-saver";
+
+const tools = ext.relatedTools.flatMap((n) => {
+  const tool = categories.find((c) => c.slug === n.category)?.tools.find((t) => t.slug === n.slug);
+  return tool ? [{ ...tool, href: langPath("en", n.category, n.slug) }] : [];
+});
+
+const schemas = [
+  extensionSchema({ ext, lang: "en", url, description, dateModified: lastmod }),
+  buildBreadcrumbSchema({
+    items: [
+      { name: "Home", url: "https://belun.app/" },
+      { name: "Browser extensions", url: "https://belun.app/extensions/" },
+      { name: ext.name, url },
+    ],
+  }),
+  buildOrganizationSchema({ lang: "en" }),
+];
+---
+
+<LegalPage
+  lang="en"
+  title={title}
+  description={description}
+  canonicalUrl={url}
+  altUrl="https://belun.app/ru/extensions/image-saver/"
+  lastUpdated={lastmod ? new Date(lastmod) : new Date("2026-12-02")}
+  noindex={false}
+  schemas={schemas}
+  crumbs={[{ name: "Browser extensions", url: "/extensions/" }]}
+  crumbLabel={ext.name}
+  showUpdated={false}
+>
+  <div class="not-prose flex items-center gap-4 mb-4">
+    <img src={`${img}/logo-128.png`} width="56" height="56" alt="" class="rounded-xl" />
+    <h1 class="text-3xl sm:text-4xl font-bold leading-tight">Belun Image Saver</h1>
+  </div>
+
+  <p class="lead">
+    A browser extension for Chrome, Edge, Firefox and Opera. Right-click a picture on a web page,
+    open the Belun Image Saver submenu and choose what to save: the picture as JPG, PNG or WebP, a
+    smaller file, or a copy without EXIF. The browser converts it on your computer and puts the
+    file in your downloads folder.
+  </p>
+
+  <StoreButtons ext={ext} lang="en" />
+
+  <p>
+    Version {ext.version}. The source code is on GitHub under the MIT licence:
+    <a href={ext.source}>belun-app/extensions</a>.
+  </p>
+
+  <ExtensionShot
+    src={`${img}/popup-en`}
+    width={482}
+    height={251}
+    caption="The toolbar button opens the file page; the commands for pictures on web pages are in the right-click menu."
+    alt="The extension's toolbar popup: a hint to right-click an image on a web page, a button Convert files from your computer, and a link to belun.app."
+    eager
+  />
+
+  <h2 id="what-it-does">What it does</h2>
+  <p>The right-click menu of an image gets five commands:</p>
+  <ul>
+    <li>
+      <strong>Save as JPG, Save as PNG, Save as WebP.</strong> The picture in the new format, named
+      after the original: <code>IMG_0042.jpg</code> becomes <code>IMG_0042.png</code>. A picture
+      that is already in that format is saved byte for byte.
+    </li>
+    <li>
+      <strong>Save smaller.</strong> Compresses the picture again (JPEG and WebP at 75%, then 60%;
+      PNG first without loss) and saves the result only if the file really got smaller. PNG and
+      formats the browser cannot write (GIF, BMP, AVIF, HEIC) become WebP when that is the only way
+      to shrink them, and the file extension shows it. If nothing came out smaller, a small window
+      says so and offers the original.
+    </li>
+    <li>
+      <strong>Save without EXIF.</strong> Removes the camera model, the date and the GPS location
+      from JPEG, PNG and WebP files without compressing the picture again. A JPEG keeps only its
+      orientation, so a photo taken sideways is not turned; previews and motion-photo video stored
+      after the main picture are cut off too. For other formats the extension says that it cannot
+      do this, instead of saving a PNG many times the size.
+    </li>
+  </ul>
+  <p>
+    Saved files keep their names: <code>IMG_0042-smaller.jpg</code>,
+    <code>IMG_0042-no-exif.jpg</code>.
+  </p>
+
+  <ExtensionShot
+    src={`${img}/smaller-en`}
+    width={607}
+    height={266}
+    caption="When a picture cannot get smaller, the extension says so and offers the original."
+    alt="The window shown when a picture could not be made smaller: the original is 180 KB, the smallest attempt 187 KB, with buttons Save the original and Close."
+  />
+
+  <h3 id="file-page">Files from your computer</h3>
+  <p>
+    The toolbar button opens the file page in a tab. Drop, paste or choose many files and use the
+    same commands. Several results are saved as one ZIP archive, up to 500 files and 1 GB, built
+    one file at a time. It is a tab rather than the popup because a popup closes as soon as the
+    browser loses focus, and that is what happens when you drag files from the file manager.
+  </p>
+
+  <ExtensionShot
+    src={`${img}/file-page-en`}
+    width={564}
+    height={632}
+    caption="Many files at once: converted to JPG and saved as one ZIP."
+    alt="The file page with three photos converted to JPG and saved as images-jpg.zip, with the size of each file before and after."
+  />
+  <ExtensionShot
+    src={`${img}/no-exif-en`}
+    width={621}
+    height={632}
+    caption="Without EXIF: camera, date and GPS data removed without compressing again."
+    alt="The file page after Without EXIF: two files saved in images-no-exif.zip, each only slightly smaller than the original."
+  />
+
+  <h2 id="never">What it never does</h2>
+  <ul>
+    <li>It never uploads an image and never contacts belun.app or any other service.</li>
+    <li>It has no analytics, no error reporting and no account.</li>
+    <li>It loads no code, fonts or styles from the network: everything is in the package.</li>
+    <li>It stores nothing and opens no tab when it is installed or updated.</li>
+    <li>It asks for no access to websites at install.</li>
+  </ul>
+
+  <h3 id="network">The one network request, and when it happens</h3>
+  <p>
+    The only thing the extension may load is the picture you right-clicked, and only in these
+    cases, tried in this order:
+  </p>
+  <ol>
+    <li>
+      A picture embedded in the page as a <code>data:</code> address is decoded in the extension.
+      No request at all.
+    </li>
+    <li>
+      Otherwise the page hands the picture over. It has already loaded it, so it usually comes from
+      the browser's cache; if a request is made, it is the page's own.
+    </li>
+    <li>
+      Only if the page cannot hand it over and you have allowed the extension to read pictures from
+      that site does the extension download the picture itself. That request carries no cookies, no
+      referrer and no <code>Origin</code> header.
+    </li>
+    <li>
+      Otherwise a small window explains why and offers <strong>Allow and save</strong> (access to
+      that one site, then the save) or <strong>Save the original</strong> (the browser downloads the
+      file as it is).
+    </li>
+  </ol>
+  <p>
+    Without that permission the extension never requests a picture itself: such a request would
+    tell the site which extension sent it, and in Firefox the address it would come from is unique
+    to your browser profile. If the page's own request fails, the extension reports the
+    network or server error as such.
+  </p>
+
+  <ExtensionShot
+    src={`${img}/site-access-en`}
+    width={607}
+    height={315}
+    caption="Access is asked for one site, and only when that site does not let other sites read its pictures."
+    alt="The window asking for access to one site, images.example.com, with buttons Allow and save, Save the original and Cancel."
+  />
+
+  <p>
+    To check this yourself, open the extension's inspector on the browser's extensions page and
+    watch the network while you use it: the only requests are for the picture you right-clicked.
+    Disconnected from the internet, the file page converts files as before. The README on GitHub
+    describes <a href="https://github.com/belun-app/extensions#verify-that-nothing-leaves-your-computer">how to verify that nothing leaves your computer</a>,
+    including the automated test that records every request.
+  </p>
+
+  <h2 id="permissions">Permissions in plain words</h2>
+  <dl>
+    <dt><code>contextMenus</code></dt>
+    <dd>Adds the commands to the right-click menu of images.</dd>
+    <dt><code>activeTab</code></dt>
+    <dd>
+      After you pick a command, lets the extension read the page you right-clicked. That tab only,
+      and only after the click.
+    </dd>
+    <dt><code>scripting</code></dt>
+    <dd>
+      Runs one short function in that page, which hands over the picture the page has already
+      loaded, so it does not have to be downloaded again.
+    </dd>
+    <dt><code>downloads</code></dt>
+    <dd>Saves the finished file to your downloads folder under a readable name.</dd>
+    <dt><code>offscreen</code> (Chrome, Edge and Opera)</dt>
+    <dd>
+      A hidden extension page holds the finished file while it downloads, because the background
+      service worker of these browsers cannot make a link to a file in memory. It loads nothing from
+      the network.
+    </dd>
+    <dt>Access to a site (optional)</dt>
+    <dd>
+      Asked for one site at a time, only when that site does not let other sites read its pictures
+      and you press Allow and save. You can remove it later on the browser's page for the extension.
+    </dd>
+  </dl>
+  <p>
+    In Firefox the extension declares that it collects no data
+    (<code>data_collection_permissions: none</code>).
+  </p>
+
+  <h2 id="limits">Limits</h2>
+  <ul>
+    <li>
+      Files over 200 MB are refused with a plain message. Pictures over 64 megapixels or 16,384
+      pixels on a side are not converted or compressed; the size is read from the file header
+      before anything is decoded. Saving a copy in the same format and removing EXIF do not decode
+      the picture, so this limit does not apply to them.
+    </li>
+    <li>
+      Animations (GIF, animated WebP and PNG) are not converted or compressed, because only the
+      first frame would remain.
+    </li>
+    <li>
+      HEIC opens only where the browser itself can decode it, or when the file contains a full-size
+      JPEG.
+    </li>
+    <li>
+      Browsers do not let extensions read the pages of extension stores: there the extension asks
+      for access to the picture's own site or saves the original file. Pictures on the browser's own
+      settings pages cannot be saved.
+    </li>
+    <li>
+      Chrome and Edge 116 or newer, a current Opera, Firefox 142 or newer. Desktop only: Firefox
+      for Android has no context menus.
+    </li>
+  </ul>
+
+  <h2 id="tools">The same jobs on belun.app</h2>
+  <p>
+    For files that are already on your computer, these pages do the same work in the browser with
+    more settings, and nothing has to be installed:
+  </p>
+  <ul>
+    {
+      tools.map((tool) => (
+        <li>
+          <a href={tool.href}>{tool.name}</a>: {tool.description}
+        </li>
+      ))
+    }
+  </ul>
+
+  <h2 id="code">Source code and privacy</h2>
+  <p>
+    The code is bundled but not minified, so the package reads like the source. The EXIF remover
+    and the HEIC reader come from
+    <a href="https://github.com/belun-app/tool-engines">@belun-app/tool-engines</a>, the same
+    open-source library the tools on this site use. What the extension does with your data is
+    described in its <a href="/extensions/image-saver/privacy/">privacy policy</a>. Questions and
+    bug reports: <a href="mailto:hello@belun.app">hello@belun.app</a>.
+  </p>
+</LegalPage>

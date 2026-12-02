@@ -31,6 +31,8 @@ export function cacheNames(shellVersion) {
     pages: `${CACHE_PREFIX}pages-v${SCHEMA}`,
     assets: `${CACHE_PREFIX}assets-v${SCHEMA}`,
     heavy: `${CACHE_PREFIX}heavy-v${SCHEMA}`,
+    /** Per page URL: "all its build files were stored" (see sw.js, marks). */
+    meta: `${CACHE_PREFIX}meta-v${SCHEMA}`,
   };
 }
 
@@ -259,20 +261,35 @@ function decodeEntities(s) {
 }
 
 /**
- * Which entries to delete so the cache fits its limit. Entries come oldest first (the
- * Cache API keeps insertion order, and every refresh re-inserts), so the head goes,
- * except the keys in `keep` (files a stored page needs): those stay, even if the cache
- * then remains over its limit.
+ * The assets and heavy caches, once over their cap, are trimmed down to this share of
+ * it, so the costly part of a trim (finding the files stored pages need) runs once per
+ * ~10% of the cap instead of on every file stored at the cap.
+ */
+export const LOW_WATER = 0.9;
+
+/** Whether the entries exceed the limit. */
+export function overLimit(
+  entries,
+  { maxEntries = Number.POSITIVE_INFINITY, maxBytes = Number.POSITIVE_INFINITY },
+) {
+  return entries.length > maxEntries || entries.reduce((s, e) => s + (e.bytes ?? 0), 0) > maxBytes;
+}
+
+/**
+ * Which entries to delete. Nothing while the cache fits its limit; once over it, the
+ * head goes (entries come oldest first: the Cache API keeps insertion order, and every
+ * refresh re-inserts) until the cache fits `lowWater` × the limit, except the keys in
+ * `keep` (files a stored page needs): those stay, even if the cache then remains over.
  * @param {{ key: string, bytes?: number }[]} entries
  * @param {{ maxEntries?: number, maxBytes?: number }} limit
  * @param {Set<string>} [keep]
+ * @param {number} [lowWater] 1 = trim just to the limit
  * @returns {string[]} keys to delete
  */
-export function trimPlan(
-  entries,
-  { maxEntries = Number.POSITIVE_INFINITY, maxBytes = Number.POSITIVE_INFINITY },
-  keep = new Set(),
-) {
+export function trimPlan(entries, limit, keep = new Set(), lowWater = 1) {
+  if (!overLimit(entries, limit)) return [];
+  const maxEntries = Math.floor((limit.maxEntries ?? Number.POSITIVE_INFINITY) * lowWater);
+  const maxBytes = (limit.maxBytes ?? Number.POSITIVE_INFINITY) * lowWater;
   let count = entries.length;
   let bytes = entries.reduce((s, e) => s + (e.bytes ?? 0), 0);
   const drop = [];

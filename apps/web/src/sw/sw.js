@@ -19,7 +19,7 @@
  *   { type: "status", url }  → { offline: boolean }: the page and every build file it
  *     needs are stored (what the "Works offline" line shows).
  */
-/* global SHELL_VERSION, EMBED_PATH, cacheNames, staleCaches, route, pageKey, slashedPage, offlinePageFor, assetRefs, closure, trimPlan, cacheable, LIMITS, NAV_TIMEOUT_MS, SHELL_FILES */
+/* global SHELL_VERSION, EMBED_PATH, cacheNames, staleCaches, route, pageKey, slashedPage, offlinePageFor, assetRefs, closure, trimPlan, overLimit, LOW_WATER, cacheable, LIMITS, NAV_TIMEOUT_MS, SHELL_FILES */
 
 const CACHES = cacheNames(SHELL_VERSION);
 const ORIGIN = self.location.origin;
@@ -214,24 +214,51 @@ async function readStored(url, wantText) {
 // ── storing (always called through `later` or with errors caught) ─────────────
 
 /**
+ * Files of the walks in progress (one set per walk). trim() keeps them as it keeps the
+ * files of stored pages: a page being stored is not a stored page yet, and a file its
+ * walk stores at the cap must not evict the files the same walk found a moment ago.
+ */
+const walking = new Set();
+
+/**
  * Store a page after the build files its scripts need (lazy chunks, fonts) are fetched
- * and stored. The walk runs on every visit (stored files are only looked up), so files
- * that failed to download last time are tried again. Resolves to whether the page now
- * works offline: it is stored and none of its files is missing.
+ * and stored. The walk is skipped when the page is marked complete (below) for the same
+ * build files; otherwise it runs (stored files are only looked up), so files that failed
+ * to download last time are tried again. Resolves to whether the page now works offline:
+ * it is stored and none of its files is missing.
  */
 async function storePage(key, res) {
   if (!cacheable(res, PAGE)) return false;
-  const html = await res.clone().text();
-  const { missing } = await closure(assetRefs(html, key), fetchAsset);
-  const cache = await caches.open(CACHES.pages);
-  await cache.delete(key); // re-insert: the most recently fetched page is the newest entry
-  await cache.put(key, res);
-  await trim("pages");
-  return missing.length === 0;
+  const refs = assetRefs(await res.clone().text(), key);
+  const walk = new Set(refs);
+  walking.add(walk);
+  try {
+    let complete = (await markOf(key)) === refs.join("\n");
+    if (!complete) {
+      let stored = 0;
+      const read = (url, wantText) => {
+        walk.add(url);
+        return fetchAsset(url, wantText, () => stored++);
+      };
+      complete = (await closure(refs, read)).missing.length === 0;
+      // What this walk stored may have trimmed the cache: count what is really there.
+      if (complete && stored) complete = (await closure(refs, readStored)).missing.length === 0;
+    }
+    const cache = await caches.open(CACHES.pages);
+    await cache.delete(key); // re-insert: the most recently fetched page is the newest entry
+    await cache.put(key, res);
+    pagesChanged(); // from here the page's files are kept as a stored page's
+    if (complete) await setMark(key, refs);
+    else await clearMark(key);
+    await trim("pages");
+    return complete;
+  } finally {
+    walking.delete(walk);
+  }
 }
 
-/** A `closure` reader that stores what is not stored yet. */
-async function fetchAsset(url, wantText) {
+/** A `closure` reader that stores what is not stored yet (`onStore` per file stored). */
+async function fetchAsset(url, wantText, onStore) {
   const r = route({ url }, ORIGIN);
   if (r.strategy !== "immutable") return null;
   let res = await lookup(url, r);
@@ -239,15 +266,46 @@ async function fetchAsset(url, wantText) {
     res = await fetch(url);
     if (!cacheable(res, r)) return null;
     await store(r.cache, url, res.clone());
+    onStore?.();
   }
   return wantText ? res.text() : "";
 }
 
-/** The page and every build file it needs are stored. */
+/**
+ * Marks: "every build file of this page was stored", kept in their own small cache keyed
+ * by page URL (the value is the page's build references), so a mark is set or removed
+ * without touching the stored HTML or its place in the page list. A revisit of a marked
+ * page with the same references skips the walk. Every trim that evicts files removes all
+ * marks (the evicted files are not the stored pages', but the next visit of each page
+ * checks again, home and blog pages included); the "status" check removes a page's mark
+ * when it finds a file gone.
+ */
+async function markOf(key) {
+  const res = await match(key, CACHES.meta);
+  try {
+    return res ? await res.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function setMark(key, refs) {
+  const cache = await caches.open(CACHES.meta);
+  await cache.put(key, new Response(refs.join("\n")));
+}
+
+async function clearMark(key) {
+  try {
+    await (await caches.open(CACHES.meta)).delete(key);
+  } catch {}
+}
+
+/** The page and every build file it needs are stored (else its mark goes). */
 async function worksOffline(key) {
   const res = await match(key, CACHES.pages);
   if (!res) return false;
   const { missing } = await closure(assetRefs(await res.text(), key), readStored);
+  if (missing.length) await clearMark(key);
   return missing.length === 0;
 }
 
@@ -272,6 +330,8 @@ async function warm(urls) {
 }
 
 async function store(cacheName, url, res) {
+  // A new script or stylesheet can lead to more files of a stored page: walk again.
+  if (/\.(?:m?js|css)$/.test(new URL(url).pathname)) keepMemo = null;
   const cache = await caches.open(CACHES[cacheName]);
   if (cacheName !== "heavy" || res.type === "opaque") {
     await cache.put(url, res);
@@ -293,11 +353,16 @@ async function trim(cacheName) {
   const cache = await caches.open(CACHES[cacheName]);
   const keys = await cache.keys();
   if (cacheName === "pages") {
-    for (const k of trimPlan(
+    // A hard cap of whole pages, nothing to protect: just the oldest over the limit.
+    const drop = trimPlan(
       keys.map((k) => ({ key: k.url })),
       { maxEntries: LIMITS.pages },
-    ))
+    );
+    for (const k of drop) {
       await cache.delete(k);
+      await clearMark(k);
+    }
+    if (drop.length) pagesChanged();
     return;
   }
   const limit =
@@ -309,13 +374,33 @@ async function trim(cacheName) {
       bytes = Number((await cache.match(k))?.headers.get(BYTES_HEADER)) || 0;
     entries.push({ key: k.url, bytes });
   }
-  if (!trimPlan(entries, limit).length) return; // within the limit: nothing to protect
-  const drop = trimPlan(entries, limit, await neededByStoredPages());
+  if (!overLimit(entries, limit)) return; // the usual case: no walk at all
+  const keep = new Set(await neededByStoredPages());
+  for (const walk of walking) for (const f of walk) keep.add(f);
+  const drop = trimPlan(entries, limit, keep, LOW_WATER);
   for (const k of drop) await cache.delete(k);
+  // Files went: every page checks its files again on its next visit (marks, above).
+  if (drop.length) await caches.delete(CACHES.meta).catch(noop);
+}
+
+/**
+ * The walk of stored pages is the costly part of a trim (every page's HTML and scripts
+ * read). Its result is reused while no page was stored or removed and no script or
+ * stylesheet was stored, for at most a minute: that covers a burst of trims when the
+ * needed files alone exceed the low-water mark. In memory only; a restarted worker
+ * walks again.
+ */
+let pagesEpoch = 0;
+let keepMemo = null;
+const KEEP_MEMO_MS = 60_000;
+function pagesChanged() {
+  pagesEpoch++;
 }
 
 /** Every build file some stored page needs (computed only when a cache is over its cap). */
 async function neededByStoredPages() {
+  if (keepMemo && keepMemo.epoch === pagesEpoch && Date.now() - keepMemo.at < KEEP_MEMO_MS)
+    return keepMemo.keep;
   const keep = new Set();
   const pages = await caches.open(CACHES.pages);
   for (const k of await pages.keys()) {
@@ -324,6 +409,7 @@ async function neededByStoredPages() {
     const { files } = await closure(assetRefs(await res.text(), k.url), readStored);
     for (const f of files) keep.add(f);
   }
+  keepMemo = { keep, epoch: pagesEpoch, at: Date.now() };
   return keep;
 }
 

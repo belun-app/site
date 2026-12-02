@@ -54,5 +54,6 @@ Each tool has an English page and a Russian page (prefix `/ru/`). Every page sta
 ## About
 
 - [About belun.app](https://belun.app/about/)
+- [Browser extensions](https://belun.app/extensions/): Belun Image Saver saves a picture from a web page as JPG, PNG or WebP, smaller or without EXIF, from the right-click menu. Russian: https://belun.app/ru/extensions/
 - [Privacy policy](https://belun.app/privacy/)
 - Sitemap: https://belun.app/sitemap-index.xml

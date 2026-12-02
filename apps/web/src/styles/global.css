@@ -250,3 +250,12 @@
 .blog-prose li::marker {
   color: rgb(113 113 122);
 }
+
+/* "Works offline" under a tool (layouts/ToolPage.astro) is `hidden invisible`. On a page a
+   service worker controls (components/PwaRegister.astro marks <html data-sw> before the
+   first paint) its line is reserved, so a revisit shows it without a layout shift;
+   without a worker (no support, private mode) it takes no space. Unlayered, so it wins
+   over the `hidden` utility. */
+html[data-sw] [data-offline-note].hidden {
+  display: block;
+}

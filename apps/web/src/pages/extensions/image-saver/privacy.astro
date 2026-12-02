@@ -1,0 +1,97 @@
+---
+import LegalPage from "../../../layouts/LegalPage.astro";
+import { pageLastmod } from "../../../lib/lastmod";
+
+const title = "Belun Image Saver privacy policy";
+const description =
+  "The Belun Image Saver browser extension collects nothing: no server, no account, no analytics. What happens to your images and which requests it can make.";
+const url = "https://belun.app/extensions/image-saver/privacy/";
+const lastmod = pageLastmod("/extensions/image-saver/privacy/");
+---
+
+<LegalPage
+  lang="en"
+  title={title}
+  description={description}
+  canonicalUrl={url}
+  altUrl="https://belun.app/ru/extensions/image-saver/privacy/"
+  lastUpdated={lastmod ? new Date(lastmod) : new Date("2026-12-02")}
+  noindex={false}
+  crumbs={[
+    { name: "Browser extensions", url: "/extensions/" },
+    { name: "Belun Image Saver", url: "/extensions/image-saver/" },
+  ]}
+  crumbLabel="Privacy policy"
+>
+  <h1>Belun Image Saver privacy policy</h1>
+
+  <p>
+    <a href="/extensions/image-saver/">Belun Image Saver</a> is a browser extension that saves
+    images as JPG, PNG or WebP, makes them smaller or removes their metadata. This policy covers
+    the extension. The belun.app website has its own <a href="/privacy/">privacy policy</a>.
+  </p>
+
+  <h2 id="collects">What the extension collects</h2>
+  <p>
+    Nothing. It has no server, no account, no analytics and no error reporting. It does not record
+    which pages you visit or which images you save.
+  </p>
+
+  <h2 id="images">What happens to your images</h2>
+  <p>
+    An image you right-click, or a file you add on the extension's file page, is read into your
+    browser's memory, converted there and saved to your downloads folder. It is not uploaded, not
+    kept by the extension and not sent to anyone. When the work is done, the memory is released.
+  </p>
+
+  <h2 id="network">Network requests</h2>
+  <p>
+    The extension sends nothing anywhere. To get an image you right-clicked, it asks the page to
+    hand it over; the page reads it the way it loaded it, usually from the browser's cache. If a
+    request is made, it is the page's own.
+  </p>
+  <p>
+    Only if the page cannot hand it over and you have allowed the extension to read images from
+    that site does the extension download the image itself. That request carries no cookies, no
+    referrer and no extension identifier. Without that permission the extension does not contact
+    the site itself.
+  </p>
+  <p>
+    "Save the original" asks the browser to download the image from the site that serves it.
+    Nothing is ever sent to belun.app or to any third party.
+  </p>
+
+  <h2 id="permissions">Permissions</h2>
+  <p>
+    The extension adds commands to the right-click menu and reads the page you right-clicked only
+    after you pick one of its commands. Files are saved through the browser's downloads. If a site
+    does not let other sites read its images, the extension can ask for access to that one site.
+    You decide; you can remove the access later on the browser's page for this extension (its
+    details or permissions). Each permission is explained on the
+    <a href="/extensions/image-saver/#permissions">extension's page</a>.
+  </p>
+
+  <h2 id="storage">Storage</h2>
+  <p>
+    The extension stores nothing itself apart from the files you choose to save. If you allow
+    access to a site, the browser remembers that permission until you remove it.
+  </p>
+
+  <h2 id="link">Link to belun.app</h2>
+  <p>
+    The extension's popup and file page have a link to belun.app. It opens the website only when
+    you click it; the website's own privacy policy then applies.
+  </p>
+
+  <h2 id="children">Children</h2>
+  <p>The extension collects no data from anyone, including children.</p>
+
+  <h2 id="changes">Changes</h2>
+  <p>If this policy changes, the new version will be published at this address with a new date.</p>
+
+  <h2 id="contact">Contact</h2>
+  <p>
+    <a href="mailto:hello@belun.app">hello@belun.app</a>. Source code:
+    <a href="https://github.com/belun-app/extensions">github.com/belun-app/extensions</a>.
+  </p>
+</LegalPage>

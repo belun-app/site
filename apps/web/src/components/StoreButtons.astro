@@ -1,0 +1,51 @@
+---
+import { type BrowserExtension, pendingStores, publishedStores } from "../data/extensions";
+
+/**
+ * Store links of a browser extension (data/extensions.ts): a button for every store
+ * with a URL, then the stores without one as plain text. No button points nowhere.
+ */
+interface Props {
+  ext: BrowserExtension;
+  lang: string;
+}
+
+const { ext, lang } = Astro.props;
+const isRu = lang === "ru";
+const published = publishedStores(ext);
+const pending = pendingStores(ext);
+const names = (list: { en: string; ruIn: string }[]) => {
+  const n = list.map((s) => (isRu ? s.ruIn : s.en));
+  if (n.length < 2) return n.join("");
+  return `${n.slice(0, -1).join(", ")}${isRu ? " и " : " and "}${n[n.length - 1]}`;
+};
+const pendingText = pending.length
+  ? published.length
+    ? isRu
+      ? `Скоро появится также в ${names(pending)}.`
+      : `Coming soon to ${names(pending)}.`
+    : isRu
+      ? `Расширение скоро появится в ${names(pending)}.`
+      : `Coming to ${names(pending)}.`
+  : "";
+---
+
+<div class="not-prose my-6" data-store-links>
+  {
+    published.length > 0 && (
+      <ul class="flex flex-wrap gap-2">
+        {published.map((store) => (
+          <li>
+            <a
+              href={store.url}
+              class="inline-flex items-center min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              {isRu ? store.ru : store.en}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  {pendingText && <p class="text-sm text-zinc-600 dark:text-zinc-400 mt-2">{pendingText}</p>}
+</div>

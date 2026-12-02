@@ -23,6 +23,12 @@ interface Props {
   noindex?: boolean;
   /** Extra JSON-LD objects for the page */
   schemas?: object[];
+  /** Breadcrumb levels between Home and this page */
+  crumbs?: { name: string; url: string }[];
+  /** Breadcrumb label of this page; the title by default */
+  crumbLabel?: string;
+  /** Print the "Last updated" line (policies need it; a product page does not) */
+  showUpdated?: boolean;
 }
 
 const {
@@ -34,6 +40,9 @@ const {
   lastUpdated,
   noindex = true,
   schemas = [],
+  crumbs = [],
+  crumbLabel,
+  showUpdated = true,
 } = Astro.props;
 
 const canonicalUrl = ensureSlash(rawCanonical);
@@ -71,6 +80,15 @@ const dateStr = lastUpdated.toLocaleDateString(isRu ? "ru-RU" : "en-US", {
     {altUrl && <link rel="alternate" hreflang={altLang} href={altUrl} />}
     <link rel="alternate" hreflang="x-default" href={enUrl} />
     {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle(title)} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="belun.app" />
+    <meta property="og:image" content="https://belun.app/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle(title)} />
+    <meta name="twitter:description" content={description} />
     {schemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
     <GTM />
     <CloudflareAnalytics />
@@ -115,16 +133,32 @@ const dateStr = lastUpdated.toLocaleDateString(isRu ? "ru-RU" : "en-US", {
               {isRu ? "Главная" : "Home"}
             </a>
           </li>
+          {
+            crumbs.map((crumb) => (
+              <Fragment>
+                <li aria-hidden="true">›</li>
+                <li>
+                  <a href={crumb.url} class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+                    {crumb.name}
+                  </a>
+                </li>
+              </Fragment>
+            ))
+          }
           <li aria-hidden="true">›</li>
-          <li class="text-zinc-700 dark:text-zinc-300" aria-current="page">{title}</li>
+          <li class="text-zinc-700 dark:text-zinc-300" aria-current="page">{crumbLabel ?? title}</li>
         </ol>
       </nav>
 
-      <p class="text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
-        {isRu ? "Обновлено" : "Last updated"}: {dateStr}
-      </p>
+      {
+        showUpdated && (
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+            {isRu ? "Обновлено" : "Last updated"}: {dateStr}
+          </p>
+        )
+      }
 
-      <div class="prose prose-zinc dark:prose-invert max-w-none prose-headings:font-semibold prose-a:text-zinc-900 dark:prose-a:text-zinc-100 prose-a:underline prose-a:underline-offset-2">
+      <div class="prose prose-zinc dark:prose-invert max-w-none prose-headings:font-semibold prose-h1:text-3xl sm:prose-h1:text-4xl prose-h1:break-words prose-h1:hyphens-auto prose-a:text-zinc-900 dark:prose-a:text-zinc-100 prose-a:underline prose-a:underline-offset-2">
         <slot />
       </div>
     </main>
