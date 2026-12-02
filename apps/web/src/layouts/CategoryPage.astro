@@ -1,0 +1,257 @@
+---
+import {
+  absolute,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+  ensureSlash,
+  langPath,
+  pageTitle,
+} from "@belun/seo";
+import BrandMark from "../components/BrandMark.astro";
+import HeadIcons from "../components/HeadIcons.astro";
+import "../styles/global.css";
+import CloudflareAnalytics from "../components/CloudflareAnalytics.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import GTM from "../components/GTM.astro";
+import HeaderSearch from "../components/HeaderSearch.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import YandexMetrika from "../components/YandexMetrika.astro";
+import type { Tool } from "../data/categories";
+import { hubCrossLinks } from "../data/hub-cross-links";
+
+interface Alternate {
+  lang: string;
+  label: string;
+  url: string;
+}
+
+interface Props {
+  lang: string;
+  canonicalUrl: string;
+  alternates: Alternate[];
+  slug: string;
+  label: string;
+  heading: string;
+  title: string;
+  description: string;
+  intro: string;
+  tools: Tool[];
+}
+
+const {
+  lang,
+  canonicalUrl: rawCanonical,
+  alternates: rawAlternates,
+  label,
+  heading,
+  title: rawTitle,
+  description,
+  intro,
+  tools,
+} = Astro.props;
+
+const title = pageTitle(rawTitle);
+const canonicalUrl = ensureSlash(rawCanonical);
+// Tools of this topic that are catalogued in another category (data/hub-cross-links.ts).
+const cross = hubCrossLinks(lang, Astro.props.slug);
+const alternates = rawAlternates.map((a) => ({ ...a, url: ensureSlash(a.url) }));
+
+const toPath = (url: string) => url.replace("https://belun.app", "") || "/";
+const homeUrl = langPath(lang);
+const isRu = lang === "ru";
+
+const enUrl =
+  lang === "en" ? canonicalUrl : (alternates.find((a) => a.lang === "en")?.url ?? canonicalUrl);
+
+const breadcrumb = buildBreadcrumbSchema({
+  items: [
+    {
+      name: isRu ? "Главная" : "Home",
+      url: absolute(homeUrl),
+    },
+    { name: label, url: canonicalUrl },
+  ],
+});
+
+const t = {
+  home: isRu ? "Главная" : "Home",
+  allTools: isRu ? "Все инструменты" : "All tools",
+  searchPlaceholder: isRu ? "Поиск инструментов…" : "Search tools…",
+  noResults: isRu ? "Ничего не найдено." : "No tools match your search.",
+  cross: isRu ? "По теме из других разделов" : "On the same topic in other sections",
+};
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <ThemeScript />
+    <HeadIcons />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang={lang} href={canonicalUrl} />
+    {alternates.map((alt) => <link rel="alternate" hreflang={alt.lang} href={alt.url} />)}
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="belun.app" />
+    <meta property="og:image" content="https://belun.app/og.png" />
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />
+    <script type="application/ld+json" set:html={JSON.stringify(buildOrganizationSchema({ lang }))} />
+    <GTM />
+    <CloudflareAnalytics />
+    <YandexMetrika />
+  </head>
+
+  <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col">
+    <CookieBanner lang={lang} />
+    <!-- Header -->
+    <header
+      class="border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-10 bg-white/90 dark:bg-zinc-950/90 backdrop-blur"
+    >
+      <div class="max-w-4xl mx-auto px-4 h-14 flex items-center gap-3 sm:gap-6">
+        <a
+          href={homeUrl}
+          class="inline-flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-75 transition-opacity"
+        >
+          <BrandMark />
+          belun.app
+        </a>
+        <HeaderSearch lang={lang} />
+        <div class="ml-auto flex items-center gap-2">
+          <nav aria-label={isRu ? "Язык" : "Language"} class="flex items-center gap-1.5">
+            {
+              alternates.map((alt) => (
+                <a
+                  href={toPath(alt.url)}
+                  hreflang={alt.lang}
+                  class="inline-flex items-center min-h-11 sm:min-h-8 text-sm px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 transition-colors"
+                >
+                  {alt.label}
+                </a>
+              ))
+            }
+          </nav>
+          <ThemeToggle label={isRu ? "Переключить тёмную / светлую тему" : "Toggle light / dark theme"} />
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-8 flex-1 w-full">
+      <!-- Breadcrumb -->
+      <nav aria-label={isRu ? "Хлебные крошки" : "Breadcrumb"} class="mb-6">
+        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-zinc-500">
+          <li>
+            <a
+              href={homeUrl}
+              class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              {t.home}
+            </a>
+          </li>
+          <li aria-hidden="true" class="select-none">›</li>
+          <li class="text-zinc-700 dark:text-zinc-300" aria-current="page">{label}</li>
+        </ol>
+      </nav>
+
+      <h1 class="text-3xl sm:text-4xl font-bold mb-4 leading-tight">{heading}</h1>
+      <p class="text-zinc-600 dark:text-zinc-400 mb-8 text-base leading-relaxed max-w-2xl">
+        {intro}
+      </p>
+
+      <!-- Search -->
+      <div class="mb-6">
+        <input
+          id="cat-search"
+          type="search"
+          placeholder={t.searchPlaceholder}
+          autocomplete="off"
+          class="w-full max-w-sm rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 transition"
+        />
+      </div>
+
+      <!-- Tool grid -->
+      <div id="tool-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {
+          tools.map((tool) => (
+            <a
+              href={langPath(lang, Astro.props.slug, tool.slug)}
+              data-tool-card
+              data-tool-name={tool.name.toLowerCase()}
+              data-tool-desc={tool.description.toLowerCase()}
+              class="group p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+            >
+              <span class="block font-semibold mb-1 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors">
+                {tool.name}
+              </span>
+              <span class="block text-sm text-zinc-500 leading-relaxed">{tool.description}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- No results message -->
+      <p id="no-results" class="hidden text-sm text-zinc-500 mt-4">{t.noResults}</p>
+
+      <!-- Same-topic tools filed under another category: static links, not filtered by the search -->
+      {
+        cross.length > 0 && (
+          <section class="mt-12">
+            <h2 class="text-xl font-semibold mb-4">{t.cross}</h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {cross.map((tool) => (
+                <li>
+                  <a
+                    href={langPath(lang, tool.category, tool.slug)}
+                    class="group block h-full p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+                  >
+                    <span class="block text-sm font-medium group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors">
+                      {tool.name}
+                    </span>
+                    <span class="block text-xs text-zinc-500 mt-0.5 leading-relaxed">
+                      {tool.description}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </main>
+
+    <SiteFooter lang={lang} />
+  </body>
+</html>
+
+<script>
+  const input = document.getElementById("cat-search") as HTMLInputElement | null;
+  const grid = document.getElementById("tool-grid");
+  const noResults = document.getElementById("no-results");
+
+  if (input && grid && noResults) {
+    input.addEventListener("input", () => {
+      const q = input.value.toLowerCase().trim();
+      let visible = 0;
+
+      grid.querySelectorAll<HTMLElement>("[data-tool-card]").forEach((card) => {
+        const name = card.dataset.toolName ?? "";
+        const desc = card.dataset.toolDesc ?? "";
+        const match = !q || name.includes(q) || desc.includes(q);
+        card.hidden = !match;
+        if (match) visible++;
+      });
+
+      noResults.hidden = visible > 0;
+    });
+  }
+</script>

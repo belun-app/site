@@ -1,0 +1,224 @@
+---
+import AspectRatioTool from "../../components/AspectRatioTool.astro";
+import AspectTables from "../../components/AspectTables.astro";
+import PhoneFold from "../../components/PhoneFold.astro";
+import PhoneFoldScript from "../../components/PhoneFoldScript.astro";
+import TypingScroll from "../../components/TypingScroll.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  FFMPEG,
+  TO_VERTICAL,
+  VERTICAL_FROM_4K,
+  heightCell,
+  num,
+  pct,
+} from "../../lib/aspect-tables";
+
+// Every ratio, size, share and bar on this page comes from the calculator's engine.
+/** "16:9 in pixels": the height for every common width. */
+const ladderWidths = [640, 854, 960, 1024, 1280, 1366, 1600, 1920, 2048, 2560, 3840, 5120, 7680];
+const ladderRatios = [
+  { label: "16:9", w: 16, h: 9 },
+  { label: "16:10", w: 16, h: 10 },
+  { label: "3:2", w: 3, h: 2 },
+  { label: "4:3", w: 4, h: 3 },
+  { label: "21:9", w: 21, h: 9 },
+];
+
+const th = "py-2 pr-2 sm:pr-4 font-medium";
+const td = "py-1.5 pr-2 sm:pr-4";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/aspect-ratio-calculator/"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/aspect-ratio-calculator/" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="aspect-ratio-calculator"
+  name="Aspect Ratio Calculator"
+  heading="Aspect Ratio Calculator and Resolution Table"
+  title="Aspect Ratio Calculator — 16:9, 21:9 & Resize | belun.app"
+  description="Get the aspect ratio of any size (1920×1080 is 16:9), the nearest standard like ≈ 21:9, and the matching width or height when you resize."
+  intro="Enter the original width and height to see the simplified aspect ratio (16:9, 4:3, 1:1, and so on). Then enter a new width to get the matching height, or a new height to get the matching width — useful for resizing images, video frames, or UI containers without distortion. The last panel shows what it takes to move a frame into another format: crop loss, bar thickness or stretch."
+  howTo={[
+    {
+      name: "Enter original dimensions",
+      text: "Type the width and height of your image, video, or container. Or click a preset, or type it in one line: 16:9, 1920x1080, 2.39:1, 4K.",
+    },
+    {
+      name: "See the aspect ratio",
+      text: "The simplified ratio appears instantly — for example, 1920×1080 becomes 16:9, and 800×600 becomes 4:3. The ratio updates as you type.",
+    },
+    {
+      name: "Scale to new dimensions",
+      text: "Enter a new width to calculate the correct height, or enter a new height to get the correct width. When a result had to be rounded, the exact value and the nearest size with even sides for video are shown next to it.",
+    },
+    {
+      name: "Compare crop, bars and stretch",
+      text: "Enter a target such as 9:16 or 1080x1920 to see how many pixels a crop removes, how thick the bars get and how much stretching distorts.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I calculate 16:9 dimensions?",
+      answer: "Divide the width by 16 and multiply by 9 to get the height: 1920 gives 1080, 1280 gives 720, 1600 gives 900, 854 gives 480. The other way round, divide the height by 9 and multiply by 16. Type 16 and 9 as the original size and any width into the new-width box, and the calculator does the division for you. The table above lists 16:9 heights for common widths.",
+    },
+    {
+      question: "Is 2560×1080 really 21:9?",
+      answer: "Not exactly. 2560×1080 reduces to 64:27, which is 2.37:1, while 21:9 is 2.33:1. Monitor makers round it to 21:9, and so does 3440×1440 (43:18, 2.39:1). The calculator shows both: the exact ratio, and under it ≈ 21:9 with the decimal form.",
+    },
+    {
+      question: "What is the aspect ratio of 1080×1920?",
+      answer: "9:16, the vertical version of 16:9 used by YouTube Shorts, TikTok, Reels and Stories. The greatest common divisor of 1080 and 1920 is 120, and 1080 ÷ 120 = 9, 1920 ÷ 120 = 16.",
+    },
+    {
+      question: "What aspect ratio are 2.39:1 and 1.85:1?",
+      answer: "These are the two cinema formats. 1.85:1 is 37:20 as a whole-number ratio and is used for most non-anamorphic films. 2.39:1 (often called 2.40 or scope) is 239:100, close to the 21:9 of ultrawide monitors. Type 2.39 and 1 as the original size: the calculator accepts decimals and keeps the exact ratio.",
+    },
+    {
+      question: "How does the calculator scale dimensions?",
+      answer: "To find the new height: new height = (new width × original height) ÷ original width. To find the new width: new width = (new height × original width) ÷ original height. Both values are rounded to the nearest whole pixel.",
+    },
+    {
+      question: "What if my dimensions don't simplify to a clean ratio?",
+      answer: "The calculator always simplifies using the greatest common divisor. Non-standard sizes like 1366×768 give the ratio 683:384, which isn't a named format, but it still scales correctly. For cropping to a named ratio you would need to add or remove pixels.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "What Is My Screen Resolution",
+      description: "Your screen resolution, aspect ratio and pixel ratio.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact pixels with the aspect ratio locked.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop to a fixed aspect ratio such as 16:9, 4:3 or 1:1.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+  ]}
+>
+  <AspectRatioTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="resolutions">
+      <h2 class="text-xl font-semibold mb-2">Aspect ratios of popular resolutions</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        The exact column is the fully reduced ratio, the same one the calculator shows. The next
+        column is what the spec sheet says. They do not always match: 1920×1200 reduces to 8:5 but
+        is sold as 16:10, and 2560×1080 is 64:27, marketed as 21:9. Click a size to load it into the
+        calculator.
+      </p>
+      <AspectTables lang="en" table="resolutions" />
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">16:9, 16:10, 4:3 and 21:9 in pixels</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Pick a width in the first column and read the height under the ratio you need. ≈ marks a
+        height that is not a whole number and was rounded to the nearest pixel.
+      </p>
+      <TypingScroll label="16:9, 16:10, 4:3 and 21:9 in pixels">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Width</th>
+              {ladderRatios.map((r) => <th class={th}>{r.label}</th>)}
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              ladderWidths.map((width) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-semibold`}>{width}</td>
+                  {ladderRatios.map((r) => (
+                    <td class={`${td} whitespace-nowrap`}>{heightCell(width, r.w, r.h)}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">Sizes for video, social media and print</h2>
+      <AspectTables lang="en" table="platforms" />
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How much a crop cuts off</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        A target wider than the source costs height, a narrower one costs width. Cut the area out in
+        the <a href="/image/image-cropper/" class={link}>image cropper</a>, then bring it to exact
+        pixels in the <a href="/image/image-resizer/" class={link}>image resizer</a>.
+      </p>
+      <PhoneFold summary="Table: crop losses">
+        <AspectTables lang="en" table="crops" />
+      </PhoneFold>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Letterbox and pillarbox bars in pixels</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        Keep the whole frame and the free space turns into bars: letterbox at the top and bottom,
+        pillarbox at the sides. They do not have to be black. A blurred copy of the frame or a brand
+        color fills them too.
+      </p>
+      <PhoneFold summary="Table: bars around a frame">
+        <AspectTables lang="en" table="pads" />
+      </PhoneFold>
+      <h3 class="text-base font-semibold mt-6 mb-2">A 16:9 video on other screens</h3>
+      <PhoneFold summary="Table: bars on 9 screens">
+        <AspectTables lang="en" table="screens" />
+      </PhoneFold>
+    </section>
+
+    <section class="max-w-2xl">
+      <h2 class="text-xl font-semibold mb-3">Horizontal video to vertical 9:16</h2>
+      <p class={`${prose} mb-3`}>
+        A 9:16 crop of 1920×1080 is {TO_VERTICAL.crop.width}×{TO_VERTICAL.crop.height}, or {
+          pct(1 - TO_VERTICAL.crop.lost, "en")
+        } of the picture. Reaching 1080 wide means enlarging it {
+          num(TO_VERTICAL.cropScale ?? 0, "en")
+        } times, so it gets softer. A 3840×2160 source gives {VERTICAL_FROM_4K.width}×{
+          VERTICAL_FROM_4K.height
+        } and needs no enlarging. Two people at opposite edges of the shot will not fit into 9:16
+        without bars. Both options in ffmpeg, the crop first, then the bars:
+      </p>
+      <div class="space-y-2">
+        {
+          FFMPEG.map((cmd) => (
+            <pre
+              class="overflow-x-auto rounded-lg bg-zinc-100 dark:bg-zinc-900 p-3 text-xs"
+              tabindex="0"><code>{cmd}</code></pre>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+  <PhoneFoldScript slot="reference" />
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/aspect-ratio-calculator/mount";
+  const el = document.getElementById("aspect-ratio-calculator");
+  if (el) mount(el);
+</script>

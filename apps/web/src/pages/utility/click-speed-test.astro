@@ -1,0 +1,158 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const statCard =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3";
+const statLabel = "text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const statValue = "mt-1 text-2xl font-semibold tabular-nums";
+const smallStat = "mt-1 text-lg font-semibold tabular-nums";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/click-speed-test"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/click-speed-test" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="click-speed-test"
+  name="Click Speed Test"
+  heading="Click Speed Test — Measure Your CPS in 1, 5, 10, 30 or 60 Seconds"
+  title="Click Speed Test (CPS Test) — Check Your Clicks Per Second | belun.app"
+  description="Free click speed test: measure your clicks per second over 1, 5, 10, 30 or 60 seconds. Live counter, peak CPS, click consistency and a saved personal best."
+  intro="Click the pad as fast as you can — the timer starts on your first click, not on a separate start button. When the countdown hits zero you get clicks per second, clicks per minute, your fastest one-second burst and how even your rhythm was. The best score for each duration is kept on your own device: no account, no upload, no install."
+  faq={[
+    {
+      question: "Why does the timer start on my first click?",
+      answer: "A separate start button would count the time you need to move from it to the pad. Starting the clock on click one means every millisecond measured is one you were actually clicking.",
+    },
+    {
+      question: "What do peak CPS and consistency mean?",
+      answer: "Peak CPS is the largest number of clicks inside any single one-second window of your run, your best burst. Consistency compares the spread of the gaps between clicks with their average: a metronome-steady run scores near 100%, while bursts with pauses score much lower at the same average CPS.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Typing Speed Test",
+      description: "Measure your WPM and accuracy with live error highlighting.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Stopwatch with lap times and a countdown timer with full-screen mode.",
+    },
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Keyboard Tester",
+      description: "Find dead keys, ghosting and keys that fire twice from one press.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Pomodoro Timer",
+      description: "Focus timer with automatic work and break intervals.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Random Number Generator",
+      description: "Generate random numbers in any range, with or without duplicates.",
+    },
+  ]}
+>
+  <div id="click-speed-test" class="space-y-5">
+    <div class="flex flex-wrap items-center gap-3">
+      <label class="text-sm text-zinc-600 dark:text-zinc-400" for="cps-duration">Duration</label>
+      <select
+        id="cps-duration"
+        data-duration
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="1">1 second</option>
+        <option value="5">5 seconds</option>
+        <option value="10" selected>10 seconds</option>
+        <option value="30">30 seconds</option>
+        <option value="60">60 seconds</option>
+      </select>
+      <button
+        data-btn-reset
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Reset
+      </button>
+    </div>
+
+    <button
+      data-pad
+      type="button"
+      class="w-full min-h-56 select-none touch-manipulation rounded-2xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:bg-zinc-200 dark:active:bg-zinc-700 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+    >
+      <span data-pad-label class="block text-lg font-medium">Click here to start</span>
+      <span data-clicks class="mt-2 block text-6xl font-bold tabular-nums">0</span>
+    </button>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div class={statCard}>
+        <div class={statLabel}>Time left</div>
+        <div class={statValue}><span data-time-left>10.0</span>s</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Live CPS</div>
+        <div class={statValue}><span data-live-cps>0.00</span></div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Best for this duration</div>
+        <div class={statValue}><span data-best>—</span></div>
+      </div>
+    </div>
+
+    <div data-result class="hidden space-y-3" aria-live="polite">
+      <div
+        data-best-note
+        class="hidden rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 px-4 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-200"
+      >
+        New personal best!
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class={statCard}>
+          <div class={statLabel}>Clicks per second</div>
+          <div class={statValue}><span data-cps>0.00</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Clicks per minute</div>
+          <div class={smallStat}><span data-cpm>0</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Total clicks</div>
+          <div class={smallStat}><span data-total-clicks>0</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Rank</div>
+          <div class={smallStat}><span data-rank>—</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Peak CPS (best second)</div>
+          <div class={smallStat}><span data-peak>0</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Average gap</div>
+          <div class={smallStat}><span data-interval>0 ms</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Consistency</div>
+          <div class={smallStat}><span data-consistency>0%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/click-speed-test/mount";
+  const el = document.getElementById("click-speed-test");
+  if (el) mount(el);
+</script>

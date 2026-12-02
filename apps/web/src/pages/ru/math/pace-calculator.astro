@@ -1,0 +1,292 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/pace-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/pace-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="pace-calculator"
+  name="Калькулятор темпа бега"
+  heading="Калькулятор темпа бега — темп, время и дистанция"
+  title="Калькулятор темпа бега — мин/км и мин/милю | belun.app"
+  description="Рассчитайте темп бега, время финиша или дистанцию по двум известным значениям. Темп в мин/км и мин/милю, скорость и таблица сплитов."
+  intro="Введите любые два значения из трёх — дистанцию, время и темп, — а калькулятор найдёт третье. Вы получите темп в минутах на километр и на милю, среднюю скорость и таблицу сплитов с суммарным временем на каждой отметке. Подходит для бега, велосипеда, плавания и ходьбы; есть кнопки-пресеты для 5 км, 10 км, полумарафона и марафона."
+  relatedTools={[
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "Калькулятор ИМТ",
+      description: "Рассчитайте индекс массы тела по росту и весу.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Калькулятор калорий",
+      description: "Суточная норма калорий по возрасту, росту, весу и активности.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / Таймер",
+      description: "Таймер обратного отсчёта и секундомер с кругами в браузере.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер величин",
+      description: "Перевод единиц длины, веса, температуры и объёма.",
+    },
+  ]}
+>
+  <div id="pace-calculator" class="space-y-6" data-unit-km="км" data-unit-mi="миль">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1.5">
+        <label
+          for="pace-solve"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Найти
+        </label>
+        <select
+          data-solve
+          id="pace-solve"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="pace" selected>Темп</option>
+          <option value="time">Время</option>
+          <option value="distance">Дистанцию</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="pace-unit"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Единицы
+        </label>
+        <select
+          data-unit
+          id="pace-unit"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="km" selected>Километры</option>
+          <option value="mi">Мили</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap gap-2 pb-0.5">
+        <button
+          data-preset="5"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          5 км
+        </button>
+        <button
+          data-preset="10"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          10 км
+        </button>
+        <button
+          data-preset="21.0975"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Полумарафон
+        </button>
+        <button
+          data-preset="42.195"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Марафон
+        </button>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div data-group-distance class="space-y-1.5">
+        <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Дистанция
+        </span>
+        <input
+          data-distance
+          type="text" inputmode="decimal"
+          min="0"
+          value="10"
+          aria-label="Дистанция"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div data-group-time class="space-y-1.5">
+        <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Время (ч : м : с)
+        </span>
+        <div class="flex gap-2">
+          <input
+            data-hours
+            type="text" inputmode="decimal"
+            min="0"
+            value="0"
+            aria-label="Часы"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <input
+            data-minutes
+            type="text" inputmode="decimal"
+            min="0"
+            value="55"
+            aria-label="Минуты"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <input
+            data-seconds
+            type="text" inputmode="decimal"
+            min="0"
+            value="0"
+            aria-label="Секунды"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div data-group-pace class="space-y-1.5">
+        <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Темп (мин : сек на единицу)
+        </span>
+        <div class="flex gap-2">
+          <input
+            data-pace-min
+            type="text" inputmode="decimal"
+            min="0"
+            value="5"
+            aria-label="Минуты темпа"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <input
+            data-pace-sec
+            type="text" inputmode="decimal"
+            min="0"
+            value="30"
+            aria-label="Секунды темпа"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-pace-km>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">мин/км</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-pace-mi>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">мин/милю</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-time>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">общее время</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-distance>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">дистанция</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-speed-kmh>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">км/ч</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-speed-mph>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">миль/ч</div>
+      </div>
+    </div>
+
+    <div
+      data-splits-wrap
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden"
+    >
+      <div class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Таблица сплитов
+      </div>
+      <div class="max-h-80 overflow-y-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th class="px-4 py-2 font-medium">Отметка (<span data-split-unit>km</span>)</th>
+              <th class="px-4 py-2 font-medium text-right">Суммарное время</th>
+            </tr>
+          </thead>
+          <tbody data-splits-body></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Примеры расчёта темпа</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Полумарафон за 2:00:00 и марафон за 4:00:00 бегут в одном темпе, 5:41 на километр: полная дистанция ровно вдвое длиннее половинки. Табло беговой дорожки показывает скорость, поэтому темп в мин/км равен 60, делённым на км/ч.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Известно</th>
+              <th class="py-2 pr-4 font-medium">Результат</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">21,0975 км в темпе 5:30</td>
+              <td class="py-1.5 pr-4">финиш за 1:56:02</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">дорожка на 12 км/ч</td>
+              <td class="py-1.5 pr-4">5:00 мин/км</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">миля за 10:00</td>
+              <td class="py-1.5 pr-4">6:13 мин/км, а не 6:00</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">10 км за 50:00 ровно</td>
+              <td class="py-1.5 pr-4">1 км — 5:00, 5 км — 25:00, 9 км — 45:00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Почему GPS-часы на забеге намеряют лишнее</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Сертифицированную трассу меряют по кратчайшей возможной линии, а живой бегун от неё уходит. Поэтому на марафоне часы легко покажут 42,6 км. Цель стоит считать от точной дистанции через пресеты, а не по старому треку.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Сплиты нужны прежде всего против слишком быстрого старта: на марафоне расплата за него обычно приходит около тридцатого километра. Отметки по ходу удобно ставить кнопкой «Круг» в <a href="/ru/utility/stopwatch-timer/" class="underline">секундомере</a>, сверяя накопленное время с таблицей.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/pace-calculator/mount";
+  const el = document.getElementById("pace-calculator");
+  if (el) mount(el);
+</script>

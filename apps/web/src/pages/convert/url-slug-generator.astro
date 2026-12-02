@@ -1,0 +1,114 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/url-slug-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/url-slug-generator" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="url-slug-generator"
+  name="URL Slug Generator"
+  heading="URL Slug Generator — Turn Any Text into a Clean URL Slug"
+  title="URL Slug Generator — Text to URL Slug Online | belun.app"
+  description="Turn any title into a clean, URL-friendly slug. Hyphen or underscore, lowercase, and transliterated accents and Cyrillic."
+  intro="Paste a headline, product name, or file title and get a tidy URL slug in return. The generator lowercases the text, swaps spaces and punctuation for a hyphen or underscore, strips accents, and transliterates Cyrillic to Latin — so 'Café münchen' becomes 'cafe-munchen'. Handy for blog post URLs, CMS slugs, and predictable file names."
+  faq={[
+    {
+      question: "Should I use hyphens or underscores?",
+      answer: "Hyphens. Google Search Central recommends hyphens instead of underscores to separate words in URLs, because a hyphen clearly signals a word boundary. Use underscores only where a system requires them, such as some file names or database keys.",
+    },
+    {
+      question: "Why did my emoji or symbols disappear?",
+      answer: "Slugs keep only letters and digits; everything else becomes a separator, and repeated separators collapse into one. Emoji, quotes, and punctuation are dropped because they cause encoding problems and broken links in URLs.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, snake_case, and more.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Percent-encode and decode URL strings.",
+    },
+    {
+      slug: "html-to-markdown",
+      category: "convert",
+      name: "HTML to Markdown",
+      description: "Convert HTML markup to clean Markdown text instantly.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "Campaign URL Builder",
+      description: "Tag campaign links with UTM parameters for Google Analytics 4.",
+    },
+  ]}
+>
+  <div id="url-slug-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." data-lang="en" class="space-y-4">
+    <textarea
+      data-input
+      rows="3"
+      placeholder="Paste a title, e.g. 10 Best Coffee Shops in São Paulo!"
+      aria-label="Text to convert to a slug"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y leading-relaxed"
+    ></textarea>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2 text-sm">
+        <span class="text-zinc-600 dark:text-zinc-400">Separator</span>
+        <select
+          data-separator
+          aria-label="Separator character"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="-">Hyphen ( - )</option>
+          <option value="_">Underscore ( _ )</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-2 text-sm cursor-pointer">
+        <input
+          data-lowercase
+          type="checkbox"
+          checked
+          class="w-4 h-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span class="text-zinc-600 dark:text-zinc-400">Lowercase</span>
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-output
+        type="text"
+        readonly
+        aria-label="Generated slug"
+        placeholder="your-slug-appears-here"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none"
+      />
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy
+      </button>
+    </div>
+
+    <p class="text-xs text-zinc-500">
+      Slug length: <span data-length class="tabular-nums">0</span> characters
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/url-slug-generator/mount";
+  const el = document.getElementById("url-slug-generator");
+  if (el) mount(el);
+</script>

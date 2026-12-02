@@ -1,0 +1,274 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/css-border-radius-generator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/dev/css-border-radius-generator" },
+  ]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="css-border-radius-generator"
+  name="Генератор border-radius"
+  heading="Генератор CSS border-radius — готовый код скруглённых углов"
+  title="Генератор CSS border-radius — конструктор углов | belun.app"
+  description="Создавайте код CSS border-radius визуально: ползунок на каждый угол, единицы px и %, живое превью и готовая короткая запись."
+  intro="Визуальный конструктор свойства CSS border-radius. Двигайте ползунок каждого угла — или свяжите все четыре и меняйте их вместе, — переключайтесь между px и % и копируйте готовую строку. Превью обновляется на лету, а результат всегда записан кратчайшей допустимой формой: одинаковые углы сворачиваются в одно значение вместо четырёх."
+  faq={[
+    {
+      question: "Почему в результате иногда меньше четырёх значений?",
+      answer: "border-radius сворачивается по тем же правилам, что margin и padding. Если нижний левый угол равен верхнему правому, его можно опустить, затем нижний правый сверяется с верхним левым, затем верхний правый с верхним левым. Четыре одинаковых угла сворачиваются в одно значение вроде border-radius: 24px.",
+    },
+    {
+      question: "Чем радиус в px отличается от радиуса в %?",
+      answer: "Радиус в px абсолютный: 16px выглядит одинаково и на кнопке, и на карточке во всю ширину. Радиус в % считается от размера самого элемента, причём по каждой оси отдельно: горизонтальный — от ширины, вертикальный — от высоты. Поэтому 50% на неквадратном элементе даёт эллиптический угол, а не круговой.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "Генератор CSS-теней",
+      description: "Визуальная сборка многослойного box-shadow с готовым кодом.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Визуальная сборка линейных и радиальных градиентов с готовым кодом.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "Минификатор CSS",
+      description: "Минификация и сжатие CSS-кода для уменьшения размера файла.",
+    },
+    {
+      slug: "color-contrast-checker",
+      category: "dev",
+      name: "Проверка контрастности цветов",
+      description: "Проверка контраста текста и фона по стандартам WCAG AA и AAA.",
+    },
+  ]}
+>
+  <div id="css-border-radius-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-5">
+    <div
+      class="flex h-56 sm:h-64 w-full items-center justify-center rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-700/40"
+    >
+      <div
+        data-preview-box
+        aria-label="Превью скруглённых углов"
+        style="border-radius: 24px;"
+        class="h-32 w-48 sm:h-40 sm:w-64 bg-zinc-900 dark:bg-zinc-100"
+      >
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <label class="flex cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-link type="checkbox" checked class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" />
+        Связать углы
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        Единицы
+        <select
+          data-unit
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="px" selected>px</option>
+          <option value="%">%</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Верхний левый</span>
+        <input
+          data-corner="topLeft"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Радиус верхнего левого угла"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-corner-value="topLeft" class="w-14 flex-none text-right font-mono text-xs text-zinc-500"
+          >24px</span
+        >
+      </div>
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Верхний правый</span>
+        <input
+          data-corner="topRight"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Радиус верхнего правого угла"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-corner-value="topRight" class="w-14 flex-none text-right font-mono text-xs text-zinc-500"
+          >24px</span
+        >
+      </div>
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Нижний левый</span>
+        <input
+          data-corner="bottomLeft"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Радиус нижнего левого угла"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span
+          data-corner-value="bottomLeft"
+          class="w-14 flex-none text-right font-mono text-xs text-zinc-500">24px</span
+        >
+      </div>
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Нижний правый</span>
+        <input
+          data-corner="bottomRight"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Радиус нижнего правого угла"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span
+          data-corner-value="bottomRight"
+          class="w-14 flex-none text-right font-mono text-xs text-zinc-500">24px</span
+        >
+      </div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >border-radius: 24px;</code
+      >
+      <button
+        data-copy
+        data-copied-label="Скопировано!"
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Копировать</button
+      >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Рецепты форм на border-radius</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Форма</th>
+              <th class="py-2 pr-4 font-medium">Значение border-radius</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Скруглена только левая сторона</td>
+              <td class="py-1.5 pr-4 font-mono">12px 0 0 12px</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Облачко чата, один угол острый</td>
+              <td class="py-1.5 pr-4 font-mono">16px 16px 16px 4px</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Лист</td>
+              <td class="py-1.5 pr-4 font-mono">0 32px 0 32px</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Яйцо</td>
+              <td class="py-1.5 pr-4 font-mono">50% 50% 50% 50% / 60% 60% 40% 40%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">«Капля»</td>
+              <td class="py-1.5 pr-4 font-mono">30% 70% 70% 30% / 30% 30% 70% 70%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Радиус вложенного блока</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Если скруглённый блок лежит внутри другого и у обоих одинаковый радиус, внутренняя дуга
+        кажется слишком крутой. Внутренний радиус равен внешнему минус расстояние между краями:
+        padding или толщина рамки. Контейнеру с радиусом 16px и отступом 8px подойдёт дочерний блок
+        с радиусом 8px, в CSS: calc(var(--r) - var(--gap)). Отрицательный результат лучше заменить нулём.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Как браузер сжимает слишком большой радиус</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Для каждой стороны длина делится на сумму двух прилегающих радиусов. Наименьшее из четырёх
+        частных умножается на все углы сразу, поэтому несимметричная форма уменьшается без искажения
+        пропорций. На кнопке высотой 40px значение 9999px превращается в 20px на угол.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что ещё повторяет скругление</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Что</th>
+              <th class="py-2 pr-4 font-medium">Как ведёт себя</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">box-shadow</td>
+              <td class="py-1.5 pr-4">Идёт по дуге, и внешняя тень, и inset</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">outline</td>
+              <td class="py-1.5 pr-4">Огибает угол начиная с Chrome 94 (конец 2021 года)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">overflow: clip</td>
+              <td class="py-1.5 pr-4">Обрезает потомков по дуге, как hidden, но не создаёт скролл-контейнер</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Ячейки таблицы</td>
+              <td class="py-1.5 pr-4">Остаются прямоугольными, пока у таблицы нет border-collapse: separate</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Отрицательные значения</td>
+              <td class="py-1.5 pr-4">Недопустимы: браузер отбрасывает всё объявление</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">border-start-start-radius</td>
+              <td class="py-1.5 pr-4">Логическое свойство: верхний левый угол при письме слева направо, верхний правый в RTL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/css-border-radius-generator/mount";
+  const el = document.getElementById("css-border-radius-generator");
+  if (el) mount(el);
+</script>

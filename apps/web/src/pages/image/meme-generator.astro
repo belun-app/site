@@ -1,0 +1,268 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/meme-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/meme-generator" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="meme-generator"
+  name="Meme Generator"
+  heading="Meme Generator — Add Top and Bottom Text to Any Image"
+  title="Meme Generator — Meme Maker, No Watermark | belun.app"
+  description="Free online meme generator. Upload any photo, add classic Impact top and bottom captions, and download a PNG."
+  intro="Drop in a photo, type a caption for the top and one for the bottom, and the classic white-Impact-with-black-outline meme appears as you type. Long captions wrap and shrink on their own so the text always fits the frame. Download the result as a PNG or copy it straight to the clipboard — no watermark, no account, and the picture is never uploaded anywhere."
+  faq={[
+    {
+      question: "What happens with a very long caption?",
+      answer: "It wraps onto more lines, up to four, and the font size steps down until the caption fits inside the top or bottom 45% of the picture. It stops shrinking at 10 px, so a whole paragraph can still overflow.",
+    },
+    {
+      question: "Can I use a transparent PNG or a GIF?",
+      answer: "Yes for both. An animated GIF is drawn as its first frame only, so the download is a still image. A transparent PNG stays transparent in the PNG you download, because the canvas is not filled with a colour first.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact dimensions in the browser.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Compress JPEG, PNG, and WebP files with a quality slider.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+  ]}
+>
+  <div id="meme-generator" data-lang="en" class="space-y-4">
+    <div
+      data-dropzone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-12 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors ring-zinc-900 dark:ring-zinc-100"
+    >
+      <p class="text-sm font-medium">Click to choose an image — or drag & drop it here</p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        JPG, PNG, WebP, GIF · drawn in your browser, never uploaded
+      </p>
+      <input aria-label="Choose a file" data-file-input type="file" accept="image/*" class="hidden" />
+    </div>
+
+    <div
+      data-error
+      class="hidden text-xs px-3 py-2 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50"
+    >
+    </div>
+
+    <div data-workspace class="hidden space-y-4">
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="space-y-1">
+          <label
+            for="meme-top"
+            class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Top text</label
+          >
+          <input
+            data-top-text
+            id="meme-top"
+            type="text"
+            placeholder="ONE DOES NOT SIMPLY"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <label
+            for="meme-bottom"
+            class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Bottom text</label
+          >
+          <input
+            data-bottom-text
+            id="meme-bottom"
+            type="text"
+            placeholder="UPLOAD A PHOTO TO A RANDOM SERVER"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-zinc-900"
+      >
+        <canvas data-canvas class="block max-w-full h-auto mx-auto"></canvas>
+      </div>
+
+      <div class="flex flex-wrap items-end gap-5">
+        <div class="space-y-1">
+          <label for="meme-font" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Font</label
+          >
+          <select
+            data-font
+            id="meme-font"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif"
+              >Impact (classic)</option
+            >
+            <option value="'Arial Black', 'Arial Bold', Gadget, sans-serif">Arial Black</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label
+            for="meme-size"
+            class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Text size <span data-font-size-value class="tabular-nums">10%</span></label
+          >
+          <input
+            data-font-size
+            id="meme-size"
+            type="range"
+            min="4"
+            max="18"
+            step="1"
+            value="10"
+            class="w-40 accent-zinc-900 dark:accent-zinc-100"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="meme-fill" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Text colour</label
+          >
+          <input
+            data-fill-color
+            id="meme-fill"
+            type="color"
+            value="#ffffff"
+            class="h-10 w-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label
+            for="meme-stroke"
+            class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Outline</label
+          >
+          <input
+            data-stroke-color
+            id="meme-stroke"
+            type="color"
+            value="#000000"
+            class="h-10 w-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+          />
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 pb-2">
+          <input
+            data-uppercase
+            type="checkbox"
+            checked
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          ALL CAPS
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          data-download
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Download PNG
+        </button>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Copy image
+        </button>
+        <button
+          data-change
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Change image
+        </button>
+        <span data-image-size class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></span>
+        <span
+          data-status
+          aria-live="polite"
+          class="hidden text-xs text-zinc-600 dark:text-zinc-400"></span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Meme export sizes by platform</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Going beyond about 2000px on the long side only adds file weight once a platform recompresses the image. PNG keeps the black outline crisp, while JPEG at 80% quality smears visible artefacts along the stroke.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Platform</th>
+              <th class="py-2 pr-4 font-medium">Target size</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Instagram feed</td>
+              <td class="py-1.5 pr-4">1080×1080 square or 1080×1350 portrait</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">X in-stream image</td>
+              <td class="py-1.5 pr-4">1600×900</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Telegram, WhatsApp</td>
+              <td class="py-1.5 pr-4">Any reasonable size; both apply heavy recompression</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Reddit</td>
+              <td class="py-1.5 pr-4">Original resolution; the mildest recompression of these</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Outline thickness and caption length for memes</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A one-pixel stroke on a 1200px-wide picture disappears after Instagram recompresses it. A workable rule sets the outline at about one twelfth of the cap height, so 90px letters get a stroke of roughly 7px. The stroke is painted before the fill. Reversing that order lets the outline cut into the letters and clog the narrow joins. Two caption lines, three at most, keep the type large enough to read in a feed thumbnail.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Where the Impact typeface came from</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Geoffrey Lee designed Impact in 1965 for Stephenson Blake, a Sheffield type foundry. In 1996 Microsoft added it to the Core fonts for the Web bundle, which put it on almost every Windows PC. Neither iOS nor Android includes Impact, so phone browsers substitute another condensed face.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/meme-generator/mount";
+  const el = document.getElementById("meme-generator");
+  if (el) mount(el);
+</script>

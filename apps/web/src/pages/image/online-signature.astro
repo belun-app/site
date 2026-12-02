@@ -1,0 +1,240 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/online-signature"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/online-signature" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="online-signature"
+  name="Online Signature"
+  heading="Online Signature — Draw and Download a Signature PNG"
+  title="Online Signature Maker — Draw & Download PNG Free | belun.app"
+  description="Draw your signature with a mouse, trackpad, or finger and download it as a transparent PNG or SVG. Free signature maker, no signup and no watermark."
+  intro="Sign with your mouse, trackpad, or finger, then download the result as a transparent PNG you can drop into a contract, an email footer, or a PDF. Pen colour and thickness are adjustable, and the export is cropped tight to the ink so there is no empty border to trim later. Nothing is uploaded — the drawing stays in your browser."
+  faq={[
+    {
+      question: "Is the downloaded PNG really transparent?",
+      answer: "Yes. With the background set to Transparent, only the ink is saved: the area around and between the strokes has an alpha of zero, so the signature sits cleanly on top of a contract or letterhead.",
+    },
+    {
+      question: "What is the resolution of the exported image?",
+      answer: "The PNG is rendered at three times the signature's on-screen size, cropped to the ink, so a signature 600 px wide on screen becomes 1800 px in the file. The SVG is vector and stays sharp at any size.",
+    },
+    {
+      question: "How do I add the signature to a PDF or Word file?",
+      answer: "Download the transparent PNG, then insert it as a picture. In Word use Insert → Pictures and set text wrapping to In Front of Text. For a PDF, the Sign PDF tools that accept an image work the same way.",
+    },
+    {
+      question: "Why does my signature look shaky?",
+      answer: "A mouse is a poor pen. Draw slower and larger than feels natural, or sign on a phone or tablet with your finger. The strokes are smoothed automatically, and a bigger drawing gives the smoothing more to work with.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "EXIF Metadata Remover",
+      description: "Strip EXIF and GPS data from photos before sharing.",
+    },
+    {
+      slug: "image-to-base64",
+      category: "dev",
+      name: "Image to Base64",
+      description: "Convert an image to a Base64 data URI for HTML or email.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Image to PDF",
+      description: "Combine JPG, PNG, and WebP images into one PDF.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Sign PDF",
+      description: "Drop a drawn or typed signature straight onto a PDF page.",
+    },
+  ]}
+>
+  <div id="online-signature" data-lang="en" class="space-y-5">
+    <div class="relative">
+      <canvas
+        data-canvas
+        aria-label="Signature drawing area"
+        class="w-full h-56 sm:h-72 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white touch-none cursor-crosshair"
+      ></canvas>
+      <p
+        data-hint
+        class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-zinc-400"
+      >
+        Sign here with your mouse, trackpad, or finger
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="flex items-center gap-2">
+        <label for="sig-color" class="text-sm text-zinc-600 dark:text-zinc-400">Pen colour</label>
+        <input
+          data-color
+          id="sig-color"
+          type="color"
+          value="#111827"
+          class="h-9 w-12 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+        />
+        <button
+          data-preset="#111827"
+          type="button"
+          aria-label="Black pen"
+          class="w-7 h-7 rounded-full border border-zinc-300 dark:border-zinc-600"
+          style="background-color:#111827"></button>
+        <button
+          data-preset="#1e3a8a"
+          type="button"
+          aria-label="Blue pen"
+          class="w-7 h-7 rounded-full border border-zinc-300 dark:border-zinc-600"
+          style="background-color:#1e3a8a"></button>
+        <button
+          data-preset="#7f1d1d"
+          type="button"
+          aria-label="Red pen"
+          class="w-7 h-7 rounded-full border border-zinc-300 dark:border-zinc-600"
+          style="background-color:#7f1d1d"></button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sig-width" class="text-sm text-zinc-600 dark:text-zinc-400">Thickness</label>
+        <input data-width id="sig-width" type="range" min="1" max="12" step="1" value="3" class="w-32" />
+        <span data-width-value class="text-sm font-mono text-zinc-500 w-12">3 px</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sig-bg" class="text-sm text-zinc-600 dark:text-zinc-400">Background</label>
+        <select
+          data-background
+          id="sig-bg"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="transparent">Transparent</option>
+          <option value="#ffffff">White</option>
+        </select>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <input data-trim type="checkbox" checked class="rounded" />
+        Crop to the ink
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-download-png
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Download PNG
+      </button>
+      <button
+        data-download-svg
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Download SVG
+      </button>
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Copy PNG
+      </button>
+      <button
+        data-undo
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Undo
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class="hidden text-sm text-zinc-600 dark:text-zinc-400"></div>
+
+    <div class="grid grid-cols-2 gap-3 max-w-md">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Strokes</div>
+        <div data-stat-strokes class="text-lg font-semibold">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Ink size</div>
+        <div data-stat-size class="text-lg font-semibold font-mono">0 × 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Signature image formats compared</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A phone photo of a paper signature brings an off-white rectangle with it, which hides the signing line and any text underneath. Only a format with an alpha channel lets the ink sit over the page.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Format</th>
+              <th class="py-2 pr-4 font-medium">Transparency</th>
+              <th class="py-2 pr-4 font-medium">Good for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">PNG</td>
+              <td class="py-1.5 pr-4">Yes</td>
+              <td class="py-1.5 pr-4">Word files, PDF stamps, email footers</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">SVG</td>
+              <td class="py-1.5 pr-4">Yes</td>
+              <td class="py-1.5 pr-4">Any size without blur</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">JPG</td>
+              <td class="py-1.5 pr-4">No, the background always turns white</td>
+              <td class="py-1.5 pr-4">Not suited to signatures</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Signature size, smoothing and legal scope</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        For an email footer, scale the PNG to about 200–250 px wide first. A full-resolution copy adds a few hundred kilobytes to every reply. Strokes are drawn as quadratic curves passing through the midpoints between sampled positions, so lines look inked rather than jagged. When a single letter goes wrong, Undo removes just that stroke and keeps the rest.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The US ESIGN Act has covered electronic signatures since 2000. In the European Union, eIDAS has been in force in every member state since July 2016. A drawn signature normally suffices for NDAs, freelance contracts, consent forms and school paperwork.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/online-signature/mount";
+  const el = document.getElementById("online-signature");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,267 @@
+---
+import { textToBinary } from "@belun/tool-engines/dev/text-to-binary";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const sectionP = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const cell = "py-1.5 pr-4";
+const select =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const copyBtn =
+  "px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors";
+const area =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y aria-invalid:border-red-600 dark:aria-invalid:border-red-400";
+
+const cp1251 = (s: string) => textToBinary(s, { encoding: "windows-1251" });
+
+// Worked example: the letter «я» in both encodings, computed by the engine.
+const ya = {
+  cp: "U+044F",
+  win: cp1251("я"),
+  utf: textToBinary("я"),
+};
+const yaCode = ya.win.binary ? Number.parseInt(ya.win.binary, 2) : 0;
+
+// A few characters, one byte in Windows-1251 and one to two in UTF-8.
+const samples = ["A", "7", "Ж", "я", "ё", "№"].map((ch) => {
+  const w = cp1251(ch);
+  const u = textToBinary(ch);
+  return { ch, win: w.binary, winBits: w.bitCount, utf: u.binary, utfBits: u.bitCount };
+});
+
+const privet = { win: cp1251("привет").bitCount, utf: textToBinary("привет").bitCount };
+const lowerA = cp1251("а").binary;
+const upperA = cp1251("А").binary;
+const yoLower = cp1251("ё").binary;
+const yoUpper = cp1251("Ё").binary;
+
+const upper = [..."АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ"].map((ch) => ({
+  ch,
+  win: cp1251(ch).binary,
+  utf: textToBinary(ch).binary,
+}));
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/text-to-binary"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/text-to-binary" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="text-to-binary"
+  name="Текст в двоичный код"
+  heading="Перевод текста в двоичный код и обратно"
+  title="Текст в двоичный код: UTF-8 и Windows-1251 | belun.app"
+  description="Переведите текст в двоичный код и обратно: байты UTF-8 или Windows-1251, по 8 бит. Двоичный код читается с пробелами, запятыми или без разделителей."
+  intro="Введите текст в верхнее поле — ниже появятся его байты, по 8 бит каждый. Или вставьте двоичный код в нижнее поле, чтобы прочитать его как текст: группы можно разделять пробелами, запятыми, переносами строк или писать подряд. По умолчанию кодировка UTF-8, для школьных задач есть Windows-1251. Всё работает в браузере — данные никуда не отправляются."
+  faq={[
+    {
+      question: "Почему другой сайт выдаёт для русских букв другой код?",
+      answer: "Одни конвертеры берут Windows-1251, где «я» — один байт 11111111. Другие записывают в двоичном виде номер символа в Unicode: «я» (U+044F) у них 10001001111, 11 бит. Это не кодировка, такую запись не прочтёт ни одна программа. Здесь «я» в UTF-8 — 11010001 10001111, как в файлах и на веб-страницах.",
+    },
+    {
+      question: "Какой двоичный код можно вставить?",
+      answer: "Группы до 8 бит через пробел, запятую, точку с запятой или перенос строки, с префиксом 0b или без него. Длинная строка без пробелов, например 0100100001101001, режется на байты и читается как Hi. Если в группе есть другие символы или её длина не делится на байты, под полем появится сообщение с этой группой, а она сама будет пропущена.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Конвертер систем счисления",
+      description: "Перевод чисел между двоичной, восьмеричной, десятичной и шестнадцатеричной системами.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512 из текста.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик / декодировщик",
+      description: "Процентное кодирование и декодирование URL.",
+    },
+    {
+      slug: "morse-code-translator",
+      category: "convert",
+      name: "Переводчик азбуки Морзе",
+      description: "Текст в точки и тире и обратно, со звуком и таблицей напевов.",
+    },
+  ]}
+>
+  <div
+    id="text-to-binary"
+    data-copied-label="Скопировано!"
+    data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    data-msg-not-binary="«{group}» — не двоичный код: допустимы только 0 и 1. Группа пропущена."
+    data-msg-not-whole-bytes="В «{group}» {bits} бит, это не целое число байтов по 8 бит. Группа пропущена."
+    data-msg-invalid-utf8="Эти байты не складываются в UTF-8, знак � стоит на месте ошибки. Если код получен в Windows-1251, смените кодировку."
+    data-msg-unencodable="В Windows-1251 нет кода для {chars}, символ пропущен. Чтобы сохранить его, выберите UTF-8."
+    data-msg-more="(и ещё {n})"
+    class="space-y-4"
+  >
+    <p class="text-sm text-zinc-500 dark:text-zinc-400">
+      Введите данные в любое поле — второе обновится мгновенно.
+    </p>
+
+    <div class="flex flex-wrap gap-4">
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        Кодировка
+        <select data-encoding class={select}>
+          <option value="utf-8" selected>UTF-8</option>
+          <option value="windows-1251">Windows-1251 (кириллица)</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        Разделитель
+        <select data-separator class={select}>
+          <option value="space" selected>Пробел</option>
+          <option value="none">Без разделителя</option>
+          <option value="newline">Новая строка</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="space-y-3">
+      <div class="space-y-1">
+        <div class="flex justify-between items-center">
+          <label for="ttb-text" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Текст
+          </label>
+          <button data-copy-text type="button" class={copyBtn}>Копировать</button>
+        </div>
+        <textarea
+          id="ttb-text"
+          data-text
+          rows="4"
+          placeholder="Введите или вставьте текст…"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-describedby="ttb-error"
+          class={area}
+        ></textarea>
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex justify-between items-center">
+          <label for="ttb-binary" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Двоичный код
+          </label>
+          <button data-copy-binary type="button" class={copyBtn}>Копировать</button>
+        </div>
+        <textarea
+          id="ttb-binary"
+          data-binary
+          rows="4"
+          placeholder="Или вставьте двоичный код (например, 01001000 01101001)"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-describedby="ttb-error"
+          class={area}
+        ></textarea>
+        <p
+          id="ttb-error"
+          data-error
+          role="status"
+          class="hidden text-sm text-red-600 dark:text-red-400 [overflow-wrap:anywhere]"
+        >
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <div>
+        Символов: <span data-chars class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+      <div>
+        Байт: <span data-bytes class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+      <div>
+        Бит: <span data-bits class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class={h2}>Как буква становится двоичным кодом</h2>
+      <p class={sectionP}>
+        Возьмём «я». В Windows-1251 у неё номер {yaCode}, это один байт:
+        <code class="font-mono">{ya.win.binary}</code>, {ya.win.bitCount} бит. В UTF-8 та же буква
+        ({ya.cp}) занимает два байта: <code class="font-mono">{ya.utf.binary}</code>, {ya.utf.bitCount} бит.
+        Windows-1251 — таблица на 256 символов, где буквам от «А» до «я» отданы номера 192–255.
+        UTF-8 вмещает все символы Unicode: латиница в нём занимает 1 байт, кириллица 2, эмодзи 4.
+      </p>
+      <p class={sectionP}>
+        Отсюда разница в задачах на объём текста: слово «привет» в Windows-1251 весит {privet.win} бит,
+        в UTF-8 — {privet.utf}. Если в условии сказано «каждый символ кодируется 16 битами», имеется в виду
+        UTF-16, а не UTF-8.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Символ</th>
+              <th class="py-2 pr-4 font-medium">Windows-1251</th>
+              <th class="py-2 pr-4 font-medium">UTF-8</th>
+              <th class="py-2 pr-4 font-medium">Бит (1251 / UTF-8)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              samples.map((s) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={cell}>{s.ch}</td>
+                  <td class={`${cell} font-mono`}>{s.win}</td>
+                  <td class={`${cell} font-mono`}>{s.utf}</td>
+                  <td class={cell}>{s.winBits} / {s.utfBits}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Русский алфавит в двоичном коде</h2>
+      <p class={sectionP}>
+        Прописные буквы: первая строка — Windows-1251, вторая — UTF-8. Строчная буква в
+        Windows-1251 на 32 больше прописной, то есть отличается одним битом: «а» — {lowerA}, «А» —
+        {upperA}. Исключение — «ё» ({yoLower}) и «Ё» ({yoUpper}).
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1 max-w-2xl text-sm" data-cyrillic-table>
+        {
+          upper.map((a) => (
+            <div class="flex gap-3 border-b border-zinc-200 dark:border-zinc-800 py-1">
+              <span class="w-4 font-medium">{a.ch}</span>
+              <span class="font-mono text-xs text-zinc-600 dark:text-zinc-400 leading-snug">
+                {a.win}
+                <br />
+                {a.utf}
+              </span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-to-binary/mount";
+  const el = document.getElementById("text-to-binary");
+  if (el) mount(el);
+</script>

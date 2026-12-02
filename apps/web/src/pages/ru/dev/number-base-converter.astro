@@ -1,0 +1,248 @@
+---
+import { convertBase } from "@belun/tool-engines/dev/number-base-converter";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+// The 0–15 table is produced by the converter's own engine.
+const table16 = Array.from({ length: 16 }, (_, i) => convertBase(String(i), 10));
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/number-base-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/number-base-converter" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="number-base-converter"
+  name="Конвертер систем счисления"
+  heading="Перевод систем счисления онлайн с решением"
+  title="Перевод систем счисления онлайн с решением — калькулятор"
+  description="Перевод чисел из двоичной в десятичную, восьмеричную и шестнадцатеричную систему онлайн с пошаговым решением: делением, по степеням и по тетрадам."
+  intro="Введите число в любое из четырёх полей — двоичное, восьмеричное, десятичное или шестнадцатеричное — и остальные три обновятся сразу. Под полями появится решение по шагам: разложение по степеням основания, деление с остатками или разбиение на триады и тетрады, как в школьных и вузовских задачах. Принимаются префиксы 0b, 0o, 0x и пробелы между цифрами, числа до 64 бит считаются точно. Всё работает в браузере."
+  faq={[
+    {
+      question: "Как перевести число из двоичной системы в десятичную?",
+      answer: "Умножьте каждую цифру на 2 в степени её позиции, считая справа с нуля, и сложите. 1101₂ = 1·2³ + 1·2² + 0·2¹ + 1·2⁰ = 8 + 4 + 0 + 1 = 13₁₀. Введите число в поле «Двоичная», и калькулятор распишет то же разложение для вашего числа.",
+    },
+    {
+      question: "Как перевести из десятичной в двоичную делением на 2?",
+      answer: "Делите число на 2 и записывайте остатки, пока частное не станет нулём; ответ — остатки, прочитанные снизу вверх. 13 : 2 = 6, остаток 1; 6 : 2 = 3, остаток 0; 3 : 2 = 1, остаток 1; 1 : 2 = 0, остаток 1. Снизу вверх: 1101. Так же переводят в восьмеричную (делением на 8) и шестнадцатеричную (на 16).",
+    },
+    {
+      question: "Как перевести дробное число в двоичную систему?",
+      answer: "Целую часть переводят делением, а дробную умножают на 2: целая часть каждого произведения даёт следующую цифру после запятой. 0,625 · 2 = 1,25 → 1; 0,25 · 2 = 0,5 → 0; 0,5 · 2 = 1 → 1, итого 0,101₂. Многие дроби, например 0,1, в двоичной системе бесконечны. Этот калькулятор переводит только целые числа.",
+    },
+    {
+      question: "Какие числа поддерживает инструмент?",
+      answer: "Целые числа от 0 до 2^64 − 1 (18 446 744 073 709 551 615 в десятичной, весь беззнаковый 64-битный диапазон), посчитанные точно, без округления. На более длинное значение калькулятор выдаёт ошибку, а не округлённый результат.",
+    },
+    {
+      question: "Можно ли конвертировать отрицательные числа?",
+      answer: "Нет. Знак минуса даёт ошибку: инструмент переводит только неотрицательные целые числа. Знаковые значения в программах хранят в дополнительном коде, который зависит от разрядности (8, 16 или 32 бита).",
+    },
+    {
+      question: "Что означает префикс 0x у шестнадцатеричных чисел?",
+      answer: "Это соглашение из C и языков на его основе: следующие цифры записаны в шестнадцатеричной системе, поэтому 0xFF равно 255. Так же 0b обозначает двоичное число, а 0o восьмеричное. Калькулятор принимает числа и с префиксом, и без него, а пробелы и подчёркивания между цифрами пропускает: 1101 0011 и 1_000 читаются правильно.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "MD5, SHA-1, SHA-256 и SHA-512 хеши из текста.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Конвертер Unix-времени",
+      description: "Перевод Unix-timestamp в дату и обратно.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Тестер регулярных выражений",
+      description: "Проверка регулярных выражений с подсветкой совпадений.",
+    },
+  ]}
+>
+  <div id="number-base-converter" data-msg-bad-digit2="В двоичной системе только цифры 0 и 1." data-msg-bad-digit8="В восьмеричной системе только цифры 0–7." data-msg-bad-digit10="В десятичной системе только цифры 0–9." data-msg-bad-digit16="В шестнадцатеричной системе только 0–9 и A–F." data-msg-negative="Отрицательные числа не переводятся: введите число без минуса." data-msg-fraction="Дробные числа не переводятся: введите целое число." data-msg-too-large="Предел — 64 бита (до 18 446 744 073 709 551 615)." data-sol-dividend="Число" data-sol-remainder="Остаток" data-sol-read-up="Записываем остатки снизу вверх:" data-sol-pack="Разбиваем двоичное число справа налево на группы по {n} бита и заменяем каждую группу одной цифрой:" data-sol-unpack="Заменяем каждую цифру группой из {n} бит:" data-sol-step1="Шаг 1. Переводим в двоичную:" data-sol-step2="Шаг 2. Из двоичной:" data-sol-letters="Буквы — это цифры больше 9: A = 10, B = 11, C = 12, D = 13, E = 14, F = 15." data-sol-too-long="Пошаговое решение показывается для чисел до 64 бит." data-sol-same="Выберите две разные системы." data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <p class="text-sm text-zinc-500 dark:text-zinc-400">
+      Введите значение в любое поле — остальные три обновятся мгновенно.
+    </p>
+
+    <div class="space-y-3">
+      <div class="space-y-1">
+        <label for="nbc-binary" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Двоичная <span class="font-normal text-zinc-500 dark:text-zinc-400">(основание 2)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-binary"
+            data-binary
+            type="text"
+            placeholder="например 1101"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-binary
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="nbc-octal" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Восьмеричная <span class="font-normal text-zinc-500 dark:text-zinc-400">(основание 8)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-octal"
+            data-octal
+            type="text"
+            placeholder="например 15"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-octal
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="nbc-decimal" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Десятичная <span class="font-normal text-zinc-500 dark:text-zinc-400">(основание 10)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-decimal"
+            data-decimal
+            type="text"
+            placeholder="например 13"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-decimal
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="nbc-hex" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Шестнадцатеричная <span class="font-normal text-zinc-500 dark:text-zinc-400">(основание 16)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-hex"
+            data-hex
+            type="text"
+            placeholder="например D"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-hex
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400" role="status"></p>
+
+    <section
+      data-solution-wrap
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3 text-sm text-zinc-700 dark:text-zinc-300"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mr-2">Решение по шагам</h2>
+        <label for="nbc-sol-from" class="text-zinc-600 dark:text-zinc-400">Из</label>
+        <select id="nbc-sol-from" data-sol-from class="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="2">двоичной</option>
+          <option value="8">восьмеричной</option>
+          <option value="10" selected>десятичной</option>
+          <option value="16">шестнадцатеричной</option>
+        </select>
+        <label for="nbc-sol-to" class="text-zinc-600 dark:text-zinc-400">В</label>
+        <select id="nbc-sol-to" data-sol-to class="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="2" selected>двоичную</option>
+          <option value="8">восьмеричную</option>
+          <option value="10">десятичную</option>
+          <option value="16">шестнадцатеричную</option>
+        </select>
+      </div>
+      <div data-solution class="space-y-3 min-w-0"></div>
+    </section>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Числа от 0 до 15 в четырёх системах</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Шестнадцать цифр шестнадцатеричной системы и их четырёхбитные коды. По этой таблице любое двоичное число переводится в шестнадцатеричное: каждая группа из четырёх бит заменяется одной цифрой.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse font-mono">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 font-sans">
+              <th class="py-2 pr-4 font-medium">Десятичная</th>
+              <th class="py-2 pr-4 font-medium">Двоичная (4 бита)</th>
+              <th class="py-2 pr-4 font-medium">Восьмеричная</th>
+              <th class="py-2 font-medium">Шестнадцатеричная</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              table16.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class="py-1.5 pr-4">{r.decimal}</td>
+                  <td class="py-1.5 pr-4">{r.binary.padStart(4, "0")}</td>
+                  <td class="py-1.5 pr-4">{r.octal}</td>
+                  <td class="py-1.5 font-semibold">{r.hex}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/number-base-converter/mount";
+  const el = document.getElementById("number-base-converter");
+  if (el) mount(el);
+</script>

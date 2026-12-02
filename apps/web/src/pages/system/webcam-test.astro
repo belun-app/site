@@ -1,0 +1,969 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import {
+  CHECK_LIMITS,
+  type CallProfile,
+  type LightBand,
+  type NoiseBand,
+} from "@belun/tool-engines/system/webcam-test";
+import WebcamTestTool from "../../components/WebcamTestTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { STACKED } from "../../lib/stacked-table";
+import {
+  CALL_ROWS,
+  FPS_ROWS,
+  LIGHT_NAMES,
+  LIGHT_ROWS,
+  NOISE_NAMES,
+  NOISE_ROWS,
+  RAW_FULL_HD_MBIT,
+  RESOLUTION_ROWS,
+  USB2_MBIT,
+  frameMs,
+  resolutionRow,
+} from "../../lib/webcam-tables";
+
+const num = (n: number, maxDecimals = 1) => formatNumber(n, "en", { maxDecimals });
+
+const thead = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const th = "py-2 pr-4 font-medium";
+const tr = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const td = "py-1.5 pr-4";
+const muted = "py-1.5 text-zinc-600 dark:text-zinc-400";
+/** Two values that share a cell: on a phone one under the other, wider side by side. */
+const first = "block sm:inline-block";
+const second = "block sm:inline";
+const comma = "max-sm:after:content-[',']";
+const advice = "sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4";
+const grade = "block font-medium text-zinc-900 dark:text-zinc-100";
+const stackTd = `${td} ${STACKED.cell}`;
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const strong = "text-zinc-900 dark:text-zinc-100";
+
+const lightNames = LIGHT_NAMES.en;
+const noiseNames = NOISE_NAMES.en;
+
+/** What people open a webcam test for, and where the answer is. */
+const tasks = [
+  { want: "Does my camera work?", look: "The line under the picture, about three seconds in." },
+  {
+    want: "What resolution is my webcam?",
+    look: "The Resolution tile for the current mode. Scan resolutions for every mode the camera has.",
+  },
+  {
+    want: "What is its real frame rate?",
+    look: "Measured FPS. Reported FPS is only the driver's promise.",
+  },
+  {
+    want: "How will people see me?",
+    look: "How a call shows you. Pick 360p or 720p to see your picture squeezed to a call's bit rate.",
+  },
+  {
+    want: "Does the microphone work too?",
+    look: "Check microphone for a level meter, Record 10 seconds to hear yourself.",
+  },
+  {
+    want: "Is the external camera better than the built-in one?",
+    look: "Save this reading, switch the camera, save again. The rows stay side by side.",
+  },
+  {
+    want: "Can I fix the picture without buying anything?",
+    look: "Camera settings, if the browser offers them: exposure, white balance, brightness, focus.",
+  },
+];
+
+/** Messages of the test and the answer to each. */
+const outcomes = [
+  {
+    see: "You see yourself",
+    means: "The camera works. The verdict about light and smoothness follows in three seconds.",
+    href: "#verdict",
+    more: "what it checks",
+  },
+  {
+    see: "Camera access was blocked",
+    means: "This site was refused. Icon at the left of the address bar → Camera → Allow.",
+    href: "#permissions",
+    more: "every browser",
+  },
+  {
+    see: "The operating system does not let this browser use the camera",
+    means: "The block is in Windows or macOS, so changing the site setting will not help.",
+    href: "#permissions",
+    more: "where to switch it on",
+  },
+  {
+    see: "The camera is busy",
+    means: "Zoom, Teams, OBS or another tab holds it. Quit the app, not just its window.",
+    href: "#busy",
+    more: "find the app",
+  },
+  {
+    see: "No camera was found",
+    means: "The system does not see one: the camera key, the cable or the driver.",
+    href: "#laptop",
+    more: "laptop checks",
+  },
+  {
+    see: "A black frame",
+    means: "If the indicator light is on, open the privacy shutter first.",
+    href: "#black",
+    more: "the other causes",
+  },
+];
+
+/** Verdict thresholds: the numbers come from the engine. */
+const limits = [
+  { name: "No frames", how: "Not a single new frame for three seconds." },
+  {
+    name: "Black frame",
+    how: `Mean brightness under ${LIGHT_ROWS[1].min}% and no point brighter than ${CHECK_LIMITS.blackPeak}%. A dark room with a router light does not count.`,
+  },
+  {
+    name: "One flat colour",
+    how: `Brightness varies by less than ${num(CHECK_LIMITS.flatSpread)}% over the whole frame.`,
+  },
+  {
+    name: "Frozen picture",
+    how: `${CHECK_LIMITS.frozenFrames} comparisons in a row match to the last pixel. A live sensor is noisy, so this means a still image or a hung camera.`,
+  },
+  {
+    name: "Too few frames",
+    how: `Under ${FPS_ROWS[1].min} fps. If the driver promises no more, the mode is to blame. Otherwise the test looks at the light: under ${LIGHT_ROWS[3].min}% it blames the room, above that the load or USB.`,
+  },
+  {
+    name: "Background brighter than you",
+    how: `The edges are at least ${CHECK_LIMITS.backlitGap} points brighter than the middle, and the middle is under ${CHECK_LIMITS.backlitCenter}%.`,
+  },
+  { name: "Too dark", how: `Mean brightness under ${LIGHT_ROWS[2].min}%.` },
+  {
+    name: "Overexposed",
+    how: `Mean brightness from ${LIGHT_ROWS[4].min}%, or more than ${CHECK_LIMITS.blownShare * 100}% of the points burnt to white.`,
+  },
+  { name: "Low resolution", how: `The short side has fewer than ${CHECK_LIMITS.minLines} pixels.` },
+];
+
+const lightAdvice: Record<LightBand["id"], string> = {
+  none: "Shutter, another app or the wrong camera.",
+  dark: "Your face sinks into noise and the frame rate drops. Turn on a lamp.",
+  dim: "Visible but grainy. Add light from the front.",
+  good: "Leave it like this.",
+  bright: "Bright areas lose detail. Move the lamp away.",
+};
+
+const noiseAdvice: Record<NoiseBand["id"], string> = {
+  low: "Clean, or the camera smooths it out. Check that hair and fabric keep their texture.",
+  visible: "Normal for a laptop in the evening. A lamp in front of you fixes most of it.",
+  strong: "Grain crawls over the wall behind you. Calls spend their bits on it and blur your face.",
+};
+
+const fpsMeaning: Record<string, { name: string; what: string }> = {
+  full: {
+    name: "Full rate",
+    what: "Motion is smooth. 24, 25 and 30 fps are equally fine for a call.",
+  },
+  slightlyLow: {
+    name: "Slightly low",
+    what: "Barely visible on a call. Add light or close spare tabs.",
+  },
+  low: {
+    name: "Visible on movement",
+    what: "Usually the dark: the camera needs a longer exposure. Turn on a lamp and watch the tile.",
+  },
+  choppy: {
+    name: "Choppy",
+    what: "A busy processor, a shared USB hub or an uncompressed mode. Choose a smaller resolution.",
+  },
+};
+
+const fpsRange = (row: (typeof FPS_ROWS)[number]) =>
+  row.below === null
+    ? `${row.min} and more`
+    : row.min === 0
+      ? `under ${row.below}`
+      : `${row.min} to ${row.below}`;
+const percentRange = (row: { min: number; below: number | null }) =>
+  row.below === null
+    ? `from ${row.min}%`
+    : row.min === 0
+      ? `under ${row.below}%`
+      : `${row.min} to ${row.below}%`;
+
+/** What a size is enough for. The labels come from the engine, only the advice is here. */
+const enough: Record<string, string> = {
+  "640x480": "A small call tile. Soft on a big screen.",
+  "1280x720": "Calls and interviews. They rarely need more.",
+  "1920x1080": "Recording, close-ups, cropping.",
+  "2560x1440": "Recording with room to crop.",
+  "3840x2160": "Recording in 4K. A call squeezes it down anyway.",
+};
+
+const fullHd = resolutionRow("1920x1080");
+const hd = resolutionRow("1280x720");
+const vga = resolutionRow("640x480");
+const uhd = resolutionRow("3840x2160");
+
+/** Where the figure of each call profile comes from. */
+const callSource: Record<CallProfile["id"], string> = {
+  "240": "The minimum Teams lists for video",
+  "360": "Zoom's lowest figure for one-to-one video; the size is Meet's standard definition",
+  "720": "Zoom, one to one, 720p",
+  "1080": "Zoom, one to one, 1080p (upload)",
+};
+
+/** Where camera permission lives. */
+const permissions = [
+  {
+    place: "Chrome, Edge, Opera",
+    path: "Icon at the left of the address bar → Camera",
+    note: "The list of sites: Settings → Privacy and security → Site settings → Camera.",
+  },
+  {
+    place: "Firefox",
+    path: "Camera icon at the left of the address bar → clear the block",
+    note: "The list of sites: Settings → Privacy & Security → Permissions → Camera → Settings.",
+  },
+  {
+    place: "Safari on Mac",
+    path: "Safari → Settings → Websites → Camera",
+    note: "Choose Allow for this site. Ask and Deny are the other two options.",
+  },
+  {
+    place: "iPhone and iPad",
+    path: "Page menu in the address bar → Website Settings → Camera",
+    note: "For the browser as a whole: Settings → Privacy & Security → Camera.",
+  },
+  {
+    place: "Android",
+    path: "Icon at the left of the address → Permissions → Camera",
+    note: "The browser needs its own permission: Android Settings → Apps → browser → Permissions.",
+  },
+  {
+    place: "Windows 11",
+    path: "Settings → Privacy & security → Camera",
+    note: "Three switches: Camera access, Let apps access your camera, Let desktop apps access your camera. Windows counts browsers as desktop apps and cannot allow them one by one.",
+  },
+  {
+    place: "Windows 10",
+    path: "Settings → Privacy → Camera",
+    note: "The same switches under slightly different names.",
+  },
+  {
+    place: "macOS",
+    path: "System Settings → Privacy & Security → Camera",
+    note: "Switch on your browser. If the system asks to reopen it, agree.",
+  },
+  {
+    place: "Chromebook",
+    path: "Settings → Privacy and security → Privacy controls → Camera access",
+    note: "The site setting is the same as in Chrome above. On a school Chromebook the administrator may have closed it.",
+  },
+];
+
+/** Causes of a black picture once access is granted. */
+const blackScreen = [
+  {
+    name: "The privacy shutter is closed",
+    text: "Many laptops and external cameras have a slider a few millimetres wide, and it moves in a bag. The sign: the indicator light is on and the frame is black or grey. Look for a sticker over the lens as well.",
+  },
+  {
+    name: "The wrong camera is selected",
+    text: "The Camera list above the picture appears when there are several. It may hold virtual cameras (OBS, call effects), which show black or a placeholder without a source, and the infrared camera for face sign-in.",
+  },
+  {
+    name: "Another app took the picture",
+    text: "Usually the test then says the camera is busy, but some drivers hand the second app empty frames. Quit Zoom, Teams, Discord and OBS from the tray by the clock, not with the close button.",
+  },
+  {
+    name: "The laptop lid is shut",
+    text: "With an external monitor the browser may open the built-in camera, which now looks at the keyboard. Choose the external one in the list.",
+  },
+  {
+    name: "The driver or the camera itself",
+    text: "If the Camera app in Windows or Photo Booth on a Mac is black too, the browser is not the reason. Move a USB camera to another port, then update or roll back the driver.",
+  },
+];
+
+/** Codes of the Windows Camera app (Microsoft support). */
+const windowsCodes = [
+  {
+    code: "0xA00F4244",
+    what: "No camera detected",
+    act: "Camera key, cable, Device Manager",
+  },
+  { code: "0xA00F4243", what: "Another app is using the camera", act: "Quit that app" },
+  { code: "0x80070005", what: "Access denied", act: "Settings → Privacy & security → Camera" },
+  { code: "0xA00F4292", what: "Restricted by policy", act: "Work computer: ask the administrator" },
+  {
+    code: "0xA00F4246",
+    what: "Locked by security software",
+    act: "Webcam protection in the antivirus",
+  },
+  { code: "0x800705AA", what: "Not enough system resources", act: "Close heavy apps, restart" },
+  { code: "0xA00F4294", what: "Video did not start", act: "Restart, then the driver" },
+  { code: "0xC00D7167", what: "A camera component needs a restart", act: "Restart the computer" },
+];
+
+/** Call apps: figures from their help pages. */
+const callApps = [
+  {
+    name: "Zoom",
+    sends:
+      "One to one: 600 kbit/s standard, 1.2 Mbit/s for 720p, 3.8 up for 1080p. Group 720p: 2.6 up.",
+    where: "Settings → Video",
+  },
+  {
+    name: "Microsoft Teams",
+    sends: "Recommended upload 1.5 Mbit/s one to one, 2.5 in a meeting. Up to 1080p at 30 fps.",
+    where: "Settings → Devices",
+  },
+  {
+    name: "Google Meet",
+    sends:
+      "360p, 720p or 1080p by choice. Sending 1080p needs a paid plan and does not work in Firefox or Safari.",
+    where: "Settings → Video",
+  },
+];
+
+const sources = [
+  {
+    href: "https://support.microsoft.com/en-us/windows/camera-doesn-t-work-in-windows-32adb016-b29c-a928-0073-53d31da0dad5",
+    text: "Microsoft: camera doesn't work in Windows, error codes",
+  },
+  {
+    href: "https://support.microsoft.com/en-us/windows/manage-app-permissions-for-a-camera-in-windows-87ebc757-1f87-7bbf-84b5-0686afb6ca6b",
+    text: "Microsoft: app permissions for the camera",
+  },
+  {
+    href: "https://support.microsoft.com/en-us/windows/manage-cameras-with-camera-settings-in-windows-11-97997ed5-bb98-47b6-a13d-964106997757",
+    text: "Microsoft: cameras in Windows 11, use by several apps",
+  },
+  {
+    href: "https://support.google.com/chrome/answer/2693767?hl=en",
+    text: "Google: camera and microphone in Chrome",
+  },
+  {
+    href: "https://support.google.com/chromebook/answer/4487486?hl=en",
+    text: "Google: the Camera app on a Chromebook",
+  },
+  {
+    href: "https://support.apple.com/guide/safari/websites-ibrwe2159f50/mac",
+    text: "Apple: website settings in Safari",
+  },
+  {
+    href: "https://support.apple.com/guide/mac-help/control-access-to-your-camera-mchlf6d108da/mac",
+    text: "Apple: camera access on a Mac",
+  },
+  {
+    href: "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060748",
+    text: "Zoom: system requirements and bandwidth",
+  },
+  {
+    href: "https://learn.microsoft.com/en-us/microsoftteams/prepare-network",
+    text: "Microsoft Teams: network requirements",
+  },
+  {
+    href: "https://support.google.com/meet/answer/9302964?hl=en",
+    text: "Google Meet: video quality",
+  },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia",
+    text: "MDN: getUserMedia and its errors",
+  },
+  {
+    href: "https://w3c.github.io/mediacapture-image/",
+    text: "W3C: camera settings a browser can change",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/system/webcam-test"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/system/webcam-test" }]}
+  category="system"
+  categoryLabel="System Tools"
+  slug="webcam-test"
+  name="Webcam Test"
+  heading="Webcam Test: Check Your Camera Online"
+  title="Webcam Test Online: Check Your Camera, Mic & Real FPS"
+  description="Check your camera in the browser: a verdict in three seconds, real FPS, every resolution up to 4K, a mic check and how you will look on a call."
+  intro="The test opens your camera in the browser, shows the picture and in about three seconds says what it sees: fine, too dark, choppy, black or frozen, with the fix next to it. Around the picture are the real resolution, megapixels, reported and measured frame rate, light, noise and sharpness. A call preview shows the same picture at the bit rate of a Zoom or Teams call."
+  howTo={[
+    {
+      name: "Start the camera",
+      text: "Click 'Start webcam test' and allow access when the browser asks. If access is refused, the steps for your browser appear under the button.",
+    },
+    {
+      name: "Read the verdict under the picture",
+      text: "The test watches the frames for three seconds and writes what is wrong and what to do. The tiles below show the numbers it decided on.",
+    },
+    {
+      name: "Check the sound and the call picture",
+      text: "'Check microphone' shows a level meter, 'Record 10 seconds' saves a clip with picture and sound. 'How a call shows you' squeezes the live picture to a call's bit rate.",
+    },
+    {
+      name: "Find the limits, then stop",
+      text: "'Scan resolutions' tries every standard size from 320 × 240 to 4K and counts the frames in each. 'Save this reading' keeps a row for comparison. After 'Stop test' the camera light should go off.",
+    },
+  ]}
+  faq={[
+    {
+      question: "What resolution is my webcam?",
+      answer: `Start the test and read the Resolution tile: that is the mode the camera is sending now. Press Scan resolutions to see every size it accepts; the largest one is its real maximum. A normal start asks for ${fullHd.resolution}, so for a 4K camera choose Maximum (up to 4K) first.`,
+    },
+    {
+      question: "How many megapixels is my webcam?",
+      answer: `The Megapixels tile counts them for the current mode: ${hd.resolution} is ${num(hd.megapixels)} MP, ${fullHd.resolution} is ${num(fullHd.megapixels)} MP, ${uhd.resolution} is ${num(uhd.megapixels)} MP. The number on the box can be higher when it refers to a still photo enlarged by software.`,
+    },
+    {
+      question: "Why is the measured FPS lower than the reported one?",
+      answer: `The reported number is the driver's promise, the measured one counts the frames that arrived. Darkness is the usual reason: at 30 fps a frame has at most ${frameMs(30)} ms to collect light, at 15 fps ${frameMs(15)} ms, so in a dim room the camera trades frames for light. A busy processor and a shared USB hub come next.`,
+    },
+    {
+      question: "The camera light is on but the picture is black. Why?",
+      answer:
+        "The light means the camera is powered and access is granted. What is left is a closed shutter or a sticker, a virtual or infrared camera chosen instead of the normal one, and a driver that delivers empty frames. Open the shutter, then go through the Camera list above the picture.",
+    },
+    {
+      question: "Why does the browser not ask for camera permission?",
+      answer:
+        "It remembers the earlier answer. Once Block was pressed, the site is refused without a question. Click the icon at the left of the address, set Camera to Allow and reload. Browsers built into social apps may not give the camera at all; open the page in a regular browser then.",
+    },
+    {
+      question: "How do I test the front and back camera of a phone?",
+      answer:
+        "Open the page in the phone's browser, start the test and switch the Camera list above the picture. The front camera usually opens first. For the back one turn Mirror off, or text in the frame reads backwards.",
+    },
+    {
+      question: "Do other people see me mirrored?",
+      answer:
+        "No. Only your own preview is mirrored, so that fixing your hair feels natural. Turn Mirror off or play the recorded clip: it shows you the way others see you, and any text reads normally.",
+    },
+    {
+      question: "Can I change the camera's brightness or focus here?",
+      answer:
+        "If the browser offers it. In Chrome and Edge most USB cameras show Camera settings under the tiles with brightness, contrast, exposure, white balance and sometimes focus. Firefox does not hand these controls to pages, so the block stays hidden there.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Level in decibels, waveform, noise suppression and device choice.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Screen Recorder",
+      description: "Record the screen, a window or a tab with sound.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Online Voice Recorder",
+      description: "Record your mic with a live waveform and download WebM or WAV.",
+    },
+    {
+      slug: "dead-pixel-test",
+      category: "system",
+      name: "Dead Pixel Test",
+      description: "Full-screen colours to check a monitor or a laptop screen.",
+    },
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Keyboard Tester",
+      description: "See every key you press light up on a layout.",
+    },
+  ]}
+>
+  <div slot="lead" class="max-w-2xl space-y-2">
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Press Start webcam test and allow the camera.</strong> If you see yourself, it works.
+      Three seconds later the line under the picture says whether it is also bright and smooth
+      enough, and the tiles show your webcam's real resolution and frame rate.
+    </p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">
+      <a href="#messages" class={link}>What each message means</a> ·
+      <a href="#black" class={link}>black picture</a> ·
+      <a href="#permissions" class={link}>where to allow the camera</a> ·
+      <a href="#laptop" class={link}>laptop without a website</a>
+    </p>
+  </div>
+
+  <WebcamTestTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-4">What to look at in the test</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>You want to know</th>
+              <th class="py-2 font-medium">Where the answer is</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tasks.map((task) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{task.want}</td>
+                  <td class={muted}>{task.look}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="messages" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-4">What the test says and what to do</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>The test shows</th>
+              <th class="py-2 font-medium">What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              outcomes.map((o) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{o.see}</td>
+                  <td class={muted}>
+                    {o.means}{" "}
+                    <a href={o.href} class={`${link} whitespace-nowrap`}>
+                      {o.more}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="verdict" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How the test decides</h2>
+      <p class={`${prose} mb-4`}>
+        Every 0.4 seconds the frame is shrunk to 64 × 36 points and its brightness and spread are
+        counted; the frame rate comes from the arrival time of frames. The first seconds belong to
+        auto exposure, so the verdict waits for them. These limits were chosen for this test, there
+        is no industry standard for them.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Verdict</th>
+              <th class="py-2 font-medium">When it appears</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limits.map((l) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{l.name}</td>
+                  <td class={muted}>{l.how}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3 class="text-base font-semibold mt-6 mb-2">Light and noise</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Tile</th>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-28`}>Value</span>
+                <span class={second}>Label</span>
+              </th>
+              <th class="py-2 font-medium">What to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LIGHT_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>Light</td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} font-mono sm:w-28`}>{percentRange(row)}</span>{" "}
+                    <span class={`${second} font-medium`}>{lightNames[row.id]}</span>
+                  </td>
+                  <td class={muted}>{lightAdvice[row.id]}</td>
+                </tr>
+              ))
+            }
+            {
+              NOISE_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>Noise</td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} font-mono sm:w-28`}>{percentRange(row)}</span>{" "}
+                    <span class={`${second} font-medium`}>{noiseNames[row.id]}</span>
+                  </td>
+                  <td class={muted}>{noiseAdvice[row.id]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Noise is how much the points change between two frames in the calmest spots near the top
+        edge, as a share of white, so your own movement does not count. Sharpness compares the
+        middle of the frame with the sharpest one of the last 15 seconds. Hold a page of text up and
+        turn the focus ring: while the number climbs, the direction is right. It depends on the
+        scene, so it cannot rank two different cameras.
+      </p>
+    </section>
+
+    <section id="resolution" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Webcam resolutions, megapixels and the USB limit</h2>
+      <p class={`${prose} mb-4`}>
+        Scan resolutions tries these {RESOLUTION_ROWS.length} sizes and counts frames in each for a
+        second, so you see both what the driver promises and what arrives. At the end it names the
+        largest size that kept {FPS_ROWS[0].min} fps or more: that is the one to set in OBS or a call
+        app.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Table of resolutions">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-32`}>Pixels</span>
+                <span class={second}>Label</span>
+              </th>
+              <th class={`${th} max-sm:hidden`}>Sides</th>
+              <th class={`${th} max-sm:hidden`}>MP</th>
+              <th class={th}>
+                <span class="max-sm:hidden">Uncompressed over</span> USB 2.0
+              </th>
+              <th class="py-2 font-medium">Enough for</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RESOLUTION_ROWS.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} font-mono sm:w-32`}>{r.resolution}</span>{" "}
+                    <span class={second}>{r.label}</span>
+                  </td>
+                  <td class={`${td} max-sm:hidden font-mono`}>{r.ratio}</td>
+                  <td class={`${td} max-sm:hidden font-mono`}>{num(r.megapixels, 2)}</td>
+                  <td class={`${td} whitespace-nowrap`}>up to {num(r.usb2Fps)} fps</td>
+                  <td class={muted}>{enough[r.key] ?? ""}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        The USB column explains a common puzzle: smooth in 720p, a slide show in 1080p. Uncompressed
+        Full HD (YUY2, 16 bits per pixel) at 30 fps takes {num(RAW_FULL_HD_MBIT)} Mbit/s, and one
+        isochronous USB 2.0 stream carries at most {USB2_MBIT}. Hence the ceiling of {num(vga.usb2Fps)} fps
+        in 640 × 480, {num(hd.usb2Fps)} in 720p and {num(fullHd.usb2Fps)} in 1080p. To give 30 frames the
+        camera compresses to MJPEG or H.264. About five frames in 1080p means it is sending the
+        uncompressed mode: take 720p or less.
+      </p>
+    </section>
+
+    <section id="fps" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Webcam FPS test: what your number means</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Table of frame rates">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-36`}>Measured FPS</span>
+                <span class={second}>Per frame</span>
+              </th>
+              <th class="py-2 font-medium">
+                <div class={advice}>
+                  <span class={`block ${comma}`}>Grade</span>
+                  <span class="block">What to do</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FPS_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} font-mono sm:w-36`}>{fpsRange(row)}</span>{" "}
+                    <span class={second}>
+                      {row.min ? `up to ${frameMs(row.min)} ms` : `over ${frameMs(row.below ?? 1)} ms`}
+                    </span>
+                  </td>
+                  <td class={muted}>
+                    <div class={advice}>
+                      <span class={grade}>{fpsMeaning[row.id].name}</span>{" "}
+                      <span class="block">{fpsMeaning[row.id].what}</span>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            }
+            <tr class={tr}>
+              <td class={`${td} font-mono`}>none</td>
+              <td class={muted}>
+                <div class={advice}>
+                  <span class={grade}>No frames</span>
+                  <span class="block">
+                    The stream is open but empty. Quit other camera apps or reconnect the camera.
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        "Per frame" is the longest exposure that rate leaves: a frame cannot collect light for longer
+        than it lasts. The same camera may give 30 fps by a window at noon and half of that in the
+        evening without a lamp. The scan asks for 60 fps, so a 60 fps mode shows up there.
+      </p>
+    </section>
+
+    <section id="call" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How you look on a call</h2>
+      <p class={`${prose} mb-4`}>
+        A call never sends what the preview shows. How a call shows you runs the live picture through
+        the browser's own call engine (WebRTC) at the chosen size and bit rate, then decodes it back
+        on the page. Both ends are in this tab and there is no server between them. If the processor
+        cannot keep up, the line under the picture says so; on a real call that looks like blur and
+        freezing that a faster connection will not cure.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Table of call profiles">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-20`}>Preview</span>
+                <span class={second}>Frame</span>
+              </th>
+              <th class={`${th} max-sm:hidden`}>Uncompressed, 30 fps</th>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-24`}>On the call</span>
+                <span class={second}>Smaller</span>
+              </th>
+              <th class="py-2 font-medium">Where the figure is from</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CALL_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} font-medium sm:w-20`}>{row.lines}p</span>{" "}
+                    <span class={`${second} font-mono`}>{row.resolution}</span>
+                  </td>
+                  <td class={`${td} max-sm:hidden whitespace-nowrap`}>{num(row.rawMbit)} Mbit/s</td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} sm:w-24`}>{num(row.kbps / 1000, 2)} Mbit/s</span>{" "}
+                    <span class={second}>{row.times} times</span>
+                  </td>
+                  <td class={muted}>{callSource[row.id]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Zoom and Teams use their own encoders, so expect a similar picture and not the same one. Two
+        things survive compression better than extra pixels: light on your face, because grain eats
+        the bit rate, and a plain still background, because nothing in it has to be sent again.
+      </p>
+    </section>
+
+    <section id="black" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Black picture instead of you</h2>
+      <p class={`${prose} mb-4`}>
+        Refused access does not give a black picture, the test shows an error instead. If the camera
+        started and the frame is black, go down this list.
+      </p>
+      <ol class="space-y-4 max-w-2xl">
+        {
+          blackScreen.map((item, i) => (
+            <li class="flex gap-4 items-start">
+              <span class="flex-none mt-0.5 w-7 h-7 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                {i + 1}
+              </span>
+              <div>
+                <strong class="block text-sm font-semibold mb-0.5">{item.name}</strong>
+                <span class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  {item.text}
+                </span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <h3 id="busy" class="scroll-mt-20 text-base font-semibold mt-6 mb-2">
+        The camera is busy: which app has it
+      </h3>
+      <p class={prose}>
+        On Windows open Settings → Privacy &amp; security → Camera: apps are listed with the time they
+        last used the camera. On a Mac the green dot in the menu bar opens Control Center, which names
+        the app that is filming. In Windows 11 from version 24H2 several apps can share one camera:
+        Settings → Bluetooth &amp; devices → Cameras → your camera → Advanced camera options → Edit.
+      </p>
+    </section>
+
+    <section id="permissions" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Where to allow camera access</h2>
+      <p class={`${prose} mb-4`}>
+        There are two permissions: the system lets the browser use the camera, and the browser lets the
+        site use it. In Chrome and Edge the test tells them apart by the error text and names the closed
+        one. Firefox and Safari do not say which, so check both there.
+      </p>
+      <div class="overflow-x-auto">
+        <table role="table" class={STACKED.table}>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={thead}>
+              <th role="columnheader" scope="col" class={th}>Where</th>
+              <th role="columnheader" scope="col" class={th}>Path</th>
+              <th role="columnheader" scope="col" class="py-2 font-medium">Watch out for</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              permissions.map((r) => (
+                <tr role="row" class={`${tr} ${STACKED.row}`}>
+                  <td role="cell" class={`${stackTd} font-medium`}>{r.place}</td>
+                  <td role="cell" class={stackTd}>{r.path}</td>
+                  <td role="cell" class={`${muted} ${STACKED.cell}`}>{r.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="laptop" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Laptop camera test without a website</h2>
+      <p class={`${prose} mb-4`}>
+        If the browser shows no camera, try without it. Each step tells you at which level it breaks.
+      </p>
+      <ol class="list-decimal pl-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class={strong}>Key and shutter.</strong> Look for a key with a camera in the F row,
+          on some models it needs Fn. Pressed once, it can remove the camera from the system
+          altogether, Device Manager included.
+        </li>
+        <li>
+          <strong class={strong}>The system's own camera app.</strong> Camera in Windows, Photo Booth
+          or QuickTime Player (File → New Movie Recording) on a Mac, Camera from the Launcher on a
+          Chromebook. A picture there means the camera is fine, so go back to the browser permissions.
+        </li>
+        <li>
+          <strong class={strong}>Device Manager.</strong> Win + R,
+          <span class="font-mono text-[13px]">devmgmt.msc</span>, section Cameras (Imaging devices on
+          older systems). A down arrow means disabled: right-click → Enable device. A yellow triangle
+          points to the driver. No camera at all: Action → Scan for hardware changes.
+        </li>
+        <li>
+          <strong class={strong}>Troubleshooter.</strong> Microsoft points to the one in the Get Help app
+          first. Where Settings → System → Troubleshoot → Other troubleshooters still lists Camera, press
+          Run there.
+        </li>
+      </ol>
+      <h3 class="text-base font-semibold mt-6 mb-2">Error codes of the Windows Camera app</h3>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Table of error codes">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Code</th>
+              <th class={th}>Meaning</th>
+              <th class="py-2 font-medium">Where to look</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              windowsCodes.map((c) => (
+                <tr class={tr}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{c.code}</td>
+                  <td class={td}>{c.what}</td>
+                  <td class={muted}>{c.act}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Buying a used laptop? Along with the camera check the
+        <a href="/system/dead-pixel-test/" class={link}>screen for dead pixels</a>, the
+        <a href="/system/keyboard-tester/" class={link}>keyboard</a> and the
+        <a href="/system/microphone-test/" class={link}>microphone</a>; that is five more minutes.
+      </p>
+    </section>
+
+    <section id="apps" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">The camera works here but not in Zoom, Teams or Meet</h2>
+      <p class={`${prose} mb-4`}>
+        The browser got a picture, so the camera is fine and the app is where to look. Open its camera
+        list first: after a monitor with a camera or a phone was connected, it may have switched by
+        itself.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>App</th>
+              <th class={th}>What video it sends</th>
+              <th class="py-2 font-medium">Where to pick the camera</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              callApps.map((a) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{a.name}</td>
+                  <td class={td}>{a.sends}</td>
+                  <td class={muted}>{a.where}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Sources</h2>
+      <p class={`${prose} mb-3`}>
+        Error codes, call figures and the paths in Windows, macOS, Chrome, Safari for Mac and Meet come
+        from the vendors' help, checked in November 2026. Menu names in Firefox, iOS, Android, ChromeOS
+        and the call apps change between versions. The USB 2.0 ceiling is counted from the
+        specification: three packets of 1024 bytes in each of the 8000 microframes of a second.
+      </p>
+      <ul class="list-disc pl-5 space-y-1 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
+        {
+          sources.map((s) => (
+            <li>
+              <a href={s.href} rel="noopener" class={link}>
+                {s.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</ToolPage>

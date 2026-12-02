@@ -1,0 +1,241 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const maskFor = (prefix: number) => {
+  const value = prefix === 0 ? 0 : 4294967296 - 2 ** (32 - prefix);
+  return [
+    Math.floor(value / 16777216) % 256,
+    Math.floor(value / 65536) % 256,
+    Math.floor(value / 256) % 256,
+    value % 256,
+  ].join(".");
+};
+
+const prefixes = Array.from({ length: 33 }, (_, i) => i);
+
+const referencePrefixes = [8, 16, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+const reference = referencePrefixes.map((prefix) => {
+  const total = 2 ** (32 - prefix);
+  const usable = prefix <= 30 ? total - 2 : total;
+  return {
+    prefix,
+    mask: maskFor(prefix),
+    total: total.toLocaleString("ru-RU"),
+    usable: usable.toLocaleString("ru-RU"),
+  };
+});
+
+const fields = [
+  { key: "cidr-notation", label: "Сеть (CIDR)" },
+  { key: "netmask", label: "Маска подсети" },
+  { key: "wildcard", label: "Обратная маска" },
+  { key: "network", label: "Адрес сети" },
+  { key: "broadcast", label: "Широковещательный адрес" },
+  { key: "host-range", label: "Диапазон хостов" },
+  { key: "usable-hosts", label: "Доступных хостов" },
+  { key: "total-addresses", label: "Всего адресов" },
+  { key: "host-bits", label: "Битов на хосты" },
+  { key: "ip-class", label: "Класс" },
+  { key: "scope", label: "Назначение блока" },
+  { key: "decimal-address", label: "Десятичное" },
+  { key: "hex-address", label: "Шестнадцатеричное" },
+];
+
+const binaryFields = [
+  { key: "binary-address", label: "Адрес в двоичном виде" },
+  { key: "binary-netmask", label: "Маска в двоичном виде" },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/ip-subnet-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/ip-subnet-calculator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="ip-subnet-calculator"
+  name="Калькулятор подсетей"
+  heading="Калькулятор подсетей IP — CIDR, маска и хосты"
+  title="Калькулятор подсетей IP — CIDR в маску и хосты | belun.app"
+  description="Рассчитайте адрес сети, широковещательный адрес, диапазон хостов, маску подсети, обратную маску и число адресов по IPv4-адресу и префиксу CIDR."
+  intro="Введите IPv4-адрес и длину префикса (можно сразу 10.0.0.0/8), чтобы получить адрес сети и широковещательный адрес, диапазон доступных хостов, маску подсети и обратную маску, а также число адресов в блоке. Инструмент подписывает и сам блок — частный, локальная петля, CGNAT, многоадресный, — поэтому сразу видно, маршрутизируется ли адрес в интернете. Все расчёты идут в браузере."
+  faq={[
+    {
+      question: "Сколько хостов доступно в сети /24?",
+      answer: "254. В /24 входит 256 адресов, из них два зарезервированы: первый — адрес сети, последний — широковещательный. Так же считается для любого префикса до /30 включительно, поэтому в /30 остаётся всего два рабочих адреса из четырёх.",
+    },
+    {
+      question: "Как посчитать адрес сети вручную?",
+      answer: "Побитовое И между адресом и маской. Для 192.168.1.10 с /24 все биты последнего октета обнуляются, поэтому 10 превращается в 0, а сеть — 192.168.1.0. Двоичный вид на этой странице показывает адрес и маску друг под другом, так что видно, какие биты остаются.",
+    },
+    {
+      question: "Почему у /31 показано два доступных хоста?",
+      answer: "RFC 3021 разрешает префикс /31 на соединениях точка-точка. Резервировать широковещательный адрес там не нужно — на линии всего две стороны, поэтому оба адреса назначаются интерфейсам. Старое оборудование может /31 не принять, тогда используйте /30.",
+    },
+    {
+      question: "Какие диапазоны считаются частными?",
+      answer: "10.0.0.0/8, 172.16.0.0/12 и 192.168.0.0/16 по RFC 1918. Калькулятор помечает также 100.64.0.0/10 (carrier-grade NAT), 127.0.0.0/8 (локальная петля), 169.254.0.0/16 (link-local) и диапазоны для документации из RFC 5737 — именно их чаще всего принимают за обычные публичные адреса.",
+    },
+    {
+      question: "Поддерживается ли IPv6?",
+      answer: "Нет, калькулятор работает только с IPv4. В IPv6 адрес занимает 128 бит, широковещательного адреса нет и два адреса из подсети не вычитаются, поэтому расчёты и поля вывода отличаются настолько, что нужен отдельный инструмент.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Запрос записей A, AAAA, MX, TXT, CNAME и NS.",
+    },
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "Мой IP-адрес",
+      description: "Ваш публичный IP, город, провайдер и часовой пояс.",
+    },
+    {
+      slug: "ip-address-lookup",
+      category: "utility",
+      name: "Проверка IP-адреса",
+      description: "Страна, город и провайдер по любому IP-адресу.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Конвертер систем счисления",
+      description: "Перевод между двоичной, восьмеричной, десятичной и шестнадцатеричной.",
+    },
+  ]}
+>
+  <div id="ip-subnet-calculator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-lang="ru" class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+      <div>
+        <label
+          for="subnet-ip"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          IPv4-адрес
+        </label>
+        <input
+          id="subnet-ip"
+          data-ip
+          type="text"
+          value="192.168.1.10"
+          placeholder="192.168.1.10"
+          autocomplete="off"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div>
+        <label
+          for="subnet-cidr"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Префикс
+        </label>
+        <select
+          id="subnet-cidr"
+          data-cidr
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          {
+            prefixes.map((prefix) => (
+              <option value={String(prefix)} selected={prefix === 24}>
+                /{prefix} — {maskFor(prefix)}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <button
+        data-copy-all
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать всё
+      </button>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400" aria-live="polite"></p>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        fields.map((field) => (
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-3">
+            <span class="block text-xs font-medium uppercase tracking-wide text-zinc-500 mb-1">
+              {field.label}
+            </span>
+            <span
+              data-out={field.key}
+              data-label={field.label}
+              class="block text-sm font-mono break-words text-zinc-900 dark:text-zinc-100"
+            >
+              —
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      {
+        binaryFields.map((field) => (
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+            <span class="block text-xs font-medium uppercase tracking-wide text-zinc-500 mb-1">
+              {field.label}
+            </span>
+            <span
+              data-out={field.key}
+              data-label={field.label}
+              class="block text-xs sm:text-sm font-mono break-all text-zinc-900 dark:text-zinc-100"
+            >
+              —
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <p data-note class="hidden text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed"></p>
+
+    <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+      <span class="block text-sm font-medium mb-3 text-zinc-700 dark:text-zinc-300">
+        Соответствие CIDR и маски подсети
+      </span>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Префикс</th>
+              <th class="py-2 pr-4 font-medium">Маска подсети</th>
+              <th class="py-2 pr-4 font-medium">Адресов</th>
+              <th class="py-2 font-medium">Хостов</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              reference.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class="py-1.5 pr-4">/{row.prefix}</td>
+                  <td class="py-1.5 pr-4">{row.mask}</td>
+                  <td class="py-1.5 pr-4">{row.total}</td>
+                  <td class="py-1.5">{row.usable}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/ip-subnet-calculator/mount";
+  const el = document.getElementById("ip-subnet-calculator");
+  if (el) mount(el);
+</script>

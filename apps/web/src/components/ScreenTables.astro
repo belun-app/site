@@ -1,0 +1,223 @@
+---
+/**
+ * One reference table of the screen-resolution pages (EN and RU). Rows come from
+ * lib/screen-tables.ts; the visitor's own screen is marked by
+ * tools/what-is-my-screen-resolution/mark.ts through the data-mark-* attributes.
+ */
+import { formatNumber } from "@belun/tool-engines/_num";
+import { localModels } from "../lib/screen-strings";
+import {
+  DESKTOP_ROWS,
+  IPAD_ROWS,
+  IPHONE_ROWS,
+  MOBILE_ROWS,
+  NAME_ROWS,
+  PPI_PANELS,
+  PPI_ROWS,
+  SCALES,
+  SCALE_ROWS,
+  size,
+} from "../lib/screen-tables";
+
+interface Props {
+  lang: "en" | "ru";
+  table: "names" | "scales" | "ppi" | "iphone" | "ipad" | "desktop" | "mobile";
+}
+
+const { lang, table } = Astro.props;
+const ru = lang === "ru";
+const n = (x: number, maxDecimals = 1) => formatNumber(x, lang, { maxDecimals });
+const pct = (x: number, maxDecimals = 1) => `${n(x, maxDecimals)}${ru ? " %" : "%"}`;
+const L = (en: string, rus: string) => (ru ? rus : en);
+
+const captions: Record<Props["table"], string> = {
+  names: L("Screen resolutions by name", "Разрешения экрана по названиям"),
+  scales: L("Reported size at each Windows scale", "Размер при каждом масштабе Windows"),
+  ppi: L("PPI by diagonal and resolution", "PPI по диагонали и разрешению"),
+  iphone: L("iPhone screens", "Экраны iPhone"),
+  ipad: L("iPad screens", "Экраны iPad"),
+  desktop: L("Desktop screen resolution shares", "Доли разрешений на компьютерах"),
+  mobile: L("Phone screen resolution shares", "Доли разрешений на телефонах"),
+};
+
+const th = "py-2 pr-4 font-medium whitespace-nowrap";
+const td = "py-1.5 pr-4";
+const row = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const head = "text-left text-xs text-zinc-500";
+const tag =
+  "ml-2 rounded-md bg-emerald-100 dark:bg-emerald-900/60 px-1.5 py-0.5 font-sans text-xs font-medium text-emerald-800 dark:text-emerald-200";
+---
+
+<div
+  class="overflow-x-auto relative"
+  data-screen-table={table}
+  role="region"
+  tabindex="0"
+  aria-label={captions[table]}
+>
+  <table class="w-full text-sm border-collapse tabular-nums">
+    {
+      table === "names" && (
+        <>
+          <thead>
+            <tr class={head}>
+              <th class={th}>{L("Resolution", "Разрешение")}</th>
+              <th class={th}>{L("Name", "Название")}</th>
+              <th class={th}>{L("Ratio", "Стороны")}</th>
+              <th class={th}>{L("Megapixels", "Мегапиксели")}</th>
+              <th class={th}>{L("Pixels vs Full HD", "Пикселей от Full HD")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {NAME_ROWS.map((r) => (
+              <tr class={row} data-mark-res={r.key}>
+                <td class={`${td} font-mono whitespace-nowrap`}>
+                  {r.size}
+                  <span data-mark-tag hidden class={tag} />
+                </td>
+                <td class={td}>{r.name}</td>
+                <td class={td}>{ru ? r.ratio.replace(".", ",") : r.ratio}</td>
+                <td class={td}>{n(r.megapixels)}</td>
+                <td class={td}>{pct(r.ofFullHd, 0)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      table === "scales" && (
+        <>
+          <thead>
+            <tr class={head}>
+              <th class={th}>{L("Monitor", "Монитор")}</th>
+              {SCALES.map((s) => (
+                <th class={th}>{pct(s * 100, 0)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {SCALE_ROWS.map((r) => (
+              <tr class={row}>
+                <th scope="row" class={`${td} text-left font-medium`}>
+                  <span class="font-mono whitespace-nowrap">{r.size}</span>
+                  <span class="block text-xs font-normal text-zinc-500">{r.name}</span>
+                </th>
+                {r.cells.map((c) => (
+                  <td class={`${td} font-mono whitespace-nowrap`} data-mark-scale={c.key}>
+                    {c.css}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      table === "ppi" && (
+        <>
+          <thead>
+            <tr class={head}>
+              <th class={th}>{L("Diagonal", "Диагональ")}</th>
+              <th class={th}>{L("Picture, cm", "Картинка, см")}</th>
+              {PPI_PANELS.map(([w, h]) => (
+                <th class={th}>{size(w, h)}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {PPI_ROWS.map((r) => (
+              <tr class={row}>
+                <th scope="row" class={`${td} text-left font-medium whitespace-nowrap`}>
+                  {n(r.inches)}″
+                </th>
+                <td class={`${td} whitespace-nowrap`}>
+                  {n(r.cm[0])} × {n(r.cm[1])}
+                </td>
+                {r.cells.map((c) => (
+                  <td class={`${td} whitespace-nowrap`}>
+                    {c.ppi} PPI
+                    <span class="block text-xs text-zinc-500">
+                      {L(`sharp from ${c.sharpCm} cm`, `чётко с ${c.sharpCm} см`)}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      (table === "iphone" || table === "ipad") && (
+        <>
+          <thead>
+            <tr class={head}>
+              <th class={th}>{L("Model", "Модель")}</th>
+              <th class={th}>{L("Browser reports", "Сообщает браузер")}</th>
+              <th class={th}>{L("Ratio", "DPR")}</th>
+              <th class={th}>{L("Real pixels", "Реальные пиксели")}</th>
+              <th class={th}>{L("Inches", "Дюймы")}</th>
+              <th class={th}>PPI</th>
+              {table === "iphone" && (
+                <th class={th}>{L("Private tab reports", "В приватной вкладке")}</th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {(table === "iphone" ? IPHONE_ROWS : IPAD_ROWS).map((r) => (
+              <tr class={row} data-mark-apple={r.key}>
+                <td class={`${td} min-w-40`}>
+                  {localModels(r.models, lang)}
+                  <span data-mark-tag hidden class={tag} />
+                </td>
+                <td class={`${td} font-mono whitespace-nowrap`}>{r.points}</td>
+                <td class={td}>{r.scale}</td>
+                <td class={`${td} font-mono whitespace-nowrap`}>{r.pixels}</td>
+                <td class={td}>{n(r.inches, 2)}</td>
+                <td class={td}>{r.ppi}</td>
+                {table === "iphone" && (
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.privateSize}</td>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      (table === "desktop" || table === "mobile") && (
+        <>
+          <thead>
+            <tr class={head}>
+              <th class={th}>{L("Reported size", "Размер в отчёте")}</th>
+              <th class={th}>{L("Share", "Доля")}</th>
+              <th class={th}>{L("Real screens behind it", "Какие экраны за ним стоят")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {(table === "desktop" ? DESKTOP_ROWS : MOBILE_ROWS).map((r) => (
+              <tr class={row}>
+                <td class={`${td} font-mono whitespace-nowrap`}>{r.size}</td>
+                <td class={td}>{`${formatNumber(r.share, lang, { decimals: 2 })}${ru ? " %" : "%"}`}</td>
+                <td class={td}>
+                  {r.apple.length || r.panels.length
+                    ? [
+                        ...r.apple.map((m) => localModels(m, lang)),
+                        ...r.panels.map((p) =>
+                          table === "desktop"
+                            ? `${p.size} ${L("at", "при")} ${pct(p.scale * 100, 0)}`
+                            : `Android ${p.size} (DPR ${n(p.scale, 4)})`,
+                        ),
+                      ].join("; ")
+                    : L("no standard monitor", "стандартного монитора нет")}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+  </table>
+</div>

@@ -1,0 +1,359 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/time-duration-calculator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/math/time-duration-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="time-duration-calculator"
+  name="Time Duration Calculator"
+  heading="Time Duration Calculator — Hours Between Two Times"
+  title="Time Duration Calculator — Hours Between & Add Times"
+  description="Hours and minutes between two times, with breaks and decimal hours. Add up several durations (1:45 + 2:30) or add hours to a time."
+  intro="Enter a start and end time to get the duration between them in hours and minutes, total minutes, and decimal hours — the format payroll systems expect. Overnight shifts are handled automatically, and an optional break deduction makes it a one-step timesheet calculator. A second panel adds or subtracts a duration from any time of day."
+  faq={[
+    {
+      question: "Why does a shift from 8:00 to 8:00 show zero hours?",
+      answer: "Because equal start and end times are read as a zero-length span: only an end earlier than the start counts as crossing midnight. For a 24-hour shift, add 16:00 and 8:00 as two rows in Add up times, or use 8:00 to 7:59 and add a minute.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Days Between Dates Calculator",
+      description: "Count the exact days, weeks, and months between two dates.",
+    },
+    {
+      slug: "timezone-converter",
+      category: "utility",
+      name: "Timezone Converter",
+      description: "Show and compare current times across multiple world timezones.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Browser-based countdown timer and stopwatch with lap times.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Calculate exact age in years, months, and days from a birthdate.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Sleep Calculator",
+      description: "Best bedtimes or wake-up times based on 90-minute sleep cycles.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Pomodoro Timer",
+      description: "Focus and break timer with a task list and a day plan.",
+    },
+  ]}
+>
+  <div id="time-duration-calculator" class="space-y-6">
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Duration between two times
+      </div>
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="tdc-start"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Start time
+          </label>
+          <input
+            data-start
+            id="tdc-start"
+            type="time"
+            value="09:00"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-end"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            End time
+          </label>
+          <input
+            data-end
+            id="tdc-end"
+            type="time"
+            value="17:30"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-break"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Break (minutes)
+          </label>
+          <input
+            data-break
+            id="tdc-break"
+            type="text" inputmode="decimal"
+            min="0"
+            value="0"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-dur-hm>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">hours : minutes</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-dur-decimal>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">decimal hours</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-dur-minutes>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">total minutes</div>
+        </div>
+      </div>
+      <p data-overnight class="hidden text-sm text-zinc-500">
+        The end time is earlier than the start, so this is counted as an overnight span crossing
+        midnight.
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Add or subtract a duration
+      </div>
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-start"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Start time
+          </label>
+          <input
+            data-shift-start
+            id="tdc-shift-start"
+            type="time"
+            value="09:00"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-dir"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Operation
+          </label>
+          <select
+            data-shift-dir
+            id="tdc-shift-dir"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="add" selected>Add (+)</option>
+            <option value="subtract">Subtract (−)</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-hours"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Hours
+          </label>
+          <input
+            data-shift-hours
+            id="tdc-shift-hours"
+            type="text" inputmode="decimal"
+            min="0"
+            value="7"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-minutes"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Minutes
+          </label>
+          <input
+            data-shift-minutes
+            id="tdc-shift-minutes"
+            type="text" inputmode="decimal"
+            min="0"
+            value="30"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+      >
+        <div class="text-3xl font-bold tabular-nums">
+          <span data-shift-result>—</span>
+          <span data-shift-day-wrap class="hidden text-base font-medium text-zinc-500">
+            (<span data-shift-day>+1</span> <span data-shift-day-unit data-forms="day|days">day</span>)
+          </span>
+        </div>
+        <div class="mt-1 text-xs text-zinc-500">resulting time</div>
+      </div>
+    </div>
+  </div>
+
+  <section
+    id="time-sum-calculator"
+    class="mt-6 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4"
+    aria-labelledby="time-sum-title"
+    data-forms-hour="hour|hours"
+    data-forms-minute="minute|minutes"
+    data-forms-second="second|seconds"
+    data-label-minus="minus"
+    data-msg-invalid="Row {n} could not be read. Write 1:45, 1:45:30, 2h 30m or 90 min."
+  >
+    <h2 id="time-sum-title" class="text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+      Add up times
+    </h2>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">One duration per row: 1:45, 1:45:30, 2h 30m or 90 min (a plain number counts as minutes). Switch a row to − to subtract it. Minutes carry over into hours, and the total can go past 24 hours.</p>
+    <div data-sum-rows class="space-y-2 max-w-md"></div>
+    <template data-sum-template>
+      <div data-sum-row class="flex items-center gap-2">
+        <select data-sum-sign aria-label="Add or subtract" class="w-16 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="1">+</option>
+          <option value="-1">−</option>
+        </select>
+        <input
+          data-sum-value
+          type="text"
+          autocomplete="off"
+          placeholder="1:45"
+          aria-label="Duration"
+          class="flex-1 min-w-0 tabular-nums rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-sum-remove
+          type="button"
+          aria-label="Remove row"
+          class="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          ×
+        </button>
+      </div>
+    </template>
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-sum-add
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Add row
+      </button>
+      <button
+        data-sum-clear
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+    <p data-sum-error class="hidden text-sm text-red-600 dark:text-red-400" role="status"></p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-live="polite">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center min-w-0">
+        <div class="text-3xl font-bold tabular-nums"><span data-sum-total>—</span></div>
+        <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">total (h:mm)</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center min-w-0">
+        <div class="text-2xl font-bold tabular-nums"><span data-sum-decimal>—</span></div>
+        <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">decimal hours</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center min-w-0">
+        <div class="text-2xl font-bold tabular-nums"><span data-sum-minutes>—</span></div>
+        <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">total minutes</div>
+      </div>
+    </div>
+    <p class="text-sm text-zinc-700 dark:text-zinc-300" data-sum-words></p>
+  </section>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Clock time to decimal hours on a timesheet</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        To convert, take the minutes over 60 and add that fraction to the whole hours. Payroll
+        software keeps two decimal places, so round there. Typing 8.15 for a day of 8:15 loses six minutes:
+        at $25 an hour that is $2.50 each day it happens.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Clock time</th>
+              <th class="py-2 pr-4 font-medium">Decimal hours</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:15</td>
+              <td class="py-1.5 pr-4">8.25</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:20</td>
+              <td class="py-1.5 pr-4">8.33</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:30</td>
+              <td class="py-1.5 pr-4">8.5</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:45</td>
+              <td class="py-1.5 pr-4">8.75</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        When working by hand, take the unpaid break out of the total minutes first, and only then
+        convert. A common slip is converting first and then subtracting 0.30 for a half-hour lunch,
+        when the correct figure is 0.5. For night shifts, the end time gets an extra 24 hours
+        before subtracting: 23:30 to 07:15 comes to 7 hours 45 minutes. An overnight note on a day shift
+        usually means one of the times was mistyped.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        US federal rules allow employers to round punches to the nearest quarter hour. Under this
+        "7-minute rule", clocking in anywhere from 7:53 to 8:07 is recorded as 8:00. The rounding has
+        to work in both directions, never only in the employer's favour.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount, mountSum } from "../../tools/time-duration-calculator/mount";
+  const el = document.getElementById("time-duration-calculator");
+  if (el) mount(el);
+  const sum = document.getElementById("time-sum-calculator");
+  if (sum) mountSum(sum);
+</script>

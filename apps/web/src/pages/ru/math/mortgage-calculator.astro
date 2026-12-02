@@ -1,0 +1,236 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const label = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const input =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const pctBtn =
+  "px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const statCard =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const statValue = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/mortgage-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/mortgage-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="mortgage-calculator"
+  name="Ипотечный калькулятор"
+  heading="Ипотечный калькулятор — платёж, налоги и страховка"
+  title="Ипотечный калькулятор — платёж с налогами и страховкой | belun.app"
+  description="Бесплатный ипотечный калькулятор: ежемесячный платёж с учётом тела кредита, процентов, налога на имущество, страховки и взносов ТСЖ, плюс график погашения."
+  intro="Введите стоимость жилья, первоначальный взнос, ставку и срок — и получите полную картину ежемесячного платежа: не только тело кредита и проценты, но и налог на имущество, страховку и взносы ТСЖ. График погашения по годам показывает, как именно кредит выплачивается со временем. Все расчёты выполняются в браузере — введённые данные никуда не отправляются."
+  faq={[
+    {
+      question: "Учитывает ли ипотечный калькулятор страховку жизни?",
+      answer: "Да, если вписать её в поле «Страховка (в год)» вместе со страховкой квартиры. По ст. 31 закона «Об ипотеке (залоге недвижимости)» обязательно страховать только саму квартиру как залог. Страхование жизни добровольное, но без него банк обычно поднимает ставку. Взнос обычно считают в процентах от остатка долга, поэтому с каждым годом он меньше, а калькулятор делит одну годовую сумму на 12 на весь срок. Если ввести взнос за первый год, итог получится с небольшим запасом.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Кредитный калькулятор",
+      description: "Расчёт ежемесячного платежа, переплаты и графика погашения.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Калькулятор сложных процентов",
+      description: "Итоговая сумма, доход и рост вклада по годам с учётом капитализации.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Вычислите процент от числа, изменение в процентах и процентную разность.",
+    },
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Число прописью",
+      description: "Сумма прописью с копейками для договора и платёжки.",
+    },
+  ]}
+>
+  <div
+    id="mortgage-calculator"
+    class="space-y-6"
+    data-label-year="Год"
+    data-label-month="Месяц"
+    data-label-principal="Тело"
+    data-label-interest="Проценты"
+    data-label-balance="Остаток"
+  >
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class={label}>Стоимость жилья</label>
+        <div class="flex items-center gap-2">
+          <select data-currency aria-label="Валюта" class={input}>
+            <option value="₽">₽</option>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+          </select>
+          <input
+            data-home-price
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="10000000"
+            aria-label="Стоимость жилья"
+            class={`w-32 ${input}`}
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Первоначальный взнос</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-down-payment
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="2000000"
+            aria-label="Сумма первоначального взноса"
+            class={`w-28 ${input}`}
+          />
+          <div class="flex gap-1">
+            <button type="button" data-down-pct-btn="5" class={pctBtn}>5%</button>
+            <button type="button" data-down-pct-btn="10" class={pctBtn}>10%</button>
+            <button type="button" data-down-pct-btn="20" class={pctBtn}>20%</button>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Ставка</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-rate
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="12"
+            aria-label="Годовая процентная ставка"
+            class={`w-24 ${input}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% / год</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Срок кредита</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-years
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="20"
+            aria-label="Срок кредита в годах"
+            class={`w-20 ${input}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">лет</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class={label}>Налог на имущество (в год)</label>
+        <input
+          data-tax
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="0"
+          aria-label="Годовой налог на имущество"
+          class={`w-28 ${input}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Страховка (в год)</label>
+        <input
+          data-insurance
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="15000"
+          aria-label="Страховка квартиры и жизни за год"
+          class={`w-28 ${input}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Взносы ТСЖ (в месяц)</label>
+        <input
+          data-hoa
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="0"
+          aria-label="Ежемесячные взносы ТСЖ"
+          class={`w-24 ${input}`}
+        />
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class={statCard}>
+        <div class={statLabel}>Сумма кредита</div>
+        <div data-loan-amount class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Первоначальный взнос</div>
+        <div data-down-pct class={statValue}>—</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class={statCard}>
+        <div class={statLabel}>Тело и проценты</div>
+        <div data-monthly-pi class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Налог на имущество</div>
+        <div data-monthly-tax class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Страховка</div>
+        <div data-monthly-insurance class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>ТСЖ</div>
+        <div data-monthly-hoa class={statValue}>—</div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 p-5">
+      <div class="text-xs font-medium text-zinc-300 dark:text-zinc-600 mb-1">Итоговый ежемесячный платёж</div>
+      <div data-monthly-total class="text-3xl font-bold tabular-nums text-white dark:text-zinc-900">—</div>
+      <div class="text-xs text-zinc-400 dark:text-zinc-600 mt-2">
+        Переплата по процентам за весь срок: <span data-total-interest class="font-medium">—</span>
+      </div>
+    </div>
+
+    <!-- Amortization schedule -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">График погашения (тело и проценты)</h2>
+        <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+          <button data-btn-yearly type="button" aria-pressed="true" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">По годам</button>
+          <button data-btn-monthly type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">По месяцам</button>
+        </div>
+      </div>
+      <div class="max-h-80 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead data-schedule-head class="sticky top-0 bg-white dark:bg-zinc-900"></thead>
+          <tbody data-schedule></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/mortgage-calculator/mount";
+  const el = document.getElementById("mortgage-calculator");
+  if (el) mount(el);
+</script>

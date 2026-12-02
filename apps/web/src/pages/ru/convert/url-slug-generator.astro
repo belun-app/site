@@ -1,0 +1,118 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/url-slug-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/convert/url-slug-generator" }]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="url-slug-generator"
+  name="Генератор URL-слагов"
+  heading="Генератор URL-слагов — превратите текст в чистый слаг"
+  title="Генератор URL-слагов — текст в слаг онлайн бесплатно | belun.app"
+  description="Генератор URL-слагов: превратите заголовок в аккуратный адрес. Дефис или подчёркивание, нижний регистр, транслитерация кириллицы."
+  intro="Вставьте заголовок, название товара или имя файла — и получите готовый URL-слаг. Генератор приводит текст к нижнему регистру, заменяет пробелы и знаки на дефис или подчёркивание, убирает диакритику и транслитерирует кириллицу в латиницу: «Привет, мир!» становится «privet-mir». Пригодится для адресов статей, слагов в CMS и предсказуемых имён файлов."
+  faq={[
+    {
+      question: "Дефис или подчёркивание?",
+      answer: "Дефис. Google рекомендует разделять слова в адресах дефисом, а не подчёркиванием, потому что дефис ясно отмечает границу слова. Подчёркивание оставьте для систем, которые его требуют, например для некоторых имён файлов или ключей базы данных.",
+    },
+    {
+      question: "Почему пропали эмодзи и знаки?",
+      answer: "Слаг сохраняет только буквы и цифры; всё остальное становится разделителем, а повторяющиеся разделители схлопываются в один. Эмодзи, кавычки и пунктуация убираются, потому что вызывают проблемы с кодировкой и битые ссылки в URL.",
+    },
+    {
+      question: "По какой схеме транслитерируется кириллица?",
+      answer: "По собственной таблице генератора: х → h, ц → ts, щ → shch, ё → e, й → y, а ъ и ь пропадают. Например, «Хорошая щётка» станет horoshaya-shchetka. Если нужна другая схема, поправьте слаг вручную.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра",
+      description: "Преобразование текста в UPPER, lower, Title, camelCase, snake_case и другие.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик / декодировщик",
+      description: "Процентное кодирование и декодирование URL-строк.",
+    },
+    {
+      slug: "html-to-markdown",
+      category: "convert",
+      name: "HTML в Markdown",
+      description: "Преобразование HTML-разметки в чистый Markdown мгновенно.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "Генератор UTM-меток",
+      description: "Разметка ссылок UTM-метками для Яндекс Метрики и Google Analytics 4.",
+    },
+  ]}
+>
+  <div id="url-slug-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-lang="ru" class="space-y-4">
+    <textarea
+      data-input
+      rows="3"
+      placeholder="Вставьте заголовок, например: 10 лучших кофеен Санкт-Петербурга!"
+      aria-label="Текст для преобразования в слаг"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y leading-relaxed"
+    ></textarea>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2 text-sm">
+        <span class="text-zinc-600 dark:text-zinc-400">Разделитель</span>
+        <select
+          data-separator
+          aria-label="Символ-разделитель"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="-">Дефис ( - )</option>
+          <option value="_">Подчёркивание ( _ )</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-2 text-sm cursor-pointer">
+        <input
+          data-lowercase
+          type="checkbox"
+          checked
+          class="w-4 h-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span class="text-zinc-600 dark:text-zinc-400">Нижний регистр</span>
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-output
+        type="text"
+        readonly
+        aria-label="Сгенерированный слаг"
+        placeholder="vash-slag-poyavitsya-zdes"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none"
+      />
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать
+      </button>
+    </div>
+
+    <p class="text-xs text-zinc-500">
+      Длина слага: <span data-length class="tabular-nums">0</span> символов
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/url-slug-generator/mount";
+  const el = document.getElementById("url-slug-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,118 @@
+---
+import { buildAboutPageSchema, buildOrganizationSchema } from "@belun/seo";
+import { categories } from "../data/categories";
+import LegalPage from "../layouts/LegalPage.astro";
+import { pageLastmod } from "../lib/lastmod";
+
+const title = "About belun.app: who builds it and how";
+const description =
+  "Who builds belun.app, why the tools are free and private, how they run in your browser, how new tools are checked, and how to report a mistake.";
+const url = "https://belun.app/about/";
+const lastmod = pageLastmod("/about/");
+const toolCount = categories.reduce((n, c) => n + c.tools.length, 0);
+
+const schemas = [
+  buildAboutPageSchema({ name: title, description, url, lang: "en", dateModified: lastmod }),
+  buildOrganizationSchema({ lang: "en" }),
+];
+---
+
+<LegalPage
+  lang="en"
+  title={title}
+  description={description}
+  canonicalUrl={url}
+  altUrl="https://belun.app/ru/about/"
+  lastUpdated={lastmod ? new Date(lastmod) : new Date("2026-11-14")}
+  noindex={false}
+  schemas={schemas}
+>
+  <h1>About belun.app</h1>
+
+  <p>
+    belun.app is a collection of {toolCount} free online tools — for text, PDF files, images,
+    developers, calculations, unit conversions and everyday tasks — in English and Russian. There is
+    no account to create and no paid tier, and most tools do all their work inside your browser.
+  </p>
+
+  <h2>Who builds it</h2>
+  <p>
+    belun.app is an independent project built and maintained by one person, Dmitriy Semenkevich
+    (<a href="https://dimhold.by/">dimhold</a>). The name comes from Belun, a figure from Belarusian
+    folklore: a white-bearded old man who gives gifts.
+  </p>
+  <p>
+    In the stories Belun walks with a staff and a sack and gives people what they need, for free.
+    The site's logo is drawn from those two things: the staff is the stem of the letter "b" and the
+    sack is its bowl.
+  </p>
+
+  <h2>Why it exists</h2>
+  <p>
+    Small jobs — counting words, merging two PDFs, converting an image, checking a date — should not
+    require uploading your files to an unknown server, signing up, or sitting through a paywall.
+    The site follows a few simple rules:
+  </p>
+  <ul>
+    <li><strong>Free.</strong> Every tool is free to use, with no sign-up and no usage counter.</li>
+    <li>
+      <strong>Private by default.</strong> If a task can be done in the browser, it is done in the
+      browser.
+    </li>
+    <li><strong>One page, one job.</strong> Each tool has its own page and opens ready to use.</li>
+  </ul>
+
+  <h2>How the tools work</h2>
+  <p>
+    Most tools run as JavaScript on your device: the text you paste and the files you open are
+    processed locally and are not sent to belun.app. Many of them keep working if you go offline
+    after the page has loaded.
+  </p>
+  <p>
+    A few tools cannot work without the network — for example DNS lookup, IP address lookup or the
+    webhook tester. Their pages say what is sent and why, and the page
+    <a href="/privacy/server/">What is sent to the server</a> lists all of them together with the
+    source code of the server. What the site itself collects (analytics, cookies) is described in
+    the <a href="/privacy/">privacy policy</a>.
+  </p>
+
+  <h2>How tools are built and checked</h2>
+  <p>
+    The calculation or conversion logic of each tool lives in its own TypeScript module, separate
+    from the page around it, so it can be reviewed and checked on its own. These engines are open
+    source under the MIT licence: the code and its tests are on GitHub at
+    <a href="https://github.com/belun-app/tool-engines">belun-app/tool-engines</a>, and developers
+    can install them from npm as
+    <a href="https://www.npmjs.com/package/@belun-app/tool-engines">@belun-app/tool-engines</a>.
+    Each tool page explains how to use the tool, answers common questions and, where it helps, adds
+    reference tables and worked examples. A few longer reference articles live on the
+    <a href="/blog/">blog</a>.
+  </p>
+  <p>
+    Two engines also come as standalone packages:
+    <a href="https://github.com/belun-app/pdf-to-docx-browser">pdf-to-docx-browser</a> (PDF to Word)
+    and <a href="https://github.com/belun-app/amount-in-words-ru">amount-in-words-ru</a> (amounts in
+    Russian words). The server used by the few tools that need one is in
+    <a href="https://github.com/belun-app/api">belun-app/api</a>. All repositories:
+    <a href="https://github.com/belun-app">github.com/belun-app</a>.
+  </p>
+  <p>
+    Some of the tools, such as the timers, the chess clock and the grade calculator, can be
+    placed on another site as a widget; the list and the code are on the
+    <a href="/widgets/">widgets page</a>.
+  </p>
+  <p>
+    Before release, every new tool is opened in a real
+    browser by an automated check — in both languages, in light and dark themes and
+    at several screen widths — which fails on script errors, a broken layout or missing page
+    elements.
+  </p>
+
+  <h2>Found a mistake?</h2>
+  <p>
+    If a tool gives a wrong result or a guide gets something wrong, please report it. Contact
+    details are on <a href="https://dimhold.by/">dimhold.by</a>; you can also write to
+    <a href="mailto:hello@belun.app">hello@belun.app</a> or, for a calculation bug, open an issue in
+    the <a href="https://github.com/belun-app/tool-engines/issues">tool-engines repository</a>.
+  </p>
+</LegalPage>

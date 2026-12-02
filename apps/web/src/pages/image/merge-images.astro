@@ -1,0 +1,304 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/merge-images"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/merge-images" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="merge-images"
+  name="Merge Images"
+  heading="Merge Images Online — Combine Photos"
+  title="Merge Images Online — Combine Photos Side by Side | belun.app"
+  description="Combine two or more photos into one image: side by side, stacked, or in a grid. Adjustable spacing, background colour, and alignment."
+  intro="Drop in two or more pictures, choose whether they sit side by side, stack vertically, or fill a grid, then download the result as PNG, JPG, or WebP. Spacing, border, alignment, and background colour are all adjustable, and the preview is the real output canvas. Your photos are decoded and drawn on your own device — nothing is uploaded."
+  faq={[
+    {
+      question: "How many images can I merge at once?",
+      answer: "There is no fixed limit on the count. The output canvas is capped at 12,000 px per side and 60 megapixels, and the whole collage is shrunk proportionally if your pictures would exceed that. The status line tells you when a downscale happened and by how much.",
+    },
+    {
+      question: "Why do my images look different sizes in the result?",
+      answer: "Because by default each one keeps its own pixel dimensions. Switch the sizing control to 'Match smallest' and every picture is scaled to the smallest common height (side by side) or width (stacked), so the edges line up flush. 'Match largest' scales everything up to the biggest one, which keeps the big images sharp and softens the small ones.",
+    },
+    {
+      question: "Does merging reduce quality?",
+      answer: "Only where resampling happens. With 'Keep original sizes' every pixel is copied one-for-one and nothing is lost. Scaling to a common height or width resamples, which softens fine detail slightly: downscaling is nearly invisible, upscaling is not. Saving as JPG adds one lossy encode on top.",
+    },
+    {
+      question: "How do I make a 2×2 photo grid?",
+      answer: "Add four images, switch the layout to Grid and set columns to 2. Columns go up to 8, and the last row has fewer pictures if the count does not divide evenly. Widths are measured per column and heights per row, so a mix of portrait and landscape shots leaves less empty space.",
+    },
+    {
+      question: "Can I merge images into a single PDF instead?",
+      answer: "Use the Image to PDF tool for that: it places each picture on its own page with a page size and margins. This tool produces one flat raster image, which suits social posts, listings and before-and-after comparisons.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Image to PDF",
+      description: "Combine JPG and PNG files into a single multi-page PDF.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact pixel dimensions in the browser.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio.",
+    },
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Rotate / Flip Image",
+      description: "Rotate photos by 90°, 180°, or any angle and mirror them.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Compress JPG, PNG, and WebP with a quality slider.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+  ]}
+>
+  <div id="merge-images" class="space-y-5">
+    <!-- Drop zone -->
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Choose files" type="file" data-file-input multiple accept="image/*" class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="7" height="18" x="3" y="3" rx="1.5"></rect>
+        <rect width="7" height="18" x="14" y="3" rx="1.5"></rect>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Drop two or more images here or <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >click to choose</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">JPG · PNG · WebP · GIF · BMP · AVIF</p>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- File list -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <span
+            data-count
+            class="text-xs font-medium uppercase tracking-wide text-zinc-400">0 images</span
+          >
+          <div class="flex items-center gap-3">
+            <button
+              data-add-btn
+              type="button"
+              class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              Add more
+            </button>
+            <button
+              data-clear-btn
+              type="button"
+              class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              Clear all
+            </button>
+          </div>
+        </div>
+        <div data-list class="space-y-2"></div>
+        <p data-hint class="hidden text-sm text-amber-600 dark:text-amber-500"></p>
+      </div>
+
+      <!-- Layout -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="mr-1 text-xs font-medium uppercase tracking-wide text-zinc-400">Layout</span>
+        <button data-layout="horizontal" type="button">⬌ Side by side</button>
+        <button data-layout="vertical" type="button">⬍ Stacked</button>
+        <button data-layout="grid" type="button">▦ Grid</button>
+      </div>
+
+      <!-- Sizing / alignment / columns -->
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="mi-sizing" class="mb-1 block text-sm text-zinc-500">Sizing</label>
+          <select
+            id="mi-sizing"
+            data-sizing
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="smallest">Match smallest</option>
+            <option value="largest">Match largest</option>
+            <option value="original">Keep original sizes</option>
+          </select>
+        </div>
+        <div>
+          <label for="mi-align" class="mb-1 block text-sm text-zinc-500">Alignment</label>
+          <select
+            id="mi-align"
+            data-align
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="start">Start (top / left)</option>
+            <option value="center">Centre</option>
+            <option value="end">End (bottom / right)</option>
+          </select>
+        </div>
+        <div data-columns-row class="hidden">
+          <label for="mi-columns" class="mb-1 block text-sm text-zinc-500">Columns</label>
+          <input
+            id="mi-columns"
+            type="number"
+            data-columns
+            min="1"
+            max="8"
+            step="1"
+            value="2"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <!-- Spacing / border -->
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="mi-spacing" class="mb-1 flex items-center justify-between text-sm text-zinc-500">
+            <span>Gap between images</span>
+            <span data-spacing-value class="text-xs text-zinc-400">12 px</span>
+          </label>
+          <input
+            id="mi-spacing"
+            type="range"
+            data-spacing
+            min="0"
+            max="200"
+            step="1"
+            value="12"
+            class="w-full accent-zinc-900 dark:accent-zinc-100"
+          />
+        </div>
+        <div>
+          <label for="mi-padding" class="mb-1 flex items-center justify-between text-sm text-zinc-500">
+            <span>Outer border</span>
+            <span data-padding-value class="text-xs text-zinc-400">0 px</span>
+          </label>
+          <input
+            id="mi-padding"
+            type="range"
+            data-padding
+            min="0"
+            max="200"
+            step="1"
+            value="0"
+            class="w-full accent-zinc-900 dark:accent-zinc-100"
+          />
+        </div>
+      </div>
+
+      <!-- Background -->
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="mi-bg" class="shrink-0 text-sm text-zinc-500">Background</label>
+        <input
+          id="mi-bg"
+          type="color"
+          data-bg-color
+          value="#ffffff"
+          class="h-9 w-14 cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1"
+        />
+        <label class="flex cursor-pointer select-none items-center gap-1.5 text-sm text-zinc-500">
+          <input
+            type="checkbox"
+            data-bg-transparent
+            class="h-4 w-4 rounded accent-zinc-900 dark:accent-zinc-100"
+          />
+          Transparent (PNG / WebP only)
+        </label>
+      </div>
+
+      <!-- Preview -->
+      <div
+        class="flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+        style="background-image: conic-gradient(#e5e7eb 25%, #f8fafc 0 50%, #e5e7eb 0 75%, #f8fafc 0); background-size: 16px 16px;"
+      >
+        <canvas data-canvas class="max-h-96 max-w-full object-contain"></canvas>
+      </div>
+
+      <!-- Format -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="mr-1 text-xs font-medium uppercase tracking-wide text-zinc-400">Save as</span>
+        <button data-format="png" type="button">PNG</button>
+        <button data-format="jpeg" type="button">JPG</button>
+        <button data-format="webp" type="button">WebP</button>
+      </div>
+
+      <!-- Stats -->
+      <div
+        class="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 sm:grid-cols-3"
+      >
+        <div>
+          <p class="text-xs text-zinc-400">Output size</p>
+          <p data-dims class="text-sm font-medium text-zinc-700 dark:text-zinc-300">0 × 0 px</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Megapixels</p>
+          <p data-megapixels class="text-sm font-medium text-zinc-700 dark:text-zinc-300">0.0 MP</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">File size</p>
+          <p data-output-size class="text-sm font-medium text-zinc-700 dark:text-zinc-300"></p>
+        </div>
+      </div>
+
+      <p data-notice class="hidden text-xs text-zinc-400"></p>
+
+      <!-- Download -->
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          data-download-link
+          class="pointer-events-none inline-block cursor-pointer rounded-xl bg-zinc-900 px-5 py-2 text-sm font-medium text-white opacity-40 transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+        >
+          Download PNG
+        </a>
+      </div>
+
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/merge-images/mount";
+  const el = document.getElementById("merge-images");
+  if (el) mount(el);
+</script>

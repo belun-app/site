@@ -1,0 +1,58 @@
+# belun.app
+
+> Free online tools that run in your browser: text, PDF, image, developer, math, converter, utility, SEO, device-test and media tools in English and Russian. No sign-up, no paywall; files and text are processed locally on the user's device unless a tool's page says otherwise.
+
+Each tool has an English page and a Russian page (prefix `/ru/`). Every page states what the tool does, how to use it, and answers common questions.
+
+## Most used tools
+
+- [Grade Calculator](https://belun.app/math/grade-calculator/): Test score percentage, letter grade, and a full grading chart. Russian: https://belun.app/ru/math/grade-calculator/
+- [Spell Checker](https://belun.app/text/spell-checker/): Find and highlight spelling mistakes in pasted text. Russian: https://belun.app/ru/text/spell-checker/
+- [Word Counter](https://belun.app/text/word-counter/): Words, characters, sentences, reading time. Russian: https://belun.app/ru/text/word-counter/
+- [UTM Campaign URL Builder](https://belun.app/seo/utm-campaign-url-builder/): Build trackable campaign URLs with utm_source, utm_medium, and utm_campaign. Russian: https://belun.app/ru/seo/utm-campaign-url-builder/
+- [Morse Code Translator](https://belun.app/convert/morse-code-translator/): Translate text to Morse code and back, with audio playback. Russian: https://belun.app/ru/convert/morse-code-translator/
+- [What Is My Screen Resolution](https://belun.app/utility/what-is-my-screen-resolution/):  Russian: https://belun.app/ru/utility/what-is-my-screen-resolution/
+- [Text Reverser](https://belun.app/text/text-reverser/): Reverse text backwards, flip it upside down, or swap word order. Russian: https://belun.app/ru/text/text-reverser/
+- [Number to Words Converter](https://belun.app/convert/number-to-words-converter/): Spell out numbers and money amounts for cheques, contracts, and invoices. Russian: https://belun.app/ru/convert/number-to-words-converter/
+- [Keyboard Tester](https://belun.app/system/keyboard-tester/): Light up each key on a virtual layout to find dead or stuck keys. Russian: https://belun.app/ru/system/keyboard-tester/
+- [Aspect Ratio Calculator](https://belun.app/math/aspect-ratio-calculator/): Find the equivalent dimensions when scaling a rectangle. Russian: https://belun.app/ru/math/aspect-ratio-calculator/
+- [Triangle Calculator](https://belun.app/math/triangle-calculator/): Area, perimeter, angles from three sides. Russian: https://belun.app/ru/math/triangle-calculator/
+- [Image Color Picker](https://belun.app/image/image-color-picker/): Pick any pixel from an image and get its HEX, RGB, and HSL codes. Russian: https://belun.app/ru/image/image-color-picker/
+- [Stopwatch / Timer](https://belun.app/utility/stopwatch-timer/): Stopwatch with lap times and a countdown timer with full-screen mode. Russian: https://belun.app/ru/utility/stopwatch-timer/
+- [Barcode Generator](https://belun.app/utility/barcode-generator/): Code 128, EAN-13, UPC, GS1-128 and ten more barcodes: SVG, PNG, PDF, label sheets, reader. Russian: https://belun.app/ru/utility/barcode-generator/
+- [What Is My User Agent](https://belun.app/utility/what-is-my-user-agent/):  Russian: https://belun.app/ru/utility/what-is-my-user-agent/
+- [XML Sitemap Generator](https://belun.app/seo/xml-sitemap-generator/): Turn a list of URLs into a valid sitemap.xml with lastmod and priority. Russian: https://belun.app/ru/seo/xml-sitemap-generator/
+- [Webcam Test](https://belun.app/system/webcam-test/): Live camera preview with resolution, frame rate, and a snapshot. Russian: https://belun.app/ru/system/webcam-test/
+- [Microphone Test](https://belun.app/system/microphone-test/): Live level, record and playback, hear yourself, and a 10-second check for noise, hum and clipping. Russian: https://belun.app/ru/system/microphone-test/
+- [Sleep Calculator](https://belun.app/math/sleep-calculator/): Best bedtimes or wake-up times based on 90-minute sleep cycles. Russian: https://belun.app/ru/math/sleep-calculator/
+- [Typing Speed Test](https://belun.app/utility/typing-speed-test/): Measure your WPM and accuracy with live error highlighting. Russian: https://belun.app/ru/utility/typing-speed-test/
+- [Roman Numeral Converter](https://belun.app/convert/roman-numeral-converter/): Convert numbers to Roman numerals and back, from 1 to 3999. Russian: https://belun.app/ru/convert/roman-numeral-converter/
+- [Whitespace Remover](https://belun.app/text/whitespace-remover/): Remove extra spaces, tabs, and blank lines from any text. Russian: https://belun.app/ru/text/whitespace-remover/
+- [Words to Minutes Calculator](https://belun.app/text/words-to-minutes-calculator/): How long a script takes to say at slow, average and fast pace. Russian: https://belun.app/ru/text/words-to-minutes-calculator/
+- [GPA Calculator](https://belun.app/math/gpa-calculator/): Grade point average from letter grades and credit hours. Russian: https://belun.app/ru/math/gpa-calculator/
+- [Number Base Converter](https://belun.app/dev/number-base-converter/): Convert numbers between binary, octal, decimal, and hexadecimal. Russian: https://belun.app/ru/dev/number-base-converter/
+- [Word Cloud Generator](https://belun.app/utility/word-cloud-generator/): Turn any text into a downloadable word cloud image. Russian: https://belun.app/ru/utility/word-cloud-generator/
+- [Time Duration Calculator](https://belun.app/math/time-duration-calculator/): Hours and minutes between two times, with breaks and decimal hours. Russian: https://belun.app/ru/math/time-duration-calculator/
+- [Sales Tax Calculator](https://belun.app/math/sales-tax-calculator/): Add sales tax to a price or work back from a tax-inclusive total. Russian: https://belun.app/ru/math/sales-tax-calculator/
+- [Favicon Generator](https://belun.app/dev/favicon-generator/): Generate favicons from text or an image in every size, plus favicon.ico. Russian: https://belun.app/ru/dev/favicon-generator/
+- [Compound Interest Calculator](https://belun.app/math/compound-interest-calculator/): See the final amount, total interest, and year-by-year growth of savings. Russian: https://belun.app/ru/math/compound-interest-calculator/
+
+## Categories
+
+- [Text tools](https://belun.app/text/): Word counters, case converters, encoders, and text utilities. Russian: https://belun.app/ru/text/
+- [Developer tools](https://belun.app/dev/): JSON, Base64, URL, DNS, regex, hash, and other dev utilities. Russian: https://belun.app/ru/dev/
+- [Math tools](https://belun.app/math/): Calculators for geometry, percentages, finance, and statistics. Russian: https://belun.app/ru/math/
+- [Image tools](https://belun.app/image/): Convert, resize, compress, and edit images right in your browser. Russian: https://belun.app/ru/image/
+- [Utility tools](https://belun.app/utility/): Password generators, QR codes, and everyday online utilities. Russian: https://belun.app/ru/utility/
+- [Converter tools](https://belun.app/convert/): Unit converters for length, weight, temperature, volume, and more. Russian: https://belun.app/ru/convert/
+- [File tools](https://belun.app/file/): Merge, split, and reshape documents without uploading them anywhere. Russian: https://belun.app/ru/file/
+- [PDF tools](https://belun.app/pdf/): Convert, split, and reshape PDF files entirely in your browser. Russian: https://belun.app/ru/pdf/
+- [SEO tools](https://belun.app/seo/): Meta tags, previews, and other search optimisation helpers. Russian: https://belun.app/ru/seo/
+- [System tools](https://belun.app/system/): Test your microphone, webcam, keyboard, and other hardware in the browser. Russian: https://belun.app/ru/system/
+- [Media tools](https://belun.app/media/): Keep time, record, and capture audio and video straight from the browser. Russian: https://belun.app/ru/media/
+
+## About
+
+- [About belun.app](https://belun.app/about/)
+- [Privacy policy](https://belun.app/privacy/)
+- Sitemap: https://belun.app/sitemap-index.xml

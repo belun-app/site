@@ -1,0 +1,37 @@
+---
+/** Links from under the screen-resolution widget to the tables further down (EN and RU). */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const links: Array<[id: string, en: string, ru: string]> = [
+  ["steps", "Steps by device", "Шаги по устройствам"],
+  ["names", "Resolution chart", "Таблица разрешений"],
+  ["scaling", "Windows scaling", "Масштаб Windows"],
+  ["ppi", "PPI by diagonal", "PPI по диагонали"],
+  ["iphone", "iPhone", "iPhone"],
+  ["ipad", "iPad", "iPad"],
+  ["popular", "Most common sizes", "Популярные размеры"],
+  ["limits", "What browsers hide", "Чего браузер не видит"],
+];
+---
+
+<nav data-jump-list aria-label={ru ? "Разделы страницы" : "On this page"} class="mt-4">
+  <ul class="flex flex-wrap gap-x-5 text-sm">
+    {
+      links.map(([id, en, rus]) => (
+        <li>
+          <a
+            href={`#${id}`}
+            class="inline-flex min-h-9 items-center underline underline-offset-2 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >
+            {ru ? rus : en}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>

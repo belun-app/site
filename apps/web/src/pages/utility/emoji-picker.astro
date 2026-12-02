@@ -1,0 +1,154 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/emoji-picker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/emoji-picker" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="emoji-picker"
+  name="Emoji Picker"
+  heading="Emoji Picker — Search, Copy and Paste Emoji Online"
+  title="Emoji Picker — Copy and Paste Emoji Online | belun.app"
+  description="Search 780 emoji by name or keyword, pick a skin tone, and click once to copy. A free emoji keyboard for any app."
+  intro="Click any emoji to copy it to your clipboard. Search by name or keyword, filter by category, and switch the skin tone for the emoji that support one. Recently used emoji stay in the top row, and the tray at the bottom lets you build a longer string before copying it all at once."
+  faq={[
+    {
+      question: "Why does an emoji look different after I paste it?",
+      answer: "Emoji are characters, not images. Each platform draws them with its own font: Apple Color Emoji on iPhone and Mac, Noto Color Emoji on Android, Segoe UI Emoji on Windows. The code point you copy is identical everywhere, but 😀 on an iPhone and 😀 on Windows are two different drawings of the same character.",
+    },
+    {
+      question: "Why do I see an empty box instead of the emoji?",
+      answer: "The receiving app has no glyph for that code point, usually because its emoji font predates that Unicode version. Newer additions like 🫠 (Unicode 14, 2021) show as boxes on systems that have not updated their emoji font. Older emoji such as 😀 or ❤️ show almost everywhere.",
+    },
+    {
+      question: "Does an emoji count as one character?",
+      answer: "Rarely. Most emoji are one code point but two UTF-16 units, so JavaScript reports a length of 2 for 😀. A skin tone adds two more, and 👩‍💻 is a joined sequence of five units. Check your text in the Character Counter if a limit matters.",
+    },
+    {
+      question: "Why does one emoji sometimes split into two after pasting?",
+      answer: "Combined emoji are joined with an invisible zero-width joiner (U+200D). If an app strips that character, 👩‍💻 falls apart into 👩 and 💻. Plain-text fields, older SMS gateways, and some database columns do this. Single-code-point emoji never break this way.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters against a bio or post limit.",
+    },
+    {
+      slug: "html-entity-encoder",
+      category: "dev",
+      name: "HTML Entity Encoder",
+      description: "Turn emoji and symbols into safe HTML entities.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Switch text between upper, lower, title, and sentence case.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Online Notepad",
+      description: "Distraction-free notes that autosave in your browser.",
+    },
+  ]}
+>
+  <div
+    id="emoji-picker" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-4"
+    data-locale="en"
+    data-copied-msg="Copied {emoji} to the clipboard"
+    data-failed-msg="Could not reach the clipboard — select the emoji and press Ctrl+C"
+    data-count-msg="{n} emoji"
+    data-copied-label="Copied!"
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        data-search
+        type="search"
+        placeholder="Search emoji — heart, fire, cat, lol…"
+        aria-label="Search emoji"
+        spellcheck="false"
+        autocomplete="off"
+        class="flex-1 min-w-56 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <div class="flex items-center gap-1">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 mr-1">Skin tone</span>
+        <div data-tones class="flex items-center gap-0.5"></div>
+      </div>
+    </div>
+
+    <div data-tabs class="flex gap-2 overflow-x-auto pb-1"></div>
+
+    <div data-recent-wrap class="hidden space-y-1">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          Recently used
+        </h2>
+        <button
+          data-clear-recent
+          type="button"
+          class="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Clear
+        </button>
+      </div>
+      <div data-recent class="flex flex-wrap gap-1"></div>
+    </div>
+
+    <div class="flex items-center justify-between gap-3">
+      <span data-count class="text-xs text-zinc-500 dark:text-zinc-400">780 emoji</span>
+      <span
+        data-status
+        aria-live="polite"
+        class="text-xs text-zinc-600 dark:text-zinc-300 opacity-0 transition-opacity"></span>
+    </div>
+
+    <div
+      data-grid
+      class="flex flex-wrap gap-1 max-h-[28rem] overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-700 p-2"
+    >
+    </div>
+
+    <p data-empty class="hidden text-sm text-zinc-500 dark:text-zinc-400">
+      No emoji match that search. Try a shorter word, or switch to the All tab.
+    </p>
+
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-tray
+        type="text"
+        readonly
+        placeholder="Clicked emoji collect here"
+        aria-label="Collected emoji"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <button
+        data-copy-tray
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy all
+      </button>
+      <button
+        data-clear-tray
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/emoji-picker/mount";
+  const el = document.getElementById("emoji-picker");
+  if (el) mount(el);
+</script>

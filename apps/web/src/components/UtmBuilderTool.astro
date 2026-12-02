@@ -1,0 +1,665 @@
+---
+/**
+ * The UTM builder widget, one markup for EN and RU: one link, many links, check a link.
+ * Behaviour lives in tools/utm-campaign-url-builder/.
+ */
+import {
+  GA4_PAGE_LOCATION_MAX,
+  utmPresetsFor,
+} from "@belun/tool-engines/seo/utm-campaign-url-builder";
+
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const max = GA4_PAGE_LOCATION_MAX.toLocaleString(lang === "ru" ? "ru-RU" : "en-US");
+
+const en = {
+  modes: "What to do",
+  one: "One link",
+  many: "Many links",
+  check: "Check a link",
+  preset: "Fill in for",
+  presetNone: "Choose a platform or placement…",
+  presetAds: "Ad platforms (with placeholders)",
+  presetOwn: "Your own links",
+  url: "Website URL *",
+  source: "Campaign source (utm_source)",
+  medium: "Campaign medium (utm_medium)",
+  campaign: "Campaign name (utm_campaign)",
+  id: "Campaign ID (utm_id, for cost import)",
+  term: "Campaign term (utm_term, optional)",
+  content: "Campaign content (utm_content, optional)",
+  phSource: "google, facebook, newsletter",
+  phMedium: "cpc, email, social",
+  phCampaign: "spring_sale_2026",
+  phId: "spring_2026_01",
+  phTerm: "running shoes",
+  phContent: "banner_a, text_link",
+  result: "Generated campaign URL",
+  copy: "Copy",
+  clear: "Clear",
+  lowercase: "Lowercase values",
+  spaces: "Spaces",
+  spacesKeep: "keep (%20)",
+  suffixTitle: "Parameters only (Final URL suffix, Meta URL parameters)",
+  templateTitle: "Tracking template",
+  copySuffix: "Copy parameters",
+  copyTemplate: "Copy template",
+  checksTitle: "Checks",
+  fixAll: "Fix all",
+  save: "Save to my list",
+  qr: "QR code",
+  share: "Copy link to this form",
+  qrAlt: "QR code of the campaign link",
+  more: "More GA4 parameters: utm_source_platform, utm_creative_format, utm_marketing_tactic",
+  moreHint:
+    "GA4 reads these three as well. utm_source_platform shows up in reports; the other two are dimensions of the GA4 Data API and not in the default reports.",
+  platform: "Source platform (utm_source_platform)",
+  format: "Creative format (utm_creative_format)",
+  tactic: "Marketing tactic (utm_marketing_tactic)",
+  phFormat: "native, video",
+  phTactic: "remarketing, prospecting",
+  saved: "My saved links",
+  savedHint: "Kept in this browser only.",
+  clearAll: "Delete all",
+  csv: "Download CSV",
+  bulkLabel: "Links, one per line, or rows pasted from a spreadsheet",
+  bulkHint:
+    "Columns, separated by tabs, commas or semicolons: url, source, medium, campaign, term, content, id. With a heading row they can stand in any order. Empty cells take the value from the One link form.",
+  bulkDefaults: "From the form",
+  kit: "One page, every placement",
+  openFile: "Open CSV",
+  merge: "Merge spellings",
+  bulkCopy: "Copy all links",
+  bulkCaption: "Tagged links",
+  thLink: "Link",
+  thChannel: "GA4 channel",
+  thIssues: "Checks",
+  checkLabel: "A tagged link from an email, ad or post",
+  checkHint: "Finds broken syntax, typos in parameter names and values GA4 cannot classify.",
+  checkSample: "Try a broken one",
+  fixedTitle: "Repaired link",
+  cleanTitle: "The same link without UTM tags",
+  toForm: "Open in the form",
+  found: "Parameters found",
+};
+
+const ru: typeof en = {
+  modes: "Что сделать",
+  one: "Одна ссылка",
+  many: "Много ссылок",
+  check: "Проверить ссылку",
+  preset: "Заполнить для",
+  presetNone: "Выберите площадку…",
+  presetAds: "Рекламные кабинеты (с подстановками)",
+  presetOwn: "Свои ссылки",
+  url: "Адрес страницы *",
+  source: "Источник (utm_source)",
+  medium: "Канал (utm_medium)",
+  campaign: "Название кампании (utm_campaign)",
+  id: "ID кампании (utm_id, для импорта расходов)",
+  term: "Ключевое слово (utm_term, необязательно)",
+  content: "Содержание объявления (utm_content, необязательно)",
+  phSource: "yandex, vk.com, newsletter",
+  phMedium: "cpc, email, social",
+  phCampaign: "vesennyaya_rasprodazha",
+  phId: "vesna_2026_01",
+  phTerm: "kupit krossovki",
+  phContent: "banner_a, text_link",
+  result: "Готовая ссылка с метками",
+  copy: "Копировать",
+  clear: "Очистить",
+  lowercase: "Строчными буквами",
+  spaces: "Пробелы",
+  spacesKeep: "оставить (%20)",
+  suffixTitle: "Только метки (для поля параметров в рекламном кабинете)",
+  templateTitle: "Шаблон отслеживания",
+  copySuffix: "Копировать метки",
+  copyTemplate: "Копировать шаблон",
+  checksTitle: "Проверка",
+  fixAll: "Исправить всё",
+  save: "В мой список",
+  qr: "QR-код",
+  share: "Ссылка на эту форму",
+  qrAlt: "QR-код размеченной ссылки",
+  more: "Ещё параметры GA4: utm_source_platform, utm_creative_format, utm_marketing_tactic",
+  moreHint:
+    "GA4 читает и эти три метки. utm_source_platform видна в отчётах, две другие доступны через Data API, в стандартных отчётах их нет. Яндекс Метрика их не использует.",
+  platform: "Платформа (utm_source_platform)",
+  format: "Формат креатива (utm_creative_format)",
+  tactic: "Тактика (utm_marketing_tactic)",
+  phFormat: "native, video",
+  phTactic: "remarketing, prospecting",
+  saved: "Мои сохранённые ссылки",
+  savedHint: "Хранятся только в этом браузере.",
+  clearAll: "Удалить все",
+  csv: "Скачать CSV",
+  bulkLabel: "Ссылки по одной в строке или строки из таблицы",
+  bulkHint:
+    "Столбцы через табуляцию, запятую или точку с запятой: url, source, medium, campaign, term, content, id. Со строкой заголовков порядок любой. Пустая ячейка берёт значение из формы «Одна ссылка».",
+  bulkDefaults: "Из формы",
+  kit: "Одна страница, все площадки",
+  openFile: "Открыть CSV",
+  merge: "Объединить написания",
+  bulkCopy: "Копировать все ссылки",
+  bulkCaption: "Размеченные ссылки",
+  thLink: "Ссылка",
+  thChannel: "Канал GA4",
+  thIssues: "Проверка",
+  checkLabel: "Размеченная ссылка из письма, объявления или поста",
+  checkHint:
+    "Находит сломанный синтаксис, опечатки в названиях меток и значения, которые GA4 не распознает.",
+  checkSample: "Показать на примере",
+  fixedTitle: "Исправленная ссылка",
+  cleanTitle: "Та же ссылка без UTM-меток",
+  toForm: "Открыть в форме",
+  found: "Найденные метки",
+};
+
+const t = lang === "ru" ? ru : en;
+
+/** Texts the script fills in. "[…]" is shown only when the issue has a suggestion. */
+const labels =
+  lang === "ru"
+    ? {
+        copied: "Скопировано!",
+        placeholder: "Введите адрес сайта выше — размеченная ссылка появится здесь.",
+        invalid: "Похоже, это не ссылка. Укажите полный адрес, например https://example.com/page",
+        params: "UTM-параметров",
+        length: "длина",
+        channel: "Канал в GA4: {channel}",
+        paid: "GA4 сочтёт трафик платным: Paid Search, Social, Video или Other — зависит от utm_source.",
+        unassigned:
+          "⚠ Для «{medium}» в GA4 нет правила: визиты попадут в Unassigned. Выберите значение из списка. Отчёту «Метки UTM» в Метрике это не мешает.",
+        paidShort: "платный, зависит от utm_source",
+        unassignedShort: "Unassigned",
+        emptyShort: "нет utm_medium",
+        ok: "Ошибок в метках не найдено.",
+        paste: "Куда вставить: {field}.",
+        docs: "Документация",
+        macro: "Подстановки остаются как есть, площадка заменит их при клике.",
+        fix: "Исправить",
+        fixTo: "Исправить: {to}",
+        saved: "Сохранено",
+        savedAlready: "Уже в списке",
+        storageOff: "Браузер не даёт сохранять данные.",
+        open: "В форму",
+        remove: "Удалить",
+        shareEmpty: "Форма пуста.",
+        qrMacro: "В ссылке подстановки рекламной площадки, QR-код по ней не заработает.",
+        qrLong: "Ссылка слишком длинная для QR-кода.",
+        bulkNeedUrl: "Сначала введите адрес страницы в форме «Одна ссылка».",
+        bulkSummary: "Готово ссылок: {valid} из {rows}.",
+        bulkDup: "Повторов: {n}.",
+        bulkDropped: "Обработаны первые {max} строк, не вошло: {n}.",
+        bulkShown: "В таблице первые {n}, в CSV все.",
+        bulkSpelling: "{param}: {variants} — в отчёте это разные строки.",
+        notLink: "не ссылка",
+        fileBig: "Файл больше 5 МБ.",
+        fileFailed: "Не удалось прочитать файл.",
+        checkNone: "Меток в ссылке нет.",
+        checkOk: "Ссылка в порядке.",
+        checkBad: "Найдено проблем: {n}",
+        csvName: "utm-ссылки.csv",
+        qrName: "utm-qr",
+        "missing-source": "Нет utm_source: отчёт не покажет, с какой площадки пришли.",
+        "missing-medium": "Нет utm_medium: GA4 не поймёт тип канала.",
+        "missing-campaign": "Нет utm_campaign: в отчёте будет (not set).",
+        swapped: "Источник и канал перепутаны: «{value}» — это тип канала, а «{to}» — площадка.",
+        "unassigned-issue":
+          "Для «{value}» в GA4 нет правила, визиты попадут в Unassigned.[ Подойдёт «{to}».]",
+        "campaign-channel":
+          "Название кампании уводит визиты в {value}: GA4 смотрит на utm_campaign раньше, чем на канал. Без этого слова было бы: {to}.",
+        "source-list":
+          "В списке Google есть «{to}», а не «{value}»: GA4 отнесёт платные визиты к Paid Other.",
+        separators:
+          "В адресе запятые или точки с запятой. Если это столбцы, добавьте строку заголовков.",
+        email:
+          "В {param} адрес почты. Правила Google запрещают передавать в Аналитику личные данные.",
+        sample: "Замените «{value}» на настоящее название.",
+        "source-url": "В utm_source нужно короткое имя, а не адрес.",
+        "macro-style": "{value}: у этой площадки подстановки пишутся так: {to}.",
+        "macro-missing": "Подстановки {value} у этой площадки нет.[ Есть {to}.]",
+        uppercase: "{param}: заглавные буквы дадут отдельную строку в отчёте.",
+        spaces: "{param}: пробел в ссылке превратится в %20.",
+        "non-ascii": "{param}: нелатинские буквы в ссылке превратятся в коды с процентами.",
+        long: `Длина ссылки {value}. GA4 принимает адрес страницы до ${max} знаков.`,
+        "not-a-link": "Это не похоже на ссылку.",
+        whitespace: "Внутри ссылки пробел или перенос строки.",
+        "html-amp": "Вместо & стоит &amp; из HTML-кода: метки после него теряются.",
+        "no-question": "Перед метками нет знака «?».",
+        "second-question": "Второй «?» вместо «&»: следующая метка прилипла к предыдущей.",
+        fragment: "Метки стоят после #: в параметры запроса они не попадают.",
+        typo: "Опечатка в названии: {value} вместо {to}.",
+        "key-case": "Название метки с заглавными буквами: {value}.",
+        duplicate: "{param} указан дважды: «{value}» и «{to}». Оставлено последнее.",
+        empty: "{param} без значения.",
+        "double-encoded": "{param} закодирован дважды.",
+        "macro-encoded": "Подстановка {value} закодирована процентами: площадка её не узнает.",
+        "macro-left":
+          "В ссылке подстановка {value}. Для рекламного кабинета так и нужно; если ссылка скопирована после клика, площадка её не заменила.",
+        unknown: "{value}: такой метки GA4 не читает.",
+        shortener: "{value} — сокращатель. Размечайте конечный адрес, потом сокращайте.",
+      }
+    : {
+        copied: "Copied!",
+        placeholder: "Enter a website URL above — the tagged campaign link will appear here.",
+        invalid:
+          "That does not look like a valid URL. Use the full address, e.g. https://example.com/page",
+        params: "UTM parameters",
+        length: "length",
+        channel: "GA4 channel: {channel}",
+        paid: "GA4 counts this as paid traffic: Paid Search, Social, Video or Other, depending on utm_source.",
+        unassigned:
+          "⚠ GA4 has no rule for “{medium}”: these visits will land in Unassigned. Pick a value from the list.",
+        paidShort: "paid, depends on utm_source",
+        unassignedShort: "Unassigned",
+        emptyShort: "no utm_medium",
+        ok: "No mistakes found in the tags.",
+        paste: "Paste into: {field}.",
+        docs: "Documentation",
+        macro: "Placeholders stay as they are; the platform replaces them at click time.",
+        fix: "Fix",
+        fixTo: "Fix: {to}",
+        saved: "Saved",
+        savedAlready: "Already in the list",
+        storageOff: "The browser does not allow saving.",
+        open: "Open",
+        remove: "Delete",
+        shareEmpty: "The form is empty.",
+        qrMacro: "The link has ad-platform placeholders, a QR code of it would not work.",
+        qrLong: "The link is too long for a QR code.",
+        bulkNeedUrl: "Enter the page URL in the One link form first.",
+        bulkSummary: "Links ready: {valid} of {rows}.",
+        bulkDup: "Repeats: {n}.",
+        bulkDropped: "The first {max} rows were processed, left out: {n}.",
+        bulkShown: "The table shows the first {n}, the CSV has all of them.",
+        bulkSpelling: "{param}: {variants} are separate rows in a report.",
+        notLink: "not a link",
+        fileBig: "The file is larger than 5 MB.",
+        fileFailed: "The file could not be read.",
+        checkNone: "The link has no UTM tags.",
+        checkOk: "The link is fine.",
+        checkBad: "Problems found: {n}",
+        csvName: "utm-links.csv",
+        qrName: "utm-qr",
+        "missing-source": "utm_source is empty: reports cannot say which site the click came from.",
+        "missing-medium": "utm_medium is empty: GA4 cannot tell the channel type.",
+        "missing-campaign": "utm_campaign is empty: the report will say (not set).",
+        swapped: "Source and medium look swapped: “{value}” is a channel type, “{to}” is a site.",
+        "unassigned-issue":
+          "GA4 has no rule for “{value}”, these visits land in Unassigned.[ “{to}” works.]",
+        "campaign-channel":
+          "The campaign name moves these visits to {value}: GA4 reads utm_campaign before the medium. Without that word it would be: {to}.",
+        "source-list":
+          "Google's list has “{to}”, not “{value}”: GA4 will report these paid visits as Paid Other.",
+        separators:
+          "Commas or semicolons in the address. If they separate columns, add a heading row.",
+        email: "{param} holds an email address. Google forbids sending personal data to Analytics.",
+        sample: "Replace “{value}” with the real name.",
+        "source-url": "utm_source should be a short name, not an address.",
+        "macro-style": "{value}: this platform writes its placeholders as {to}.",
+        "macro-missing": "This platform has no {value} placeholder.[ It has {to}.]",
+        uppercase: "{param}: capital letters make a separate row in reports.",
+        spaces: "{param}: a space turns into %20 in the link.",
+        "non-ascii": "{param}: letters outside the basic Latin alphabet turn into percent codes.",
+        long: `The link has {value} characters. GA4 accepts a page address of up to ${max}.`,
+        "not-a-link": "This does not look like a link.",
+        whitespace: "There is a space or a line break inside the link.",
+        "html-amp": "&amp; from HTML code stands instead of &: the tags after it are lost.",
+        "no-question": "There is no “?” before the tags.",
+        "second-question": "A second “?” instead of “&”: the next tag sticks to the previous one.",
+        fragment: "The tags stand after #, so they are not part of the query.",
+        typo: "Misspelt name: {value} instead of {to}.",
+        "key-case": "Capital letters in the parameter name: {value}.",
+        duplicate: "{param} is given twice: “{value}” and “{to}”. The last one is kept.",
+        empty: "{param} has no value.",
+        "double-encoded": "{param} is percent-encoded twice.",
+        "macro-encoded":
+          "The placeholder {value} is percent-encoded: the platform will not recognise it.",
+        "macro-left":
+          "The link has a {value} placeholder. That is right in an ad account; if you copied the link after a click, the platform did not replace it.",
+        unknown: "{value}: GA4 does not read this parameter.",
+        shortener: "{value} is a link shortener. Tag the final address, then shorten it.",
+      };
+
+const presets = utmPresetsFor(lang);
+const presetData = Object.fromEntries(
+  presets.map((p) => [
+    p.id,
+    {
+      values: p.values,
+      paste: p.paste?.[lang] ?? "",
+      note: p.note?.[lang] ?? "",
+      docs: p.docs ?? "",
+    },
+  ]),
+);
+
+const sources =
+  lang === "ru"
+    ? ["yandex", "google", "vk.com", "telegram", "facebook", "newsletter", "youtube"]
+    : [
+        "google",
+        "bing",
+        "facebook",
+        "instagram",
+        "linkedin",
+        "tiktok",
+        "x",
+        "newsletter",
+        "youtube",
+      ];
+// Every suggestion maps to a real GA4 channel group — see #utm-medium-channels.
+const mediums = [
+  "cpc",
+  "ppc",
+  "paid_social",
+  "social",
+  "email",
+  "display",
+  "banner",
+  "affiliate",
+  "referral",
+];
+
+const label =
+  "block text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const input =
+  "w-full min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const select =
+  "w-full min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const primary =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const secondary =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:pointer-events-none";
+const box =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 text-sm font-mono break-all leading-relaxed";
+const tab =
+  "min-h-11 px-2 sm:px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors aria-pressed:bg-zinc-900 aria-pressed:text-white aria-pressed:border-zinc-900 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900 dark:aria-pressed:border-zinc-100";
+const check = "inline-flex items-center gap-2 min-h-11 text-sm text-zinc-700 dark:text-zinc-300";
+const small = "text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed";
+---
+
+<div
+  id="utm-campaign-url-builder"
+  data-copied-label={labels.copied}
+  data-copy-failed-label={lang === "ru"
+    ? "Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    : "Copy failed. Select the text and press Ctrl+C."}
+  data-labels={JSON.stringify(labels)}
+  data-presets={JSON.stringify(presetData)}
+  data-lang={lang}
+  class="space-y-5 scroll-mt-20"
+>
+  <div class="grid grid-cols-3 gap-2 sm:flex" role="group" aria-label={t.modes}>
+    <button type="button" data-tab="one" aria-pressed="true" class={tab}>{t.one}</button>
+    <button type="button" data-tab="many" aria-pressed="false" class={tab}>{t.many}</button>
+    <button type="button" data-tab="check" aria-pressed="false" class={tab}>{t.check}</button>
+  </div>
+
+  <div data-panel="one" class="space-y-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5 sm:col-span-2">
+        <label for="utm-preset" class={label}>{t.preset}</label>
+        <select data-preset id="utm-preset" autocomplete="off" class={select}>
+          <option value="">{t.presetNone}</option>
+          <optgroup label={t.presetAds}>
+            {presets.filter((p) => p.group === "ads").map((p) => (
+              <option value={p.id}>{p.name[lang]}</option>
+            ))}
+          </optgroup>
+          <optgroup label={t.presetOwn}>
+            {presets.filter((p) => p.group === "own").map((p) => (
+              <option value={p.id}>{p.name[lang]}</option>
+            ))}
+          </optgroup>
+        </select>
+        <p data-preset-note hidden aria-live="polite" class={small}></p>
+      </div>
+      <div class="space-y-1.5 sm:col-span-2">
+        <label for="utm-url" class={label}>{t.url}</label>
+        <input
+          data-url
+          id="utm-url"
+          type="text"
+          inputmode="url"
+          placeholder="https://example.com/landing-page"
+          spellcheck="false"
+          autocapitalize="off"
+          autocomplete="off"
+          class={input}
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="utm-source" class={label}>{t.source}</label>
+        <input data-source id="utm-source" type="text" list="utm-source-list" placeholder={t.phSource} spellcheck="false" autocapitalize="off" autocomplete="off" class={input} />
+        <datalist id="utm-source-list">
+          {sources.map((s) => <option value={s}></option>)}
+        </datalist>
+      </div>
+      <div class="space-y-1.5">
+        <label for="utm-medium" class={label}>{t.medium}</label>
+        <input data-medium id="utm-medium" type="text" list="utm-medium-list" placeholder={t.phMedium} spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="utm-medium-hint" class={input} />
+        <p id="utm-medium-hint" data-medium-hint hidden aria-live="polite" class="text-xs text-zinc-600 dark:text-zinc-400"></p>
+        <datalist id="utm-medium-list">
+          {mediums.map((m) => <option value={m}></option>)}
+        </datalist>
+      </div>
+      <div class="space-y-1.5 sm:col-span-2">
+        <label for="utm-campaign" class={label}>{t.campaign}</label>
+        <input data-campaign id="utm-campaign" type="text" list="utm-campaign-list" placeholder={t.phCampaign} spellcheck="false" autocapitalize="off" autocomplete="off" class={input} />
+        <datalist id="utm-campaign-list"></datalist>
+      </div>
+      <div class="space-y-1.5">
+        <label for="utm-id" class={label}>{t.id}</label>
+        <input data-id id="utm-id" type="text" placeholder={t.phId} spellcheck="false" autocapitalize="off" autocomplete="off" class={input} />
+      </div>
+      <div class="space-y-1.5">
+        <label for="utm-term" class={label}>{t.term}</label>
+        <input data-term id="utm-term" type="text" placeholder={t.phTerm} spellcheck="false" autocapitalize="off" autocomplete="off" class={input} />
+      </div>
+      <div class="space-y-1.5 sm:col-span-2">
+        <label for="utm-content" class={label}>{t.content}</label>
+        <input data-content id="utm-content" type="text" placeholder={t.phContent} spellcheck="false" autocapitalize="off" autocomplete="off" class={input} />
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-4">
+        <div class={label}>{t.result}</div>
+        <div class="flex gap-2">
+          <button data-copy type="button" class={primary}>{t.copy}</button>
+          <button data-clear type="button" class={secondary}>{t.clear}</button>
+        </div>
+      </div>
+      <div data-output class={`${box} text-zinc-500 dark:text-zinc-400`}>{labels.placeholder}</div>
+      <div data-status role="status" aria-live="polite" class="text-xs text-zinc-500 dark:text-zinc-400"></div>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <label class={check}>
+          <input type="checkbox" data-lowercase autocomplete="off" class="size-4" />
+          {t.lowercase}
+        </label>
+        <label class={check}>
+          {t.spaces}
+          <select data-spaces autocomplete="off" class="min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm">
+            <option value="keep">{t.spacesKeep}</option>
+            <option value="_">→ _</option>
+            <option value="-">→ -</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div data-checks hidden class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+      <div class="flex items-center justify-between gap-4">
+        <div class={label}>{t.checksTitle}</div>
+        <button data-fix-all type="button" hidden class={secondary}>{t.fixAll}</button>
+      </div>
+      <ul data-issues class="space-y-1" aria-live="polite"></ul>
+    </div>
+
+    <div data-suffix-block hidden class="space-y-2">
+      <div class="flex items-center justify-between gap-4">
+        <div class={label}>{t.suffixTitle}</div>
+        <button data-copy-suffix type="button" class={`${secondary} flex-none`}>{t.copySuffix}</button>
+      </div>
+      <div data-suffix class={box}></div>
+      <p data-macro-note hidden class={small}>{labels.macro}</p>
+    </div>
+
+    <div data-template-block hidden class="space-y-2">
+      <div class="flex items-center justify-between gap-4">
+        <div class={label}>{t.templateTitle}</div>
+        <button data-copy-template type="button" class={`${secondary} flex-none`}>{t.copyTemplate}</button>
+      </div>
+      <div data-template class={box}></div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex flex-wrap gap-2">
+        <button data-save type="button" class={secondary} disabled>{t.save}</button>
+        <button data-qr type="button" class={secondary} disabled aria-expanded="false">{t.qr}</button>
+        <button data-share type="button" class={secondary}>{t.share}</button>
+      </div>
+      <p data-note role="status" aria-live="polite" class={small}></p>
+      <div data-qr-block hidden class="space-y-3">
+        <canvas data-qr-canvas role="img" aria-label={t.qrAlt} class="w-48 h-48 rounded-lg border border-zinc-200 dark:border-zinc-700"></canvas>
+        <div class="flex gap-2">
+          <button data-qr-png type="button" class={secondary}>PNG</button>
+          <button data-qr-svg type="button" class={secondary}>SVG</button>
+        </div>
+      </div>
+    </div>
+
+    <details data-more class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+      <summary class="min-h-11 flex items-center cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        {t.more}
+      </summary>
+      <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{t.moreHint}</p>
+      <div class="mt-3 grid gap-4 sm:grid-cols-3">
+        <div class="space-y-1.5">
+          <label for="utm-source-platform" class={label}>{t.platform}</label>
+          <input data-source-platform id="utm-source-platform" type="text" placeholder="Search Ads 360" spellcheck="false" autocomplete="off" class={input} />
+        </div>
+        <div class="space-y-1.5">
+          <label for="utm-creative-format" class={label}>{t.format}</label>
+          <input data-creative-format id="utm-creative-format" type="text" placeholder={t.phFormat} spellcheck="false" autocomplete="off" class={input} />
+        </div>
+        <div class="space-y-1.5">
+          <label for="utm-marketing-tactic" class={label}>{t.tactic}</label>
+          <input data-marketing-tactic id="utm-marketing-tactic" type="text" placeholder={t.phTactic} spellcheck="false" autocomplete="off" class={input} />
+        </div>
+      </div>
+    </details>
+
+    <details data-saved hidden class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+      <summary class="min-h-11 flex items-center cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        <span>{t.saved} (<span data-saved-count>0</span>)</span>
+      </summary>
+      <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{t.savedHint}</p>
+      <ul data-saved-list class="mt-3 divide-y divide-zinc-200 dark:divide-zinc-800 max-h-96 overflow-y-auto"></ul>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button data-saved-csv type="button" class={secondary}>{t.csv}</button>
+        <button data-saved-clear type="button" class={secondary}>{t.clearAll}</button>
+      </div>
+    </details>
+  </div>
+
+  <div data-panel="many" hidden class="space-y-4">
+    <div class="space-y-1.5">
+      <label for="utm-bulk" class={label}>{t.bulkLabel}</label>
+      <textarea
+        data-bulk
+        id="utm-bulk"
+        rows="7"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        wrap="off"
+        placeholder={"https://example.com/sale\nhttps://example.com/new"}
+        class={`${input} overflow-x-auto`}></textarea>
+      <p class={small}>{t.bulkHint}</p>
+      <p data-bulk-defaults data-prefix={t.bulkDefaults} hidden class={`${small} font-mono break-all`}></p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button data-kit type="button" class={secondary}>{t.kit}</button>
+      <button data-bulk-open type="button" class={secondary}>{t.openFile}</button>
+      <input data-bulk-file type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" class="hidden" tabindex="-1" aria-hidden="true" />
+      <label class={check}>
+        <input type="checkbox" data-unify autocomplete="off" class="size-4" />
+        {t.merge}
+      </label>
+    </div>
+    <p data-bulk-summary role="status" aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+    <ul data-spellings class="space-y-1 text-sm text-amber-700 dark:text-amber-400"></ul>
+    <div data-bulk-result hidden class="space-y-3">
+      <div class="flex flex-wrap gap-2">
+        <button data-bulk-copy type="button" class={primary}>{t.bulkCopy}</button>
+        <button data-bulk-csv type="button" class={secondary}>{t.csv}</button>
+      </div>
+      <div class="overflow-auto max-h-[28rem] rounded-xl border border-zinc-200 dark:border-zinc-700" tabindex="0" role="region" aria-label={t.bulkCaption}>
+        <table class="w-full text-sm border-collapse">
+          <caption class="sr-only">{t.bulkCaption}</caption>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class="py-2 px-3 font-medium">№</th>
+              <th class="py-2 px-3 font-medium min-w-64">{t.thLink}</th>
+              <th class="py-2 px-3 font-medium">{t.thChannel}</th>
+              <th class="py-2 px-3 font-medium min-w-48">{t.thIssues}</th>
+            </tr>
+          </thead>
+          <tbody data-bulk-rows></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div data-panel="check" hidden class="space-y-4">
+    <div class="space-y-1.5">
+      <label for="utm-check" class={label}>{t.checkLabel}</label>
+      <textarea
+        data-check
+        id="utm-check"
+        rows="3"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        placeholder="https://example.com/?utm_source=…"
+        class={`${input} break-all`}></textarea>
+      <p class={small}>{t.checkHint}</p>
+    </div>
+    <button data-check-sample type="button" class={secondary}>{t.checkSample}</button>
+    <p data-check-summary role="status" aria-live="polite" class="text-sm font-medium text-zinc-700 dark:text-zinc-300"></p>
+    <ul data-check-issues class="space-y-1"></ul>
+    <div data-check-result hidden class="space-y-4">
+      <div class="space-y-2">
+        <div class={label}>{t.found}</div>
+        <dl data-check-params class="text-sm grid grid-cols-[auto_1fr] gap-x-4 gap-y-1"></dl>
+      </div>
+      <div data-fixed-block class="space-y-2">
+        <div class="flex items-center justify-between gap-4">
+          <div class={label}>{t.fixedTitle}</div>
+          <button data-copy-fixed type="button" class={`${primary} flex-none`}>{t.copy}</button>
+        </div>
+        <div data-fixed class={box}></div>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-4">
+          <div class={label}>{t.cleanTitle}</div>
+          <button data-copy-clean type="button" class={`${secondary} flex-none`}>{t.copy}</button>
+        </div>
+        <div data-clean class={box}></div>
+      </div>
+      <button data-to-form type="button" class={secondary}>{t.toForm}</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { mount } from "../tools/utm-campaign-url-builder/mount";
+  const el = document.getElementById("utm-campaign-url-builder");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,193 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const rows = [
+  { key: "owner", label: "Владелец" },
+  { key: "group", label: "Группа" },
+  { key: "others", label: "Остальные" },
+];
+const cols = [
+  { key: "read", label: "Чтение", value: "4" },
+  { key: "write", label: "Запись", value: "2" },
+  { key: "execute", label: "Выполнение", value: "1" },
+];
+const special = [
+  { key: "setuid", label: "Setuid (4000)" },
+  { key: "setgid", label: "Setgid (2000)" },
+  { key: "sticky", label: "Sticky (1000)" },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/chmod-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/chmod-calculator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="chmod-calculator"
+  name="Калькулятор chmod"
+  heading="Калькулятор chmod — числовые и символьные права доступа"
+  title="Калькулятор chmod — 755 в rwxr-xr-x онлайн | belun.app"
+  description="Бесплатный калькулятор chmod: перевод прав доступа Unix между числовым (755) и символьным (rwxr-xr-x) форматом с понятным объяснением каждого бита."
+  intro="Отметьте флажки чтения, записи и выполнения для владельца, группы и остальных — или введите числовой режим вроде 755 — и калькулятор chmod покажет символьную строку, строку ls -l, готовую команду chmod и то, что именно разрешает каждый бит. Он учитывает биты setuid, setgid и sticky и работает прямо в браузере."
+  faq={[
+    {
+      question: "Что означает chmod 755?",
+      answer: "Владелец может читать, записывать и выполнять (7 = 4+2+1), а группа и остальные могут читать и выполнять (5 = 4+1). В символьной форме это rwxr-xr-x, обычный режим для скриптов и каталогов.",
+    },
+    {
+      question: "Почему в символьной записи chmod заглавная S или T?",
+      answer: "Заглавная буква значит, что специальный бит стоит, а права на выполнение в этой тройке нет. 4644 даёт rwSr--r--, а 4755 даёт rwsr-xr-x со строчной s. Так же устроен бит sticky: t или T в тройке остальных.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Конвертер систем счисления",
+      description: "Перевод чисел между двоичной, восьмеричной, десятичной и шестнадцатеричной системами.",
+    },
+    {
+      slug: "text-to-binary",
+      category: "dev",
+      name: "Текст в двоичный код",
+      description: "Перевод текста в двоичный код (UTF-8 или Windows-1251) и обратно.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512 из текста.",
+    },
+    {
+      slug: "cron-expression-generator",
+      category: "dev",
+      name: "Генератор cron-выражений",
+      description: "Постройте и объясните cron-расписание с ближайшими запусками.",
+    },
+  ]}
+>
+  <div id="chmod-calculator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-lang="ru" class="space-y-5">
+    <div class="space-y-1">
+      <label for="chmod-numeric" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Числовой или символьный режим
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <input
+          id="chmod-numeric"
+          data-numeric
+          type="text"
+          value="755"
+          placeholder="755 или rwxr-xr-x"
+          aria-label="Режим прав доступа"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          class="flex-1 min-w-40 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-400"
+        />
+        <button
+          data-copy-numeric
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+        >
+          Копировать
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-zinc-500 dark:text-zinc-400">
+            <th class="py-2 pr-4 font-medium"></th>
+            {cols.map((c) => <th class="py-2 px-3 font-medium text-center">{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                <th class="py-2 pr-4 font-medium text-left text-zinc-700 dark:text-zinc-300">
+                  {row.label}
+                </th>
+                {cols.map((col) => (
+                  <td class="py-2 px-3 text-center">
+                    <input
+                      type="checkbox"
+                      data-cb={`${row.key}-${col.key}`}
+                      aria-label={`${row.label} — ${col.label}`}
+                      class="h-5 w-5 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <fieldset class="flex flex-wrap gap-x-6 gap-y-2">
+      <legend class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+        Специальные биты
+      </legend>
+      {
+        special.map((s) => (
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 cursor-pointer">
+            <input
+              type="checkbox"
+              data-cb={s.key}
+              class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+            />
+            {s.label}
+          </label>
+        ))
+      }
+    </fieldset>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4">
+        <div class="text-xs uppercase tracking-wide text-zinc-400 mb-1">Символьно</div>
+        <div class="flex items-center justify-between gap-2">
+          <span data-symbolic class="font-mono text-base text-zinc-900 dark:text-zinc-100">rwxr-xr-x</span>
+          <button
+            data-copy-symbolic
+            type="button"
+            class="px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4">
+        <div class="text-xs uppercase tracking-wide text-zinc-400 mb-1">ls -l</div>
+        <span data-ls class="font-mono text-base text-zinc-900 dark:text-zinc-100">-rwxr-xr-x</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4">
+        <div class="text-xs uppercase tracking-wide text-zinc-400 mb-1">Команда</div>
+        <div class="flex items-center justify-between gap-2">
+          <span data-command class="font-mono text-sm text-zinc-900 dark:text-zinc-100">chmod 755 file</span>
+          <button
+            data-copy-command
+            type="button"
+            class="px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">Что это разрешает</div>
+      <ul data-explanation class="space-y-1 text-sm text-zinc-600 dark:text-zinc-400 list-disc pl-5"></ul>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/chmod-calculator/mount";
+  const el = document.getElementById("chmod-calculator");
+  if (el) mount(el);
+</script>

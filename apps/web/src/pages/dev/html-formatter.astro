@@ -1,0 +1,159 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/html-formatter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/html-formatter" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="html-formatter"
+  name="HTML Formatter"
+  heading="HTML Formatter & Beautifier Online"
+  title="HTML Formatter & Beautifier Online | belun.app"
+  description="Indent, prettify, and minify HTML markup instantly in your browser. Fixes messy indentation and unreadable one-line HTML."
+  intro="Paste minified or messy HTML into the input box, then click Format to re-indent it with each element on its own line, or Minify to strip the whitespace back out. It understands void tags like <br> and <img>, leaves <script>, <style>, and <pre> content untouched, and runs entirely in your browser."
+  faq={[
+    {
+      question: "Can it fix broken or unclosed HTML?",
+      answer: "No. It still formats markup with missing closing tags and lists what looked off, such as Unclosed tags: <span>, <div>, but it does not rewrite your HTML to make it valid. Use it to read and tidy, not to repair.",
+    },
+    {
+      question: "What indentation does the HTML formatter use?",
+      answer: "Two spaces per nesting level, with no option to change it. Each child sits two spaces deeper than its parent element.",
+    },
+    {
+      question: "Why are b and span tags left on the same line?",
+      answer: "The browser shows a line break between inline elements and text as a space. So the formatter keeps text with a, b, code, em, i, span or strong on one line, and only block elements such as div, p, ul and li get lines of their own.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-formatter",
+      category: "dev",
+      name: "XML Formatter",
+      description: "Format, validate, and pretty-print XML documents.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS to reduce file size.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON in the browser.",
+    },
+    {
+      slug: "html-entity-encoder",
+      category: "dev",
+      name: "HTML Entity Encoder / Decoder",
+      description: "Encode and decode HTML special characters.",
+    },
+  ]}
+>
+  <div id="html-formatter" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-format
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Format
+      </button>
+      <button
+        data-btn-minify
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Minify
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ml-auto"
+      >
+        Copy output
+      </button>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="html-input">Input</label>
+        <textarea
+          id="html-input"
+          data-input
+          rows="18"
+          placeholder={"<ul><li>One</li><li>Two</li></ul>"}
+          aria-label="HTML input"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-zinc-500 select-none">Output</span>
+        <pre
+          data-output
+          aria-label="Formatted HTML output"
+          aria-live="polite"
+          class="w-full min-h-72 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono whitespace-pre-wrap break-all overflow-auto leading-relaxed"
+        ></pre>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">HTML rules a formatter has to respect</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Treating HTML as XML, with a closing tag for every opening one, produces wrong indentation.
+        Bundlers such as webpack and Vite emit production pages as one line, so these cases show up
+        whenever built markup is pasted back for reading.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Rule</th>
+              <th class="py-2 pr-4 font-medium">Elements</th>
+              <th class="py-2 pr-4 font-medium">If a formatter ignores it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Void, never closed</td>
+              <td class="py-1.5 pr-4 font-mono">br, img, hr, input, meta</td>
+              <td class="py-1.5 pr-4">Every following element lands one level too deep</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Closing tag optional</td>
+              <td class="py-1.5 pr-4 font-mono">li, tr, td, option</td>
+              <td class="py-1.5 pr-4">
+                In &lt;li&gt;one&lt;li&gt;two the second item gets nested inside the first, while a
+                browser ends the first item where the next begins
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Raw text content</td>
+              <td class="py-1.5 pr-4 font-mono">script, style, pre, textarea</td>
+              <td class="py-1.5 pr-4">
+                A less-than comparison in JavaScript is read as a tag and the code gets reflowed
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/html-formatter/mount";
+  const el = document.getElementById("html-formatter");
+  if (el) mount(el);
+</script>

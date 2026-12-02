@@ -1,0 +1,675 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import {
+  type CourseLevel,
+  LEVEL_BONUS,
+  calculateGpa,
+  creditsToReach,
+  cumulativeGpa,
+  gpaToLetter,
+  letterScaleTable,
+  requiredGpa,
+  weightedScaleTable,
+} from "@belun/tool-engines/math/gpa-calculator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+// Every number in the tables, worked examples and FAQ answers below comes from the
+// calculator's engine, so the page always says what the tool computes.
+const en = (n: number) => formatNumber(n, "en", { decimals: 1 });
+const two = (n: number) => formatNumber(n, "en", { decimals: 2 });
+const letterRows = letterScaleTable();
+const th = "py-2 pr-2 sm:pr-4 font-medium";
+const td = "py-1.5 pr-2 sm:pr-4";
+
+// Scale table: every letter with its percentages and its points at each course level.
+const weightedRows = weightedScaleTable();
+const percentRange = new Map(
+  letterRows.map((r, i) => [
+    r.letter,
+    i === 0
+      ? `${r.minPercent}–100`
+      : r.minPercent === 0
+        ? `below ${letterRows[i - 1].minPercent}`
+        : `${r.minPercent}–${letterRows[i - 1].minPercent - 1}`,
+  ]),
+);
+const rowB = weightedRows.find((r) => r.letter === "B");
+const rowA = weightedRows.find((r) => r.letter === "A");
+const bonus = { honors: en(LEVEL_BONUS.honors), ap: en(LEVEL_BONUS.ap) };
+
+// Worked example: one high school term with honors and AP, then the cumulative GPA.
+const LEVEL_NAME: Record<CourseLevel, string> = { regular: "Regular", honors: "Honors", ap: "AP" };
+const termCourses: Array<{ name: string; grade: string; credits: number; level: CourseLevel }> = [
+  { name: "AP Calculus", grade: "B", credits: 1, level: "ap" },
+  { name: "Honors English", grade: "A-", credits: 1, level: "honors" },
+  { name: "Chemistry", grade: "B+", credits: 1, level: "regular" },
+  { name: "Spanish II", grade: "A", credits: 1, level: "regular" },
+  { name: "Health", grade: "A", credits: 0.5, level: "regular" },
+];
+const term = calculateGpa(termCourses);
+const priorExample = { gpa: 3.6, credits: 12 };
+const termCum = cumulativeGpa(priorExample.gpa, priorExample.credits, term.gpa, term.totalCredits);
+
+// How much one term moves a cumulative GPA (college credits).
+const move = { gpa: 3.42, credits: 45, termCredits: 14 };
+const moveUp = cumulativeGpa(move.gpa, move.credits, 4, move.termCredits);
+const moveDown = cumulativeGpa(move.gpa, move.credits, 2, move.termCredits);
+
+// Straight As needed to reach a target, for a few starting points.
+const raiseCredits = [15, 30, 60, 90, 120];
+const raisePairs: Array<[number, number]> = [
+  [2.5, 3],
+  [2.8, 3],
+  [3, 3.3],
+  [3, 3.5],
+  [3.3, 3.5],
+  [3.5, 3.7],
+];
+const raiseRows = raisePairs.map(([from, to]) => ({
+  from,
+  to,
+  cells: raiseCredits.map((c) => creditsToReach(from, c, to, 4)),
+}));
+
+// FAQ: a 3.5 is the letter the calculator shows for it.
+const letter35 = gpaToLetter(3.5);
+
+// FAQ: target planner and retake examples.
+const planShort = requiredGpa(3.2, 60, 3.4, 15);
+const planLong = requiredGpa(3.2, 60, 3.4, 30);
+const retakeOld = { gpa: 2.8, credits: 30 };
+const retakeWith = cumulativeGpa(retakeOld.gpa, retakeOld.credits, 3, 4, {
+  credits: 4,
+  qualityPoints: 4,
+});
+const retakeWithout = cumulativeGpa(retakeOld.gpa, retakeOld.credits, 3, 4);
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/gpa-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/gpa-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="gpa-calculator"
+  name="GPA Calculator"
+  heading="GPA Calculator: Weighted, Cumulative and Target GPA"
+  title="GPA Calculator: Weighted, Cumulative & Target GPA Planner"
+  description="Weighted and unweighted GPA with Honors and AP bonuses, cumulative GPA with retakes, and the grades you need next term to reach a target GPA."
+  intro="Enter each course with its grade and credit hours to get your grade point average on the 4.0 scale. Letters, percentages and raw grade points all work, and marking a class Honors or AP adds the usual weighted bonus. Add your previous GPA and credits to roll the term into a cumulative GPA, tick retakes so a new grade replaces the old one, and set a target to see the average you need next."
+  howTo={[
+    {
+      name: "Add your courses",
+      text: "Type a course name, its grade, and how many credit hours it carries. Grades can be letters (A-, B+), percentages (92%), or grade points (3.7) — the calculator works out which you meant.",
+    },
+    {
+      name: "Mark honors and AP classes",
+      text: "Set the level dropdown to Honors for a +0.5 bonus or AP/IB for +1.0. Both the weighted and unweighted GPA are shown, since colleges often recalculate the unweighted figure themselves.",
+    },
+    {
+      name: "Roll in your cumulative GPA",
+      text: "Enter your GPA and total credits from previous terms in the Cumulative GPA panel to see the new cumulative average after this term's grades are added. If a course is a retake, tick the retake box and type the old grade next to it: the old attempt leaves the record.",
+    },
+    {
+      name: "Plan for a target GPA",
+      text: "Type the GPA you want and the credits you will take next. The planner shows the average you need, whether straight As can get there, and how many credits of As the target takes.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How is GPA calculated?",
+      answer: "Each grade becomes a point value (A = 4.0, B = 3.0, and so on), which is multiplied by the course's credit hours to give quality points. Add up all the quality points and divide by the total credit hours. A 4-credit A and a 1-credit C average to 3.6, not 3.0: the bigger class pulls harder.",
+    },
+    {
+      question: "What is the difference between weighted and unweighted GPA?",
+      answer: `Unweighted GPA caps every course at 4.0 regardless of difficulty. Weighted GPA adds a bonus for harder classes, usually +${bonus.honors} for honors and +${bonus.ap} for AP or IB, so a straight-A student taking AP courses can land above 4.0. An F earns no bonus: it stays at 0 in any class. High schools report weighted figures, and many college admissions offices recalculate an unweighted GPA to compare applicants fairly.`,
+    },
+    {
+      question: "Is a B in an AP class worth the same as an A?",
+      answer: `On the usual +1.0 scale, yes: a B in an AP class is ${en(rowB?.ap ?? 0)}, the same as an A in a regular class (${en(rowA?.regular ?? 0)}). In an honors class a B is ${en(rowB?.honors ?? 0)}. The unweighted GPA still counts the B as ${en(rowB?.regular ?? 0)}, and the transcript still shows a B.`,
+    },
+    {
+      question: "What GPA do I need next semester to raise my GPA?",
+      answer: `Multiply the target by all credits (old plus new), subtract the quality points you already have, and divide by the new credits. With a 3.2 over 60 credits, reaching 3.4 takes a ${two(planLong?.required ?? 0)} average over the next 30 credits. Over only 15 credits it would take ${two(planShort?.required ?? 0)}, which is above 4.0, so even straight As stop at ${two(planShort?.best ?? 0)}. The Target GPA panel does this sum for you.`,
+    },
+    {
+      question: "How do retaken classes affect cumulative GPA?",
+      answer: `Under grade replacement the old attempt leaves the GPA and the new grade takes its place. Take a ${en(retakeOld.gpa)} over ${retakeOld.credits} credits and a 4-credit D retaken for a B: with replacement the cumulative GPA becomes ${two(retakeWith.gpa)} over ${retakeWith.credits} credits, while simply adding the B gives ${two(retakeWithout.gpa)} over ${retakeWithout.credits}. Some colleges average both attempts instead, and the transcript usually shows both, so check the registrar's rule.`,
+    },
+    {
+      question: "Do pass/fail classes count toward GPA?",
+      answer: "No. A pass (P), credit (CR), withdrawal (W) or incomplete (I) has no grade points, so it is left out of both the quality points and the credit total. Type P or W in the grade box: the row stays in the list but does not change your GPA. A failing grade on a letter scale (F) does count, as 0 points.",
+    },
+    {
+      question: "How do I convert 5-point grades to GPA?",
+      answer: "Pick 5-point marks under Grades and type 5, 4, 3 or 2. The usual conversion is 5 = 4.0, 4 = 3.0, 3 = 2.0 and 2 = 0, weighted by credit hours; without credits every mark counts the same. Credential evaluators such as WES may use their own tables, so treat the result as an estimate.",
+    },
+    {
+      question: "Does an A+ count as more than 4.0?",
+      answer: "It depends on the school. Most US institutions cap A+ at 4.0; some award 4.3. Use the scale dropdown to pick the one your school uses.",
+    },
+    {
+      question: "Is a 3.5 GPA good?",
+      answer: `It is halfway between a B+ (3.3) and an A- (3.7); the calculator shows ${letter35}. US high school graduates of 2019 averaged 3.11 (NAEP High School Transcript Study), so 3.5 is well above that. In college, 3.5 is cum laude where the cut-off is fixed at or below it: 3.50–3.69 at the University of St. Thomas, 3.40–3.65 at Old Dominion University. Many universities set a new cut-off every year from class rank, so check your registrar's page.`,
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "grade-calculator",
+      category: "math",
+      name: "Grade Calculator",
+      description: "Test score to percentage and letter grade, with a grading chart.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change, and difference.",
+    },
+    {
+      slug: "statistics-calculator",
+      category: "math",
+      name: "Statistics Calculator",
+      description: "Mean, median, mode, and standard deviation.",
+    },
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Scientific Calculator",
+      description: "Trigonometry, logarithms, powers, roots, and memory.",
+    },
+
+  ]}
+>
+  <div id="gpa-calculator" class="space-y-6">
+    <!-- Scale + actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2">
+        <label for="gpa-scale" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Scale
+        </label>
+        <select
+          id="gpa-scale"
+          data-scale
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="4.0">4.0 (A+ = 4.0)</option>
+          <option value="4.3">4.3 (A+ = 4.3)</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="gpa-system" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Grades
+        </label>
+        <select id="gpa-system" data-system class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="us" selected>US: letters, points, %</option>
+          <option value="ru5">5-point marks (5, 4, 3, 2) too</option>
+        </select>
+      </div>
+      <button
+        data-example
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Load example
+      </button>
+      <button
+        data-reset
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear all
+      </button>
+    </div>
+
+    <!-- Course rows -->
+    <div class="space-y-3">
+      <div class="hidden sm:flex items-center gap-2 px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        <span class="flex-1 min-w-32">Course</span>
+        <span class="w-20">Grade</span>
+        <span class="w-20">Credits</span>
+        <span class="w-36">Level</span>
+        <span data-replaces-head class="hidden w-24">Old grade</span>
+        <span class="w-14 text-right">Points</span>
+        <span class="w-11"></span>
+      </div>
+
+      <div data-rows class="space-y-2"></div>
+
+      <button
+        data-add
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Add course
+      </button>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          GPA<span data-gpa-label class="hidden"> (weighted)</span>
+        </div>
+        <div data-gpa class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Letter equivalent</div>
+        <div data-letter class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Total credits</div>
+        <div data-total-credits class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Quality points</div>
+        <div data-quality-points class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <p
+      data-ru5-note
+      class="hidden text-sm text-amber-800 dark:text-amber-300"
+      role="status"
+    >
+      A grade of 5 is above the US scale, so the row is not counted. For an A in an AP class, enter A and pick AP / IB. For 5-point marks (Russia, CIS), pick “5-point marks” under Grades.
+    </p>
+    <p
+      data-scale-note
+      class="hidden text-sm text-amber-800 dark:text-amber-300"
+      role="status"
+      data-msg-us="{value} is above the {scale} scale, so the row is not counted. For a weighted point, enter the letter and pick Honors or AP; for a percentage, add the % sign."
+      data-msg-ru5="{value} is neither a 5-point mark nor on the {scale} scale, so the row is not counted. Enter 5, 4, 3 or 2, a letter, or a percentage with the % sign."
+    >
+    </p>
+
+    <div
+      data-five-avg-row
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:text-zinc-400"
+    >
+      Average on the 5-point scale:
+      <span data-five-avg class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+    </div>
+
+    <div
+      data-unweighted-row
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:text-zinc-400"
+    >
+      Unweighted GPA (no honors or AP bonus):
+      <span data-unweighted-gpa class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+    </div>
+
+    <!-- Cumulative -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Cumulative GPA</h2>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Add your GPA and credits from previous terms to see the combined average.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label for="prior-gpa" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Previous GPA
+          </label>
+          <input
+            id="prior-gpa"
+            data-prior-gpa
+            type="text" inputmode="decimal"
+            min="0"
+            max="5"
+            placeholder="e.g. 3.42"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="prior-credits" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Previous credits
+          </label>
+          <input
+            id="prior-credits"
+            data-prior-credits
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="e.g. 45"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">New cumulative GPA</div>
+          <div data-cumulative-gpa class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Credits incl. previous</div>
+          <div data-cumulative-credits class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+      </div>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer">
+        <input
+          data-retake-toggle
+          type="checkbox"
+          class="mt-0.5 h-4 w-4 rounded border-zinc-300 dark:border-zinc-600"
+        />
+        <span>
+          Some courses are retakes: show an Old grade box in each row, and the old attempt leaves
+          your previous record (grade replacement)
+        </span>
+      </label>
+      <p
+        data-retake-note
+        class="hidden text-sm text-zinc-600 dark:text-zinc-400"
+        role="status"
+        data-msg-applied="Retakes take {credits} credits and {points} quality points out of your previous record before the new grades are added."
+        data-msg-no-prior="Retakes only change the cumulative GPA: enter your previous GPA and credits above."
+        data-msg-overflow="The old attempts add up to more than your previous record holds, so they were not taken out. Check the previous GPA and credits."
+      >
+      </p>
+    </div>
+
+    <!-- Target GPA planner -->
+    <div
+      data-planner
+      class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4"
+      data-msg-base="Starting from {gpa} over {credits} credits (this term, plus previous terms if you entered them)."
+      data-msg-empty="Enter your courses or a previous GPA and credits above to plan from."
+      data-msg-need="You need a {gpa} average ({letter}) over the next {credits} credits to reach {target}."
+      data-msg-safe="{target} is safe: even all Fs over the next {credits} credits leave you at {worst}."
+      data-msg-out="{target} is out of reach in {credits} credits: a perfect {max} average gives {best}."
+      data-msg-above="{target} is above the {max} maximum. Only a weighted GPA goes higher: mark your Honors and AP courses above."
+      data-msg-above-weighted="{target} is above the {max} maximum of a weighted GPA."
+      data-msg-as="With straight As ({as}), reaching {target} takes {n} more credits."
+    >
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Target GPA</h2>
+        <p data-plan-base class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Enter your courses or a previous GPA and credits above to plan from.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label for="target-gpa" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Target GPA
+          </label>
+          <input
+            id="target-gpa"
+            data-target-gpa
+            type="text"
+            inputmode="decimal"
+            placeholder="e.g. 3.5"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="next-credits" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Credits still to take
+          </label>
+          <input
+            id="next-credits"
+            data-next-credits
+            type="text"
+            inputmode="decimal"
+            placeholder="e.g. 15"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div aria-live="polite" class="space-y-1">
+        <p data-plan class="text-base font-semibold text-zinc-900 dark:text-zinc-100">—</p>
+        <p data-plan-as class="hidden text-sm text-zinc-600 dark:text-zinc-400"></p>
+      </div>
+    </div>
+
+    <template data-row-template>
+      <div data-row class="flex flex-wrap items-center gap-2">
+        <input
+          data-name
+          type="text"
+          placeholder="Course name"
+          aria-label="Course name"
+          class="flex-1 min-w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <input
+          data-grade
+          type="text"
+          placeholder="Grade"
+          aria-label="Grade"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <input
+          data-credits
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="Credits"
+          aria-label="Credit hours"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <select
+          data-level
+          aria-label="Course level"
+          class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="regular">Regular</option>
+          <option value="honors">Honors +0.5</option>
+          <option value="ap">AP / IB +1.0</option>
+        </select>
+        <input
+          data-replaces
+          type="text"
+          placeholder="Old grade"
+          aria-label="Old grade this retake replaces"
+          class="hidden w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span data-points class="w-14 text-right text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+        <button
+          data-remove
+          type="button"
+          aria-label="Remove course"
+          class="w-11 h-11 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          ×
+        </button>
+      </div>
+    </template>
+  </div>
+
+  <p slot="lead" class="max-w-2xl text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+    <strong>Weighted GPA = sum of (grade points + level bonus) × credits ÷ total credits.</strong>
+    Honors adds {bonus.honors}, AP and IB add {bonus.ap}, and an F gets no bonus. So a B is {
+      en(rowB?.regular ?? 0)
+    } in a regular class, {en(rowB?.honors ?? 0)} in honors and {en(rowB?.ap ?? 0)} in AP (<a
+      class="underline underline-offset-2"
+      href="#weighted-scale">every letter</a
+    >).
+  </p>
+
+  <div slot="reference" class="space-y-10">
+    <section id="weighted-scale" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Weighted GPA scale: letter, percent and points</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The standard US scale the calculator uses when you type a percentage. Some schools shift the
+        cut-offs by a point or two; the regular grade points per letter are nearly universal.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse" data-weighted-scale>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Letter</th>
+              <th class={th}>Percent</th>
+              <th class={th}>Regular</th>
+              <th class={th}>Honors</th>
+              <th class="py-2 font-medium">AP / IB</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              weightedRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-semibold`}>{r.letter}</td>
+                  <td class={`${td} tabular-nums`}>{percentRange.get(r.letter)}</td>
+                  <td class={`${td} tabular-nums`}>{en(r.regular)}</td>
+                  <td class={`${td} tabular-nums`}>{en(r.honors)}</td>
+                  <td class="py-1.5 tabular-nums">{en(r.ap)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Weighted and cumulative GPA, worked through</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        One high school term with an AP and an honors class. Each grade gets its level bonus, is
+        multiplied by the credits, and the quality points (QP) are divided by the credits.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Worked example: weighted GPA">
+        <table class="w-full text-sm border-collapse" data-worked-example>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Course</th>
+              <th class={`${th} hidden sm:table-cell`}>Level</th>
+              <th class={th}>Grade</th>
+              <th class={th}>Points</th>
+              <th class={th}>Credits</th>
+              <th class="py-2 font-medium">
+                <span class="sm:hidden">QP</span><span class="hidden sm:inline">Quality points</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              term.courses.map((c, i) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>{c.name}</td>
+                  <td class={`${td} hidden sm:table-cell`}>{LEVEL_NAME[termCourses[i].level]}</td>
+                  <td class={`${td} font-semibold`}>{c.grade}</td>
+                  <td class={`${td} tabular-nums`}>
+                    {c.points === c.basePoints ? en(c.points) : `${en(c.basePoints)} → ${en(c.points)}`}
+                  </td>
+                  <td class={`${td} tabular-nums`}>{c.credits}</td>
+                  <td class="py-1.5 tabular-nums">{two(c.qualityPoints)}</td>
+                </tr>
+              ))
+            }
+            <tr class="border-t-2 border-zinc-300 dark:border-zinc-700 font-semibold">
+              <td class={td}>Total</td>
+              <td class={`${td} hidden sm:table-cell`}></td>
+              <td class={td} colspan="2"></td>
+              <td class={`${td} tabular-nums`}>{term.totalCredits}</td>
+              <td class="py-1.5 tabular-nums">{two(term.totalQualityPoints)}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Weighted GPA: {two(term.totalQualityPoints)} ÷ {term.totalCredits} = <strong
+          >{two(term.gpa)}</strong
+        >. Without the bonuses the same grades give an unweighted {two(term.unweightedGpa)}. With
+        {priorExample.credits} earlier credits at a weighted {two(priorExample.gpa)}, the cumulative
+        GPA becomes ({two(priorExample.gpa)} × {priorExample.credits} + {
+          two(term.totalQualityPoints)
+        }) ÷ {termCum.credits} = <strong>{two(termCum.gpa)}</strong>. Use the weighted figure on
+        both sides, or the unweighted on both: mixing them inflates or deflates the result.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How much one term moves a cumulative GPA</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        New grades are divided across every credit earned so far, so earlier terms dilute them.
+        A student at {two(move.gpa)} after {move.credits} credits who earns straight As in {
+          move.termCredits
+        } credits ends at {two(moveUp.gpa)}. A term of straight Cs instead pulls the same record
+        down to {two(moveDown.gpa)}. Each term counts for less as total credits grow, which is why
+        raising a GPA late in a degree takes many credits:
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Credits of straight As to reach a target GPA">
+        <table class="w-full text-sm border-collapse" data-raise-table>
+          <caption class="text-left text-xs text-zinc-500 dark:text-zinc-400 pb-2">
+            Credits of straight As (4.0) needed to reach the target, by credits already earned
+          </caption>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>From → to</th>
+              {raiseCredits.map((c) => <th class={th}>{c}<span class="hidden sm:inline"> credits</span></th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              raiseRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-semibold tabular-nums`}>
+                    {two(r.from)} → {two(r.to)}
+                  </td>
+                  {r.cells.map((n) => (
+                    <td class={`${td} tabular-nums`}>{n === null ? "never" : n}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Going from 3.00 to 3.50 takes as many credits of As as you already have: half your record
+        has to be perfect. For your own numbers, fill in the Target GPA panel in the calculator.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How this calculator counts</h2>
+      <ul class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl list-disc pl-5 space-y-1.5">
+        <li>
+          Letters use the standard 4.0 points in the table above; A+ is 4.0, or 4.3 on the 4.3
+          scale. A percentage is turned into a letter first, a number up to 4.0 is read as grade
+          points.
+        </li>
+        <li>
+          Honors adds {bonus.honors} and AP or IB adds {bonus.ap} to a passing grade. An F stays 0,
+          as on the usual weighted scale (A 5, B 4, C 3, D 2, F 0 for AP).
+        </li>
+        <li>
+          P, NP, CR, W, I and courses with 0 credits are listed but left out of both the quality
+          points and the credits.
+        </li>
+        <li>
+          A retake removes the old attempt's points and credits from your previous record, at the
+          new course's level and credits. That is grade replacement; schools that average both
+          attempts need the retake box left unticked.
+        </li>
+        <li>
+          Results are rounded to two decimals. Some registrars truncate instead, so a 3.495 may show
+          here as 3.50 and on a transcript as 3.49.
+        </li>
+        <li>
+          Sources for the 3.5 GPA answer below:
+          <a class="underline underline-offset-2" href="https://www.nagb.gov/naep-subject-areas/special-releases/2019-naep-high-school-transcript-study-release.html" rel="noopener">NAEP High School Transcript Study 2019</a>,
+          <a class="underline underline-offset-2" href="https://www.stthomas.edu/academics/academic-affairs/latin-honors/" rel="noopener">St. Thomas</a> and
+          <a class="underline underline-offset-2" href="https://www.odu.edu/node/636006" rel="noopener">Old Dominion</a> Latin honors.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Weighted GPA bonuses differ between schools</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        No national rule fixes the honors bonus. One district adds +1.0 for AP, another +0.5, and
+        some add nothing, so two identical weighted figures can describe different transcripts.
+        The University of California recalculates using approved 10th and 11th grade courses and
+        caps honors points at eight semester courses.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Percentage cutoffs matter too. On the standard US scale 90 is an A- (3.7) while 89 is a B+
+        (3.3), a 0.4 gap from one percentage point. Gradebooks often round to the nearest whole
+        percent first, so an 89.5 may land on either side.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/gpa-calculator/mount";
+  const el = document.getElementById("gpa-calculator");
+  if (el) mount(el);
+</script>

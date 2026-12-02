@@ -1,0 +1,212 @@
+---
+import { ruPlural } from "@belun/tool-engines/_plural";
+import { ENTITY_COUNT, namedEntity } from "@belun/tool-engines/dev/html-entity-encoder";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+// Каждая строка сверяется с таблицей движка: неверное имя ломает сборку.
+const rows = [
+  { char: "&", name: "amp" },
+  { char: "<", name: "lt" },
+  { char: ">", name: "gt" },
+  { char: '"', name: "quot" },
+  { char: "'", name: "apos", note: "*" },
+  { char: "«", name: "laquo" },
+  { char: "»", name: "raquo" },
+  { char: "—", name: "mdash" },
+  { char: String.fromCharCode(0xa0), name: "nbsp", label: "неразрывный пробел" },
+].map((r) => {
+  if (namedEntity(r.name) !== r.char) throw new Error(`&${r.name}; is not ${r.char}`);
+  const cp = r.char.codePointAt(0) ?? 0;
+  return {
+    ...r,
+    shown: r.label ?? r.char,
+    named: `&${r.name};${r.note ?? ""}`,
+    dec: `&#${cp};`,
+    hex: `&#x${cp.toString(16).toUpperCase()};`,
+  };
+});
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/html-entity-encoder"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/html-entity-encoder" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="html-entity-encoder"
+  name="HTML-сущности: кодирование и декодирование"
+  heading="Кодирование и декодирование HTML-сущностей"
+  title="HTML-сущности: экранирование и декодирование | belun.app"
+  description="Экранирование HTML онлайн: заменить амперсанд, угловые скобки и кавычки сущностями или вернуть символы. Декодер знает все имена стандарта HTML."
+  intro={`Кодирование заменяет служебные символы & < > " ' сущностями (&lt; вместо <), чтобы браузер показал их как текст, а не как разметку. Декодирование возвращает символы так же, как браузер: по всей таблице имён стандарта HTML (${ENTITY_COUNT} ${ruPlural(ENTITY_COUNT, ["запись", "записи", "записей"])}) и по числовым кодам.`}
+  faq={[
+    {
+      question: "Зачем заменять символы вне ASCII числовыми кодами?",
+      answer: "Галочка переводит каждый символ за пределами базового ASCII, то есть буквы с диакритикой, кириллицу, иероглифы и эмодзи, в шестнадцатеричный код вида &#x1F600;. Это нужно, когда система принимает только чистый ASCII, например некоторые старые почтовые шаблоны.",
+    },
+    {
+      question: "Почему после декодирования в тексте осталось &lt;?",
+      answer: "Потому что текст был закодирован дважды. «Декодировать» снимает один уровень за раз: &amp;lt; превращается в &lt;, а повторное нажатие даёт саму скобку. Имена, которых нет в стандарте, вроде &bogus;, остаются как есть и перечисляются под кнопками.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик / декодировщик",
+      description: "Процентное кодирование и декодирование URL.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "text-to-binary",
+      category: "dev",
+      name: "Текст в двоичный код",
+      description: "Перевод текста в двоичный код (UTF-8 или Windows-1251) и обратно.",
+    },
+  ]}
+>
+  <div
+    id="html-entity-encoder"
+    data-copied-label="Скопировано!"
+    data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    data-label-encoded="✓ Закодировано"
+    data-label-decoded="✓ Декодировано (заменено: {n})"
+    data-label-none="Сущностей не найдено, текст не изменился"
+    data-label-unknown="Нет в стандарте HTML, оставлено как есть: {list}"
+    class="space-y-3"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-encode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Кодировать
+      </button>
+      <button
+        data-btn-decode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Декодировать
+      </button>
+      <button
+        data-btn-swap
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        title="Поменять ввод и вывод местами"
+      >
+        ⇅ Поменять местами
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ml-auto"
+      >
+        Скопировать результат
+      </button>
+    </div>
+    <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 select-none">
+      <input
+        data-non-ascii
+        type="checkbox"
+        class="rounded border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      Заменять и символы вне ASCII (буквы с диакритикой, кириллицу, эмодзи) числовыми кодами
+    </label>
+    <div data-status aria-live="polite" class=""></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="html-input-ru">Ввод</label>
+        <textarea
+          id="html-input-ru"
+          data-input
+          rows="10"
+          placeholder={'<a href="?a=1&b=2">Том & Джерри</a>'}
+          aria-label="Текст или HTML для кодирования или декодирования"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="html-output-ru">Вывод</label>
+        <textarea
+          id="html-output-ru"
+          data-output
+          rows="10"
+          readonly
+          aria-label="Результат кодирования или декодирования"
+          aria-live="polite"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none leading-relaxed"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Имена, десятичные и шестнадцатеричные коды</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Имя есть только у символов из списка стандарта, а числовой код подходит для любого символа
+        Юникода. Браузер покажет один и тот же знак при любом написании из строки таблицы. Кроме
+        пяти служебных символов, в русской вёрстке чаще всего кодируют ёлочки, тире и неразрывный
+        пробел.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Таблица кодов символов">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Символ</th>
+              <th class="py-2 pr-4 font-medium">Имя</th>
+              <th class="py-2 pr-4 font-medium">Десятичный</th>
+              <th class="py-2 pr-4 font-medium">Шестнадцатеричный</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={r.label ? "py-1.5 pr-4" : "py-1.5 pr-4 font-mono"}>{r.shown}</td>
+                  <td class="py-1.5 pr-4 font-mono">{r.named}</td>
+                  <td class="py-1.5 pr-4 font-mono">{r.dec}</td>
+                  <td class="py-1.5 pr-4 font-mono">{r.hex}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 leading-relaxed mt-3 max-w-2xl">
+        * &amp;apos; пришла из XML и есть в HTML5, но в HTML 4 у апострофа имени не было. Поэтому
+        «Кодировать» пишет &amp;#39;: этот код понимает любой парсер.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Двойное кодирование и экранирование во фреймворках</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Если амперсанд экранировать после остальных символов, результат ломается: &lt; сначала
+        становится &amp;lt;, затем замена амперсанда превращает это в &amp;amp;lt;, и на странице
+        вместо скобки виден текст &amp;lt;.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        React и Vue по умолчанию экранируют выводимые значения. Защита пропадает, когда код
+        присваивает строку в innerHTML, передаёт её в dangerouslySetInnerHTML (React) или v-html
+        (Vue) либо склеивает HTML вручную. В этих случаях экранировать нужно явно.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/html-entity-encoder/mount";
+  const el = document.getElementById("html-entity-encoder");
+  if (el) mount(el);
+</script>

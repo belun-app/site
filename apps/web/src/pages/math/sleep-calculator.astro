@@ -1,0 +1,663 @@
+---
+import type { PhaseRange } from "@belun/tool-engines/math/sleep-calculator";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  BEDTIME_CYCLES,
+  BEDTIME_ROWS,
+  HOURS_ROWS,
+  HOURS_WAKES,
+  LAST_COFFEE,
+  NIGHT_BED,
+  NIGHT_ROWS,
+  NORM_ROWS,
+  type NormRow,
+  SPREAD_COUNTS,
+  SPREAD_FIFTH_MINUTES,
+  SPREAD_ROWS,
+  TABLE_FALL_ASLEEP_MINUTES,
+  WAKEUP_CYCLES,
+  WAKEUP_ROWS,
+  cycleHours,
+  exactBedtime,
+  nightBetween,
+  rowFor,
+} from "../../lib/sleep-tables";
+
+/** "23:15" → "11:15 PM": the EN page shows the engine's times on a 12-hour clock. */
+const h12 = (hhmm: string): string => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+
+const wake6 = rowFor(BEDTIME_ROWS, "06:00");
+const wake7 = rowFor(BEDTIME_ROWS, "07:00");
+const wake8 = rowFor(BEDTIME_ROWS, "08:00");
+const bed23 = rowFor(WAKEUP_ROWS, "23:00");
+const nightText = (bed: string, wake: string): string => {
+  const { hours, minutes } = nightBetween(bed, wake);
+  return minutes === 0 ? `${hours} h` : `${hours} h ${minutes} min`;
+};
+const night23to7 = nightBetween("23:00", "07:00");
+const phaseText = (range: PhaseRange): string =>
+  range === null ? "almost none" : `${range[0]}–${range[1]} min`;
+
+const th = "px-2 sm:px-4 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-400";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const muted = "text-zinc-600 dark:text-zinc-400";
+const prose = "max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400";
+const linkCls = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const cardCls =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-x-auto";
+const labelCls = "block text-xs font-semibold uppercase tracking-wide text-zinc-500";
+const fieldCls =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+
+const ages: Record<NormRow["id"], { group: string; years: string }> = {
+  newborn: { group: "Newborn", years: "0–3 months" },
+  infant: { group: "Infant", years: "4–11 months" },
+  toddler: { group: "Toddler", years: "1–2 years" },
+  preschool: { group: "Preschool", years: "3–5 years" },
+  school: { group: "School age", years: "6–13 years" },
+  teen: { group: "Teen", years: "14–17 years" },
+  adult: { group: "Adult", years: "18–64 years" },
+  older: { group: "Older adult", years: "65 and over" },
+};
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/sleep-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/sleep-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="sleep-calculator"
+  name="Sleep Calculator"
+  heading="Sleep Calculator — Best Bedtime and Wake-Up Times"
+  title="Sleep Calculator: What Time to Go to Bed to Wake at 7 AM"
+  description={`Wake at 6 AM: go to bed at ${h12(wake6.byCycles[5])}. At 7 AM: ${h12(wake7.byCycles[5])}. At 8 AM: ${h12(wake8.byCycles[5])}. Sleep cycle calculator for bedtimes, alarms, hours of sleep and naps.`}
+  intro="The calculator counts whole sleep cycles back from your alarm to suggest bedtimes, or forward from your bedtime to suggest alarms. Your age sets the recommended hours, and the cycle length and the time you need to fall asleep can be changed. Give it both a bedtime and an alarm and it tells you how much sleep that is and where in a cycle the alarm falls. The table under the cards puts the phases of that night on the clock."
+  howTo={[
+    {
+      name: "Pick what you know",
+      text: "Your wake-up time, your bedtime, a nap, or both a bedtime and an alarm. The 'Going to bed now' button fills in the current time.",
+    },
+    {
+      name: "Enter the time and your age",
+      text: "Age changes the recommended range: 7–9 hours for adults, 8–10 for teens, 9–11 for school children. Options inside the range are outlined.",
+    },
+    {
+      name: "Adjust the numbers to yourself",
+      text: "The defaults are a 90-minute cycle and 15 minutes to fall asleep. If your tracker shows a different cycle or you drift off in five minutes, type your own. 'Exact hours' takes a length that ignores cycles: 8, 7.5 or 7:40.",
+    },
+    {
+      name: "Read the options and the phases",
+      text: "Each card shows a time, the number of cycles and the hours of sleep. 'Phases by the hour' on a card shows when deep and REM sleep come in that night.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How many hours of sleep is 11 PM to 7 AM?",
+      answer: `${nightText("23:00", "07:00")}: eight hours in bed minus 15 minutes to fall asleep. The alarm rings ${night23to7.restMinutes} minutes after five cycles end at ${h12(bed23.byCycles[5])}. From 1 AM to 7 AM it is ${nightText("01:00", "07:00")}, less than the recommended seven hours. The hours table on this page has more pairs, and the 'Bedtime and alarm' mode takes any two times.`,
+    },
+    {
+      question: "How many sleep cycles do I need a night?",
+      answer:
+        "Five or six for an adult: 7.5 or 9 hours with 90-minute cycles. Four cycles, 6 hours, is below the recommended 7–9 hours. The number of cycles is not the goal in itself. If five cycles come out shorter than the range for your age, sleep longer, even if the night is not a whole number of cycles.",
+    },
+    {
+      question: "When in the night do deep sleep and REM come?",
+      answer: `If you go to bed at ${h12(NIGHT_BED)} and fall asleep in 15 minutes, the first cycle runs from ${h12(NIGHT_ROWS[0].start)} to ${h12(NIGHT_ROWS[0].end)} and the second until ${h12(NIGHT_ROWS[1].end)}. Most of the deep sleep is in these two. REM grows towards morning: 1–5 minutes in the first cycle, about half an hour in the fifth (${h12(NIGHT_ROWS[4].start)} to ${h12(NIGHT_ROWS[4].end)}). So a short night mostly costs you REM.`,
+    },
+    {
+      question: "How long is one sleep cycle?",
+      answer:
+        "The usual figure is 90 minutes. In laboratory recordings of 6,064 cycles from 369 people the median was 96 minutes, and the first cycle of the night was consistently shorter than the rest (Cajochen et al., 2024). If your tracker keeps showing another number, type it into 'Cycle length'.",
+    },
+    {
+      question: "How accurate is a sleep calculator?",
+      answer: `The clock arithmetic is exact, but it does not know your cycle tonight. With cycles from 80 to 110 minutes, the end of the fifth one moves by ${SPREAD_FIFTH_MINUTES} minutes; the accuracy table on this page shows how. Look at the hours of sleep and a steady wake-up time first, and use the end of a cycle to choose between options that are close.`,
+    },
+    {
+      question: "Is it better to sleep 6 hours or 7.5?",
+      answer:
+        "7.5 hours. Six is below the seven recommended for adults, and the fifth cycle, the one you would lose, has the most REM sleep of the first five.",
+    },
+    {
+      question: "How long should a nap be?",
+      answer:
+        "10–20 minutes, or a full cycle. Brooks and Lack (2006) tested naps after a night of about five hours on 24 people. After 10 minutes of sleep alertness improved at once and part of the gain lasted up to 155 minutes, after 20 minutes it took 35 minutes to show, and after 30 minutes people were worse at first. The Nap mode sets alarms for 10 and 20 minutes of sleep and for one full cycle.",
+    },
+    {
+      question: "Does this replace a smart alarm?",
+      answer:
+        "No. A smart alarm follows your movement or pulse and tries to ring in light sleep; this calculator only works out times in advance. Set the time you choose on your phone: a page in the browser will not wake you.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Time Duration Calculator",
+      description: "Hours and minutes between two times, with breaks and decimal hours.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Pomodoro Timer",
+      description: "Focus timer with work and break intervals and a session counter.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Calorie Calculator",
+      description: "Calculate daily calorie needs from age, height, weight, and activity.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Exact age in years, months, days, hours, and minutes.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-base leading-relaxed">
+    To wake up at 7:00 AM, go to bed at <strong>{h12(wake7.byCycles[5])}</strong> (7.5 h of sleep) or
+    at <strong>{h12(wake7.byCycles[6])}</strong> (9 h). Both include {TABLE_FALL_ASLEEP_MINUTES} minutes
+    to fall asleep.
+  </p>
+
+  <!-- English texts are the defaults in mount.ts, so there is no data-labels here. -->
+  <div id="sleep-calculator" class="space-y-6" data-locale="en">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1.5 max-w-full">
+        <label for="sleep-mode" class={labelCls}>I know my</label>
+        <select data-mode id="sleep-mode" class={`w-full sm:w-auto max-w-full ${fieldCls}`}>
+          <option value="bedtime" selected>Wake-up time — give me bedtimes</option>
+          <option value="wakeup">Bedtime — give me wake-up times</option>
+          <option value="check">Bedtime and alarm — give me hours of sleep</option>
+          <option value="nap">Nap — give me wake-up times</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label data-time-label for="sleep-time" class={labelCls}>Wake-up</label>
+        <input data-time id="sleep-time" type="time" value="07:00" class={fieldCls} />
+      </div>
+      <div data-wake-field class="hidden space-y-1.5">
+        <label for="sleep-wake" class={labelCls}>Alarm</label>
+        <input data-wake id="sleep-wake" type="time" value="07:00" class={fieldCls} />
+      </div>
+      <button
+        data-now
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Going to bed now
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 items-end gap-4 sm:flex sm:flex-wrap">
+      <div class="space-y-1.5">
+        <label for="sleep-age" class={labelCls}>Age</label>
+        <select data-age id="sleep-age" class={`w-full sm:w-40 ${fieldCls}`}>
+          {
+            NORM_ROWS.filter((n) => n.bedtimes).map((n) => (
+              <option value={n.id} selected={n.id === "adult"}>
+                {ages[n.id].years}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <div data-exact-field class="space-y-1.5">
+        <label for="sleep-exact" class={labelCls}>Exact hours</label>
+        <input
+          data-exact-hours
+          id="sleep-exact"
+          type="text" inputmode="text"
+          value="8"
+          autocomplete="off"
+          aria-describedby="sleep-exact-result"
+          class={`w-full sm:w-28 ${fieldCls}`}
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="sleep-cycle" class={labelCls}>Cycle length (min)</label>
+        <input
+          data-cycle
+          id="sleep-cycle"
+          type="text" inputmode="decimal"
+          min="60"
+          max="120"
+          value="90"
+          aria-describedby="sleep-cycle-note"
+          class={`w-full sm:w-36 ${fieldCls}`}
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="sleep-latency" class={labelCls}>Time to fall asleep (min)</label>
+        <input
+          data-fall-asleep
+          id="sleep-latency"
+          type="text" inputmode="decimal"
+          min="0"
+          max="180"
+          value="15"
+          aria-describedby="sleep-latency-note"
+          class={`w-full sm:w-36 ${fieldCls}`}
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="sleep-format" class={labelCls}>Clock</label>
+        <select data-clock-format id="sleep-format" class={`w-full sm:w-auto ${fieldCls}`}>
+          <option value="12" selected>12-hour</option>
+          <option value="24">24-hour</option>
+        </select>
+      </div>
+    </div>
+
+    <p
+      data-cycle-note
+      id="sleep-cycle-note"
+      class="hidden text-xs text-amber-800 dark:text-amber-300"
+      role="status"
+    >
+    </p>
+    <p
+      data-fall-asleep-note
+      id="sleep-latency-note"
+      class="hidden text-xs text-amber-800 dark:text-amber-300"
+      role="status"
+    >
+    </p>
+
+    <div
+      data-check
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-1"
+      aria-live="polite"
+    >
+    </div>
+
+    <p class={`text-sm ${muted}`}>
+      <span data-hint></span> <span data-hint-time class="font-semibold tabular-nums">—</span>
+    </p>
+
+    <ul data-options class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite"></ul>
+
+    <div class="space-y-1">
+      <p data-exact id="sleep-exact-result" class="hidden text-sm" aria-live="polite"></p>
+      <p data-range-note class={`hidden text-xs ${muted}`}></p>
+    </div>
+
+    <div data-night class="hidden space-y-2">
+      <h2 class="text-base font-semibold">Your night by the clock</h2>
+      <p data-night-caption class={`text-sm tabular-nums ${muted}`} aria-live="polite"></p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Cycle</th>
+              <th class={th}>Time</th>
+              <th class={`${th} text-right`}>Deep</th>
+              <th class={`${th} text-right`}>REM</th>
+            </tr>
+          </thead>
+          <tbody data-night-body></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10" data-sleep-reference>
+    <p class={`text-xs leading-relaxed ${muted}`}>
+      <a href="#bedtimes" class={linkCls}>When to go to bed ↓</a> ·
+      <a href="#wake-times" class={linkCls}>When to wake up ↓</a> ·
+      <a href="#hours" class={linkCls}>Hours of sleep ↓</a> ·
+      <a href="#phases" class={linkCls}>Deep and REM sleep by the hour ↓</a> ·
+      <a href="#age" class={linkCls}>Sleep by age ↓</a>
+    </p>
+
+    <section id="bedtimes" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">What time to go to bed to wake up at…</h2>
+      <p class={prose}>
+        90-minute cycles and {TABLE_FALL_ASLEEP_MINUTES} minutes to fall asleep, the calculator's
+        defaults. Tap an alarm time to load it into the calculator and adjust the cycle length.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Alarm</th>
+              {
+                BEDTIME_CYCLES.map((c) => (
+                  <th class={`${th} text-right`}>
+                    {c} cycles
+                    <span class="block font-normal">{cycleHours(c, "en")} h</span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              BEDTIME_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2 whitespace-nowrap">
+                    <button
+                      type="button"
+                      data-set-mode="bedtime"
+                      data-set-time={r.anchor}
+                      class="font-semibold tabular-nums underline decoration-dotted underline-offset-4 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    >
+                      {h12(r.anchor)}
+                    </button>
+                  </td>
+                  {BEDTIME_CYCLES.map((c) => (
+                    <td
+                      class={`px-2 sm:px-4 py-2 text-right tabular-nums whitespace-nowrap ${c === 5 ? "font-semibold" : muted}`}
+                    >
+                      {h12(r.byCycles[c])}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class={`px-4 py-3 text-xs ${muted}`}>
+          The bold column is five cycles, 7.5 hours. Four cycles, 6 hours, is below the range
+          recommended for adults. For exactly 8 hours before a 7 AM alarm, go to bed at
+          {h12(exactBedtime("07:00", 8))}.
+        </p>
+      </div>
+    </section>
+
+    <section id="wake-times" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">If I go to bed at…, when should I wake up?</h2>
+      <p class={prose}>
+        The other direction: you are in bed and want the nearest end of a cycle. Going to bed at
+        11 PM, five cycles end at {h12(bed23.byCycles[5])}.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Bedtime</th>
+              {
+                WAKEUP_CYCLES.map((c) => (
+                  <th class={`${th} text-right`}>
+                    {c} cycles
+                    <span class="block font-normal">{cycleHours(c, "en")} h</span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              WAKEUP_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2 whitespace-nowrap">
+                    <button
+                      type="button"
+                      data-set-mode="wakeup"
+                      data-set-time={r.anchor}
+                      class="font-semibold tabular-nums underline decoration-dotted underline-offset-4 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    >
+                      {h12(r.anchor)}
+                    </button>
+                  </td>
+                  {WAKEUP_CYCLES.map((c) => (
+                    <td
+                      class={`px-2 sm:px-4 py-2 text-right tabular-nums whitespace-nowrap ${c === 5 ? "font-semibold" : muted}`}
+                    >
+                      {h12(r.byCycles[c])}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="hours" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">How much sleep from bedtime to alarm</h2>
+      <p class={prose}>
+        Hours:minutes of sleep, with {TABLE_FALL_ASLEEP_MINUTES} minutes to fall asleep already taken
+        off. Nights inside the adult 7–9 hours are bold. For any two times that are not about sleep,
+        use the
+        <a href="/math/time-duration-calculator/" class={linkCls}>time duration calculator</a>.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Bedtime</th>
+              {
+                HOURS_WAKES.map((w) => (
+                  <th class={`px-1 sm:px-4 py-2 text-right text-xs font-medium tabular-nums ${muted}`}>
+                    {h12(w)}
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HOURS_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-1.5 font-semibold tabular-nums">{h12(r.bed)}</td>
+                  {r.cells.map((cell) => (
+                    <td
+                      class={`px-1 sm:px-4 py-1.5 text-right tabular-nums ${cell.verdict === "within" ? "font-semibold" : muted}`}
+                    >
+                      {cell.sleep}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="phases" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">Deep and REM sleep by the hour: bedtime {h12(NIGHT_BED)}</h2>
+      <p class={prose}>
+        Nearly all deep sleep fits into the first half of the night, and REM periods get longer
+        towards morning. The rest of each cycle is lighter sleep. For your own time, press 'Phases by
+        the hour' on a card in the calculator.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Cycle</th>
+              <th class={th}>Time</th>
+              <th class={`${th} text-right`}>Deep</th>
+              <th class={`${th} text-right`}>REM</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NIGHT_ROWS.map((p) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2 tabular-nums">{p.cycle}</td>
+                  <td class="px-2 sm:px-4 py-2 tabular-nums">
+                    {h12(p.start)}–{h12(p.end)}
+                  </td>
+                  <td class={`px-2 sm:px-4 py-2 text-right ${muted}`}>{phaseText(p.deep)}</td>
+                  <td class={`px-2 sm:px-4 py-2 text-right ${muted}`}>{phaseText(p.rem)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={prose}>
+        The minutes of the first cycle and the overall pattern come from the <a
+          href="https://www.ncbi.nlm.nih.gov/books/NBK19956/"
+          class={linkCls}
+          rel="noopener"
+          target="_blank">Institute of Medicine chapter on sleep physiology</a
+        >. Cycles two to six are our estimate, fitted to the shares in the same chapter: 13–23% deep
+        and 20–25% REM sleep a night. Deep sleep shrinks with age.
+      </p>
+    </section>
+
+    <section id="age" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">How much sleep you need by age</h2>
+      <p class={prose}>
+        National Sleep Foundation ranges, in hours per 24 hours. The last column is the bedtime for a
+        7 AM alarm. Up to the age of six the range includes daytime naps, so there is no single
+        bedtime.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Age</th>
+              <th class={`${th} text-right`}>Sleep, h</th>
+              <th class={`${th} text-right`}>Bedtime for 7 AM</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NORM_ROWS.map((n) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2">
+                    {ages[n.id].group}, {ages[n.id].years}
+                  </td>
+                  <td class="px-2 sm:px-4 py-2 text-right tabular-nums">{n.hours}</td>
+                  <td class={`px-2 sm:px-4 py-2 text-right tabular-nums ${muted}`}>
+                    {n.bedtimes
+                      ? `${h12(n.bedtimes.earliest)}–${h12(n.bedtimes.latest)}`
+                      : "includes naps"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="accuracy" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">How it is calculated and how accurate it is</h2>
+      <p class={prose}>
+        <strong
+          >Bedtime = alarm − 90 min × number of cycles − {TABLE_FALL_ASLEEP_MINUTES} min to fall asleep.</strong
+        >{" "}
+        The weak point is the cycle length. It differs between people and changes through the night,
+        and the median in a large laboratory sample is 96 minutes, not 90. Here is when the fourth,
+        fifth and sixth cycle end if you go to bed at {h12(NIGHT_BED)}:
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Your cycle</th>
+              {SPREAD_COUNTS.map((c) => <th class={`${th} text-right`}>{c}th</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SPREAD_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2">{r.cycleMinutes} min</td>
+                  {r.ends.map((end) => (
+                    <td class="px-2 sm:px-4 py-2 text-right tabular-nums">{h12(end)}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={prose}>
+        Across these cycle lengths the end of the fifth one moves by {SPREAD_FIFTH_MINUTES / 60} hours.
+        So choose the hours of sleep for your age and a steady wake-up time first, and look at the end
+        of a cycle when the options are close.
+      </p>
+      <p class={prose}>
+        Waking from deep sleep leaves you groggier than waking from light sleep (<a
+          href="https://doi.org/10.1053/smrv.2000.0098"
+          class={linkCls}
+          rel="noopener"
+          target="_blank">Tassi and Muzet, 2000</a
+        >), although a <a
+          href="https://doi.org/10.2147/NSS.S188911"
+          class={linkCls}
+          rel="noopener"
+          target="_blank">2019 review</a
+        > finds the evidence mixed. Without serious sleep loss it rarely lasts more than 30 minutes.
+      </p>
+      <ul class={`${prose} list-disc pl-5 space-y-1`}>
+        <li>
+          Cycle length: <a
+            href="https://doi.org/10.1016/j.sleh.2023.09.002"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Cajochen et al., Sleep Health, 2024</a
+          >.
+        </li>
+        <li>
+          Sleep by age: <a
+            href="https://doi.org/10.1016/j.sleh.2015.10.004"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Hirshkowitz et al., Sleep Health, 2015</a
+          >.
+        </li>
+        <li>
+          Naps: <a
+            href="https://doi.org/10.1093/sleep/29.6.831"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Brooks and Lack, Sleep, 2006</a
+          >.
+        </li>
+        <li>
+          Caffeine: <a
+            href="https://doi.org/10.5664/jcsm.3170"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Drake et al., 2013</a
+          >.
+        </li>
+      </ul>
+      <p class={prose}>
+        This is clock arithmetic, not a diagnosis. If you get the recommended hours and are still
+        sleepy during the day, snore with pauses in breathing, or have not slept properly for weeks,
+        see a doctor.
+      </p>
+      <p class={prose}>
+        <a href="/methodology/#sleep-calculator" class={linkCls}>How we calculate this</a>: the
+        formula, sources and limits on one page.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/sleep-calculator/mount";
+  const el = document.getElementById("sleep-calculator");
+  if (el) mount(el);
+
+  // Reference tables: a tapped time loads into the calculator.
+  const reference = document.querySelector<HTMLElement>("[data-sleep-reference]");
+  const mode = el?.querySelector<HTMLSelectElement>("[data-mode]");
+  const time = el?.querySelector<HTMLInputElement>("[data-time]");
+  if (reference && el && mode && time) {
+    reference.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>("[data-set-time]");
+      if (!button?.dataset.setMode || !button.dataset.setTime) return;
+      mode.value = button.dataset.setMode;
+      time.value = button.dataset.setTime;
+      time.dispatchEvent(new Event("input", { bubbles: true }));
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+</script>

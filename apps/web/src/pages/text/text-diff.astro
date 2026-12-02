@@ -1,0 +1,123 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/text-diff"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/text-diff" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="text-diff"
+  name="Text Diff"
+  heading="Text Diff Tool — Compare Two Texts and Find Differences"
+  title="Text Diff Tool — Compare Text Online | belun.app"
+  description="Compare two blocks of text and instantly see what changed. Added lines in green, removed in red."
+  intro="Paste two versions of any text to see exactly what changed. Added lines are highlighted green, removed lines red, and unchanged lines appear in between. The comparison runs entirely in your browser — nothing is sent to a server."
+  faq={[
+    {
+      question: "How large can the texts be?",
+      answer: "Only the first 2,000 lines of each text are compared. Anything after line 2,000 is left out of the result without a warning, so split a longer document into parts.",
+    },
+    {
+      question: "Can I compare source code?",
+      answer: "Yes. It works on any plain text, including source code, config files and JSON. Lines are compared exactly, so a change in indentation or trailing spaces marks the whole line as changed.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "plagiarism-checker",
+      category: "text",
+      name: "Text Similarity Checker",
+      description: "Compare two texts for overlapping words and matching sentences.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Spell Checker",
+      description: "Find and highlight spelling mistakes in pasted text.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Strip double spaces, trailing spaces and invisible Unicode characters.",
+    },
+  ]}
+>
+  <div id="text-diff" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Original text
+        </label>
+        <textarea
+          data-text-a
+          rows="10"
+          placeholder="Paste original text here…"
+          spellcheck="false"
+          aria-label="Original text"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Changed text
+        </label>
+        <textarea
+          data-text-b
+          rows="10"
+          placeholder="Paste changed text here…"
+          spellcheck="false"
+          aria-label="Changed text"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <button
+        data-btn-compare
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Compare
+      </button>
+      <span class="text-sm text-green-600 dark:text-green-400"
+        >+<span data-additions>0</span> added</span
+      >
+      <span class="text-sm text-red-600 dark:text-red-400"
+        >−<span data-deletions>0</span> removed</span
+      >
+      <span class="text-sm text-zinc-500 dark:text-zinc-400"
+        >≡ <span data-equal>0</span> unchanged</span
+      >
+      <button
+        data-btn-clear
+        type="button"
+        class="ml-auto px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div
+      data-diff-output
+      aria-live="polite"
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-auto max-h-[32rem] text-sm font-mono"
+    >
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-diff/mount";
+  const el = document.getElementById("text-diff");
+  if (el) mount(el);
+</script>

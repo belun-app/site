@@ -1,0 +1,225 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/speech-to-text"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/speech-to-text" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="speech-to-text"
+  name="Речь в текст"
+  heading="Речь в текст онлайн — голосовой ввод без регистрации"
+  title="Речь в текст — голосовой ввод онлайн | belun.app"
+  description="Голосовой ввод онлайн: говорите в микрофон — текст сразу на экране. 20 языков, голосовая пунктуация, счётчик слов и скачивание .txt."
+  intro="Нажмите «Начать запись», говорите — и слова появятся в поле как текст. Инструмент использует распознавание речи, встроенное в Chrome, Edge и Safari, поэтому ничего не нужно загружать и нигде не нужно регистрироваться. Доступно 20 языков, пунктуацию можно диктовать голосом, а готовый текст — скопировать или сохранить в .txt."
+  faq={[
+    {
+      question: "В каких браузерах работает голосовой ввод?",
+      answer: "В браузерах, где есть распознавание из Web Speech API. По данным MDN, это Chrome и Edge (с префиксом с Chrome 33, без префикса с 139), Safari с версии 14.1 и Firefox со 160. Если браузер его не поддерживает, инструмент сообщит, что распознавание недоступно.",
+    },
+    {
+      question: "Можно диктовать знаки препинания?",
+      answer: "Да, если включена галочка голосовой пунктуации. Скажите «запятая», «точка», «вопросительный знак», «восклицательный знак», «двоеточие», «точка с запятой», «тире», «открыть кавычки», «закрыть кавычки», «новая строка», «новый абзац» — и вместо слова появится знак. Английские команды тоже работают: comma, period, new paragraph.",
+    },
+    {
+      question: "Почему запись сама останавливается?",
+      answer: "Движок браузера закрывает сессию после нескольких секунд тишины. Инструмент перезапускает её автоматически, пока вы не нажали «Стоп», поэтому диктовать можно с паузами. В этот момент индикатор записи может ненадолго мигнуть.",
+    },
+    {
+      question: "А расшифровать готовый аудио- или видеофайл?",
+      answer: "Напрямую нет: Web Speech API слушает только живой микрофон. Обходной путь — включить файл на колонках и дать инструменту его услышать, но качество будет хуже. Для записи совещания лучше подойдёт отдельный сервис транскрибации.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Синтез речи из текста",
+      description: "Озвучьте любой текст голосами, встроенными в браузер.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Запись голоса онлайн",
+      description: "Запись с микрофона с живой волной и скачиванием WebM или WAV.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов и времени чтения.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Блокнот онлайн",
+      description: "Заметки без лишнего, с автосохранением в браузере.",
+    },
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Тест скорости печати",
+      description: "Проверьте скорость набора и точность за одну минуту.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Проверка читаемости",
+      description: "Индекс читаемости Флеша-Кинкейда и уровень сложности текста.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Громкость, шум и запись голоса, если диктовка ошибается.",
+    },
+    {
+      slug: "word-cloud-generator",
+      category: "utility",
+      name: "Генератор облака слов",
+      description: "Превратите расшифровку в облако слов.",
+    },
+  ]}
+>
+  <div id="speech-to-text" data-locale="ru" class="space-y-5">
+    <div data-controls class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+            Язык речи
+          </span>
+          <select
+            data-language
+            aria-label="Язык речи"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          ></select>
+        </label>
+
+        <div class="flex flex-col gap-2 justify-end text-sm">
+          <label class="inline-flex items-center gap-2">
+            <input
+              data-punctuation
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span class="text-zinc-600 dark:text-zinc-400">
+              Голосовая пунктуация (говорите «запятая», «новый абзац»)
+            </span>
+          </label>
+          <label class="inline-flex items-center gap-2">
+            <input
+              data-capitalize
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span class="text-zinc-600 dark:text-zinc-400">Заглавная буква в начале предложения</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <button
+          data-start
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Начать запись
+        </button>
+        <button
+          data-stop
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Стоп
+        </button>
+        <span
+          data-indicator
+          class="hidden inline-flex items-center gap-2 text-sm text-red-600 dark:text-red-400"
+        >
+          <span class="h-2.5 w-2.5 rounded-full bg-red-600 dark:bg-red-400 animate-pulse"></span>
+          Идёт запись
+        </span>
+      </div>
+
+      <div class="space-y-2">
+        <textarea
+          data-transcript
+          rows="10"
+          placeholder="Здесь появится продиктованный текст. Его можно набирать и править вручную…"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+        <p data-interim class="min-h-5 text-sm italic text-zinc-400 dark:text-zinc-500"></p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Скопировать текст
+        </button>
+        <button
+          data-download
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Скачать .txt
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Очистить
+        </button>
+        <span data-status aria-live="polite" class="self-center text-sm text-zinc-500"></span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Слов</div>
+          <div class="text-lg font-semibold"><span data-words>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Символов</div>
+          <div class="text-lg font-semibold"><span data-characters>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Строк</div>
+          <div class="text-lg font-semibold"><span data-lines>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Время диктовки</div>
+          <div class="text-lg font-semibold"><span data-time>0:00</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Темп (сл/мин)</div>
+          <div class="text-lg font-semibold"><span data-wpm>0</span></div>
+        </div>
+      </div>
+
+      <p class="text-sm text-zinc-500">
+        Уверенность движка на последней фразе: <span data-confidence class="font-medium">—</span>
+      </p>
+    </div>
+
+    <p
+      data-unsupported
+      class="hidden text-sm text-amber-600 dark:text-amber-500 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-4 py-3"
+    >
+      Ваш браузер не поддерживает распознавание речи, поэтому голосовой ввод здесь недоступен.
+      Подойдут Chrome, Edge и Safari 14+ — в Firefox эта часть Web Speech API не реализована.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/speech-to-text/mount";
+  const el = document.getElementById("speech-to-text");
+  if (el) mount(el);
+</script>

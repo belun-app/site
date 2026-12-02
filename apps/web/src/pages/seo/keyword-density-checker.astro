@@ -1,0 +1,279 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/seo/keyword-density-checker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/seo/keyword-density-checker" }]}
+  category="seo"
+  categoryLabel="SEO Tools"
+  slug="keyword-density-checker"
+  name="Keyword Density Checker"
+  heading="Keyword Density Checker — Word & Phrase Frequency"
+  title="Keyword Density Checker | belun.app"
+  description="Check keyword density for one-, two- and three-word phrases. Total and unique word counts, stop-word filtering, and a focus-keyword verdict."
+  intro="Paste an article, a landing page, or a draft and see which words and phrases you actually repeat, and how often. The checker reports density for single words, two-word phrases, and three-word phrases, filters out stop words like 'the' and 'of', and grades a focus keyword against the 0.5–2.5% range most on-page guides recommend. Nothing is uploaded — the analysis runs in your browser."
+  faq={[
+    {
+      question: "What keyword density does the checker call good?",
+      answer: "From 0.5% to 2.5% for the keyword you enter: below that it is marked low, above it high. These are the checker's own cut-offs, not a Google rule, so read them as a writing check. Below 0.5% the page may not be clearly about the topic, above 2.5% it tends to read as repetitive.",
+    },
+    {
+      question: "How is the density percentage calculated?",
+      answer: "Count divided by the number of positions a phrase of that length could occupy, times 100. For single words that is count divided by total words. For a two-word phrase the denominator is total words minus one, for three words minus two, so densities stay comparable across the three tabs.",
+    },
+    {
+      question: "What does the stop-word filter remove?",
+      answer: "It hides 436 common English and Russian words, such as the, and, of, для, что and как, and drops multi-word phrases that start or end with one. That keeps \"search engine optimization\" but throws away \"of the page\". The total word count still includes stop words, so the percentages do not inflate.",
+    },
+    {
+      question: "Does the tool handle Russian and other languages?",
+      answer: "Yes. Word splitting uses Unicode letter classes, so Cyrillic, Greek, accented Latin, and mixed-language text all tokenise correctly, and the built-in stop-word list covers English and Russian. One caveat for inflected languages: a keyword is spread across its forms, so \"плотность\", \"плотности\" and \"плотностью\" count as three separate words.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Word Frequency Counter",
+      description: "Count how often each word appears, sorted by frequency.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Meta Tag Generator",
+      description: "Generate SEO, Open Graph, and Twitter Card meta tags with a live preview.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Readability Checker",
+      description: "Measure Flesch-Kincaid readability score and grade level.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "word-cloud-generator",
+      category: "utility",
+      name: "Word Cloud Generator",
+      description: "See the most used words of a text as a picture.",
+    },
+  ]}
+>
+  <div
+    id="keyword-density-checker" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-6"
+    data-labels='{"missing":"Not found in the text","low":"Under 0.5% — you could mention it more","good":"0.5–2.5% — natural range","high":"Over 2.5% — reads like keyword stuffing","copied":"Copied!"}'
+  >
+    <div class="space-y-1.5">
+      <label for="kdc-text" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Your text
+      </label>
+      <textarea
+        data-textarea
+        id="kdc-text"
+        rows="10"
+        placeholder="Paste the article, landing page, or draft you want to analyse…"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="space-y-1.5 sm:col-span-2">
+        <label
+          for="kdc-target"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Focus keyword (optional)
+        </label>
+        <input
+          data-target
+          id="kdc-target"
+          type="text"
+          placeholder="keyword density checker"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="kdc-min" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Minimum occurrences
+        </label>
+        <input
+          data-min-count
+          id="kdc-min"
+          type="number"
+          min="1"
+          max="50"
+          value="2"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+        <input
+          data-ignore-stop-words
+          type="checkbox"
+          checked
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600"
+        />
+        Ignore stop words (the, and, of, для, что…)
+      </label>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Total words</div>
+        <div data-total-words class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Unique words</div>
+        <div data-unique-words class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Characters</div>
+        <div data-characters class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Sentences</div>
+        <div data-sentences class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+    </div>
+
+    <div
+      data-target-card
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+    >
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2">
+        Focus keyword
+      </div>
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <div class="text-sm text-zinc-600 dark:text-zinc-300">
+          Occurrences: <span data-target-count class="font-semibold tabular-nums">0</span>
+        </div>
+        <div class="text-sm text-zinc-600 dark:text-zinc-300">
+          Density: <span data-target-density class="font-semibold tabular-nums">0%</span>
+        </div>
+        <div data-target-verdict class="text-sm font-medium"></div>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button
+            data-tab="1"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+          >
+            1 word
+          </button>
+          <button
+            data-tab="2"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+          >
+            2 words
+          </button>
+          <button
+            data-tab="3"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+          >
+            3 words
+          </button>
+        </div>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Copy CSV
+        </button>
+      </div>
+
+      <p data-empty class="text-sm text-zinc-500">
+        Paste some text above to see the keyword breakdown.
+      </p>
+
+      <div data-panel="1">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-700 text-zinc-500">
+              <th class="py-1.5 pr-4 text-left font-medium">Keyword</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Count</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Density</th>
+              <th class="py-1.5 w-24"></th>
+            </tr>
+          </thead>
+          <tbody data-rows="1"></tbody>
+        </table>
+        <p data-none="1" class="hidden pt-2 text-sm text-zinc-500">
+          No word reaches the minimum number of occurrences.
+        </p>
+      </div>
+
+      <div data-panel="2" class="hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-700 text-zinc-500">
+              <th class="py-1.5 pr-4 text-left font-medium">Phrase</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Count</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Density</th>
+              <th class="py-1.5 w-24"></th>
+            </tr>
+          </thead>
+          <tbody data-rows="2"></tbody>
+        </table>
+        <p data-none="2" class="hidden pt-2 text-sm text-zinc-500">
+          No two-word phrase reaches the minimum number of occurrences.
+        </p>
+      </div>
+
+      <div data-panel="3" class="hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-700 text-zinc-500">
+              <th class="py-1.5 pr-4 text-left font-medium">Phrase</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Count</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Density</th>
+              <th class="py-1.5 w-24"></th>
+            </tr>
+          </thead>
+          <tbody data-rows="3"></tbody>
+        </table>
+        <p data-none="3" class="hidden pt-2 text-sm text-zinc-500">
+          No three-word phrase reaches the minimum number of occurrences.
+        </p>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/keyword-density-checker/mount";
+  const el = document.getElementById("keyword-density-checker");
+  if (el) mount(el);
+</script>

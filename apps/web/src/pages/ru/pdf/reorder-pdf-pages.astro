@@ -1,0 +1,255 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/reorder-pdf-pages"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/reorder-pdf-pages" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="reorder-pdf-pages"
+  name="Изменение порядка страниц PDF"
+  heading="Изменить порядок страниц PDF"
+  title="Изменить порядок страниц PDF онлайн бесплатно | belun.app"
+  description="Изменить порядок страниц PDF: перетащите миниатюры или впишите порядок. Разворот сканов и сшивка дуплекса. Без загрузки на сервер и лимитов."
+  intro="Перетащите PDF, расставьте миниатюры страниц в нужном порядке и скачайте результат. Страницы рисует и пересобирает собственный PDF-движок, работающий прямо в браузере, — файл никуда не отправляется, регистрация не нужна, водяных знаков нет, ограничения на число страниц тоже."
+  faq={[
+    {
+      question: "Есть ли лимит на число страниц?",
+      answer: "Нет. Миниатюры рисуются для первых 60 страниц, чтобы сетка оставалась отзывчивой; дальше карточки просто нумеруются, а порядок меняется так же, через поле «Порядок страниц».",
+    },
+    {
+      question: "Можно ли заодно удалить страницу?",
+      answer: "Да. Нажмите ✕ на миниатюре, и страница выпадает из результата; под сеткой появляется строка со списком исключённых страниц, чтобы ничего не потерялось незаметно. Последнюю страницу удалить нельзя: PDF без страниц не открывается.",
+    },
+    {
+      question: "Не пострадает ли качество и не вырастет ли файл?",
+      answer: "Нет. Поток содержимого каждой страницы копируется байт в байт вместе с фильтрами и ресурсами, поэтому скан 300 dpi выходит таким же резким. Поворот тоже переносится, и альбомная страница останется альбомной.",
+    },
+    {
+      question: "Сохраняются ли закладки, ссылки и поля форм?",
+      answer: "Всё, что нарисовано на самой странице, включая прямоугольники ссылок, остаётся. Структуры уровня документа — дерево закладок, порядок обхода полей формы, теги доступности — не переносятся: каждая из них хранит ссылку на страницу, которая уже стоит в другом месте. Сначала расставьте страницы, а закладки добавьте потом в настольном редакторе.",
+    },
+    {
+      question: "Можно ли переставить страницы в PDF с паролем?",
+      answer: "Зашифрованные файлы отклоняются с понятным сообщением, а не портятся молча. Откройте PDF в просмотрщике, сохраните копию без защиты и работайте с ней.",
+    },
+    {
+      question: "Почему миниатюра немного отличается от того, что показывает мой просмотрщик?",
+      answer: "Миниатюры рисует собственный растеризатор: контуры и картинки он воспроизводит точно, а вместо встроенных шрифтовых программ подставляет похожий системный шрифт, расставляя каждый глиф по таблице ширин из самого файла. Переносы строк и края колонок оказываются там, где нужно, но необычная гарнитура может выглядеть как своя близкая родственница. Это касается только предпросмотра: в сохранённый PDF страницы попадают неизменными копиями.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "delete-pages-from-pdf",
+      category: "pdf",
+      name: "Удаление страниц из PDF",
+      description: "Удалить страницы, а не переставить их. Без загрузки.",
+    },
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "Разделение PDF",
+      description: "Разделить PDF или вытащить нужные диапазоны страниц.",
+    },
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "Поворот страниц PDF",
+      description: "Повернуть страницы на 90°, 180° или 270° без перерисовки.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Склеить несколько PDF в один, а потом расставить страницы.",
+    },
+    {
+      slug: "add-page-numbers-to-pdf",
+      category: "pdf",
+      name: "Нумерация страниц PDF",
+      description: "Проставить номера, когда страницы уже на своих местах.",
+    },
+  ]}
+>
+  <div id="reorder-pdf-pages" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Читаем…"
+      data-thumbs-text="Рисуем миниатюры страниц…"
+      data-working-text="Собираем новый PDF…"
+      data-not-pdf-text="Выберите файл PDF."
+      data-pages-text="стр."
+      data-page-text="стр."
+      data-need-file-text="Сначала добавьте PDF."
+      data-failed-text="Не удалось пересобрать этот PDF."
+      data-done-text="Готово"
+      data-page-title-text="Стр."
+      data-move-left-text="Сдвинуть раньше"
+      data-move-right-text="Сдвинуть позже"
+      data-remove-text="Исключить из результата"
+      data-unchanged-text="Исходный порядок · {total} стр."
+      data-changed-text="Новый порядок · {count} стр."
+      data-omitted-text="исключены: {pages}"
+      data-duplicated-text="повторяются: {pages}"
+      data-no-thumb-text="без превью"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файл
+        <input aria-label="Выбрать файл" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файлы остаются на вашем устройстве — ничего не загружается.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div
+      data-controls
+      class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 mr-1">Наборы:</span>
+        <button
+          data-preset="reverse"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Развернуть
+        </button>
+        <button
+          data-preset="interleave"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Сшить половины
+        </button>
+        <button
+          data-preset="interleave-reversed"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Сшить, обороты наоборот
+        </button>
+        <button
+          data-preset="original"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Исходный порядок
+        </button>
+      </div>
+
+      <div>
+        <p class="text-sm font-semibold mb-2">Перетащите страницу на нужное место</p>
+        <div
+          data-page-grid
+          class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[28rem] overflow-y-auto"
+        >
+        </div>
+        <p data-preview class="text-sm font-medium mt-3 tabular-nums"></p>
+      </div>
+
+      <div>
+        <label class="block text-sm mb-1" for="pdf-page-order">Порядок страниц</label>
+        <input
+          id="pdf-page-order"
+          data-order-input
+          type="text"
+          placeholder="3, 1, 2"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Номера в порядке вывода. Диапазоны работают в обе стороны: 4-6, 1-3 меняет половины
+          местами, 12-1 разворачивает файл.
+        </p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-save
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Сохранить PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать
+      </a>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Какой набор выбрать для дуплекс-скана из 20 страниц</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Десять листов, отсканированных в два прохода, дают файл, где страницы 1–10 — лицевые стороны, а 11–20 — обороты. Порядок оборотов зависит от того, как пачку положили обратно в податчик.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Второй проход</th>
+              <th class="py-2 pr-4 font-medium">Кнопка</th>
+              <th class="py-2 pr-4 font-medium">Итоговый порядок</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">каждый лист перевёрнут отдельно</td>
+              <td class="py-1.5 pr-4">«Сшить половины»</td>
+              <td class="py-1.5 pr-4">1, 11, 2, 12, 3, 13…</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">пачка перевёрнута целиком, страница 11 — оборот последнего листа</td>
+              <td class="py-1.5 pr-4">«Сшить, обороты наоборот»</td>
+              <td class="py-1.5 pr-4">1, 20, 2, 19, 3, 18…</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Проверка после нажатия: вторая миниатюра должна быть оборотом первой. Если это не так, примените другой набор. На тачпаде вместо перетаскивания удобнее стрелки на карточке, они сдвигают страницу на одну позицию.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/reorder-pdf-pages/mount";
+  const el = document.getElementById("reorder-pdf-pages");
+  if (el) mount(el);
+</script>

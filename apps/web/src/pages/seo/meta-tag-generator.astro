@@ -1,0 +1,257 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/seo/meta-tag-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/seo/meta-tag-generator" }]}
+  category="seo"
+  categoryLabel="SEO Tools"
+  slug="meta-tag-generator"
+  name="Meta Tag Generator"
+  heading="Meta Tag Generator — SEO, Open Graph & Twitter Cards"
+  title="Meta Tag Generator — SEO, OG & Twitter Tags | belun.app"
+  description="Generate SEO title, description, Open Graph, and Twitter Card meta tags with a live Google preview. Copy-paste ready HTML, free, no signup."
+  intro="Fill in your page details and get a complete, copy-paste-ready set of meta tags: title, description, canonical URL, Open Graph for Facebook and LinkedIn, and Twitter Card. Live character counters show whether your title and description fit Google's display limits, and the preview shows how the result looks in search."
+  faq={[
+    {
+      question: "Which meta tags does this generate?",
+      answer: "The <title> tag, meta description, canonical link, Open Graph tags (og:type, og:title, og:description, og:url, og:site_name, og:image), and Twitter Card tags (twitter:card, twitter:title, twitter:description, twitter:image, twitter:site). Only tags for fields you fill in are included. Paste the block into the <head> section of the page; special characters are already escaped.",
+    },
+    {
+      question: "How long should a title tag be?",
+      answer: "Google sets no limit on title length; it truncates the title link as needed to fit the device width. The 60-character counter here is a rough guide for keeping the important words at the start, not a Google rule.",
+    },
+    {
+      question: "How long should a meta description be?",
+      answer: "Google sets no limit on meta description length and truncates the snippet as needed to fit the device width. The 160-character counter here is a rough guide; Google may also write its own snippet from the page text instead.",
+    },
+    {
+      question: "What image size should og:image be?",
+      answer: "At least 1200 × 630 pixels: Meta's sharing guide recommends that for high-resolution screens, accepts 200 × 200 as the minimum and files up to 8 MB. Use an absolute URL (https://...), not a relative path.",
+    },
+    {
+      question: "Do meta keywords still matter?",
+      answer: "Not for Google: its Search Central blog said in September 2009 that it does not use the keywords meta tag in web search ranking. That is why this generator does not produce one.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "XML Sitemap Generator",
+      description: "Build a sitemap.xml from a URL list — no page cap, split into an index past 50,000.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with and without spaces.",
+    },
+    {
+      slug: "html-formatter",
+      category: "dev",
+      name: "HTML Formatter",
+      description: "Indent and prettify HTML markup instantly in the browser.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "URL Slug Generator",
+      description: "Turn any title into a clean, SEO-friendly URL slug.",
+    },
+    {
+      slug: "favicon-generator",
+      category: "dev",
+      name: "Favicon Generator",
+      description: "Generate favicons from text or an image in every size.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "Campaign URL Builder",
+      description: "Tag campaign links with UTM parameters for Google Analytics 4.",
+    },
+  ]}
+>
+  <div
+    id="meta-tag-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-6"
+    data-labels='{"copied":"Copied!","placeholder":"Fill in the fields above — the generated tags will appear here."}'
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between">
+          <label for="mtg-title" class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            Page title
+          </label>
+          <span data-title-count class="text-xs font-mono text-zinc-400">0 / 60</span>
+        </div>
+        <input
+          data-title
+          id="mtg-title"
+          type="text"
+          placeholder="Free Online Meta Tag Generator — Fast & Private"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between">
+          <label
+            for="mtg-description"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Meta description
+          </label>
+          <span data-desc-count class="text-xs font-mono text-zinc-400">0 / 160</span>
+        </div>
+        <textarea
+          data-description
+          id="mtg-description"
+          rows="2"
+          placeholder="Describe the page in one or two sentences — this is what shows under your title in search results."
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-1.5">
+        <label for="mtg-url" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Page URL
+        </label>
+        <input
+          data-url
+          id="mtg-url"
+          type="text"
+          placeholder="https://example.com/page"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-site-name"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Site name
+        </label>
+        <input
+          data-site-name
+          id="mtg-site-name"
+          type="text"
+          placeholder="Example Inc."
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-image"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Preview image URL (og:image)
+        </label>
+        <input
+          data-image
+          id="mtg-image"
+          type="text"
+          placeholder="https://example.com/preview.jpg"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-twitter"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Twitter / X handle
+        </label>
+        <input
+          data-twitter
+          id="mtg-twitter"
+          type="text"
+          placeholder="@example"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-og-type"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Content type (og:type)
+        </label>
+        <select
+          data-og-type
+          id="mtg-og-type"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="website">website</option>
+          <option value="article">article</option>
+          <option value="product">product</option>
+          <option value="profile">profile</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-twitter-card"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Twitter card type
+        </label>
+        <select
+          data-twitter-card
+          id="mtg-twitter-card"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="summary_large_image">summary_large_image</option>
+          <option value="summary">summary</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-3">
+        Google preview
+      </div>
+      <div data-serp-url class="text-xs text-emerald-700 dark:text-emerald-500 truncate">
+        https://example.com/page
+      </div>
+      <div data-serp-title class="mt-0.5 text-lg leading-snug text-blue-700 dark:text-blue-400">
+        Your page title appears here
+      </div>
+      <div data-serp-desc class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+        Your meta description appears here. This is the text searchers read before deciding whether
+        to click.
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Generated tags
+        </div>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Copy
+        </button>
+      </div>
+      <pre
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed"><code data-output></code></pre>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/meta-tag-generator/mount";
+  const el = document.getElementById("meta-tag-generator");
+  if (el) mount(el);
+</script>

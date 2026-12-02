@@ -1,0 +1,32 @@
+---
+import { revealWhitespace } from "@belun/tool-engines/text/whitespace-remover";
+
+/**
+ * A sample with its invisible characters made visible. Extra spaces are printed as a middle
+ * dot; a non-breaking space stays the real character on a coloured background, so it can be
+ * selected and copied; the rest is printed as a code.
+ */
+interface Props {
+  text: string;
+}
+
+const { segments } = revealWhitespace(Astro.props.text);
+const mark = "rounded-sm bg-amber-200 dark:bg-amber-800 text-zinc-900 dark:text-zinc-100";
+const NBSP = String.fromCodePoint(0xa0);
+---
+
+<span class="font-mono text-[13px] [overflow-wrap:anywhere]">{
+  segments.map(({ kind, mark: shown }) => {
+    if (kind === "text") return shown;
+    if (kind === "space") return " ".repeat(shown.length);
+    if (kind === "newline")
+      return Array.from({ length: shown.length / 2 }, () => (
+        <>
+          <span class="text-zinc-500 dark:text-zinc-400">¶</span>
+          <br />
+        </>
+      ));
+    if (kind === "nbsp") return <span class={mark}>{NBSP.repeat(shown.length)}</span>;
+    return <span class={mark}>{shown}</span>;
+  })
+}</span>

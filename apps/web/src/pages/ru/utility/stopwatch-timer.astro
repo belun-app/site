@@ -1,0 +1,388 @@
+---
+import StopwatchTool from "../../../components/StopwatchTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  countdownRows,
+  exampleLap,
+  handErrorRows,
+  handErrorSeconds,
+  lapPaceRows,
+  markRows,
+  quickCountdowns,
+} from "../../../lib/stopwatch-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-2 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const theadRow = "text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const num = `${td} font-mono tabular-nums whitespace-nowrap`;
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const a =
+  "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900 dark:hover:decoration-zinc-100";
+const chip =
+  "inline-flex items-center min-h-8 px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+
+const quick = quickCountdowns("ru");
+const countdowns = countdownRows("ru");
+const errors = handErrorRows("ru");
+const marks = markRows("ru");
+const paces = lapPaceRows("ru");
+const example = exampleLap("ru");
+const errorSeconds = handErrorSeconds("ru");
+
+/** Откуда берётся погрешность: первые две строки — наш код, остальное — NIST SP 960-12, п. 5.C.2. */
+const ACCURACY = [
+  {
+    source: "Часы браузера, по которым идёт отсчёт",
+    size: "около 1 мс",
+    note: "Время берётся с системных часов, поэтому фоновая вкладка отсчёт не сбивает.",
+  },
+  {
+    source: "Обновление табло",
+    size: "33 мс",
+    note: "Влияет на то, что вы видите на бегу. На паузе табло показывает ровно то, что измерено.",
+  },
+  {
+    source: "Постоянный сдвиг одного человека",
+    size: "до 120 мс",
+    note: "Кто-то всегда жмёт чуть раньше сигнала, кто-то чуть позже.",
+  },
+  {
+    source: "Разброс между попытками того же человека",
+    size: "до 230 мс",
+    note: "Стандартное отклонение у худшего из четырёх операторов.",
+  },
+  {
+    source: "Самое неудачное нажатие",
+    size: "больше 700 мс",
+    note: "Худшее из сорока нажатий в том же опыте.",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/stopwatch-timer"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/stopwatch-timer" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="stopwatch-timer"
+  name="Секундомер / таймер"
+  heading="Секундомер и таймер онлайн"
+  title="Секундомер и таймер онлайн: круги, сигнал, полный экран"
+  description="Секундомер до сотых: круги с темпом, сигнал каждые 30 секунд, таблица в Excel. Замер не пропадёт после перезагрузки. Таймер со звуком рядом."
+  intro="Секундомер записывает сколько угодно кругов, сам считает средний и отмечает самый быстрый и самый медленный. Укажите длину круга — в таблице появится темп, а готовую таблицу можно скопировать или скачать в CSV. Сигнал через равные промежутки подскажет, когда менять упражнение. Таймер на соседней вкладке ведёт обратный отсчёт до 99 часов и подаёт три сигнала на нуле."
+  howTo={[
+    {
+      name: "Запустите секундомер",
+      text: "Нажмите «Старт» или пробел. Клавиша L или кнопка «Круг» отмечает отрезок, повторное нажатие на «Старт» ставит паузу, «Сброс» возвращает ноль и очищает круги.",
+    },
+    {
+      name: "Добавьте сигнал и длину круга",
+      text: "В списке «Сигнал каждые» выберите от 10 секунд до 10 минут или свой интервал. В поле «Длина круга» впишите метры: у каждого круга появится темп в минутах на километр.",
+    },
+    {
+      name: "Заберите результат",
+      text: "Под таблицей видны число кругов, средний круг и разброс. «Скопировать таблицу» кладёт её в буфер для Excel или Google Таблиц, «Скачать CSV» сохраняет файл.",
+    },
+    {
+      name: "Для обратного отсчёта откройте «Таймер»",
+      text: "Выберите готовое время или введите часы, минуты и секунды, затем нажмите «Старт». «На весь экран» растягивает табло вместе с кнопками, выйти можно клавишей Escape.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Секундомер продолжит идти, если переключить вкладку?",
+      answer: "Да. Время считается по системным часам, а не по числу перерисовок, поэтому в фоновой вкладке отсчёт не отстаёт. Идущее время видно в заголовке вкладки.",
+    },
+    {
+      question: "Сохранится ли замер, если обновить или закрыть страницу?",
+      answer: "После обновления страницы секундомер продолжит с того же места вместе с кругами: замер хранится в вашем браузере. Если вкладку закрыли, то при следующем открытии в течение суток страница предложит продолжить этот замер или удалить его. «Сброс» стирает и сохранённое.",
+    },
+    {
+      question: "Насколько точен секундомер и почему на табло сотые?",
+      answer: "Часы браузера точны примерно до миллисекунды, а палец — нет: в опыте из руководства NIST у операторов разброс доходил до 230 мс. Поэтому третий знак после запятой при ручном замере ничего не значит. Доверяйте десятым, сотые читайте как подробность.",
+    },
+    {
+      question: "Как поставить сигнал каждые 30 секунд?",
+      answer: "Под табло секундомера выберите «Сигнал каждые: 30 с» и нажмите «Старт». Для другого промежутка есть пункт «свой интервал»: от 5 секунд до часа. Отсчёт при этом не останавливается, сигналы звучат и в фоновой вкладке.",
+    },
+    {
+      question: "Как перенести круги в Excel?",
+      answer: "Нажмите «Скопировать таблицу» и вставьте её в лист: колонки встанут на место. Или скачайте CSV: в нём запятая в дробях и точка с запятой между колонками, как ждёт русский Excel. Колонка «Отрезок, с» — обычное число, по ней можно считать.",
+    },
+    {
+      question: "Таймер подаст звук по окончании?",
+      answer: "Да, три сигнала. Они ставятся в очередь на звуковых часах браузера при нажатии «Старт», поэтому звучат вовремя и в фоновой вкладке. Закрывать её нельзя, обновлять можно. После обновления страницы браузер запрещает звук до первого нажатия, и страница об этом напомнит.",
+    },
+    {
+      question: "Сработает ли таймер, если заблокировать телефон?",
+      answer: "Пока идёт отсчёт, страница просит браузер не гасить экран, и сам он обычно не блокируется. Если заблокировать телефон кнопкой, система остановит страницу вместе со звуком, и сигнал прозвучит только после разблокировки. Для надёжного сигнала на заблокированном телефоне возьмите встроенное приложение «Часы».",
+    },
+    {
+      question: "Работает ли секундомер без интернета?",
+      answer: "Открытая страница работает и без сети: весь расчёт идёт в браузере. Но открыть её заново без интернета не получится, так что перед занятием в зале без связи загрузите страницу заранее.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Таймер Помодоро",
+      description: "25 минут работы и 5 перерыва с автоматической сменой фаз.",
+    },
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Калькулятор времени между часами",
+      description: "Сколько времени между двумя отметками, с переходом через полночь.",
+    },
+    {
+      slug: "pace-calculator",
+      category: "math",
+      name: "Калькулятор темпа бега",
+      description: "Темп, время финиша и таблица сплитов по дистанции.",
+    },
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Метроном онлайн",
+      description: "Темп в BPM, дробление долей и длительности в миллисекундах.",
+    },
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Слова в минуты",
+      description: "Время речи при медленном, среднем и быстром темпе.",
+    },
+    {
+      slug: "chess-clock",
+      category: "utility",
+      name: "Шахматные часы",
+      description: "Шахматные часы на двоих: добавление, задержка, полный экран.",
+    },
+  ]}
+>
+  <div slot="lead" class="max-w-2xl space-y-3">
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      Секундомер считает вверх от нуля: «Старт» или пробел запускает и ставит на паузу, «Круг» или
+      клавиша L отмечает отрезок. Нужен обратный отсчёт со звуком — выберите время:
+    </p>
+    <ul class="flex flex-wrap gap-2" data-quick-timers>
+      {
+        quick.map((item) => (
+          <li>
+            <a href={item.href} class={chip} aria-label={`Таймер на ${item.label}`}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <StopwatchTool lang="ru" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="temp-kruga">
+      <h2 class={h2}>Круг на стадионе: какой это темп</h2>
+      <p class={`${prose} mb-4`}>
+        Круг 400 м за 1:36 — это {example.pace} на километр, или {example.kmh} км/ч. Впишите длину
+        круга под табло, и такой расчёт появится у каждого вашего отрезка. Таблица для 400 м:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse" data-lap-pace>
+          <thead>
+            <tr class={theadRow}>
+              <th scope="col" class={th}>Круг 400 м</th>
+              <th scope="col" class={th}>Мин/км</th>
+              <th scope="col" class={th}>Км/ч</th>
+              <th scope="col" class={th}>5 км</th>
+              <th scope="col" class={th}>10 км</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              paces.map((row) => (
+                <tr class={rowCls}>
+                  <td class={num}>{row.lap}</td>
+                  <td class={num}>{row.pace}</td>
+                  <td class={num}>{row.kmh}</td>
+                  <td class={num}>{row.run5}</td>
+                  <td class={num}>{row.run10}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        400 метров — длина первой дорожки, на внешних круг длиннее. Для другой дистанции и
+        раскладки по километрам есть <a href="/ru/math/pace-calculator/" class={a}
+          >калькулятор темпа бега</a
+        >.
+      </p>
+    </section>
+
+    <section id="intervaly">
+      <h2 class={h2}>На сколько поставить таймер</h2>
+      <p class={`${prose} mb-4`}>
+        Обычные промежутки для частых дел. Нажмите на время — таймер выше откроется уже с ним,
+        останется «Старт». Яйца считают от закипания, пасту — по пачке минус минута.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse" data-countdowns>
+          <thead>
+            <tr class={theadRow}>
+              <th scope="col" class={th}>Зачем</th>
+              <th scope="col" class={th}>Поставить таймер</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              countdowns.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.what}</td>
+                  <td class={td}>
+                    <span class="flex flex-wrap gap-2">
+                      {row.links.map((item) => (
+                        <a
+                          href={item.href}
+                          class={chip}
+                          aria-label={`Таймер на ${item.label}: ${row.what}`}
+                        >
+                          {item.label}
+                        </a>
+                      ))}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Для кругов «работа — отдых» одинаковой длины удобнее сигнал секундомера: отсчёт идёт без
+        остановки, а звук раз в 30 секунд говорит, что пора менять упражнение. Если фазы разные,
+        как 25 и 5 минут, берите <a href="/ru/utility/pomodoro-timer/" class={a}>таймер Помодоро</a>:
+        он переключает их сам.
+      </p>
+    </section>
+
+    <section id="tochnost">
+      <h2 class={h2}>Точность: часы против пальца</h2>
+      <p class={`${prose} mb-4`}>
+        «Точность до миллисекунды» у онлайн-секундомера — правда только про часы. Между событием и
+        нажатием стоит человек. В опыте из руководства NIST четверо операторов по десять раз
+        сверяли секундомер с эталонным сигналом. Вот что получилось рядом с ошибкой самой
+        программы:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={theadRow}>
+              <th scope="col" class={th}>Источник ошибки</th>
+              <th scope="col" class={th}>Величина</th>
+              <th scope="col" class={th}>Что это значит</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ACCURACY.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.source}</td>
+                  <td class={num}>{row.size}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-6 mb-4`}>
+        В примерах NIST на ручной замер закладывают {errorSeconds} с. Чем дольше замер, тем меньше
+        эта доля:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse" data-hand-error>
+          <thead>
+            <tr class={theadRow}>
+              <th scope="col" class={th}>Что измеряли</th>
+              <th scope="col" class={th}>Ошибка {errorSeconds} с — это</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              errors.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.measured}</td>
+                  <td class={num}>{row.percent}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Отсюда приём: короткое событие мерьте серией. Десять одинаковых повторов подряд, делённые на
+        десять, дают ошибку в десять раз меньше, чем один. По той же причине «Всего» надёжнее
+        отдельного круга: опоздание с кнопкой «Круг» удлиняет один отрезок и на столько же
+        укорачивает следующий.
+      </p>
+      <p class={`${prose} mt-4`}>
+        Источник: <a
+          href="https://www.nist.gov/publications/stopwatch-and-timer-calibrations-2009-edition"
+          class={a}
+          rel="noopener">NIST SP 960-12, Stopwatch and Timer Calibrations (2009)</a
+        >, пункты 5.B.2 и 5.C.2.
+      </p>
+    </section>
+
+    <section id="protokol">
+      <h2 class={h2}>Как записать ручной результат в протокол</h2>
+      <p class={`${prose} mb-4`}>
+        На соревнованиях ручное время округляют только вверх: на стадионе до десятой, на трассе
+        вне стадиона до целой секунды. Ровная десятая (или секунда) остаётся как есть.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse" data-marks>
+          <thead>
+            <tr class={theadRow}>
+              <th scope="col" class={th}>На секундомере</th>
+              <th scope="col" class={th}>В протокол</th>
+              <th scope="col" class={th}>Где бежали</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              marks.map((row) => (
+                <tr class={rowCls}>
+                  <td class={num}>{row.reading}</td>
+                  <td class={num}>{row.mark}</td>
+                  <td class={td}>{row.stadium ? "стадион" : "трасса"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Засекают трое. Если два секундомера сошлись, засчитывают их время, если все три разошлись —
+        среднее по величине, а не среднее арифметическое. Когда время есть только у двоих, берут
+        большее. Это правила 19.10 и 19.11 из <a
+          href="https://legalacts.ru/doc/pravila-vida-sporta-legkaja-atletika-utv-prikazom-minsporta-rossii_1/"
+          class={a}
+          rel="noopener">правил вида спорта «лёгкая атлетика»</a
+        > (приказ Минспорта России от 09.03.2023 № 153).
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/stopwatch-timer/mount";
+  const el = document.getElementById("stopwatch-timer");
+  if (el) mount(el);
+</script>

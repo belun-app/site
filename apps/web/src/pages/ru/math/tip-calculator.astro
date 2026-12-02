@@ -1,0 +1,196 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/tip-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/tip-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="tip-calculator"
+  name="Калькулятор чаевых"
+  heading="Калькулятор чаевых — разделите счёт и рассчитайте чаевые"
+  title="Калькулятор чаевых — сумма и раздел счёта | belun.app"
+  description="Бесплатный калькулятор чаевых: сумма чаевых, итоговый счёт и доля каждого при разделении. Готовые проценты, любая валюта."
+  intro="Введите сумму счёта, выберите процент чаевых — и сразу увидите размер чаевых и итог. Укажите число людей, чтобы честно разделить счёт вместе с чаевыми. Всё считается прямо в браузере: введённые данные никуда не отправляются."
+  faq={[
+    {
+      question: "Как считаются чаевые?",
+      answer: "Чаевые = счёт × процент ÷ 100. Для счёта 6000 ₽ и 10% это 6000 × 0,10 = 600 ₽, итого 6600 ₽. При разделении и чаевые, и итог делятся поровну на число людей.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница в процентах.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Кредитный калькулятор",
+      description: "Ежемесячный платёж, переплата и график погашения.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер величин",
+      description: "Перевод единиц длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах и днях.",
+    },
+  ]}
+>
+  <div id="tip-calculator" class="space-y-6">
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Сумма счёта</label>
+        <div class="flex items-center gap-2">
+          <select
+            data-currency
+            aria-label="Валюта"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="₽">₽</option>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="¥">¥</option>
+            <option value="₹">₹</option>
+          </select>
+          <input
+            data-bill
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="6000"
+            aria-label="Сумма счёта"
+            class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Чаевые</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-tip
+            type="text" inputmode="decimal"
+            min="0"
+            value="10"
+            placeholder="10"
+            aria-label="Процент чаевых"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Разделить на</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-people
+            type="text" inputmode="numeric"
+            min="1"
+            value="1"
+            aria-label="Число людей"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">чел.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tip presets -->
+    <div class="inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button data-tip-preset="10" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">10%</button>
+      <button data-tip-preset="15" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">15%</button>
+      <button data-tip-preset="18" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">18%</button>
+      <button data-tip-preset="20" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">20%</button>
+      <button data-tip-preset="25" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">25%</button>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Чаевые</div>
+        <div data-tip-amount class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Итого с чаевыми</div>
+        <div data-total-amount class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <div data-per-person-block class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Чаевые с человека</div>
+        <div data-tip-per-person class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Итого с человека</div>
+        <div data-total-per-person class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Чаевые в разных ситуациях и странах</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В уме 10% считаются переносом запятой на один знак влево: 6 400 превращается в 640. Двойная
+        сумма даёт 20%, а 15% получаются, если к десяти процентам добавить их половину. Если в чеке
+        уже стоит сервисный сбор, сверху обычно ничего не оставляют.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Где</th>
+              <th class="py-2 pr-4 font-medium">Обычно оставляют</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Бар в России</td>
+              <td class="py-1.5 pr-4">округление счёта или 5–10%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Курьер доставки</td>
+              <td class="py-1.5 pr-4">100–200 ₽ по желанию</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Такси</td>
+              <td class="py-1.5 pr-4">до ровной сотни или 5–10%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Парикмахерская</td>
+              <td class="py-1.5 pr-4">5–10% по желанию</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Великобритания, обслуживание за столиком</td>
+              <td class="py-1.5 pr-4">10–12,5%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В США чаевые фактически входят в заработок официанта: минимальная ставка для таких работников
+        бывает всего 2,13 доллара в час. В Японии и Южной Корее официант может вернуть оставленные
+        деньги, решив, что их забыли. Разница между расчётом до и после налога невелика: при счёте
+        100 долларов, налоге 8% и чаевых 18% выходит 18,00 против 19,44.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/tip-calculator/mount";
+  const el = document.getElementById("tip-calculator");
+  if (el) mount(el);
+</script>

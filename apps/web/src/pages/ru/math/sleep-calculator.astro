@@ -1,0 +1,717 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import { ruPlural } from "@belun/tool-engines/_plural";
+import type { PhaseRange } from "@belun/tool-engines/math/sleep-calculator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  BEDTIME_CYCLES,
+  BEDTIME_ROWS,
+  HOURS_ROWS,
+  HOURS_WAKES,
+  LAST_COFFEE,
+  NIGHT_BED,
+  NIGHT_ROWS,
+  NORM_ROWS,
+  type NormRow,
+  SPREAD_COUNTS,
+  SPREAD_FIFTH_MINUTES,
+  SPREAD_ROWS,
+  TABLE_FALL_ASLEEP_MINUTES,
+  WAKEUP_CYCLES,
+  WAKEUP_ROWS,
+  cycleHours,
+  exactBedtime,
+  nightBetween,
+  rowFor,
+} from "../../../lib/sleep-tables";
+
+const th = "px-2 sm:px-4 py-2 text-xs font-medium text-zinc-600 dark:text-zinc-400";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const muted = "text-zinc-600 dark:text-zinc-400";
+const prose = "max-w-2xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400";
+const linkCls = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const cardCls =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-x-auto";
+const labelCls = "block text-xs font-semibold uppercase tracking-wide text-zinc-500";
+const fieldCls =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+
+const wake6 = rowFor(BEDTIME_ROWS, "06:00");
+const wake7 = rowFor(BEDTIME_ROWS, "07:00");
+const wake8 = rowFor(BEDTIME_ROWS, "08:00");
+const bed23 = rowFor(WAKEUP_ROWS, "23:00");
+const eight7 = exactBedtime("07:00", 8);
+
+/** Sleep between a bedtime and an alarm, as "7 ч 45 мин". */
+const nightOf = (bed: string, wake: string) => {
+  const { hours, minutes, restMinutes } = nightBetween(bed, wake);
+  return { restMinutes, text: minutes === 0 ? `${hours} ч` : `${hours} ч ${minutes} мин` };
+};
+const night23to7 = nightOf("23:00", "07:00");
+const night1to7 = nightOf("01:00", "07:00");
+const nightLeft = nightOf("00:30", "07:00");
+
+const num = (n: number) => formatNumber(n, "ru", { maxDecimals: 1 });
+
+const cyclesWord = (n: number): string => ruPlural(n, ["цикл", "цикла", "циклов"]);
+
+const phaseText = (range: PhaseRange): string =>
+  range === null ? "почти нет" : `${range[0]}–${range[1]} мин`;
+
+const labels = {
+  cycleForms: "цикл|цикла|циклов",
+  recommended: "Оптимально",
+  yesterday: "предыдущий день",
+  tomorrow: "следующий день",
+  hour: "ч",
+  minute: "мин",
+  ofSleep: "сна",
+  inBed: "в постели",
+  bedtimeHint: "Когда лечь, чтобы проснуться в",
+  wakeHint: "На когда ставить будильник, если ложитесь в",
+  napHint: "Будильник для дневного сна, если ложитесь в",
+  checkHint: "Ближайшие концы циклов, если лечь в",
+  shortNap: "только лёгкий сон",
+  cycleRange:
+    "Цикл бывает от 60 до 120 минут, поэтому в расчёте {n} мин. Для короткого сна выберите «Дневной сон».",
+  fallAsleepRange: "На засыпание можно указать от 0 до 180 минут, поэтому в расчёте {n} мин.",
+  invalid: "Введите корректное время, чтобы увидеть варианты.",
+  timeLabels: { bedtime: "Подъём", wakeup: "Отбой", nap: "Ложусь в", check: "Отбой" },
+  rangeNote: "Норма для этого возраста: {a}–{b} ч. Обведены варианты, которые в неё попадают.",
+  rangeNone:
+    "Норма для этого возраста: {a}–{b} ч. При цикле {n} мин целое число циклов в неё не попадает, ориентируйтесь на точное время выше.",
+  exactBed: "Ровно {h} сна: ложитесь в {t} ({c}).",
+  exactWake: "Ровно {h} сна: вставайте в {t} ({c}).",
+  exactRange: "Укажите от 1 до 16 часов сна.",
+  cyclesRest: "{c} и ещё {r}",
+  underCycle: "меньше одного цикла",
+  checkTotal: "{s} сна, в постели {b}: {c}.",
+  seamExact: "Будильник звонит точно в конце цикла.",
+  seamNear: "Будильник звонит рядом с концом цикла, разница {n}.",
+  seamMid: "До ближайшего конца цикла {n}, будильник звонит внутри круга.",
+  normBelow:
+    "До нормы {a}–{z} ч не хватает {g}. Переводить будильник раньше ради конца цикла не стоит: лишние минуты сна важнее.",
+  normWithin: "Это в пределах нормы {a}–{z} ч.",
+  normAbove: "Это на {g} больше нормы {a}–{z} ч.",
+  sameTimes: "Отбой и подъём совпадают, укажите разное время.",
+  noSleep: "С таким временем на засыпание на сон ничего не остаётся.",
+  nightButton: "Фазы по часам",
+  nightCaption: "Отбой {bed}, сон с {asleep}, подъём {wake}.",
+  nightPartial: "не закончен, {r}",
+  phaseNone: "почти нет",
+};
+
+const ageNames: Record<NormRow["id"], string> = {
+  newborn: "0–3 месяца",
+  infant: "4–11 месяцев",
+  toddler: "1–2 года",
+  preschool: "3–5 лет",
+  school: "6–13 лет",
+  teen: "14–17 лет",
+  adult: "18–64 года",
+  older: "65 и старше",
+};
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/sleep-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/sleep-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="sleep-calculator"
+  name="Калькулятор сна"
+  heading="Калькулятор сна по фазам — во сколько лечь и когда встать"
+  title="Калькулятор сна по фазам: во сколько лечь, чтобы встать в 7"
+  description={`Встать в 6:00 — лечь в ${wake6.byCycles[5]}, в 7:00 — в ${wake7.byCycles[5]}, в 8:00 — в ${wake8.byCycles[5]}. Калькулятор фаз сна: отбой, подъём, сколько часов поспите, дневной сон.`}
+  intro="Калькулятор отсчитывает от будильника целые циклы сна и показывает, во сколько лечь, или наоборот: когда вставать, если вы ложитесь сейчас. Возраст задаёт норму, длину цикла и время на засыпание можно поменять под себя. Режим «Лягу и встану» считает, сколько часов вы проспите между двумя точками и где в цикле окажется будильник, а таблица под карточками раскладывает фазы этой ночи по часам."
+  howTo={[
+    {
+      name: "Выберите, что известно",
+      text: "Время подъёма, время отбоя, дневной сон или оба времени сразу («Лягу и встану»). Кнопка «Ложусь сейчас» подставляет текущее время.",
+    },
+    {
+      name: "Укажите время и возраст",
+      text: "Возраст меняет норму: взрослым 7–9 часов, подросткам 8–10, школьникам 9–11. Варианты в пределах нормы обведены.",
+    },
+    {
+      name: "Поправьте цифры под себя",
+      text: "По умолчанию цикл длится 90 минут, а засыпание занимает 15. Если трекер показывает другой цикл или вы засыпаете за пять минут, впишите свои числа. В поле «Ровно часов» можно задать длительность без привязки к циклам: 8, 7,5 или 7:40.",
+    },
+    {
+      name: "Посмотрите варианты и фазы",
+      text: "На карточке время, число циклов и часы сна. Кнопка «Фазы по часам» показывает, когда по этому варианту идут глубокий и быстрый сон.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Во сколько я проснусь, если лягу в 23:00?",
+      answer: `Если заснуть за 15 минут, пять циклов (7,5 часа) закончатся в ${bed23.byCycles[5]}, шесть (9 часов) — в ${bed23.byCycles[6]}, четыре (6 часов) — в ${bed23.byCycles[4]}. Будильник на 7:00 тоже годится: это ${night23to7.text} сна, всего на ${night23to7.restMinutes} минут позже конца пятого цикла.`,
+    },
+    {
+      question: "Сколько часов сна, если лечь в 23:00 и встать в 7:00?",
+      answer: `${night23to7.text}: восемь часов в постели минус 15 минут на засыпание. Если лечь в 1:00 и встать в 7:00, выйдет ${night1to7.text}. Другие сочетания есть в таблице часов сна на этой странице, а режим «Лягу и встану» посчитает любое.`,
+    },
+    {
+      question: "Сколько циклов сна нужно за ночь?",
+      answer:
+        "Взрослому пять или шесть: 7,5 или 9 часов при цикле 90 минут. Четыре цикла, то есть 6 часов, уже ниже нормы в 7–9 часов. Число циклов само по себе не цель: если пять циклов выходят короче вашей нормы, лучше спать дольше, пусть и не ровное число кругов.",
+    },
+    {
+      question: "Как фазы сна распределяются по часам?",
+      answer: `Если лечь в ${NIGHT_BED} и заснуть за 15 минут, первый цикл идёт с ${NIGHT_ROWS[0].start} до ${NIGHT_ROWS[0].end}, второй до ${NIGHT_ROWS[1].end}. На эти два цикла приходится большая часть глубокого сна. Быстрый сон растёт к утру: в первом цикле 1–5 минут, в пятом (с ${NIGHT_ROWS[4].start} до ${NIGHT_ROWS[4].end}) около получаса. Поэтому короткая ночь забирает прежде всего быстрый сон.`,
+    },
+    {
+      question: "Сколько длится один цикл сна?",
+      answer:
+        "Обычно называют 90 минут. В лабораторной записи 6064 циклов у 369 человек медиана вышла 96 минут, а первый цикл ночи был стабильно короче остальных (Cajochen и соавторы, 2024). Если ваш трекер стабильно показывает другое число, впишите его в поле «Длина цикла».",
+    },
+    {
+      question: "Насколько точен калькулятор сна?",
+      answer: `Он точно считает время, но не знает ваш цикл этой ночи. При цикле от 80 до 110 минут конец пятого круга сдвигается на ${SPREAD_FIFTH_MINUTES} минут: пример есть в таблице точности на этой странице. Поэтому сначала смотрите на часы сна и постоянное время подъёма, а конец цикла берите как подсказку для выбора между близкими вариантами.`,
+    },
+    {
+      question: "Сколько спать днём, чтобы не проснуться разбитым?",
+      answer:
+        "10–20 минут или полный цикл. В опыте Brooks и Lack (24 человека, ночь около 5 часов) после 10 минут дневного сна бодрость вернулась сразу и отчасти держалась до 155 минут, после 20 минут эффект пришёл через 35 минут, а после 30 минут сначала стало хуже. Режим «Дневной сон» ставит будильник на 10 и 20 минут сна и на полный цикл.",
+    },
+    {
+      question: "Заменяет ли калькулятор умный будильник сна?",
+      answer:
+        "Нет. Умный будильник следит за движением или пульсом и старается звонить в лёгком сне, калькулятор только считает время заранее. Выбранное время поставьте в будильник телефона: страница в браузере ночью не разбудит.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Калькулятор времени между часами",
+      description: "Часы и минуты между двумя моментами времени, перерывы и десятичные часы.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Таймер Помодоро",
+      description: "Таймер концентрации с рабочими интервалами, перерывами и счётчиком сессий.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Калькулятор калорий",
+      description: "Суточная норма калорий по возрасту, росту, весу и активности.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах, днях, часах и минутах.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-base leading-relaxed">
+    Чтобы встать в 7:00, ложитесь в <strong>{wake7.byCycles[5]}</strong> (7,5 ч сна) или в
+    <strong>{wake7.byCycles[6]}</strong> (9 ч).
+  </p>
+
+  <div
+    id="sleep-calculator"
+    class="space-y-6"
+    data-locale="ru"
+    data-labels={JSON.stringify(labels)}
+  >
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1.5 max-w-full">
+        <label for="sleep-mode" class={labelCls}>Что известно</label>
+        <select data-mode id="sleep-mode" class={`w-full sm:w-auto max-w-full ${fieldCls}`}>
+          <option value="bedtime" selected>Время подъёма — когда лечь</option>
+          <option value="wakeup">Время отбоя — когда встать</option>
+          <option value="check">Лягу и встану — сколько сна</option>
+          <option value="nap">Дневной сон — когда встать</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label data-time-label for="sleep-time" class={labelCls}>Подъём</label>
+        <input data-time id="sleep-time" type="time" value="07:00" class={fieldCls} />
+      </div>
+      <div data-wake-field class="hidden space-y-1.5">
+        <label for="sleep-wake" class={labelCls}>Подъём</label>
+        <input data-wake id="sleep-wake" type="time" value="07:00" class={fieldCls} />
+      </div>
+      <button
+        data-now
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Ложусь сейчас
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 items-end gap-4 sm:flex sm:flex-wrap">
+      <div class="space-y-1.5">
+        <label for="sleep-age" class={labelCls}>Возраст</label>
+        <select data-age id="sleep-age" class={`w-full sm:w-40 ${fieldCls}`}>
+          {
+            NORM_ROWS.filter((n) => n.bedtimes).map((n) => (
+              <option value={n.id} selected={n.id === "adult"}>
+                {ageNames[n.id]}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <div data-exact-field class="space-y-1.5">
+        <label for="sleep-exact" class={labelCls}>Ровно часов</label>
+        <input
+          data-exact-hours
+          id="sleep-exact"
+          type="text" inputmode="text"
+          value="8"
+          autocomplete="off"
+          aria-describedby="sleep-exact-result"
+          class={`w-full sm:w-28 ${fieldCls}`}
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="sleep-cycle" class={labelCls}>Длина цикла (мин)</label>
+        <input
+          data-cycle
+          id="sleep-cycle"
+          type="text" inputmode="decimal"
+          min="60"
+          max="120"
+          value="90"
+          aria-describedby="sleep-cycle-note"
+          class={`w-full sm:w-36 ${fieldCls}`}
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="sleep-latency" class={labelCls}>Засыпание (мин)</label>
+        <input
+          data-fall-asleep
+          id="sleep-latency"
+          type="text" inputmode="decimal"
+          min="0"
+          max="180"
+          value="15"
+          aria-describedby="sleep-latency-note"
+          class={`w-full sm:w-36 ${fieldCls}`}
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="sleep-format" class={labelCls}>Формат</label>
+        <select data-clock-format id="sleep-format" class={`w-full sm:w-auto ${fieldCls}`}>
+          <option value="24" selected>24 часа</option>
+          <option value="12">12 часов</option>
+        </select>
+      </div>
+    </div>
+
+    <p
+      data-cycle-note
+      id="sleep-cycle-note"
+      class="hidden text-xs text-amber-800 dark:text-amber-300"
+      role="status"
+    >
+    </p>
+    <p
+      data-fall-asleep-note
+      id="sleep-latency-note"
+      class="hidden text-xs text-amber-800 dark:text-amber-300"
+      role="status"
+    >
+    </p>
+
+    <div
+      data-check
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-1"
+      aria-live="polite"
+    >
+    </div>
+
+    <p class={`text-sm ${muted}`}>
+      <span data-hint></span> <span data-hint-time class="font-semibold tabular-nums">—</span>
+    </p>
+
+    <ul data-options class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-live="polite"></ul>
+
+    <div class="space-y-1">
+      <p data-exact id="sleep-exact-result" class="hidden text-sm" aria-live="polite"></p>
+      <p data-range-note class={`hidden text-xs ${muted}`}></p>
+    </div>
+
+    <div data-night class="hidden space-y-2">
+      <h2 class="text-base font-semibold">Ваша ночь по часам</h2>
+      <p data-night-caption class={`text-sm tabular-nums ${muted}`} aria-live="polite"></p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Цикл</th>
+              <th class={th}>Время</th>
+              <th class={`${th} text-right`}>Глубокий</th>
+              <th class={`${th} text-right`}>Быстрый</th>
+            </tr>
+          </thead>
+          <tbody data-night-body></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10" data-sleep-reference>
+    <p class={`text-xs leading-relaxed ${muted}`}>
+      <a href="#otboy" class={linkCls}>Во сколько лечь ↓</a> ·
+      <a href="#podyom" class={linkCls}>Во сколько вставать ↓</a> ·
+      <a href="#chasy" class={linkCls}>Сколько часов сна ↓</a> ·
+      <a href="#fazy" class={linkCls}>Фазы сна по часам ↓</a> ·
+      <a href="#normy" class={linkCls}>Нормы по возрасту ↓</a>
+    </p>
+
+    <section id="otboy" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">Во сколько лечь спать, чтобы проснуться в нужное время</h2>
+      <p class={prose}>
+        Цикл 90 минут, на засыпание {TABLE_FALL_ASLEEP_MINUTES} минут — настройки калькулятора по
+        умолчанию. Нажмите на время подъёма, чтобы подставить его в калькулятор выше и поменять
+        длину цикла под себя.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Будильник</th>
+              {
+                BEDTIME_CYCLES.map((c) => (
+                  <th class={`${th} text-right`}>
+                    {c} {cyclesWord(c)}
+                    <span class="block font-normal">{cycleHours(c, "ru")} ч сна</span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              BEDTIME_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2">
+                    <button
+                      type="button"
+                      data-set-mode="bedtime"
+                      data-set-time={r.anchor}
+                      class="font-semibold tabular-nums underline decoration-dotted underline-offset-4 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    >
+                      {r.anchor}
+                    </button>
+                  </td>
+                  {BEDTIME_CYCLES.map((c) => (
+                    <td
+                      class={`px-2 sm:px-4 py-2 text-right tabular-nums ${c === 5 ? "font-semibold" : muted}`}
+                    >
+                      {r.byCycles[c]}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class={`px-4 py-3 text-xs ${muted}`}>
+          Выделенный столбец — пять циклов, 7,5 часа. Четыре цикла, 6 часов, для взрослого ниже
+          нормы. Ровно 8 часов сна к семи утра даёт отбой в {eight7}.
+        </p>
+      </div>
+    </section>
+
+    <section id="podyom" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">Лягу в… — во сколько ставить будильник</h2>
+      <p class={prose}>
+        Обратный расчёт: вы уже в постели и ищете ближайший конец цикла. Если ложитесь до полуночи,
+        подъём на следующий день.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Отбой в</th>
+              {
+                WAKEUP_CYCLES.map((c) => (
+                  <th class={`${th} text-right`}>
+                    {c} {cyclesWord(c)}
+                    <span class="block font-normal">{cycleHours(c, "ru")} ч сна</span>
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              WAKEUP_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2">
+                    <button
+                      type="button"
+                      data-set-mode="wakeup"
+                      data-set-time={r.anchor}
+                      class="font-semibold tabular-nums underline decoration-dotted underline-offset-4 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    >
+                      {r.anchor}
+                    </button>
+                  </td>
+                  {WAKEUP_CYCLES.map((c) => (
+                    <td
+                      class={`px-2 sm:px-4 py-2 text-right tabular-nums ${c === 5 ? "font-semibold" : muted}`}
+                    >
+                      {r.byCycles[c]}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="chasy" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">Сколько часов сна, если лечь в… и встать в…</h2>
+      <p class={prose}>
+        Часы и минуты сна, {TABLE_FALL_ASLEEP_MINUTES} минут на засыпание уже вычтены. Жирным
+        выделены ночи в пределах взрослой нормы 7–9 часов. Интервал между любыми двумя моментами, не
+        только сон, считает
+        <a href="/ru/math/time-duration-calculator/" class={linkCls}>калькулятор времени между часами</a>.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Отбой</th>
+              {
+                HOURS_WAKES.map((w) => (
+                  <th class={`px-1 sm:px-4 py-2 text-right text-xs font-medium tabular-nums ${muted}`}>
+                    {w}
+                  </th>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HOURS_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-1.5 font-semibold tabular-nums">{r.bed}</td>
+                  {r.cells.map((cell) => (
+                    <td
+                      class={`px-1 sm:px-4 py-1.5 text-right tabular-nums ${cell.verdict === "within" ? "font-semibold" : muted}`}
+                    >
+                      {cell.sleep}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="fazy" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">Фазы сна по часам: таблица для отбоя в {NIGHT_BED}</h2>
+      <p class={prose}>
+        Глубокий сон почти весь умещается в первую половину ночи, а отрезки быстрого (REM) к утру
+        удлиняются. Остальное время цикла занимает поверхностный сон. Для своего времени нажмите
+        «Фазы по часам» на карточке в калькуляторе.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Цикл</th>
+              <th class={th}>Время</th>
+              <th class={`${th} text-right`}>Глубокий</th>
+              <th class={`${th} text-right`}>Быстрый</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NIGHT_ROWS.map((p) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2 tabular-nums">{p.cycle}</td>
+                  <td class="px-2 sm:px-4 py-2 tabular-nums whitespace-nowrap">
+                    {p.start}–{p.end}
+                  </td>
+                  <td class={`px-2 sm:px-4 py-2 text-right ${muted}`}>{phaseText(p.deep)}</td>
+                  <td class={`px-2 sm:px-4 py-2 text-right ${muted}`}>{phaseText(p.rem)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={prose}>
+        Минуты первого цикла и общая картина взяты из <a
+          href="https://www.ncbi.nlm.nih.gov/books/NBK19956/"
+          class={linkCls}
+          rel="noopener"
+          target="_blank">обзора физиологии сна Института медицины США</a
+        >. Циклы со второго по шестой — наша оценка, подогнанная под доли из того же обзора: 13–23 %
+        глубокого и 20–25 % быстрого сна за ночь. С возрастом глубокого сна становится меньше.
+      </p>
+    </section>
+
+    <section id="normy" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">Сколько нужно спать в разном возрасте</h2>
+      <p class={prose}>
+        Нормы экспертной группы National Sleep Foundation, в часах за сутки. Третий столбец: когда
+        ложиться при подъёме в 7:00. У детей до шести лет в норму входит дневной сон, поэтому одного
+        времени отбоя для них нет.
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Возраст</th>
+              <th class={`${th} text-right`}>Норма, ч</th>
+              <th class={`${th} text-right`}>Отбой к 7:00</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NORM_ROWS.map((n) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2">{ageNames[n.id]}</td>
+                  <td class="px-2 sm:px-4 py-2 text-right tabular-nums">{n.hours}</td>
+                  <td class={`px-2 sm:px-4 py-2 text-right tabular-nums ${muted}`}>
+                    {n.bedtimes ? `${n.bedtimes.earliest}–${n.bedtimes.latest}` : "с дневным сном"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="metod" class="scroll-mt-24 space-y-3">
+      <h2 class="text-xl font-semibold">Как считается и насколько это точно</h2>
+      <p class={prose}>
+        <strong
+          >Отбой = подъём − 90 мин × число циклов − {TABLE_FALL_ASLEEP_MINUTES} мин на засыпание.</strong
+        >{" "}
+        Слабое место — длина цикла. Она своя у каждого и меняется за ночь, а медиана в большой
+        лабораторной выборке 96 минут, а не 90. Вот где окажется конец четвёртого, пятого и шестого
+        цикла, если лечь в {NIGHT_BED}:
+      </p>
+      <div class={cardCls}>
+        <table class="w-full text-xs sm:text-sm">
+          <thead>
+            <tr class="text-left">
+              <th class={th}>Ваш цикл</th>
+              {SPREAD_COUNTS.map((c) => <th class={`${th} text-right`}>{c}-й</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SPREAD_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class="px-2 sm:px-4 py-2">{r.cycleMinutes} мин</td>
+                  {r.ends.map((end) => (
+                    <td class="px-2 sm:px-4 py-2 text-right tabular-nums">{end}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={prose}>
+        Разброс для пятого цикла — {num(SPREAD_FIFTH_MINUTES / 60)} часа. Поэтому сначала выбирайте
+        часы сна по норме и одно и то же время подъёма, а конец цикла учитывайте, когда варианты
+        близки.
+      </p>
+      <p class={prose}>
+        После пробуждения из глубокого сна разбитость сильнее, чем из поверхностного (<a
+          href="https://doi.org/10.1053/smrv.2000.0098"
+          class={linkCls}
+          rel="noopener"
+          target="_blank">Tassi и Muzet, 2000</a
+        >), хотя <a
+          href="https://doi.org/10.2147/NSS.S188911"
+          class={linkCls}
+          rel="noopener"
+          target="_blank">обзор 2019 года</a
+        > называет данные разных опытов противоречивыми. Без сильного недосыпа она редко держится
+        дольше 30 минут.
+      </p>
+      <ul class={`${prose} list-disc pl-5 space-y-1`}>
+        <li>
+          Длина цикла: <a
+            href="https://doi.org/10.1016/j.sleh.2023.09.002"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Cajochen и соавторы, Sleep Health, 2024</a
+          >.
+        </li>
+        <li>
+          Нормы по возрасту: <a
+            href="https://doi.org/10.1016/j.sleh.2015.10.004"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Hirshkowitz и соавторы, Sleep Health, 2015</a
+          >.
+        </li>
+        <li>
+          Дневной сон: <a
+            href="https://doi.org/10.1093/sleep/29.6.831"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Brooks и Lack, Sleep, 2006</a
+          >.
+        </li>
+        <li>
+          Кофеин: <a
+            href="https://doi.org/10.5664/jcsm.3170"
+            class={linkCls}
+            rel="noopener"
+            target="_blank">Drake и соавторы, 2013</a
+          >.
+        </li>
+      </ul>
+      <p class={prose}>
+        Это расчёт времени, а не диагноз. Если вы спите по норме и всё равно сонливы днём, храпите с
+        остановками дыхания или неделями не можете уснуть, нужен врач.
+      </p>
+      <p class={prose}>
+        <a href="/ru/methodology/#sleep-calculator" class={linkCls}>Как мы считаем</a>: формула,
+        источники и ограничения на одной странице.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/sleep-calculator/mount";
+  const el = document.getElementById("sleep-calculator");
+  if (el) mount(el);
+
+  /**
+   * The reference tables answer the query on their own, without JS. When JS is there, a time
+   * in the first column also loads itself into the calculator above — so the tables are a way
+   * into the tool rather than a dead end next to it.
+   */
+  const reference = document.querySelector("[data-sleep-reference]");
+  const mode = el?.querySelector<HTMLSelectElement>("[data-mode]");
+  const time = el?.querySelector<HTMLInputElement>("[data-time]");
+  if (reference && el && mode && time) {
+    reference.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>("[data-set-time]");
+      if (!button) return;
+      const nextMode = button.dataset.setMode;
+      const nextTime = button.dataset.setTime;
+      if (!nextMode || !nextTime) return;
+      mode.value = nextMode;
+      time.value = nextTime;
+      time.dispatchEvent(new Event("input", { bubbles: true }));
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+</script>

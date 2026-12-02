@@ -1,0 +1,56 @@
+---
+import { langPath } from "@belun/seo";
+import { categories, categoriesRu } from "../data/categories";
+
+/**
+ * The full tool catalog as plain `<a>` links, grouped by category, rendered at
+ * build time. The home-page search box still filters with JS, but crawlers and
+ * no-JS readers get every tool from the home page in one hop.
+ */
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const isRu = lang === "ru";
+const cats = isRu ? categoriesRu : categories;
+const total = cats.reduce((n, c) => n + c.tools.length, 0);
+---
+
+<section class="mt-12" aria-labelledby="all-tools-heading">
+  <h2
+    id="all-tools-heading"
+    class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mb-4"
+  >
+    {isRu ? `Все инструменты (${total})` : `All tools (${total})`}
+  </h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
+    {
+      cats.map((cat) => (
+        <div>
+          <h3 class="font-semibold mb-2">
+            <a
+              href={langPath(lang, cat.slug)}
+              class="hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
+            >
+              {cat.label}
+            </a>
+          </h3>
+          <ul class="space-y-1 text-sm">
+            {cat.tools.map((tool) => (
+              <li>
+                <a
+                  href={langPath(lang, cat.slug, tool.slug)}
+                  title={tool.description}
+                  class="text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+                >
+                  {tool.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

@@ -1,0 +1,196 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/delete-pages-from-pdf"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/delete-pages-from-pdf" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="delete-pages-from-pdf"
+  name="Удаление страниц из PDF"
+  heading="Удалить страницы из PDF"
+  title="Удалить страницы из PDF онлайн бесплатно | belun.app"
+  description="Удалить страницы из PDF в браузере: нажмите на номера страниц или введите диапазон вида 2, 5-7 и скачайте остальное."
+  intro="Откройте PDF, отметьте страницы, которые не нужны, и скачайте то, что осталось. Инструмент работает на собственном PDF-движке прямо в браузере, поэтому пустые обороты сканов, лишний титульный лист и страница с реквизитами исчезают, а сам файл никуда не отправляется."
+  faq={[
+    {
+      question: "Можно удалить все страницы?",
+      answer: "Нет. Инструмент остановит вас, а не отдаст сломанный файл: PDF без страниц не считается корректным, и большинство программ откажутся его открывать. Хотя бы одна страница должна остаться.",
+    },
+    {
+      question: "Файл станет меньше после удаления?",
+      answer: "Не пропорционально числу удалённых страниц. Шрифты и изображения, общие для нескольких страниц, остаются, пока на них ссылается хоть одна оставшаяся страница, поэтому удаление 5 страниц из 50 может уменьшить файл гораздо меньше чем на десятую часть.",
+    },
+    {
+      question: "Пострадает ли качество оставшихся страниц?",
+      answer: "Нет. Содержимое каждой оставленной страницы копируется побайтово вместе с исходными фильтрами сжатия, без перерисовки и перекодирования. Скан на 300 DPI останется таким же чётким, поворот страницы тоже сохранится.",
+    },
+    {
+      question: "А защищённые паролем PDF?",
+      answer: "Зашифрованные файлы отклоняются с понятным сообщением, а не портятся. Откройте PDF в программе-просмотрщике, сохраните копию без пароля и удаляйте страницы уже из неё.",
+    },
+    {
+      question: "Переносятся ли закладки и поля форм после удаления страниц?",
+      answer: "Нет. И то и другое привязано к конкретным страницам, а после удаления части из них такие ссылки уже ненадёжны, поэтому новый документ их не переносит. Содержимое страниц, изображения, нарисованные на странице ссылки, размер и поворот сохраняются.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "Разделение PDF",
+      description: "Извлеките нужные страницы вместо удаления остальных.",
+    },
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "Поворот страниц PDF",
+      description: "Поверните страницы на 90°, 180° или 270° без загрузки.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Сжатие PDF",
+      description: "Уменьшите размер PDF после удаления страниц.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Соберите несколько PDF в один файл без загрузки.",
+    },
+  ]}
+>
+  <div id="delete-pages-from-pdf" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Читаю…"
+      data-working-text="Удаляю страницы…"
+      data-not-pdf-text="Выберите файл PDF."
+      data-pages-text="стр."
+      data-page-text="стр."
+      data-need-file-text="Сначала добавьте PDF."
+      data-need-pages-text="Отметьте хотя бы одну страницу."
+      data-failed-text="Не удалось пересобрать этот PDF."
+      data-preview-text="Останется {kept} из {total} · удалим {deleted}"
+      data-done-text="Готово"
+      data-download-pdf-text="Скачать PDF"
+      data-page-title-text="Страница"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файл
+        <input aria-label="Выбрать файл" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файлы остаются на вашем устройстве — ничего не загружается.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div
+      data-controls
+      class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"
+    >
+      <div>
+        <label class="block text-sm mb-1" for="pdf-delete-pages">Какие страницы удалить</label>
+        <input
+          id="pdf-delete-pages"
+          data-pages-input
+          type="text"
+          placeholder="2, 5-7, 11"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Запятые и дефисы, например 2, 5-7, 11. Открытые диапазоны вида 10- тоже работают.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 mr-1">Быстрый выбор:</span>
+        <button
+          data-preset="odd"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Нечётные
+        </button>
+        <button
+          data-preset="even"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Чётные
+        </button>
+        <button
+          data-preset="none"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Снять выбор
+        </button>
+      </div>
+
+      <div>
+        <p class="text-sm font-semibold mb-2">Нажмите на страницу, чтобы удалить её</p>
+        <div
+          data-page-grid
+          class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 max-h-64 overflow-y-auto"
+        >
+        </div>
+        <p data-preview class="text-sm font-medium mt-3 tabular-nums"></p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-delete
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Удалить страницы
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/delete-pages-from-pdf/mount";
+  const el = document.getElementById("delete-pages-from-pdf");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,441 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+/** Keyword density bands, and what each one is actually telling you. */
+const densityBands = [
+  {
+    band: "0%",
+    means: "The word never appears. Search engines have nothing to match the query against.",
+    action: "Put it in the H1, the first paragraph, and one subheading.",
+  },
+  {
+    band: "0.1–0.5%",
+    means: "Mentioned in passing — once or twice in a 1,000-word page.",
+    action: "Fine for a long article, thin for a short landing page.",
+  },
+  {
+    band: "0.5–2%",
+    means: "The range nearly every on-page guide lands on. Reads like normal prose.",
+    action: "Leave it alone.",
+  },
+  {
+    band: "2–3%",
+    means: "Noticeably repetitive. A reader starts to feel the word.",
+    action: "Swap a third of the occurrences for synonyms or pronouns.",
+  },
+  {
+    band: "above 3%",
+    means: "Stuffing. Google's Panda update in 2011 made this actively harmful.",
+    action: "Rewrite the paragraphs where it clusters.",
+  },
+];
+
+/** Tokenisation edge cases — the answer to "why is my count different from Word's?" */
+const tokenRules = [
+  { input: "don't", counts: "1 word", note: "don't", why: "Apostrophes join, they don't split." },
+  {
+    input: "well-known",
+    counts: "1 word",
+    note: "well-known",
+    why: "Hyphens join too — a compound is one entry.",
+  },
+  {
+    input: "state-of-the-art",
+    counts: "1 word",
+    note: "state-of-the-art",
+    why: "Any number of hyphens, still one token.",
+  },
+  {
+    input: "COVID-19",
+    counts: "1 word",
+    note: "covid-19",
+    why: "Digits count as word characters; case folded unless you turn case sensitivity on.",
+  },
+  {
+    input: "$1,200.50",
+    counts: "3 words",
+    note: "1 · 200 · 50",
+    why: "Punctuation splits numbers. Strip figures before analysing prose.",
+  },
+  {
+    input: "e-mail — email",
+    counts: "2 words",
+    note: "e-mail · email",
+    why: "Spelling variants are different strings and are counted separately.",
+  },
+  {
+    input: "run, runs, running",
+    counts: "3 words",
+    note: "run · runs · running",
+    why: "No stemming. Word forms are counted as written — see the FAQ.",
+  },
+  {
+    input: "naïve · Москва · 東京",
+    counts: "3 words",
+    note: "naïve · москва · 東京",
+    why: "Unicode letters, so accented, Cyrillic and CJK text all work.",
+  },
+];
+
+/**
+ * Brown Corpus frequencies (1M words of edited American English) — the reference curve
+ * every English frequency table converges on once the text is long enough.
+ */
+const brownCorpus = [
+  { rank: 1, word: "the", share: "6.9%" },
+  { rank: 2, word: "of", share: "3.6%" },
+  { rank: 3, word: "and", share: "2.8%" },
+  { rank: 4, word: "to", share: "2.6%" },
+  { rank: 5, word: "a", share: "2.3%" },
+  { rank: 6, word: "in", share: "2.1%" },
+  { rank: 7, word: "that", share: "1.0%" },
+  { rank: 8, word: "is", share: "1.0%" },
+  { rank: 9, word: "was", share: "1.0%" },
+  { rank: 10, word: "he", share: "0.9%" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/word-frequency-counter"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/text/word-frequency-counter" },
+  ]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="word-frequency-counter"
+  name="Word Frequency Counter"
+  heading="Word Frequency Counter — Count How Often Each Word Appears"
+  title="Word Frequency Counter — Count Keyword Frequency | belun.app"
+  description="Count how often every word appears in your text, ranked by frequency with percentages. Hide common words, export CSV."
+  intro="Paste any text and get a table of every word ranked by how often it appears, with counts and percentages. Writers use it to catch crutch words, SEO specialists to check keyword frequency and density, students to measure vocabulary — all without the text ever leaving your browser."
+  faq={[
+    {
+      question: "How do I count two- and three-word phrases?",
+      answer: "This page counts single words only. For two-word and three-word phrases, plus a verdict on one focus keyword, use the Keyword Density Checker.",
+    },
+    {
+      question: "Why is my count different from the one in Microsoft Word?",
+      answer: "Word counts space-separated tokens, so $1,200.50 is one word to it and three to us, and it has no notion of distinct words at all. If you only need a total, use the Word Counter; this page is about the distribution, not the total.",
+    },
+    {
+      question: "Does it group run, runs and running together?",
+      answer: "No. The counter reports word forms exactly as they appear, with no stemming or lemmatisation, so run, runs and running are three rows. Set the minimum length to 4 or 5 and read related forms as a group, or search the table for the shared stem.",
+    },
+    {
+      question: "Is the counter case-sensitive?",
+      answer: "Not by default: Word and word are counted together. Turn on the case-sensitive option to count them separately, which is what you want for proper nouns and acronyms.",
+    },
+    {
+      question: "What does 'Hide common words' remove?",
+      answer: "436 English and Russian function words: articles, prepositions, conjunctions, pronouns and auxiliary verbs. With it on, the percentage column becomes each word's share of the remaining words, so the numbers rise.",
+    },
+    {
+      question: "Is there a limit on how much text I can paste?",
+      answer: "No fixed limit. The on-screen table shows the top 200 words to keep scrolling manageable, and the CSV export contains every word.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes Calculator",
+      description: "Speaking time for a script at slow, average and fast pace.",
+    },
+    {
+      slug: "keyword-density-checker",
+      category: "seo",
+      name: "Keyword Density Checker",
+      description: "Two- and three-word phrase density, with a focus-keyword verdict.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "word-cloud-generator",
+      category: "utility",
+      name: "Word Cloud Generator",
+      description: "Turn the same frequency table into a picture.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Readability Checker",
+      description: "Measure Flesch-Kincaid readability score and grade level.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-5">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>Frequency is the count; density is that count as a share of the text.</strong> If
+        a keyword appears <strong>12 times</strong> in an <strong>800-word</strong> page, its
+        density is 12 ÷ 800 = <strong>1.5%</strong>. The table below gives you both numbers for
+        every word at once, so you do not have to pick the word first.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        The range worth aiming for is <strong>0.5–2%</strong> for a target keyword. Below that a
+        page reads as if it is about something else; above 3% it reads as if it was written for a
+        crawler.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        Single words here · phrases in the
+        <a
+          href="/seo/keyword-density-checker/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >Keyword Density Checker</a
+        > ·
+        <a
+          href="#density-bands"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >full density table ↓</a
+        >
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="word-frequency-counter"
+    class="space-y-4"
+    data-csv-header="Word,Count,Percent"
+  >
+    <textarea
+      data-textarea
+      rows="8"
+      placeholder="Paste or type text here…"
+      aria-label="Text to analyse"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" data-case-sensitive class="rounded accent-zinc-900 dark:accent-zinc-100" />
+        Case sensitive
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" data-hide-common class="rounded accent-zinc-900 dark:accent-zinc-100" />
+        Hide common words
+      </label>
+      <label class="flex items-center gap-2">
+        Min word length
+        <input
+          type="number"
+          data-min-length
+          value="1"
+          min="1"
+          max="20"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <button
+        type="button"
+        data-csv
+        disabled
+        class="ml-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      >
+        Download CSV
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Total words</div>
+        <span data-total-words class="text-2xl font-semibold tabular-nums">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Unique words</div>
+        <span data-unique-words class="text-2xl font-semibold tabular-nums">0</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 max-h-96 overflow-y-auto">
+      <p data-empty class="text-sm text-zinc-500 dark:text-zinc-400">
+        The frequency table will appear here…
+      </p>
+      <table class="w-full text-sm">
+        <tbody data-results></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="density-bands">
+      <h2 class="text-xl font-semibold mb-2">What the percentage column is telling you</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Every word's percentage is its keyword density: occurrences ÷ counted words. Google has
+        published no target since it stopped rewarding raw repetition, so these bands are what
+        experienced on-page work converges on rather than a rule anyone enforces.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Density</th>
+              <th class={th}>What it usually means</th>
+              <th class={th}>What to do</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            {
+              densityBands.map((b) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{b.band}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{b.means}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{b.action}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        One catch worth knowing: with <strong>Hide common words</strong> on, the denominator is
+        the meaningful words that remain, not the whole text. Percentages roughly double. That is
+        the right measure for comparing vocabulary between two drafts, and the wrong one for
+        checking a density target — untick it first.
+      </p>
+    </section>
+
+    <section id="which-tool">
+      <h2 class="text-xl font-semibold mb-2">Which counter do you actually want?</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>If you need…</th>
+              <th class={th}>Use</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class={`${td} text-zinc-600 dark:text-zinc-400`}>
+                How often each single word occurs, with percentages
+              </td>
+              <td class={`${td} font-medium`}>This page</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class={`${td} text-zinc-600 dark:text-zinc-400`}>
+                Two- and three-word phrases, or a verdict on one focus keyword
+              </td>
+              <td class={td}>
+                <a
+                  href="/seo/keyword-density-checker/"
+                  class="font-medium underline underline-offset-2">Keyword Density Checker</a
+                >
+              </td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class={`${td} text-zinc-600 dark:text-zinc-400`}>
+                Just the totals — words, characters, sentences, reading time
+              </td>
+              <td class={td}>
+                <a href="/text/word-counter/" class="font-medium underline underline-offset-2"
+                  >Word Counter</a
+                >
+              </td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class={`${td} text-zinc-600 dark:text-zinc-400`}>
+                The same frequency table as a picture, for a slide or a report
+              </td>
+              <td class={td}>
+                <a
+                  href="/utility/word-cloud-generator/"
+                  class="font-medium underline underline-offset-2">Word Cloud Generator</a
+                >
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="tokenisation">
+      <h2 class="text-xl font-semibold mb-2">What counts as one word</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Two counters disagreeing on the same text almost always disagree here. Ours splits on
+        Unicode letter and digit categories, treating apostrophes and hyphens as joiners.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Input</th>
+              <th class={th}>Counted as</th>
+              <th class={th}>Entries</th>
+              <th class={th}>Why</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            {
+              tokenRules.map((r) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class={`${td} font-mono text-[13px]`}>{r.input}</td>
+                  <td class={`${td} whitespace-nowrap`}>{r.counts}</td>
+                  <td class={`${td} font-mono text-[13px] text-zinc-600 dark:text-zinc-400`}>
+                    {r.note}
+                  </td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{r.why}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="zipf">
+      <h2 class="text-xl font-semibold mb-2">The shape a normal frequency table has</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Word frequencies follow Zipf's law: the second most common word appears about half as
+        often as the first, the third about a third as often, and so on. Below are the real
+        figures from the Brown Corpus — a million words of edited American English — which is
+        roughly what any long English text converges on. Compare the top of your own table
+        against it: a content word that has climbed into this territory is the one to cut.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse max-w-md">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Rank</th>
+              <th class={th}>Word</th>
+              <th class={th}>Share of all words</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            {
+              brownCorpus.map((r) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class={`${td} tabular-nums`}>{r.rank}</td>
+                  <td class={`${td} font-mono text-[13px]`}>{r.word}</td>
+                  <td class={`${td} tabular-nums text-zinc-600 dark:text-zinc-400`}>{r.share}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        The top ten function words take roughly a quarter of any English text. That is why
+        <strong>Hide common words</strong> exists, and why a keyword at 3% is further out on the
+        curve than it sounds — it would be sitting between <span class="font-mono text-[13px]"
+          >and</span
+        > and <span class="font-mono text-[13px]">of</span>.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/word-frequency-counter/mount";
+  const el = document.getElementById("word-frequency-counter");
+  if (el) mount(el);
+</script>

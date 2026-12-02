@@ -1,0 +1,650 @@
+---
+import { morseToText } from "@belun/tool-engines/convert/morse-code-translator";
+import MorseKey from "../../components/MorseKey.astro";
+import MorsePlayButton from "../../components/MorsePlayButton.astro";
+import MorseTrainer from "../../components/MorseTrainer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  collisionTraps,
+  collisions,
+  cyrillicRows,
+  digitRows,
+  enSamples,
+  latinRows,
+  punctuationRows,
+  signalRows,
+  speedRows,
+} from "../../lib/morse-tables";
+
+/** Worked examples decoded by the real engine, so the page cannot contradict the tool. */
+const decodeExamples = [".... . .-.. .-.. ---", "... --- ...", "-.-. --- --- .-.."].map((code) => ({
+  code,
+  text: morseToText(code, "latin").output,
+}));
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+const sectionP = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const spoken = (code: string) => [...code].map((c) => (c === "." ? "dot" : "dash")).join(" ");
+const control =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 min-h-11 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const barSelect = "flex-1 sm:flex-none min-w-32";
+const primary =
+  "px-5 py-2 min-h-11 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const secondary =
+  "px-5 py-2 min-h-11 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/morse-code-translator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/convert/morse-code-translator" },
+  ]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="morse-code-translator"
+  name="Morse Code Translator"
+  heading="Morse Code Translator With Audio"
+  title="Morse Code Translator — Decode and Encode Free | belun.app"
+  description="Translate Morse code to text, or type text and hear it at 5–40 WPM. WAV download, clickable chart, listening trainer, Latin and Russian alphabets."
+  intro="Type text to get dots and dashes, or paste Morse to read it back as plain text. Press Play to hear the result at anywhere from 5 to 40 words per minute, or download it as a WAV file. Under the tool: a chart you can click and listen to, service signals, and a trainer that teaches letters by ear. Latin, Russian and Ukrainian alphabets."
+  howTo={[
+    {
+      name: "Paste code or type text",
+      text: "Paste dots and dashes and the tool switches to Morse to text on its own; type words and it writes Morse. English and Russian text encode together. When decoding a Russian message, set the alphabet to Cyrillic — several codes are shared between the two, so the signal alone cannot tell them apart.",
+    },
+    {
+      name: "Paste the code with spaces",
+      text: "Separate letters with one space and words with a forward slash: \".... . .-.. .-.. ---\". The decoder also accepts underscores for dashes, middots for dots, and a vertical bar, three or more spaces or a line break as a word break. Run-together words cannot be read: without gaps they are genuinely ambiguous. The one-group distress signal \"...---...\" is the exception and reads as SOS.",
+    },
+    {
+      name: "Listen and copy",
+      text: "Press Play to hear it as tones. Speed has its own slider; tone and longer gaps between letters (Farnsworth spacing) are in the settings. Copy takes the text, Download WAV saves the same audio as a file.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I decode Morse code to text?",
+      answer: "Paste the code into the Input box with one space between letters and a forward slash between words. The tool recognises dots and dashes, switches to Morse to text by itself, and shows the plain text in the Result box as you type. If it looks like nonsense, look at the line under the result: it gives the same signal read in Cyrillic.",
+    },
+    {
+      question: "What does \"...---...\" mean?",
+      answer: "It is SOS, the distress signal: three dots, three dashes, three dots sent as one group with no gaps between letters. The decoder knows it and the other one-group service signals, such as \"...-.-\" (end of work). Any other word written without gaps does not decode, because the same run can be split into letters in many ways. Put a space wherever there was a pause.",
+    },
+    {
+      question: "What speed is the audio playback?",
+      answer: "The slider runs from 5 to 40 words per minute using PARIS timing, the standard reference word. A dash lasts three times a dot, gaps between letters are three dots long, and gaps between words are seven.",
+    },
+    {
+      question: "Does it support Russian Morse code?",
+      answer: "Yes. Russian text (А–Я) is encoded as soon as you type it, alongside any English words. To decode a Russian message, switch the alphabet selector to Cyrillic: several Russian codes reuse Latin sequences, Х is \"....\" like Latin H, so the decoder has to be told which alphabet to assume. Ukrainian works the same way.",
+    },
+    {
+      question: "Why does my text show skipped characters?",
+      answer: "Morse has no code for characters like %, #, or emoji, so they are dropped and listed under the output. Letters, digits and common punctuation all translate. An accented letter is sent as its base letter (Ü as U); É keeps the code the international alphabet gives it, \"..-..\".",
+    },
+    {
+      question: "Can it read Morse code from a photo?",
+      answer: "No, the tool works on text, not images. Type the code from a screenshot by hand: a short element is a dot, one about three times longer is a dash, and a clear break is a letter boundary. One misread element changes the whole letter.",
+    },
+    {
+      question: "Is the audio a recording?",
+      answer: "No, it is synthesised in the browser: a sine tone, 600 Hz unless you change it in the settings. Download WAV saves the same signal as a mono 16-bit file at 22,050 Hz, up to ten minutes long.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-to-binary",
+      category: "dev",
+      name: "Text to Binary",
+      description: "Convert text to binary (UTF-8 bytes) and back.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Text to Speech",
+      description: "Turn typed text into audio in the browser.",
+    },
+    {
+      slug: "text-encryption",
+      category: "dev",
+      name: "Text Encryption",
+      description: "Real ciphers — unlike Morse, which hides nothing from anyone.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>To decode Morse code</strong>, paste it into the box below with one space between
+      letters and a slash between words: the tool switches to "Morse to text" by itself.
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <tbody>
+          {
+            decodeExamples.map((e) => (
+              <tr class="border-t border-zinc-200 dark:border-zinc-800 first:border-t-0">
+                <td class={`${td} font-mono text-[13px] whitespace-nowrap`}>{e.code}</td>
+                <td class="py-1.5 text-zinc-500 dark:text-zinc-400">→</td>
+                <td class="py-1.5 font-medium whitespace-nowrap">{e.text}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      Put a space where there was a pause: without the gaps most words cannot be read.
+      <a
+        href="#writing-morse"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >Accepted formats ↓</a
+      >
+    </p>
+  </div>
+
+  <div id="morse-code-translator" class="space-y-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <select data-direction aria-label="Translation direction" class={`${control} ${barSelect}`}>
+        <option value="encode">Text to Morse</option>
+        <option value="decode">Morse to text</option>
+      </select>
+
+      <select data-alphabet aria-label="Alphabet" class={`${control} ${barSelect}`}>
+        <option value="latin">Latin (A–Z)</option>
+        <option value="cyrillic">Cyrillic (А–Я)</option>
+        <option value="ukrainian">Ukrainian</option>
+      </select>
+
+      <button data-swap type="button" class={secondary}>
+        <span aria-hidden="true" class="sm:hidden">⇄</span>
+        <span class="sr-only sm:not-sr-only">Swap</span>
+      </button>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <div class="space-y-2">
+        <label for="morse-input" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Input
+        </label>
+        <textarea
+          data-input
+          id="morse-input"
+          rows="3"
+          spellcheck="false"
+          data-placeholder-encode="HELLO WORLD"
+          data-placeholder-decode=".... . .-.. .-.. --- / .-- --- .-. .-.. -.."
+          data-label-encode="Text to encode"
+          data-label-decode="Morse code to decode"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 md:min-h-28 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label for="morse-output" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Result
+        </label>
+        <textarea
+          data-output
+          id="morse-output"
+          rows="3"
+          readonly
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 md:min-h-28 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <p
+      data-notice
+      role="status"
+      aria-live="polite"
+      data-label-auto-decode="Looks like Morse code — switched to Morse to text."
+      data-label-no-audio="Sound is not available in this browser."
+      class="hidden text-sm text-zinc-600 dark:text-zinc-400"
+    ></p>
+
+    <p
+      data-alternative
+      data-label-latin="In Latin the same code reads:"
+      data-label-cyrillic="In Cyrillic the same code reads:"
+      class="hidden text-sm text-zinc-600 dark:text-zinc-400 [overflow-wrap:anywhere]"
+    >
+    </p>
+
+    <p data-signals class="hidden text-sm text-zinc-600 dark:text-zinc-400">
+      Service signal: <span data-signals-text></span>
+      {
+        signalRows.map((s) => (
+          <span data-signal={s.code} class="hidden">
+            {`${s.name}, ${s.meaningEn}`}
+          </span>
+        ))
+      }
+    </p>
+
+    <p
+      data-punctuation-note
+      data-label-read-russian="Punctuation read by the Russian table: .-.-.- is a comma, --..-- an exclamation mark. The other table is in the settings."
+      data-label-read-international="Punctuation read by the international table: .-.-.- is a full stop, --..-- a comma. The other table is in the settings."
+      data-label-sent-russian="Punctuation sent by the Russian table: full stop ......, comma .-.-.-. The international one is in the settings."
+      data-label-sent-international="Punctuation sent by the international table: full stop .-.-.-, comma --..--. The Russian one is in the settings."
+      class="hidden text-sm text-zinc-600 dark:text-zinc-400"
+    >
+    </p>
+
+    <div
+      data-warning
+      role="status"
+      aria-live="polite"
+      data-label-skipped="Skipped characters"
+      data-label-unknown="Unknown codes"
+      class="hidden rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 px-4 py-2 text-sm text-amber-800 dark:text-amber-200 font-mono [overflow-wrap:anywhere]"
+    >
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button data-play type="button" class={primary}>Play</button>
+      <button data-stop type="button" class={`hidden ${primary}`}>Stop</button>
+      <button
+        data-copy
+        data-copied-label="Copied!"
+        data-copy-failed-label="Selected — press Ctrl+C"
+        type="button"
+        class={secondary}
+      >
+        Copy
+      </button>
+      <button data-clear type="button" class={secondary}>Clear</button>
+      <button
+        data-wav
+        data-embed-hide
+        data-file-name="morse.wav"
+        data-label-too-long="That would be over 10 minutes of audio. Shorten the text or raise the speed."
+        type="button"
+        disabled
+        class={secondary}
+      >
+        Download WAV
+      </button>
+
+      <label for="morse-wpm" class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        Speed
+        <input
+          data-wpm
+          id="morse-wpm"
+          type="range"
+          min="5"
+          max="40"
+          step="1"
+          value="15"
+          class="w-32 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-wpm-value class="font-mono tabular-nums">15</span> WPM
+      </label>
+    </div>
+
+    <div data-lamp-row class="hidden flex items-center gap-3 min-h-8">
+      <span
+        data-lamp
+        aria-hidden="true"
+        class="inline-block w-6 h-6 rounded-full border border-zinc-300 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 data-[on]:bg-amber-400 data-[on]:border-amber-500 dark:data-[on]:bg-amber-300"
+      ></span>
+      <span data-lamp-letter class="font-mono text-lg whitespace-pre"></span>
+    </div>
+
+    <details class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4">
+      <summary class="cursor-pointer py-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Settings: spacing, tone, punctuation
+      </summary>
+      <div class="pb-4 space-y-4 text-sm text-zinc-700 dark:text-zinc-300">
+        <div>
+          <label for="morse-spacing" class="flex flex-wrap items-center gap-2">
+            Overall speed with gaps
+            <input
+              data-spacing
+              id="morse-spacing"
+              type="range"
+              min="3"
+              max="40"
+              step="1"
+              value="15"
+              class="w-32 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span><span data-spacing-value class="font-mono tabular-nums">15</span> WPM</span>
+          </label>
+          <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Below the main speed, characters sound just as fast and the gaps between them get longer
+            (Farnsworth spacing).
+          </p>
+        </div>
+        <label for="morse-tone" class="flex flex-wrap items-center gap-2">
+          Tone
+          <input
+            data-tone
+            id="morse-tone"
+            type="range"
+            min="300"
+            max="1000"
+            step="10"
+            value="600"
+            class="w-32 accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span><span data-tone-value class="font-mono tabular-nums">600</span> Hz</span>
+        </label>
+        <label for="morse-punctuation" class="flex flex-wrap items-center gap-2">
+          Punctuation
+          <select data-punctuation id="morse-punctuation" class={`${control} max-w-full`}>
+            <option value="auto" selected>By the language of the text</option>
+            <option value="international">International (full stop .-.-.-)</option>
+            <option value="russian">Russian (full stop ......)</option>
+          </select>
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="chart">
+      <h2 class={h2}>Morse code chart (A–Z)</h2>
+      <p class={sectionP}>
+        Friedrich Gerke&apos;s 1848 version of the code, adopted in Germany and Austria in 1851 and
+        made international in 1865. Frequent English letters got short
+        codes: E is a single dot, Q takes four elements. Press a letter or digit to hear it.
+      </p>
+      <div class="grid grid-cols-6 sm:grid-cols-9 gap-1 max-w-2xl" data-morse-chart>
+        {
+          latinRows.map((r) => (
+            <MorseKey char={r.char} morse={r.code} label={`${r.char}: ${spoken(r.code)}. Play`} />
+          ))
+        }
+      </div>
+
+      <h3 class="text-sm font-semibold mb-2 mt-6">Digits</h3>
+      <div class="grid grid-cols-5 sm:grid-cols-10 gap-1 max-w-2xl" data-morse-digits>
+        {
+          digitRows.map((r) => (
+            <MorseKey char={r.char} morse={r.code} label={`${r.char}: ${spoken(r.code)}. Play`} />
+          ))
+        }
+      </div>
+
+      <h3 class="text-sm font-semibold mb-2 mt-6">Punctuation</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <tbody>
+            {
+              punctuationRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 first:border-t-0">
+                  <td class={`${td} font-mono font-medium`}>{r.char}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{r.en}</td>
+                  <td class="py-1.5 font-mono text-[13px] whitespace-nowrap">{r.code}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="signals">
+      <h2 class={h2}>Service signals</h2>
+      <p class={sectionP}>
+        Sent as one group with no gaps inside. The decoder names them under the result; to encode
+        one, type its name in angle brackets, for example <span class="font-mono">{"<SK>"}</span>.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <tbody>
+            {
+              signalRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 first:border-t-0">
+                  <td class={`${td} font-mono text-[13px] whitespace-nowrap`}>{r.code}</td>
+                  <td class={`${td} font-medium`}>{r.name}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{r.meaningEn}</td>
+                  <td class="py-0.5">
+                    <MorsePlayButton morse={r.code} label={`Play the signal ${r.name}`} />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Source: <a
+          href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/en"
+          rel="noopener"
+          target="_blank"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >ITU-R M.1677-1</a
+        >, SOS aside.
+      </p>
+    </section>
+
+    <section id="trainer">
+      <h2 class={h2}>Trainer: name the letter by ear</h2>
+      <p class={sectionP}>
+        One character sounds, you pick from four. The wrong answers are the closest-sounding ones,
+        and characters you miss come up more often.
+      </p>
+      <MorseTrainer
+        alphabet="latin"
+        levels={[
+          "1: E T I M A N",
+          "2: + S U O R D K G W",
+          "3: + H V F L P J",
+          "4: whole alphabet",
+          "5: alphabet and digits",
+        ]}
+        labels={{
+          start: "Start",
+          next: "Next",
+          right: "Right:",
+          wrong: "No, you picked",
+          noAudio: "Sound is not available in this browser.",
+          level: "Level",
+          speed: "Speed",
+          repeat: "Play again",
+        }}
+      />
+    </section>
+
+    <section id="writing-morse">
+      <h2 class={h2}>Formats the decoder accepts</h2>
+      <p class={sectionP}>
+        A gap in Morse is part of the code, not layout, and that is where most online decoding goes
+        wrong. Here is what this decoder takes.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>What you paste</th>
+              <th class="py-2 font-medium">How it reads</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} font-mono text-[13px]`}>... --- ...</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                The canonical form: letters separated by single spaces. Reads as <strong>SOS</strong
+                >.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} font-mono text-[13px]`}>.... .. / - .... . .-. .</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                A forward slash or a vertical bar is a word gap. Three or more spaces do the same job.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} font-mono text-[13px]`}>_ _ _</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Underscores for dashes — what Morse turns into after a trip through a chat client.
+                Accepted; reads as <strong>TTT</strong>.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} font-mono text-[13px]`}>··− ·−·</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Middots and en/em dashes, as printed charts and Wikipedia use them. Accepted.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} font-mono text-[13px]`}>...---...</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                The distress signal, sent as one group: reads as <strong>SOS</strong>. Any other
+                word without gaps is ambiguous and needs its spaces back.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="russian">
+      <h2 class={h2}>Russian Morse code, and why the alphabet matters</h2>
+      <p class={sectionP}>
+        The Russian alphabet was adopted in 1856 and reuses the Latin codes: {collisions.length} of
+        its {cyrillicRows.length} letters share a code with a Latin one. Nothing in the received
+        signal says which alphabet was sent, so the decoder shows both readings: <span class="font-mono">.... ..</span> is a perfectly good &quot;HI&quot; and a
+        perfectly good &quot;ХИ&quot;.
+      </p>
+      <p class={sectionP}>
+        Most pairs transliterate cleanly — Х/H, Ц/C, Ф/F. These {collisionTraps.length} do
+        not:
+      </p>
+      <div class="overflow-x-auto mb-6">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <tbody>
+            {
+              collisionTraps.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 first:border-t-0">
+                  <td class={`${td} font-mono text-[13px] whitespace-nowrap`}>{r.code}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                    Cyrillic <strong class="text-zinc-900 dark:text-zinc-100">{r.char}</strong> —
+                    Latin <strong class="text-zinc-900 dark:text-zinc-100">{r.latin}</strong>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Cyrillic</th>
+              <th class={th}>Code</th>
+              <th class="py-2 font-medium">Shared with</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cyrillicRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium`}>{r.char}</td>
+                  <td class={`${td} font-mono text-[13px] whitespace-nowrap`}>{r.code}</td>
+                  <td class="py-1.5 font-medium text-zinc-500">{r.latin ?? "—"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Ё has no code of its own and is sent as Е.
+      </p>
+    </section>
+
+    <section id="timing">
+      <h2 class={h2}>Speed and timing</h2>
+      <p class={sectionP}>
+        Everything is measured in one unit — the length of a dot. A dash is three units, the gap
+        inside a letter is one, between letters three, between words seven. Speed is quoted against
+        the reference word PARIS, which takes exactly 50 units including its trailing gap, so 20 WPM
+        means 1000 units a minute. The slider sets exactly these values.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>WPM</th>
+              <th class={th}>Dot</th>
+              <th class={th}>Dash</th>
+              <th class="py-2 font-medium">The word PARIS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              speedRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums`}>{r.wpm}</td>
+                  <td class={`${td} tabular-nums`}>{r.unitMs} ms</td>
+                  <td class={`${td} tabular-nums`}>{r.dashMs} ms</td>
+                  <td class="py-1.5 tabular-nums">{r.parisS} s</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        5–10 WPM is comfortable for a beginner, 40 WPM is contest territory. Get the proportions wrong and an experienced operator will not read you,
+        even if every dot and dash is technically correct.
+      </p>
+    </section>
+
+    <section id="words">
+      <h2 class={h2}>Common words in Morse code</h2>
+      <p class={sectionP}>
+        Press the triangle to hear a word.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <tbody>
+            {
+              enSamples.map((sample) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 first:border-t-0">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{sample.text}</td>
+                  <td class={`${td} font-mono text-[13px]`}>{sample.code}</td>
+                  <td class="py-0.5">
+                    <MorsePlayButton morse={sample.code} label={`Play ${sample.text}`} />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        SOS was adopted at the 1906 Berlin radiotelegraph conference for its rhythm, not its
+        initials — &quot;Save Our Souls&quot; was reverse-engineered later. Nine even elements in a
+        row sound like nothing else in Morse, which is why it is sent as one unbroken group and why
+        it is written &quot;...---...&quot; on paper.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/morse-code-translator/mount";
+  import { mountTrainer } from "../../tools/morse-code-translator/trainer";
+  const el = document.getElementById("morse-code-translator");
+  if (el) mount(el);
+  const trainer = document.querySelector<HTMLElement>("[data-morse-trainer]");
+  if (trainer) mountTrainer(trainer);
+</script>

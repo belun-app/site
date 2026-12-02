@@ -1,0 +1,144 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/my-location"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/my-location" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="my-location"
+  name="Моё местоположение"
+  heading="Где я — координаты GPS и ответ браузерной геолокации"
+  title="Где я — мои координаты GPS и точность местоположения | belun.app"
+  description="Моё местоположение и координаты GPS прямо в браузере: широта, долгота, точность, высота и сырой ответ Geolocation API, который отдаёт браузер."
+  intro="Спросите у браузера, где вы находитесь, и посмотрите всё, что он возвращает: широту и долготу, радиус точности в метрах, высоту, направление и скорость. Сырой ответ Geolocation API показан целиком — разработчики увидят точный объект, который отдаёт браузер. Местоположение запрашивается только после нажатия кнопки и вашего разрешения."
+  faq={[
+    {
+      question: "Что означает значение точности?",
+      answer: "Это радиус в метрах вокруг указанной точки, внутри которого вы находитесь примерно с 68% вероятностью. Телефон с GPS может показать 5 метров, а десктоп по Wi-Fi — несколько тысяч.",
+    },
+    {
+      question: "Почему высота, направление или скорость пустые?",
+      answer: "Эти поля заполняются, только если их предоставляет оборудование. Для высоты нужен GPS, а направление и скорость появляются лишь при движении с активным отслеживанием, поэтому на неподвижном компьютере они остаются пустыми.",
+    },
+    {
+      question: "Почему я получаю ошибку «доступ запрещён»?",
+      answer: "Либо вы заблокировали доступ к местоположению для этого сайта, либо страница открыта не по HTTPS. Браузеры требуют защищённое соединение для геолокации. Проверьте разрешения сайта в адресной строке браузера.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "ip-address-lookup",
+      category: "utility",
+      name: "Поиск по IP-адресу",
+      description: "Узнайте местоположение и провайдера любого IP-адреса.",
+    },
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "Какой у меня IP",
+      description: "Мгновенно узнайте свой публичный IP-адрес.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Запросы A, AAAA, MX, TXT, CNAME и NS записей.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "Генератор QR-кодов",
+      description: "Создание QR-кодов из любого URL или текста.",
+    },
+  ]}
+>
+  <div id="my-location" data-unit-m="м" data-unit-km="км" data-unit-kmh="км/ч" data-msg-not-available="Нет данных" data-msg-not-moving="Нет движения" data-compass="С|СВ|В|ЮВ|Ю|ЮЗ|З|СЗ" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-detect
+        data-again-label="Обновить местоположение"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Определить местоположение
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Широта</div>
+          <div data-latitude class="text-lg font-bold font-mono break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Долгота</div>
+          <div data-longitude class="text-lg font-bold font-mono break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Точность</div>
+          <div data-accuracy class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Высота</div>
+          <div data-altitude class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Точность высоты</div>
+          <div data-altitude-accuracy class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Направление</div>
+          <div data-heading class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Скорость</div>
+          <div data-speed class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Время</div>
+          <div data-timestamp class="text-sm font-medium break-all">—</div>
+        </div>
+      </div>
+
+      <div>
+        <a
+          data-map
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden inline-block text-sm text-zinc-500 underline hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Открыть координаты на OpenStreetMap →
+        </a>
+      </div>
+
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+        <div
+          class="flex items-center justify-between gap-3 px-4 py-2 border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900"
+        >
+          <span class="text-xs uppercase tracking-wide text-zinc-500">Сырой ответ браузера</span>
+          <button
+            data-copy-raw
+            data-copied-label="Скопировано!"
+            type="button"
+            class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+        <pre class="overflow-x-auto px-4 py-3 text-xs font-mono leading-relaxed"><code data-raw>{}</code></pre>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/my-location/mount";
+  const el = document.getElementById("my-location");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,458 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  timeOff: "{off} дней отдыха — фактически отработано {worked} дней и {hours} часов",
+  noTimeOff: "Выходные дни не заданы, поэтому фактические часы равны плановым.",
+  paidLeaveGain: "на {n} больше ставки из шапки — эти дни вам оплачивают",
+  paidLeaveSame: "Совпадает со ставкой из шапки, пока дни отдыха не заданы",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const unitClass = "text-sm text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const cardLabelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardValueClass = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+const payRows = [
+  { key: "hourly", label: "В час" },
+  { key: "daily", label: "В день" },
+  { key: "weekly", label: "В неделю" },
+  { key: "biweekly", label: "Раз в две недели" },
+  { key: "semiMonthly", label: "Дважды в месяц" },
+  { key: "monthly", label: "В месяц" },
+  { key: "quarterly", label: "В квартал" },
+  { key: "annual", label: "В год" },
+];
+
+const currencies = ["RUB", "USD", "EUR", "KZT", "BYN", "UAH", "GBP", "PLN"];
+
+// Справочные таблицы считаются при сборке, чтобы арифметика совпадала с калькулятором:
+// тот же год в 2080 часов и то же округление.
+const rub = new Intl.NumberFormat("ru-RU", {
+  style: "currency",
+  currency: "RUB",
+  maximumFractionDigits: 2,
+});
+const rub0 = new Intl.NumberFormat("ru-RU", {
+  style: "currency",
+  currency: "RUB",
+  maximumFractionDigits: 0,
+});
+
+const salaryTable = [
+  50000, 60000, 70000, 80000, 100000, 120000, 150000, 200000, 250000, 300000,
+].map((monthly) => ({
+  monthly: rub0.format(monthly),
+  hourly: rub.format((monthly * 12) / 2080),
+  weekly: rub0.format((monthly * 12) / 52),
+  annual: rub0.format(monthly * 12),
+}));
+
+const hourlyTable = [250, 300, 400, 500, 600, 800, 1000, 1500, 2000].map((rate) => ({
+  hourly: rub0.format(rate),
+  daily: rub0.format(rate * 8),
+  monthly: rub0.format((rate * 2080) / 12),
+  annual: rub0.format(rate * 2080),
+}));
+
+const periodRows = [
+  { period: "В час", times: "2080", note: "40 часов × 52 недели — стандартный полный год" },
+  { period: "В день", times: "260", note: "5 дней × 52 недели" },
+  { period: "В неделю", times: "52", note: "Жёстко задано платёжным календарём" },
+  {
+    period: "Раз в две недели",
+    times: "26",
+    note: "Каждая вторая пятница: в двух месяцах года выплат оказывается три",
+  },
+  {
+    period: "Дважды в месяц",
+    times: "24",
+    note: "Аванс и расчёт — привычная российская схема, всегда две выплаты в месяц",
+  },
+  { period: "В месяц", times: "12", note: "Оклад в трудовом договоре" },
+  { period: "В квартал", times: "4", note: "Чаще всего премии и бонусы" },
+  { period: "В год", times: "1", note: "Цифра из оффера" },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/salary-to-hourly-calculator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/math/salary-to-hourly-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="salary-to-hourly-calculator"
+  name="Калькулятор зарплаты в час"
+  heading="Калькулятор зарплаты в час — перевод между периодами"
+  title="Калькулятор зарплаты в час — оклад в ставку | belun.app"
+  description="Бесплатный калькулятор зарплаты в час: переведите оклад за год, месяц или неделю в часовую ставку и обратно, с поправкой на праздники и отпуск."
+  intro="Введите, сколько вы получаете и за какой период, — калькулятор заполнит все остальные: час, день, неделю, две недели, полмесяца, месяц, квартал и год. Работает в обе стороны: оклад 120 000 ₽ превращается в часовую ставку, а ставка 700 ₽ в час — в годовую сумму. Второй столбец показывает ту же оплату за вычетом праздников и отпуска: именно это число нужно, когда вы сравниваете ставку подрядчика с работой в штате. Всё считается в браузере."
+  relatedTools={[
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Калькулятор длительности",
+      description: "Часы и минуты между двумя моментами времени с вычетом перерывов.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение в процентах и процентная разность.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Кредитный калькулятор",
+      description: "Ежемесячный платёж, переплата и график погашения.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Калькулятор сложного процента",
+      description: "Рост накоплений с регулярными пополнениями.",
+    },
+    {
+      slug: "currency-converter",
+      category: "convert",
+      name: "Конвертер валют",
+      description: "Перевод между мировыми валютами по актуальному курсу.",
+    },
+    {
+      slug: "burn-rate-calculator",
+      category: "math",
+      name: "Калькулятор burn rate",
+      description: "Месячный расход и запас хода по остатку на счёте.",
+    },
+  ]}
+>
+  <div
+    id="salary-to-hourly-calculator"
+    class="space-y-6"
+    data-locale="ru"
+    data-labels={JSON.stringify(labels)}
+  >
+    <!-- Оплата -->
+    <div class="flex flex-wrap items-end gap-5">
+      <div class="space-y-1">
+        <label for="sal-amount" class={labelClass}>Я получаю</label>
+        <input
+          id="sal-amount"
+          data-amount
+          type="text" inputmode="decimal"
+          min="0"
+          value="120000"
+          placeholder="120000"
+          class={`w-40 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label for="sal-period" class={labelClass}>за</label>
+        <select id="sal-period" data-period class={selectClass}>
+          <option value="hourly">Час</option>
+          <option value="daily">День</option>
+          <option value="weekly">Неделю</option>
+          <option value="biweekly">Две недели</option>
+          <option value="semiMonthly">Полмесяца</option>
+          <option value="monthly" selected>Месяц</option>
+          <option value="quarterly">Квартал</option>
+          <option value="annual">Год</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-currency" class={labelClass}>Валюта</label>
+        <select id="sal-currency" data-currency class={selectClass}>
+          {currencies.map((code) => <option value={code}>{code}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <!-- График -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label for="sal-hours" class={labelClass}>Часов в неделю</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-hours"
+            data-hours-week
+            type="text" inputmode="decimal"
+            min="1"
+            max="168"
+            value="40"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>ч</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-days" class={labelClass}>Дней в неделю</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-days"
+            data-days-week
+            type="text" inputmode="decimal"
+            min="1"
+            max="7"
+            value="5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>дн.</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-holidays" class={labelClass}>Праздников в году</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-holidays"
+            data-holidays
+            type="text" inputmode="decimal"
+            min="0"
+            value="14"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>дн.</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-vacation" class={labelClass}>Дней отпуска в году</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-vacation"
+            data-vacation
+            type="text" inputmode="decimal"
+            min="0"
+            value="20"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>дн.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Главные цифры -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Ставка в час</div>
+        <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-headline-hourly>—</span>
+        </div>
+        <p data-worked-note class="text-sm text-zinc-500 dark:text-zinc-400 mt-2"></p>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Оплата за год</div>
+        <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-headline>—</span>
+        </div>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-2">До вычета НДФЛ и взносов.</p>
+      </div>
+    </div>
+
+    <!-- Полная таблица -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+            <th class={th}>Период</th>
+            <th class={th}>Без поправки</th>
+            <th class="py-2 font-medium">С учётом отдыха</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            payRows.map((row) => (
+              <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                <td class={`${td} font-medium whitespace-nowrap`}>{row.label}</td>
+                <td class={`${td} tabular-nums whitespace-nowrap`}>
+                  <span data-unadjusted={row.key}>—</span>
+                </td>
+                <td class="py-1.5 tabular-nums whitespace-nowrap text-zinc-600 dark:text-zinc-400">
+                  <span data-adjusted={row.key}>—</span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Дополнительные показатели -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Фактическая ставка (отпуск оплачен)</div>
+        <div class={cardValueClass}><span data-effective-hourly>—</span></div>
+        <p data-effective-note class="text-xs text-zinc-500 dark:text-zinc-400 mt-1"></p>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Сколько стоит один день</div>
+        <div class={cardValueClass}><span data-day-value>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Отработано дней</div>
+        <div class={cardValueClass}><span data-worked-days>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Отработано часов</div>
+        <div class={cardValueClass}><span data-worked-hours>—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Оклад в месяц — сколько это в час</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Полный год здесь — 2080 часов: 40 часов на 52 недели. Суммы указаны до вычета НДФЛ и
+        считают каждую неделю оплаченной.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Оклад в месяц</th>
+              <th class={th}>В час</th>
+              <th class={th}>В неделю</th>
+              <th class="py-2 font-medium">В год</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              salaryTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums whitespace-nowrap`}>{row.monthly}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.hourly}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.weekly}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.annual}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Ставка в час — сколько это в месяц</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Тот же пересчёт в обратную сторону — он нужен, когда в вакансии указана ставка за час, а
+        сравнить её хочется с нынешним окладом.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>В час</th>
+              <th class={th}>За смену (8 ч)</th>
+              <th class={th}>В месяц</th>
+              <th class="py-2 font-medium">В год</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              hourlyTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums whitespace-nowrap`}>{row.hourly}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.daily}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.monthly}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.annual}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Сколько периодов в году</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Любой пересчёт на этой странице — одно умножение или одно деление на число из среднего
+        столбца.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Период</th>
+              <th class={th}>Раз в году</th>
+              <th class="py-2 font-medium">Пояснение</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              periodRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.period}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.times}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Разбор на примере</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Оклад 120 000 ₽ в месяц, 40 часов за 5 дней, 14 нерабочих праздничных дней и 20 рабочих
+        дней отпуска. Ставка без поправки — это годовая сумма, делённая на плановый год:
+      </p>
+      <pre
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 text-xs leading-relaxed"><code>1 440 000 / (40 × 52)   = 1 440 000 / 2080 = 692 ₽ в час
+1 440 000 × (226 / 260) = 1 251 692 ₽            год с поправкой
+1 440 000 / 1808        = 796 ₽                  за час реальной работы</code></pre>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Три числа — три разных смысла. 692 ₽ — то, на что делит бухгалтерия. 1 251 692 ₽ —
+        сколько пришлось бы выставить подрядчику, чтобы сравняться с этим окладом без
+        оплачиваемого отдыха. А 796 ₽ — цена часа настоящей работы, на 104 ₽ больше ставки из
+        шапки. Это и есть стоимость тех 34 дней. Назовёте на переговорах первое число — потеряете
+        около 15%.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Если часы плавают от недели к неделе, сначала сложите их в <a
+          href="/ru/math/time-duration-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >калькуляторе длительности</a
+        > и разделите на 52 — получится среднее, которое и надо вписать сюда. Повышение в процентах
+        посчитает <a
+          href="/ru/math/percentage-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >калькулятор процентов</a
+        >, а оффер в другой валюте переведёт <a
+          href="/ru/convert/currency-converter/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >конвертер валют</a
+        >.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        <a
+          href="/ru/methodology/#salary-to-hourly-calculator"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Как мы считаем</a
+        >: откуда 52 недели и чем это отличается от производственного календаря.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/salary-to-hourly-calculator/mount";
+  const el = document.getElementById("salary-to-hourly-calculator");
+  if (el) mount(el);
+</script>

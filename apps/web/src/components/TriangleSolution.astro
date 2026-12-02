@@ -1,0 +1,34 @@
+---
+import type { TriangleSteps } from "@belun/tool-engines/math/triangle";
+
+/** A written solution from the engine, down to the area (heights and radii are left out). */
+interface Props {
+  steps: TriangleSteps;
+}
+
+const { steps } = Astro.props;
+const core = steps.steps.slice(0, steps.core);
+/** `h_a` → h with a subscript. */
+const parts = (line: string) => line.split(/(_[abc])/).filter(Boolean);
+---
+
+<div class="space-y-3 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [overflow-wrap:anywhere]">
+  <p><strong>{steps.givenLabel}:</strong> {steps.given}</p>
+  <ol class="list-decimal pl-5 space-y-2.5">
+    {
+      core.map((step) => (
+        <li>
+          <p class="font-medium">{step.title}</p>
+          <div class="text-zinc-600 dark:text-zinc-400 tabular-nums space-y-0.5">
+            {step.lines.map((line) => (
+              <p>
+                {parts(line).map((p) => (/^_[abc]$/.test(p) ? <sub>{p[1]}</sub> : p))}
+              </p>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <p><strong>{steps.answerLabel}:</strong> {steps.answer.join("; ")}</p>
+</div>

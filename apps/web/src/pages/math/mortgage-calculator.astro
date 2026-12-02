@@ -1,0 +1,353 @@
+---
+import { calculateMortgage } from "@belun/tool-engines/math/mortgage-calculator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+// The worked example below is computed by the same engine the calculator runs.
+const example = {
+  homePrice: 350000,
+  annualRatePct: 6.5,
+  years: 30,
+  annualPropertyTax: 3600,
+  annualHomeInsurance: 1400,
+  pmiAnnualRatePct: 0.5,
+};
+const down20 = { ...example, downPayment: 70000 };
+const down10 = { ...example, downPayment: 35000 };
+const m20 = calculateMortgage(down20);
+const m10 = calculateMortgage(down10);
+const usd = (n: number) =>
+  n.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
+const taxIns = (m: typeof m20) => m.monthlyPropertyTax + m.monthlyHomeInsurance;
+const exampleRows = [
+  { line: "Amount financed", a: usd(m20.loanAmount), b: usd(m10.loanAmount) },
+  {
+    line: "Principal & interest",
+    a: usd(m20.monthlyPrincipalInterest),
+    b: usd(m10.monthlyPrincipalInterest),
+  },
+  { line: "Tax + insurance", a: usd(taxIns(m20)), b: usd(taxIns(m10)) },
+  { line: "PMI", a: usd(m20.monthlyPmi), b: usd(m10.monthlyPmi) },
+  { line: "Monthly total", a: usd(m20.monthlyTotal), b: usd(m10.monthlyTotal) },
+  {
+    line: "Monthly total after PMI ends",
+    a: usd(m20.monthlyTotalAfterPmi),
+    b: usd(m10.monthlyTotalAfterPmi),
+  },
+];
+const piGap = Math.round((m10.monthlyPrincipalInterest - m20.monthlyPrincipalInterest) * 100) / 100;
+const totalGap = Math.round((m10.monthlyTotal - m20.monthlyTotal) * 100) / 100;
+
+const label = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const input =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const pctBtn =
+  "px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const statCard =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const statValue = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/mortgage-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/mortgage-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="mortgage-calculator"
+  name="Mortgage Calculator"
+  heading="Mortgage Calculator — Monthly Payment, Taxes & PMI"
+  title="Mortgage Calculator — Monthly Payment with Taxes & PMI | belun.app"
+  description="Free mortgage calculator: monthly payment including principal, interest, property tax, home insurance, PMI, and HOA, plus a full amortization schedule."
+  intro="Enter the home price, down payment, interest rate, and term to see your full monthly payment — not just principal and interest, but property tax, homeowners insurance, PMI, and HOA fees too. A year-by-year amortization schedule shows exactly how the loan pays down over time. Every number is calculated in your browser; nothing you type is sent anywhere."
+  faq={[
+    {
+      question: "Does the mortgage calculator drop PMI at 20% equity?",
+      answer: "Not at 20%. It stops PMI at 22% equity, where the law makes the servicer end it. PMI is added only when the down payment is under 20%, as the PMI rate times the starting loan amount divided by 12. Per the CFPB, it must end automatically once the balance is scheduled to reach 78% of the home's original value, or at the midpoint of the term if that comes first, and the calculator stops it there. You can ask to cancel it earlier, at 80%, but the calculator does not assume you will.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Loan Calculator",
+      description: "Calculate monthly payments, total interest, and amortization schedule.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Compound Interest Calculator",
+      description: "See the final amount, total interest, and year-by-year growth of savings.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+  ]}
+>
+  <div
+    id="mortgage-calculator"
+    class="space-y-6"
+    data-label-year="Year"
+    data-label-month="Month"
+    data-label-principal="Principal"
+    data-label-interest="Interest"
+    data-label-balance="Balance"
+    data-label-pmi-ltv="In the first {n} payments (to year {y}), until the balance is due to reach 78% of the price"
+    data-label-pmi-midpoint="In the first {n} payments, until the midpoint of the term"
+    data-label-after-pmi="{amount} a month once PMI ends"
+  >
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class={label}>Home price</label>
+        <div class="flex items-center gap-2">
+          <select data-currency aria-label="Currency" class={input}>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="₽">₽</option>
+          </select>
+          <input
+            data-home-price
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="350000"
+            aria-label="Home price"
+            class={`w-32 ${input}`}
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Down payment</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-down-payment
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="70000"
+            aria-label="Down payment amount"
+            class={`w-28 ${input}`}
+          />
+          <div class="flex gap-1">
+            <button type="button" data-down-pct-btn="5" class={pctBtn}>5%</button>
+            <button type="button" data-down-pct-btn="10" class={pctBtn}>10%</button>
+            <button type="button" data-down-pct-btn="20" class={pctBtn}>20%</button>
+          </div>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Interest rate</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-rate
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="6.5"
+            aria-label="Annual interest rate"
+            class={`w-24 ${input}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% / yr</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Loan term</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-years
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="30"
+            aria-label="Loan term in years"
+            class={`w-20 ${input}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">years</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class={label}>Property tax (per year)</label>
+        <input
+          data-tax
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="3600"
+          aria-label="Annual property tax"
+          class={`w-28 ${input}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={label}>Home insurance (per year)</label>
+        <input
+          data-insurance
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="1400"
+          aria-label="Annual home insurance"
+          class={`w-28 ${input}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={label}>HOA (per month)</label>
+        <input
+          data-hoa
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="0"
+          aria-label="Monthly HOA dues"
+          class={`w-24 ${input}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={label}>PMI rate (per year)</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-pmi-rate
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="0.5"
+            aria-label="Annual PMI rate percentage"
+            class={`w-20 ${input}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class={statCard}>
+        <div class={statLabel}>Loan amount</div>
+        <div data-loan-amount class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Down payment</div>
+        <div data-down-pct class={statValue}>—</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class={statCard}>
+        <div class={statLabel}>Principal &amp; interest</div>
+        <div data-monthly-pi class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Property tax</div>
+        <div data-monthly-tax class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Home insurance</div>
+        <div data-monthly-insurance class={statValue}>—</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>HOA</div>
+        <div data-monthly-hoa class={statValue}>—</div>
+      </div>
+    </div>
+
+    <div data-monthly-pmi-row class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class={statCard}>
+        <div class={statLabel}>PMI (down payment under 20%)</div>
+        <div data-monthly-pmi class={statValue}>—</div>
+        <div data-pmi-ends class="text-xs text-zinc-500 dark:text-zinc-400 mt-1"></div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-900 dark:border-zinc-100 bg-zinc-900 dark:bg-zinc-100 p-5">
+      <div class="text-xs font-medium text-zinc-300 dark:text-zinc-600 mb-1">Total monthly payment</div>
+      <div data-monthly-total class="text-3xl font-bold tabular-nums text-white dark:text-zinc-900">—</div>
+      <div class="text-xs text-zinc-400 dark:text-zinc-600 mt-2">
+        Total interest over the loan term: <span data-total-interest class="font-medium">—</span>
+      </div>
+      <div data-total-after-pmi class="hidden text-xs text-zinc-400 dark:text-zinc-600 mt-1"></div>
+    </div>
+
+    <!-- Amortization schedule -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Amortization schedule (principal &amp; interest)</h2>
+        <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+          <button data-btn-yearly type="button" aria-pressed="true" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">Yearly</button>
+          <button data-btn-monthly type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">Monthly</button>
+        </div>
+      </div>
+      <div class="max-h-80 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead data-schedule-head class="sticky top-0 bg-white dark:bg-zinc-900"></thead>
+          <tbody data-schedule></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Mortgage payment example: 20% down vs 10% down</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Both scenarios use a $350,000 home, a 30-year loan at 6.5%, $3,600 a year in property tax and $1,400 a year in insurance. The 10% case adds PMI at 0.5% of the loan.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Line</th>
+              <th class="py-2 pr-4 font-medium">{usd(down20.downPayment)} down</th>
+              <th class="py-2 pr-4 font-medium">{usd(down10.downPayment)} down</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              exampleRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class="py-1.5 pr-4">{row.line}</td>
+                  <td class="py-1.5 pr-4 tabular-nums">{row.a}</td>
+                  <td class="py-1.5 pr-4 tabular-nums">{row.b}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Halving the down payment raises principal and interest by {usd(piGap)}, and the first
+        monthly bill by {usd(totalGap)} once PMI is counted. PMI stops after payment
+        {m10.pmiMonths}, in year {Math.ceil(m10.pmiMonths / 12)}, when the balance is due to reach
+        78% of the price; by then it has cost {usd(m10.totalPmi)}.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">PMI rates, removal and other payment drivers</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        PMI usually costs 0.3% to 1.5% of the loan per year. Borrowers can ask to cancel it once the balance falls to 80% of the home's original value, and the lender must end it automatically when the balance is scheduled to reach 78%, or halfway through the term if that comes first. The calculator stops it at that automatic point, which by law applies to conventional loans on a primary home made after July 1999 while the payments are current. FHA loans carry their own mortgage insurance premium with different rules, which this calculator does not model. Of all the inputs, the interest rate moves the payment most. One percentage point on a 30-year loan shifts principal and interest by roughly 10%, often over $200 a month on $400,000. Property tax is the input buyers misjudge most often. The same $400,000 price can carry $2,000 a year in one state and $8,000 in another.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <a
+          href="/methodology/#mortgage-calculator"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >How we calculate this</a
+        >: the payment formula, how PMI is applied and when it ends, and what is left out.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/mortgage-calculator/mount";
+  const el = document.getElementById("mortgage-calculator");
+  if (el) mount(el);
+</script>

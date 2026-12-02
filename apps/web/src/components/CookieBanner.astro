@@ -1,0 +1,103 @@
+---
+import { ANALYTICS } from "../data/site-config";
+
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const isRu = lang === "ru";
+const privacyUrl = isRu ? "/ru/privacy/" : "/privacy/";
+// Nothing to ask when no consent-based analytics is configured (data/site-config.ts).
+const consentAnalytics = Boolean(ANALYTICS.gtmId || ANALYTICS.metricaCounterId);
+---
+
+{consentAnalytics && (
+<div
+  id="cookie-banner"
+  role="dialog"
+  aria-labelledby="cookie-banner-msg"
+  style="display:none"
+  class="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur"
+>
+  {/*
+    Phones: one compact block (12 px text, two equal 40 px buttons), about 135 px
+    tall at 320 px, so it stays below the tool's first control. From sm up: text
+    and buttons on one row as before. No min-width / nowrap: nothing may push the
+    page wider than 320 px.
+  */}
+  <div
+    class="max-w-4xl mx-auto px-4 py-2.5 sm:py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3"
+  >
+    <p
+      id="cookie-banner-msg"
+      class="text-xs sm:text-sm leading-snug text-zinc-600 dark:text-zinc-400 sm:flex-1 min-w-0"
+    >
+      {
+        isRu
+          ? "Google Analytics и Яндекс Метрика показывают, какими инструментами пользуются. Они не загружаются и ничего не получают, пока вы не нажмёте «Принять»."
+          : "Google Analytics and Yandex Metrica show which tools are used. They are not loaded and receive nothing until you click Accept."
+      }
+      {" "}
+      <a
+        href={privacyUrl}
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+      >
+        {isRu ? "Политика конфиденциальности" : "Privacy policy"}
+      </a>
+    </p>
+    <div class="flex items-center gap-2 sm:flex-shrink-0">
+      <button
+        id="cookie-accept"
+        type="button"
+        class="flex-1 sm:flex-none min-h-10 px-4 py-1.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        {isRu ? "Принять" : "Accept"}
+      </button>
+      <button
+        id="cookie-decline"
+        type="button"
+        class="flex-1 sm:flex-none min-h-10 px-4 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+      >
+        {isRu ? "Отказаться" : "Decline"}
+      </button>
+    </div>
+  </div>
+</div>
+)}
+
+<script is:inline>
+  (function () {
+    var banner = document.getElementById("cookie-banner");
+    var accept = document.getElementById("cookie-accept");
+    var decline = document.getElementById("cookie-decline");
+    if (!banner || !accept || !decline) return;
+    var stored = null;
+    try {
+      stored = localStorage.getItem("belun_consent");
+    } catch (_) {}
+    // A Secret Santa participant link loads no analytics (GTM.astro), so there is nothing to ask.
+    var santaCard = typeof location !== "undefined" && /^#santa(=|%3D)/i.test(location.hash);
+    if (stored === null && !santaCard) {
+      banner.style.display = "";
+    }
+    // Accept loads GTM and Metrica (GTM.astro, YandexMetrika.astro); Decline loads
+    // nothing. Without storage the choice holds for this page only.
+    function respond(granted) {
+      try {
+        localStorage.setItem("belun_consent", granted ? "granted" : "denied");
+      } catch (_) {}
+      if (granted) {
+        if (typeof window.belunLoadGTM === "function") window.belunLoadGTM();
+        if (typeof window.belunLoadMetrika === "function") window.belunLoadMetrika();
+      } else if (window.__belunGtmLoaded) {
+        // Already loaded on this page from an earlier Accept: stop GA4 storage now.
+        (function () {
+          window.dataLayer.push(arguments);
+        })("consent", "update", { analytics_storage: "denied" });
+      }
+      banner.style.display = "none";
+    }
+    accept.addEventListener("click", function () { respond(true); });
+    decline.addEventListener("click", function () { respond(false); });
+  })();
+</script>

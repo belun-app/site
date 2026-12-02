@@ -1,0 +1,213 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/file/invoice-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/file/invoice-generator" }]}
+  category="file"
+  categoryLabel="File Tools"
+  slug="invoice-generator"
+  name="Invoice Generator"
+  heading="Invoice Generator — Create a PDF Invoice Online"
+  title="Invoice Generator — PDF Invoices Online | belun.app"
+  description="Create a professional PDF invoice in your browser: add line items, tax and discount, pick a currency, download."
+  intro="Fill in your business details, add line items, and download a clean PDF invoice. Totals, tax, and discounts are calculated live as you type, and 14 currencies are supported. Everything runs in your browser — no account, no watermark, and your client data never leaves your device."
+  faq={[
+    {
+      question: "How are tax and discount calculated?",
+      answer: "The discount percentage is applied to the subtotal first, then tax is calculated on the discounted amount. Both appear as separate lines on the invoice, with the rate shown in brackets.",
+    },
+    {
+      question: "Can I create an invoice with many line items?",
+      answer: "Yes. Add as many lines as you need: if they do not fit on one A4 page, the PDF continues onto more pages and repeats the table header on each.",
+    },
+    {
+      question: "Can I select or search the text in the invoice PDF?",
+      answer: "No. Each page is drawn as a 144 dpi JPEG image and placed into the PDF, so the text cannot be selected, copied or searched, and software that reads invoice text will see only a picture.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine several PDFs into one file, with no upload.",
+    },
+    {
+      slug: "sales-tax-calculator",
+      category: "math",
+      name: "Sales Tax Calculator",
+      description: "Add or remove sales tax from any amount at a custom rate.",
+    },
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Number to Words Converter",
+      description: "Spell out numbers and money amounts for cheques and contracts.",
+    },
+    {
+      slug: "word-to-pdf-converter",
+      category: "pdf",
+      name: "Word to PDF Converter",
+      description: "Convert Word (.docx) documents to PDF, no upload.",
+    },
+  ]}
+>
+  <div id="invoice-generator" class="space-y-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">From</div>
+        <input
+          data-from-name
+          type="text"
+          placeholder="Your business name"
+          aria-label="Your business name"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <textarea
+          data-from-details
+          rows="3"
+          placeholder="Address, email, phone, tax ID…"
+          aria-label="Your business details"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Bill to</div>
+        <input
+          data-to-name
+          type="text"
+          placeholder="Client name or company"
+          aria-label="Client name"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <textarea
+          data-to-details
+          rows="3"
+          placeholder="Client address, email…"
+          aria-label="Client details"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Invoice #</span>
+        <input
+          data-invoice-number
+          type="text"
+          placeholder="2026-001"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Date issued</span>
+        <input
+          data-issue-date
+          type="date"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Due date</span>
+        <input
+          data-due-date
+          type="date"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Currency</span>
+        <select
+          data-currency
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></select>
+      </label>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Line items</div>
+      <div data-items class="space-y-2"></div>
+      <button
+        data-btn-add-item
+        type="button"
+        class="px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        + Add item
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:max-w-xs">
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Tax rate, %</span>
+        <input
+          data-tax-rate
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Discount, %</span>
+        <input
+          data-discount
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+    </div>
+
+    <label class="block">
+      <span class="text-xs text-zinc-500 dark:text-zinc-400">Notes (payment terms, bank details…)</span>
+      <textarea
+        data-notes
+        rows="2"
+        class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+    </label>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 sm:max-w-xs sm:ml-auto space-y-1 text-sm">
+      <div class="flex justify-between">
+        <span class="text-zinc-500 dark:text-zinc-400">Subtotal</span>
+        <span data-subtotal class="tabular-nums">$0.00</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-zinc-500 dark:text-zinc-400">Discount</span>
+        <span data-discount-amount class="tabular-nums">−$0.00</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-zinc-500 dark:text-zinc-400">Tax</span>
+        <span data-tax-amount class="tabular-nums">$0.00</span>
+      </div>
+      <div class="flex justify-between border-t border-zinc-200 dark:border-zinc-700 pt-1 font-semibold">
+        <span>Total</span>
+        <span data-total class="tabular-nums">$0.00</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        data-btn-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download PDF
+      </button>
+      <div data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400"></div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/invoice-generator/mount";
+  const el = document.getElementById("invoice-generator");
+  if (el) mount(el);
+</script>

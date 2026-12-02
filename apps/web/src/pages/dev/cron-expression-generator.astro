@@ -1,0 +1,264 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/cron-expression-generator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/dev/cron-expression-generator" },
+  ]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="cron-expression-generator"
+  name="Cron Expression Generator"
+  heading="Cron Expression Generator — Build & Explain Cron Schedules"
+  title="Cron Expression Generator — Build & Explain Crontab | belun.app"
+  description="Build a cron expression with dropdowns or type your own, and get a plain-English explanation plus the next 5 run times."
+  intro="Type a cron expression or build one with the dropdowns to see exactly when it runs. The tool turns the five crontab fields into a plain-English sentence and lists the next five run times in your local timezone. Common macros like @daily and @hourly are supported too."
+  faq={[
+    {
+      question: "Why does the day-of-month and day-of-week combination behave oddly?",
+      answer: "When both the day-of-month and day-of-week fields are restricted (neither is *), cron runs the job if EITHER condition matches, not both. For example '0 0 13 * 5' runs on the 13th of every month AND on every Friday. This tool follows that OR rule when listing next run times.",
+    },
+    {
+      question: "Are macros like @daily supported?",
+      answer: "Yes. The macros @yearly, @annually, @monthly, @weekly, @daily, @midnight and @hourly expand to their five-field equivalents. @reboot is recognized too, but it runs once when the system starts, so the tool lists no next run times for it.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Timestamp Converter",
+      description: "Convert Unix timestamps to readable dates and back.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Regex Tester",
+      description: "Test regular expressions with live match highlighting.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "UUID Generator",
+      description: "Generate random UUID v4 identifiers.",
+    },
+  ]}
+>
+  <div id="cron-expression-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." data-lang="en" class="space-y-6">
+    <div class="space-y-3">
+      <div class="flex flex-wrap gap-2">
+        <input
+          data-expression
+          type="text"
+          value="*/5 * * * *"
+          placeholder="*/5 * * * *"
+          aria-label="Cron expression"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="flex-1 min-w-56 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Copy
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button data-preset="* * * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Every minute</button>
+        <button data-preset="*/15 * * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Every 15 min</button>
+        <button data-preset="0 * * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Hourly</button>
+        <button data-preset="0 0 * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Daily midnight</button>
+        <button data-preset="0 9 * * 1-5" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Weekdays 9am</button>
+        <button data-preset="0 0 * * 1" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Weekly (Mon)</button>
+        <button data-preset="0 0 1 * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Monthly (1st)</button>
+        <button data-preset="0 0 1 1 *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Yearly (Jan 1)</button>
+      </div>
+    </div>
+
+    <!-- Visual builder -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Minute
+        <select data-field="0" aria-label="Minute" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Every minute</option>
+          <option value="*/5">Every 5 minutes</option>
+          <option value="*/10">Every 10 minutes</option>
+          <option value="*/15">Every 15 minutes</option>
+          <option value="*/30">Every 30 minutes</option>
+          <option value="0">At minute 0</option>
+          <option value="15">At minute 15</option>
+          <option value="30">At minute 30</option>
+          <option value="45">At minute 45</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Hour
+        <select data-field="1" aria-label="Hour" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Every hour</option>
+          <option value="*/2">Every 2 hours</option>
+          <option value="*/3">Every 3 hours</option>
+          <option value="*/6">Every 6 hours</option>
+          <option value="*/12">Every 12 hours</option>
+          <option value="0">At 0 (midnight)</option>
+          <option value="6">At 6</option>
+          <option value="9">At 9</option>
+          <option value="12">At 12 (noon)</option>
+          <option value="18">At 18</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Day of month
+        <select data-field="2" aria-label="Day of month" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Every day</option>
+          <option value="1">On day 1</option>
+          <option value="15">On day 15</option>
+          <option value="28">On day 28</option>
+          <option value="*/2">Every 2 days</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Month
+        <select data-field="3" aria-label="Month" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Every month</option>
+          <option value="1">January</option>
+          <option value="2">February</option>
+          <option value="3">March</option>
+          <option value="4">April</option>
+          <option value="5">May</option>
+          <option value="6">June</option>
+          <option value="7">July</option>
+          <option value="8">August</option>
+          <option value="9">September</option>
+          <option value="10">October</option>
+          <option value="11">November</option>
+          <option value="12">December</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Day of week
+        <select data-field="4" aria-label="Day of week" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Every day</option>
+          <option value="1-5">Monday–Friday</option>
+          <option value="0,6">Weekends</option>
+          <option value="0">Sunday</option>
+          <option value="1">Monday</option>
+          <option value="2">Tuesday</option>
+          <option value="3">Wednesday</option>
+          <option value="4">Thursday</option>
+          <option value="5">Friday</option>
+          <option value="6">Saturday</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Output -->
+    <div class="space-y-3">
+      <p data-error aria-live="polite" class="hidden text-sm text-red-600 dark:text-red-400"></p>
+      <div
+        data-valid
+        class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-4"
+      >
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Schedule</span>
+        <p data-description class="mt-1 text-lg font-medium text-zinc-900 dark:text-zinc-100"></p>
+      </div>
+
+      <div data-next-wrap class="hidden space-y-1.5">
+        <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Next 5 runs (local time)</span>
+        <ul data-next class="space-y-1 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Cron field syntax: ranges, lists and steps</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Symbol</th>
+              <th class="py-2 pr-4 font-medium">Meaning</th>
+              <th class="py-2 pr-4 font-medium">Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">-</td>
+              <td class="py-1.5 pr-4">Range</td>
+              <td class="py-1.5 pr-4"><code>1-5</code> as day of week covers Monday to Friday</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">,</td>
+              <td class="py-1.5 pr-4">List</td>
+              <td class="py-1.5 pr-4"><code>0,30</code> as minute fires on the hour and at half past</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">/</td>
+              <td class="py-1.5 pr-4">Step</td>
+              <td class="py-1.5 pr-4"><code>*/15</code> as minute gives 0, 15, 30 and 45</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Cron schedules that come up all the time</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Expression</th>
+              <th class="py-2 pr-4 font-medium">Runs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono whitespace-nowrap">*/5 * * * *</td>
+              <td class="py-1.5 pr-4">Every 5 minutes, the usual pick for health checks</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono whitespace-nowrap">0 * * * *</td>
+              <td class="py-1.5 pr-4">Hourly, exactly on the hour</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono whitespace-nowrap">0 3 * * *</td>
+              <td class="py-1.5 pr-4">Daily at 03:00, a quiet slot for backups</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono whitespace-nowrap">0 0 * * 0</td>
+              <td class="py-1.5 pr-4">Midnight each Sunday</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono whitespace-nowrap">0 0 1 * *</td>
+              <td class="py-1.5 pr-4">Midnight on the first day of every month</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono whitespace-nowrap">0 9-17 * * 1-5</td>
+              <td class="py-1.5 pr-4">On the hour from 09:00 to 17:00, weekdays only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">The OR rule for day of month and day of week dates back to the original Vixie cron and is written into its man page. Cron also follows the clock of the machine it lives on. A server set to UTC and a laptop in Berlin disagree about when <code>0 9 * * *</code> fires, so translate the preview times into the server's zone before relying on them.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/cron-expression-generator/mount";
+  const el = document.getElementById("cron-expression-generator");
+  if (el) mount(el);
+</script>

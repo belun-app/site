@@ -1,0 +1,458 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const labels = {
+  timeOff: "{off} days off — {worked} days and {hours} hours actually worked",
+  noTimeOff: "No time off entered, so worked hours equal scheduled hours.",
+  paidLeaveGain: "{n} above the headline rate, because that time off is paid",
+  paidLeaveSame: "Same as the headline rate while no time off is entered",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const unitClass = "text-sm text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const cardLabelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardValueClass = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+const payRows = [
+  { key: "hourly", label: "Hourly" },
+  { key: "daily", label: "Daily" },
+  { key: "weekly", label: "Weekly" },
+  { key: "biweekly", label: "Bi-weekly" },
+  { key: "semiMonthly", label: "Semi-monthly" },
+  { key: "monthly", label: "Monthly" },
+  { key: "quarterly", label: "Quarterly" },
+  { key: "annual", label: "Annual" },
+];
+
+const currencies = ["USD", "EUR", "GBP", "CAD", "AUD", "INR", "PLN", "RUB"];
+
+// Quick-reference tables are built at compile time so the arithmetic matches the
+// calculator exactly — same 2,080-hour year, same rounding.
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 2,
+});
+const usd0 = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+const salaryTable = [
+  30000, 40000, 50000, 55000, 60000, 65000, 70000, 75000, 80000, 90000, 100000, 120000, 150000,
+  200000,
+].map((annual) => ({
+  annual: usd0.format(annual),
+  hourly: usd.format(annual / 2080),
+  weekly: usd.format(annual / 52),
+  monthly: usd.format(annual / 12),
+}));
+
+const hourlyTable = [15, 18, 20, 25, 30, 35, 40, 50, 65, 75, 100].map((rate) => ({
+  hourly: usd.format(rate),
+  weekly: usd.format(rate * 40),
+  monthly: usd.format((rate * 2080) / 12),
+  annual: usd0.format(rate * 2080),
+}));
+
+const periodRows = [
+  { period: "Hourly", times: "2,080", note: "40 hours × 52 weeks, the default full-time year" },
+  { period: "Daily", times: "260", note: "5 days × 52 weeks" },
+  { period: "Weekly", times: "52", note: "Fixed by the payroll calendar" },
+  {
+    period: "Bi-weekly",
+    times: "26",
+    note: "Every other Friday — two months a year have three cheques",
+  },
+  { period: "Semi-monthly", times: "24", note: "15th and last day; always two cheques a month" },
+  { period: "Monthly", times: "12", note: "Common outside the US" },
+  { period: "Quarterly", times: "4", note: "Mostly bonuses and commission draws" },
+  { period: "Annual", times: "1", note: "The number on the offer letter" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/salary-to-hourly-calculator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/math/salary-to-hourly-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="salary-to-hourly-calculator"
+  name="Salary to Hourly Calculator"
+  heading="Salary to Hourly Calculator — Convert Any Pay Period"
+  title="Salary to Hourly Calculator — Pay Converter | belun.app"
+  description="Free salary to hourly calculator. Convert annual, monthly, weekly, or hourly pay into every other pay period, adjusted for holidays and vacation days."
+  intro="Type in what you earn and how you're paid, and this calculator fills in every other pay period — hourly, daily, weekly, bi-weekly, semi-monthly, monthly, quarterly, and annual. It works in both directions: a $75,000 salary becomes an hourly rate, and a $36 hourly rate becomes a yearly figure. A second column shows the same pay once holidays and vacation days are taken out, which is the number that actually matters when you're comparing a contract rate against a staff job. Everything runs in your browser."
+  relatedTools={[
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Time Duration Calculator",
+      description: "Hours and minutes between two times, with breaks deducted.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, percentage change, and difference.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Loan Calculator",
+      description: "Monthly payment, total interest, and amortization schedule.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Compound Interest Calculator",
+      description: "Growth of savings with regular contributions over time.",
+    },
+    {
+      slug: "currency-converter",
+      category: "convert",
+      name: "Currency Converter",
+      description: "Convert between world currencies at daily exchange rates.",
+    },
+    {
+      slug: "burn-rate-calculator",
+      category: "math",
+      name: "Burn Rate Calculator",
+      description: "Monthly burn and runway from cash balance and spending.",
+    },
+  ]}
+>
+  <div
+    id="salary-to-hourly-calculator"
+    class="space-y-6"
+    data-locale="en"
+    data-labels={JSON.stringify(labels)}
+  >
+    <!-- Pay -->
+    <div class="flex flex-wrap items-end gap-5">
+      <div class="space-y-1">
+        <label for="sal-amount" class={labelClass}>I am paid</label>
+        <input
+          id="sal-amount"
+          data-amount
+          type="text" inputmode="decimal"
+          min="0"
+          value="75000"
+          placeholder="75000"
+          class={`w-40 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label for="sal-period" class={labelClass}>per</label>
+        <select id="sal-period" data-period class={selectClass}>
+          <option value="hourly">Hour</option>
+          <option value="daily">Day</option>
+          <option value="weekly">Week</option>
+          <option value="biweekly">Two weeks</option>
+          <option value="semiMonthly">Half month</option>
+          <option value="monthly">Month</option>
+          <option value="quarterly">Quarter</option>
+          <option value="annual" selected>Year</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-currency" class={labelClass}>Currency</label>
+        <select id="sal-currency" data-currency class={selectClass}>
+          {currencies.map((code) => <option value={code}>{code}</option>)}
+        </select>
+      </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label for="sal-hours" class={labelClass}>Hours per week</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-hours"
+            data-hours-week
+            type="text" inputmode="decimal"
+            min="1"
+            max="168"
+            value="40"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>h</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-days" class={labelClass}>Days per week</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-days"
+            data-days-week
+            type="text" inputmode="decimal"
+            min="1"
+            max="7"
+            value="5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>days</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-holidays" class={labelClass}>Holidays per year</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-holidays"
+            data-holidays
+            type="text" inputmode="decimal"
+            min="0"
+            value="10"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>days</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="sal-vacation" class={labelClass}>Vacation days per year</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="sal-vacation"
+            data-vacation
+            type="text" inputmode="decimal"
+            min="0"
+            value="15"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>days</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Headline -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Hourly rate</div>
+        <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-headline-hourly>—</span>
+        </div>
+        <p data-worked-note class="text-sm text-zinc-500 dark:text-zinc-400 mt-2"></p>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Annual pay</div>
+        <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-headline>—</span>
+        </div>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
+          Gross, before tax and deductions.
+        </p>
+      </div>
+    </div>
+
+    <!-- Full table -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+            <th class={th}>Pay period</th>
+            <th class={th}>Unadjusted</th>
+            <th class="py-2 font-medium">Adjusted for time off</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            payRows.map((row) => (
+              <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                <td class={`${td} font-medium whitespace-nowrap`}>{row.label}</td>
+                <td class={`${td} tabular-nums whitespace-nowrap`}>
+                  <span data-unadjusted={row.key}>—</span>
+                </td>
+                <td class="py-1.5 tabular-nums whitespace-nowrap text-zinc-600 dark:text-zinc-400">
+                  <span data-adjusted={row.key}>—</span>
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Secondary stats -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Effective hourly (paid leave)</div>
+        <div class={cardValueClass}><span data-effective-hourly>—</span></div>
+        <p data-effective-note class="text-xs text-zinc-500 dark:text-zinc-400 mt-1"></p>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Value of one day</div>
+        <div class={cardValueClass}><span data-day-value>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Days actually worked</div>
+        <div class={cardValueClass}><span data-worked-days>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Hours actually worked</div>
+        <div class={cardValueClass}><span data-worked-hours>—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Salary to hourly, at a glance</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A full-time year on this reckoning is 2,080 hours — 40 a week for 52 weeks. These are gross
+        figures before any deduction, and they assume every week is paid.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Annual salary</th>
+              <th class={th}>Hourly</th>
+              <th class={th}>Weekly</th>
+              <th class="py-2 font-medium">Monthly</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              salaryTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums whitespace-nowrap`}>{row.annual}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.hourly}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.weekly}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.monthly}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Hourly to salary, at a glance</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The same conversion run backwards, which is what you need when a job ad quotes a rate per
+        hour and you want to know whether it beats what you have now.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Hourly rate</th>
+              <th class={th}>Weekly (40 h)</th>
+              <th class={th}>Monthly</th>
+              <th class="py-2 font-medium">Annual</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              hourlyTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums whitespace-nowrap`}>{row.hourly}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.weekly}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.monthly}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.annual}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How many pay periods in a year</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Every conversion on this page is one multiplication or one division by the numbers in the
+        middle column. The bi-weekly and semi-monthly rows are the pair people mix up.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Period</th>
+              <th class={th}>Times per year</th>
+              <th class="py-2 font-medium">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              periodRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.period}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.times}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">A worked example</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Take a $75,000 salary, 40 hours over 5 days, with 10 public holidays and 15 vacation days.
+        The unadjusted hourly rate is the salary over the nominal year:
+      </p>
+      <pre
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 text-xs leading-relaxed"><code>75,000 / (40 × 52)   = 75,000 / 2,080 = $36.06 per hour
+75,000 × (235 / 260) = $67,788         adjusted annual
+75,000 / 1,880       = $39.89          per hour actually worked</code></pre>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Three numbers, three different jobs. The $36.06 is what payroll divides by. The $67,788 is
+        what a contractor would have to bill to match this salary without any paid leave. And the
+        $39.89 is what each hour of actual work earns you — $3.83 an hour more than the headline
+        rate, which is the cash value of those 25 days off. Quote the first number in a negotiation
+        and you've undersold yourself by about 11%.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        If your hours vary week to week, work out the real total first with the <a
+          href="/math/time-duration-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Time Duration Calculator</a
+        >, then divide by 52 to get the average to enter here. For a raise expressed as a
+        percentage, the
+        <a
+          href="/math/percentage-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Percentage Calculator</a
+        > does that step, and the <a
+          href="/convert/currency-converter/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Currency Converter</a
+        > handles offers quoted in another currency.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        <a
+          href="/methodology/#salary-to-hourly-calculator"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >How we calculate this</a
+        >: the 52-week convention and what it leaves out.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/salary-to-hourly-calculator/mount";
+  const el = document.getElementById("salary-to-hourly-calculator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,156 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/uuid-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/uuid-generator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="uuid-generator"
+  name="Генератор UUID"
+  heading="Генератор UUID — создание случайных UUID v4 онлайн"
+  title="Генератор UUID — случайные UUID v4 онлайн | belun.app"
+  description="Генератор UUID v4 онлайн: один или несколько случайных идентификаторов мгновенно, копирование в один клик."
+  intro="Генерируйте криптографически случайные идентификаторы UUID v4 за секунды. Удобно для первичных ключей, ID корреляции, токенов сессий и любых случаев, когда нужен уникальный идентификатор. Выберите количество UUID, включите верхний регистр и скопируйте всё сразу. Всё работает локально в вашем браузере — ничего не отправляется на сервер."
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512 из текста.",
+    },
+    {
+      slug: "random-password-generator",
+      category: "utility",
+      name: "Генератор паролей",
+      description: "Генерация надёжных случайных паролей с настройкой длины и наборов символов.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON.",
+    },
+  ]}
+>
+  <div id="uuid-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2">
+        <label for="uuid-count" class="text-sm text-zinc-600 dark:text-zinc-400">Количество</label>
+        <input
+          id="uuid-count"
+          data-count
+          type="number"
+          min="1"
+          max="100"
+          value="1"
+          aria-label="Количество UUID для генерации"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <label class="flex cursor-pointer items-center gap-2 select-none">
+        <input data-uppercase type="checkbox" class="h-4 w-4 rounded accent-zinc-900 dark:accent-zinc-100" />
+        <span class="text-sm text-zinc-600 dark:text-zinc-400">Верхний регистр</span>
+      </label>
+
+      <button
+        data-btn-generate
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Сгенерировать
+      </button>
+
+      <button
+        data-btn-copy-all
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Копировать все
+      </button>
+    </div>
+
+    <div data-output-wrap class="hidden">
+      <div data-output class="space-y-1.5"></div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Устройство UUID v4 и другие форматы идентификаторов</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В UUID 128 бит, записанных 32 шестнадцатеричными цифрами в пяти группах через дефис. У
+        четвёртой версии шесть бит уходят на номер версии и вариант, остальные 122 случайны. В
+        браузере их создаёт <code>crypto.randomUUID()</code> на основе криптостойкого генератора.
+        Для 50-процентного шанса одного совпадения понадобится больше 2,7 × 10¹⁸ штук.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Формат</th>
+              <th class="py-2 pr-4 font-medium">Случайный</th>
+              <th class="py-2 pr-4 font-medium">Упорядочен по времени</th>
+              <th class="py-2 pr-4 font-medium">Короткий</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">UUID v4</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">нет</td>
+              <td class="py-1.5 pr-4">нет</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">UUID v1</td>
+              <td class="py-1.5 pr-4">нет, строится от времени</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">нет</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">ULID</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">нет</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Nano ID</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">нет</td>
+              <td class="py-1.5 pr-4">да</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Автоинкремент</td>
+              <td class="py-1.5 pr-4">нет</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">да</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Случайный ключ v4 раскидывает вставки по всему B-дереву индекса, и на больших таблицах запись
+        замедляется. UUID v7 и ULID начинаются с метки времени, поэтому такой проблемы у них нет. В
+        колонке <code>CHAR(36)</code> идентификатор занимает лишнее место: в PostgreSQL есть родной тип
+        <code>UUID</code>, в MySQL подойдёт <code>BINARY(16)</code>. В отличие от номеров по порядку,
+        UUID в адресах API не дают перебрать соседние записи вроде /users/2. Если присвоить UUID
+        каждому запросу и писать его в логи, один вызов легко проследить через несколько сервисов.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/uuid-generator/mount";
+  const el = document.getElementById("uuid-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,570 @@
+---
+import {
+  CHARS_PER_PAGE_RU,
+  CHARS_PER_WORD_RU,
+  SILENT_READING_WPM_RU,
+  WORDS_PER_PAGE_RU,
+} from "@belun/tool-engines/text/words-to-minutes-calculator";
+import SpeechTimeTool from "../../../components/SpeechTimeTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  PACES,
+  audiobookWpm,
+  audiobooks,
+  charRows,
+  cueRows,
+  cutRows,
+  dec1,
+  figureRows,
+  figuresSample,
+  int,
+  leadMinutes,
+  leadWords,
+  limitRows,
+  minuteRows,
+  paceRows,
+  say,
+  timeOf,
+  timeRows,
+  words,
+  wordsIn,
+} from "../../../lib/speech-tables-ru";
+
+const th = "py-2 pr-4 font-medium";
+const thLast = "py-2 font-medium";
+const td = "py-1.5 pr-4";
+const row = "border-t border-zinc-200 dark:border-zinc-800";
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const link = "underline decoration-dotted hover:decoration-solid";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+
+const t1000 = timeOf(1000);
+const w3 = wordsIn(180);
+const w5 = wordsIn(300);
+const w10 = wordsIn(600);
+const slides10 = wordsIn(600 - 8 * 5).wordsAtAverage;
+const page = timeOf(Math.round(WORDS_PER_PAGE_RU));
+const chars1000 = charRows[0];
+const chars3000 = charRows[2];
+const faster = t1000.average.totalSeconds - timeOf(1000, PACES.average + 10).headline.totalSeconds;
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/words-to-minutes-calculator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/text/words-to-minutes-calculator" },
+  ]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="words-to-minutes-calculator"
+  name="Слова в минуты"
+  heading="Сколько минут займёт речь: калькулятор времени по тексту"
+  title="Сколько минут займёт речь — калькулятор | belun.app"
+  description="1000 слов — 8:20 вслух. Время речи по тексту, словам или знакам: паузы, слайды, числа словами, лимит, репетиция с таймером. Сколько слов на 3, 5, 10 минут."
+  intro="Впишите число слов или знаков либо вставьте текст, и калькулятор покажет, сколько минут он займёт при 100, 120 и 150 словах в минуту или при любом темпе от 50 до 400. В тексте он пропускает ремарки и имена говорящих, добавляет время на [пауза] и [слайд], а «48,6 млн ₽» считает за семь слов, как оно звучит. Ниже видно время каждого раздела, метки минут, сколько убрать под лимит и таймер для репетиции. Во втором режиме минуты переводятся в слова."
+  howTo={[
+    {
+      name: "Вставьте текст или впишите число слов",
+      text: "Вставьте текст, откройте файл .docx, .txt, .md, .srt или .vtt либо впишите число слов или знаков с пробелами. Под полем видно, что не вошло в счёт и сколько добавили числа.",
+    },
+    {
+      name: "Задайте темп, паузы и лимит",
+      text: "Нажмите «Медленно», «Средне» или «Быстро», сдвиньте ползунок или замерьте свой темп в репетиции. При необходимости добавьте слайды, запас и лимит времени.",
+    },
+    {
+      name: "Прочитайте время или переверните расчёт",
+      text: "Крупная цифра — всё выступление с паузами. Ниже три темпа, разделы и текст с метками времени. Режим «Время → слова» отвечает, сколько слов писать под регламент.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Сколько минут занимают 1000 слов речи?",
+      answer: `${say(t1000.average)} при ${PACES.average} словах в минуту, ${say(t1000.slow)} при ${PACES.slow} и ${say(t1000.fast)} при ${PACES.fast}. Глазами тот же текст читается примерно за ${say(t1000.silentReading)}. Если в тексте много чисел, вставьте его целиком: число звучит дольше одного слова.`,
+    },
+    {
+      question: "Сколько слов нужно для речи на 5 минут?",
+      answer: `Около ${words(w5.wordsAtAverage)} при среднем темпе: ${int(w5.wordsAtSlow)}, если говорить медленно, ${int(w5.wordsAtFast)}, если быстро. Это ${dec1(w5.wordsAtAverage / WORDS_PER_PAGE_RU)} страницы по ${int(CHARS_PER_PAGE_RU)} знаков.`,
+    },
+    {
+      question: "Сколько слов в речи на 3 минуты?",
+      answer: `Около ${words(w3.wordsAtAverage)}, от ${int(w3.wordsAtSlow)} при медленном темпе до ${int(w3.wordsAtFast)} при быстром. Если ровно в 3:00 остановят, пишите на 2:45 — это ${words(wordsIn(165).wordsAtAverage)}.`,
+    },
+    {
+      question: "Сколько слов нужно на 10 минут доклада со слайдами?",
+      answer: `${words(w10.wordsAtAverage)}, если только говорить. Восемь слайдов по 5 секунд — это 40 секунд, и слов остаётся ${int(slides10)}. Впишите своё число слайдов в «Паузы, слайды и запас» и переключитесь на «Время → слова».`,
+    },
+    {
+      question: "Сколько минут займёт текст на 1000 или 3000 знаков?",
+      answer: `1000 знаков с пробелами — примерно ${words(chars1000.count)}, ${chars1000.average} вслух при среднем темпе. 3000 знаков — ${words(chars3000.count)} и ${chars3000.average}. Пересчёт идёт по ${dec1(CHARS_PER_WORD_RU)} знака на слово; вставленный текст считается по словам.`,
+    },
+    {
+      question: "Почему выступление оказалось длиннее расчёта?",
+      answer:
+        "Обычно из-за того, что не слова: отмеченные паузы, смена слайдов, аплодисменты. Обычные вдохи в темп уже входят, ведь это слова, делённые на всё время. Вторая причина — числа: на бумаге одно слово, вслух пять. Расставьте паузы в тексте и не выключайте чтение чисел, тогда учтётся и то и другое.",
+    },
+    {
+      question: "Как измерить свой темп речи?",
+      answer:
+        "Откройте «Репетиция с таймером», нажмите «Начать», прочитайте текст вслух и нажмите «Готово». Калькулятор разделит слова на время без отмеченных пауз и предложит подставить результат. Если текста ещё нет, прочитайте отрывок, который там есть.",
+    },
+    {
+      question: "Сколько минут в одной странице текста?",
+      answer: `Страница в ${int(CHARS_PER_PAGE_RU)} знаков с пробелами — это около ${words(Math.round(WORDS_PER_PAGE_RU))} и ${say(page.average)} при среднем темпе. Лист А4 шрифтом 14 с полуторным интервалом вмещает примерно столько же.`,
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, символы, предложения, время чтения.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Проверка читаемости",
+      description: "Индекс Флеша и уровень сложности текста.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Текст в речь",
+      description: "Озвучить текст в браузере и послушать свою речь.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер и таймер",
+      description: "Засечь время репетиции и сверить с расчётом.",
+    },
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Тест скорости печати",
+      description: "WPM (ВПМ) и знаки в минуту, слабые буквы и рекорды.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    <strong>1000 слов — это {say(t1000.average)} речи</strong> при {PACES.average} словах в минуту, а
+    <strong>5 минут — это {words(w5.wordsAtAverage)}</strong>.
+  </p>
+
+  <div slot="lead" class="max-w-2xl">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <caption class="text-left text-xs text-zinc-500 pb-1">
+          При {PACES.average} словах в минуту. Нажмите на число, и оно откроется в калькуляторе.
+        </caption>
+        <tbody>
+          <tr class={row}>
+            <th scope="row" class="py-1.5 pr-3 text-left text-xs font-medium text-zinc-500">Слов</th>
+            {
+              leadWords.map((r) => (
+                <td class="py-1.5 pr-3">
+                  <a href={`#words=${r.count}`} class={`${link} tabular-nums whitespace-nowrap`}>
+                    {int(r.count)}
+                  </a>
+                </td>
+              ))
+            }
+          </tr>
+          <tr>
+            <th scope="row" class="pb-1.5 pr-3 text-left text-xs font-medium text-zinc-500">Время</th>
+            {leadWords.map((r) => <td class="pb-1.5 pr-3 font-mono font-semibold">{r.clock}</td>)}
+          </tr>
+          <tr class={row}>
+            <th scope="row" class="py-1.5 pr-3 text-left text-xs font-medium text-zinc-500">Минут</th>
+            {
+              leadMinutes.map((r) => (
+                <td class="py-1.5 pr-3">
+                  <a href={`#time=${r.minutes}:00`} class={`${link} tabular-nums whitespace-nowrap`}>
+                    {r.minutes} мин
+                  </a>
+                </td>
+              ))
+            }
+          </tr>
+          <tr>
+            <th scope="row" class="pb-1.5 pr-3 text-left text-xs font-medium text-zinc-500">Слов</th>
+            {
+              leadMinutes.map((r) => (
+                <td class="pb-1.5 pr-3 font-mono font-semibold whitespace-nowrap">{int(r.words)}</td>
+              ))
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <SpeechTimeTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="words-to-time" class="scroll-mt-20">
+      <h2 class={h2}>Слова в минуты речи</h2>
+      <p class={`${prose} mb-4`}>
+        Минуты — это слова, делённые на темп. Медленно здесь {PACES.slow} слов в минуту, средне {
+          PACES.average
+        }, быстро {PACES.fast}; глазами — {SILENT_READING_WPM_RU}. Число слов открывается в калькуляторе.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Слова в минуты">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Слов</th>
+              <th scope="col" class={th}>Средне</th>
+              <th scope="col" class={th}>Медленно</th>
+              <th scope="col" class={th}>Быстро</th>
+              <th scope="col" class={th}>Глазами</th>
+              <th scope="col" class={thLast}>Знаков</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              timeRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <a href={`#words=${r.count}`} class={link}>
+                      {int(r.count)}
+                    </a>
+                  </td>
+                  <td class={`${td} font-semibold`}>{r.average}</td>
+                  <td class={td}>{r.slow}</td>
+                  <td class={td}>{r.fast}</td>
+                  <td class={td}>{r.silent}</td>
+                  <td class="py-1.5 whitespace-nowrap">≈{int(r.chars)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="chars-to-time" class="scroll-mt-20">
+      <h2 class={h2}>Знаки в минуты речи</h2>
+      <p class={`${prose} mb-4`}>
+        Знаки с пробелами, по {dec1(CHARS_PER_WORD_RU)} на слово. Для речи без длинных терминов это
+        с запасом: в русской прозе XIX века на слово приходится шесть знаков с небольшим.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Знаки в минуты">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Знаков</th>
+              <th scope="col" class={th}>Слов</th>
+              <th scope="col" class={th}>Средне</th>
+              <th scope="col" class={th}>Медленно</th>
+              <th scope="col" class={thLast}>Быстро</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              charRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>
+                    <span class="whitespace-nowrap">{int(r.chars)}</span>
+                    {r.note && <span class="font-sans text-xs text-zinc-500">{r.note}</span>}
+                  </td>
+                  <td class={`${td} whitespace-nowrap`}>{int(r.count)}</td>
+                  <td class={`${td} font-semibold`}>{r.average}</td>
+                  <td class={td}>{r.slow}</td>
+                  <td class="py-1.5">{r.fast}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="time-to-words" class="scroll-mt-20">
+      <h2 class={h2}>Сколько слов на 1, 3, 5, 10 минут</h2>
+      <p class={`${prose} mb-4`}>
+        Пишите по среднему столбцу. Текст длиннее быстрого столбца не поместится, как ни торопись.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Минуты в слова">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Время</th>
+              <th scope="col" class={th}>Медленно ({PACES.slow})</th>
+              <th scope="col" class={th}>Средне ({PACES.average})</th>
+              <th scope="col" class={th}>Быстро ({PACES.fast})</th>
+              <th scope="col" class={thLast}>Страниц</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              minuteRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <a href={`#time=${r.link}`} class={link}>
+                      {r.label}
+                    </a>
+                  </td>
+                  <td class={td}>{int(r.slow)}</td>
+                  <td class={`${td} font-semibold`}>{int(r.average)}</td>
+                  <td class={td}>{int(r.fast)}</td>
+                  <td class="py-1.5">{r.pages}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-zinc-500">
+        Страница — {int(CHARS_PER_PAGE_RU)} знаков с пробелами, средний темп.
+      </p>
+    </section>
+
+    <section id="figures" class="scroll-mt-20">
+      <h2 class={h2}>Числа звучат дольше, чем пишутся</h2>
+      <p class={`${prose} mb-4`}>
+        «В 2026 году мы собрали 48,6 млн ₽» — {words(figuresSample.writtenWords)} на бумаге и {
+          figuresSample.words
+        } вслух. Обычный счётчик слов разницы не видит, и отчёт с цифрами выходит за регламент. Так калькулятор
+        читает частые случаи; под полем он перечислит все числа из вашего текста.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Как читаются числа">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Написано</th>
+              <th scope="col" class={th}>Звучит</th>
+              <th scope="col" class={thLast}>Слов</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              figureRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.raw}</td>
+                  <td class={td}>{r.said}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">
+                    {r.written} → {r.words}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Числительные показаны в именительном падеже: падеж меняет окончания, но не число слов.
+        Аббревиатура вроде МВД идёт за одно слово. Отключается в «Что считать речью».
+      </p>
+    </section>
+
+    <section id="pace" class="scroll-mt-20">
+      <h2 class={h2}>Сколько слов в минуту говорят по-русски</h2>
+      <p class={`${prose} mb-4`}>
+        Только измерения и справочники по русской речи. Английские нормы сюда не переносятся: в
+        исследовании чтения вслух IReST по-английски вышло 228 слов в минуту, по-русски 184.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Темп речи и источники">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Что измеряли</th>
+              <th scope="col" class={th}>Слов в минуту</th>
+              <th scope="col" class={th}>1000 слов</th>
+              <th scope="col" class={thLast}>Источник</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              paceRows.map((r) => (
+                <tr class={`${row} align-top`}>
+                  <td class={td}>
+                    {r.where}
+                    {r.note && <span class="block text-xs text-zinc-500">{r.note}</span>}
+                  </td>
+                  <td class={`${td} font-mono font-semibold whitespace-nowrap`}>{r.rate}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.thousand}</td>
+                  <td class="py-1.5">
+                    <a href={r.href} class={link} rel="noopener">
+                      {r.source}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Для доклада берите {PACES.average}: это верх энциклопедической нормы и почти точно темп
+        радиорепортажа. {PACES.slow} — примерно темп самого неторопливого из пяти чтецов ниже, {PACES.fast} —
+        скорость разговора, из которого вырезали паузы. Чтение на 184 слова показывает потолок, а не темп для
+        сцены.
+      </p>
+      <p class={`${prose} mt-3`}>
+        Записи LibriVox, слов в минуту: {audiobooks.map((b, i) => <>{i > 0 && "; "}<a href={b.href} class={link} rel="noopener">{b.title}</a> — {b.wpm}</>)}. Час такой начитки — около {int(Math.round((audiobookWpm * 60) / 100) * 100)} слов.
+      </p>
+    </section>
+
+    <section id="formats" class="scroll-mt-20">
+      <h2 class={h2}>Сколько слов писать под регламент</h2>
+      <p class={`${prose} mb-4`}>
+        У этих форматов время записано в правилах. У тоста и прощального слова правил нет, обычно
+        хватает двух-трёх минут — от {int(wordsIn(120).wordsAtAverage)} до {words(w3.wordsAtAverage)}. На защите
+        и конференции спросите регламент у организаторов и впишите его в поле «Лимит времени».
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Регламенты в словах">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Формат</th>
+              <th scope="col" class={th}>Время</th>
+              <th scope="col" class={th}>Правило</th>
+              <th scope="col" class={th}>Слов, средний темп</th>
+              <th scope="col" class={thLast}>На пределе, {PACES.slow}–{PACES.fast}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limitRows.map((r) => (
+                <tr class={`${row} align-top`}>
+                  <td class={td}>
+                    {r.format}
+                    <a href={r.href} class={`${link} block text-xs text-zinc-500`} rel="noopener">
+                      {r.source}
+                    </a>
+                  </td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>
+                    <a href={`#time=${r.link}`} class={link}>
+                      {r.length}
+                    </a>
+                  </td>
+                  <td class={td}>{r.note}</td>
+                  <td class={`${td} font-mono font-semibold whitespace-nowrap`}>{r.words}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">{r.range}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pauses" class="scroll-mt-20">
+      <h2 class={h2}>Паузы, слайды и ремарки в тексте</h2>
+      <p class={`${prose} mb-4`}>
+        Впишите их прямо в текст. Имя вроде «Анна:» пропускается, если оно повторяется или набрано
+        заглавными. Секунды по умолчанию меняются в «Паузы, слайды и запас».
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Пометки в тексте">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>В тексте</th>
+              <th scope="col" class={th}>Что это</th>
+              <th scope="col" class={th}>Секунд</th>
+              <th scope="col" class={thLast}>Слов</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cueRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-mono`}>{r.raw}</td>
+                  <td class={td}>{r.what}</td>
+                  <td class={`${td} font-mono`}>{r.seconds || "—"}</td>
+                  <td class="py-1.5 font-mono">{r.words}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Прибавлять десять процентов на вдохи не нужно: темп — это слова, делённые на всё время, вдохи
+        в нём есть. Запас оставьте на то, чего в тексте не видно: поздний старт, вопросы из зала.
+      </p>
+    </section>
+
+    <section id="cutting" class="scroll-mt-20">
+      <h2 class={h2}>Что убрать, если не укладываетесь</h2>
+      <p class={`${prose} mb-4`}>
+        Впишите лимит рядом с числом слов, и калькулятор скажет, сколько слов лишних. Те же числа
+        таблицей:
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Сколько слов убрать">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Лишние</th>
+              <th scope="col" class={th}>При {PACES.slow}</th>
+              <th scope="col" class={th}>При {PACES.average}</th>
+              <th scope="col" class={thLast}>При {PACES.fast}</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              cutRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>{r.over}</td>
+                  <td class={td}>{r.slow}</td>
+                  <td class={`${td} font-semibold`}>{r.average}</td>
+                  <td class="py-1.5">{r.fast}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class={`${prose} space-y-3 mt-4`}>
+        <p>
+          Ускоряться почти бесполезно: со {PACES.average} до {PACES.average + 10} слов в минуту вы выиграете
+          на 1000 слов {faster} секунд, и этот темп надо держать до конца. Проще убрать раздел целиком;
+          какой из них подходит по длине, видно в таблице разделов.
+        </p>
+        <p>
+          Слушателю скорость мешает меньше, чем докладчику. В <a
+            href="https://doi.org/10.1002/acp.3899"
+            class={link}
+            rel="noopener">исследовании 2021 года</a
+          > студенты почти не теряли в понимании английских видеолекций, ускоренных в полтора и два раза;
+          результаты падали дальше.
+        </p>
+        <p>
+          <a href="/ru/text/word-frequency-counter/" class={link}>Частотность слов</a> покажет повторы и
+          слова-паразиты, <a href="/ru/text/readability-checker/" class={link}>проверка читаемости</a> —
+          фразы, на которые не хватит дыхания.
+        </p>
+      </div>
+    </section>
+
+    <section id="method" class="scroll-mt-20">
+      <h2 class={h2}>Как считается</h2>
+      <div class={`${prose} space-y-3`}>
+        <p>
+          Слово — всё, что стоит между пробелами и содержит букву или цифру, как в <a
+            href="/ru/text/word-counter/"
+            class={link}>счётчике слов</a
+          >. Числа, единицы и сокращения вроде «т. д.» заменяются тем, как они звучат; слово через дефис
+          идёт за одно.
+        </p>
+        <p>
+          Слова в аудиокнигах посчитаны этим же правилом по текстам русской Викитеки, время взято из
+          карточек записей на archive.org 25 ноября 2026 года, вместе с объявлением глав. Степанова
+          измеряла слоги; в слова они переведены по 2,1–2,4 слога на слово (проза и тексты IReST).
+        </p>
+        <p>
+          Ваших пауз для эффекта и волнения формула не знает. Прочитайте текст вслух с таймером хотя бы
+          раз и верьте этому времени.
+        </p>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mountSpeechTime } from "../../../tools/words-to-minutes-calculator/script";
+  const el = document.getElementById("words-to-minutes-calculator");
+  if (el) mountSpeechTime(el);
+</script>

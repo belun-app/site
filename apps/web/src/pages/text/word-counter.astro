@@ -1,0 +1,1544 @@
+---
+import {
+  type EssayKind,
+  type EssayOptions,
+  type PageFont,
+  type PageFormat,
+  type VolumeUnit,
+  convertVolume,
+  countEssayWords,
+  countWords,
+  layoutPages,
+  linesPerPage,
+  minutesFor,
+  readingNorms,
+} from "@belun/tool-engines/text/word-counter";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { corpusStats, corpusWords } from "../../lib/corpus-stats";
+
+const th = "py-2 pr-2 sm:pr-4 font-medium";
+const td = "py-1.5 pr-2 sm:pr-4";
+const num = `${td} font-mono whitespace-nowrap`;
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const text = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const bodyRow = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const button =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-50 transition-colors";
+const field =
+  "min-h-11 max-w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const presetClass =
+  "min-h-11 px-3 py-1.5 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 aria-pressed:border-zinc-900 dark:aria-pressed:border-zinc-100 aria-pressed:font-semibold transition-colors";
+const check = "inline-flex items-center gap-2 min-h-11";
+
+/**
+ * Every conversion on the page is measured on the English tool pages of this site with the
+ * engine that runs in the box, and the build fails when an example no longer gives the number
+ * written next to it.
+ */
+const corpus = corpusStats("en");
+const sampleWords = corpusWords("en");
+const { readingWpm: READING_WPM, speakingWpm: SPEAKING_WPM } = readingNorms("en");
+const group = (n: number) => Math.round(n).toLocaleString("en-US");
+const dec1 = (n: number) => n.toFixed(1).replace(/\.0$/, "");
+/** The precision an estimate deserves; converter.ts rounds the same way. */
+const soft = (n: number) => {
+  if (n < 1) return n.toFixed(2).replace(/0$/, "");
+  if (n < 10) return dec1(n);
+  const step = n < 100 ? 1 : n < 1000 ? 5 : n < 10000 ? 10 : 100;
+  return group(Math.round(n / step) * step);
+};
+const range = (n: number, band: [number, number]) => `${soft(n / band[1])}–${soft(n / band[0])}`;
+/** Sentences come whole. */
+const sentences = (n: number) => (n < 1 ? "<1" : `≈${n < 10 ? Math.round(n) : soft(n)}`);
+
+// Pages: the sample is set in paragraphs of this many words and broken into lines by the engine.
+const PARAGRAPH = 125;
+const FONTS: { value: PageFont; name: string }[] = [
+  { value: "times", name: "Times New Roman" },
+  { value: "arial", name: "Arial" },
+  { value: "calibri", name: "Calibri" },
+  { value: "courier", name: "Courier New" },
+];
+const setIn = sampleWords.slice(0, 20_000);
+const setText = Array.from({ length: Math.ceil(setIn.length / PARAGRAPH) }, (_, i) =>
+  setIn.slice(i * PARAGRAPH, (i + 1) * PARAGRAPH).join(" "),
+).join("\n");
+function wordsPerPage(font: PageFont, size: number, spacing: number, paper: PageFormat["paper"]) {
+  const r = layoutPages(setText, { font, size, spacing, paper, margin: 1, indent: 0.5 });
+  if (!r) throw new Error("word-counter page: layout");
+  return setIn.length / r.pages;
+}
+const TIMES_DOUBLE: PageFormat = {
+  font: "times",
+  size: 12,
+  spacing: 2,
+  paper: "letter",
+  margin: 1,
+};
+const DOUBLE = wordsPerPage("times", 12, 2, "letter");
+const SINGLE = wordsPerPage("times", 12, 1, "letter");
+const ARIAL_DOUBLE = wordsPerPage("arial", 12, 2, "letter");
+const perPageRows = FONTS.flatMap((f) =>
+  [11, 12].map((size) => ({
+    font: f.name,
+    size,
+    cells: [1, 1.5, 2].map((spacing) => wordsPerPage(f.value, size, spacing, "letter")),
+    a4: wordsPerPage(f.value, size, 2, "a4"),
+  })),
+);
+
+const ratios = {
+  perWord: corpus.perWordWithSpaces,
+  perWordNoSpaces: corpus.perWordNoSpaces,
+  perSentence: corpus.perSentence,
+  pageWords: Math.round(DOUBLE),
+  densePageWords: Math.round(SINGLE),
+};
+const volume = (value: number, unit: VolumeUnit) => {
+  const v = convertVolume(value, unit, ratios);
+  if (!v) throw new Error(`word-counter page: volume ${value} ${unit}`);
+  return v;
+};
+const pagesOf = (n: number) => (n < 1 ? n.toFixed(2) : dec1(n));
+
+const leadChars = [450, 1000, 1700, 4096, 7000, 12000];
+/** One column less on a phone, so that the table fits the screen. */
+const leadCell = (n: number) => [
+  "py-1 pr-2 sm:pr-3 last:pr-0",
+  n === 4096 && "hidden sm:table-cell",
+];
+const charsToWords = [
+  30, 100, 160, 200, 280, 300, 400, 450, 500, 600, 700, 800, 1000, 1200, 1500, 1700, 2000, 2200,
+  2500, 3000, 3500, 4000, 4096, 5000, 6000, 7000, 8000, 10000, 12000, 15000, 20000, 40000,
+];
+const pageLadder = [
+  100, 150, 200, 250, 300, 400, 500, 600, 650, 700, 750, 800, 1000, 1200, 1250, 1500, 1800, 2000,
+  2500, 3000, 4000, 5000, 7500, 10000,
+];
+const sample = volume(1700, "characters");
+/** Rows of the long tables that are there before "all rows" is ticked. */
+const charsShown = new Set([100, 280, 500, 1000, 1700, 2000, 4096, 7000, 12000]);
+const pagesShown = new Set([250, 500, 650, 1000, 1500, 2000, 3000, 5000]);
+const CITATIONS_SHOWN = 6;
+const more = "hidden group-has-[:checked]/rows:table-row print:table-row";
+/** Essay paragraphs run 100 to 150 words. */
+const paragraphs = (w: number) => {
+  const [lo, hi] = [Math.max(1, Math.round(w / 150)), Math.ceil(w / 100)];
+  return lo === hi ? `${lo}` : `${lo}–${hi}`;
+};
+
+function minutes(words: number, wpm: number): string {
+  const n = minutesFor(words, wpm);
+  if (n < 60) return `${n} min`;
+  const h = Math.floor(n / 60);
+  const m = n % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+/** Words in a speech of the given length at the average pace. */
+const speechWords = (min: number) => group(min * SPEAKING_WPM);
+
+const stat = (value: string) => countWords(value);
+
+const tokenExamples: { text: string; n: number; essay: number; note: string }[] = [
+  { text: "state-of-the-art", n: 1, essay: 1, note: "a hyphen does not split a word" },
+  { text: "don't", n: 1, essay: 1, note: "a contraction is one word" },
+  { text: "1,200.50", n: 1, essay: 1, note: "separators stay inside the number" },
+  { text: "1 200", n: 2, essay: 2, note: "a space splits it, a non-breaking one too" },
+  { text: "ivan@example.com", n: 1, essay: 1, note: "an address is never broken up" },
+  { text: "and/or", n: 1, essay: 2, note: "the essay count splits at a slash" },
+  { text: "late—too late", n: 2, essay: 3, note: "a dash without spaces glues two words" },
+  { text: "Yes — he said", n: 4, essay: 3, note: "a dash on its own is a token, not a word" },
+  { text: "R & D", n: 3, essay: 2, note: "so is an ampersand" },
+];
+
+/** The boxes that are ticked when the page opens; the checkboxes below read the same list. */
+const essayKinds: { kind: EssayKind; label: string; on: boolean }[] = [
+  { kind: "citations", label: "Citations in the text", on: true },
+  { kind: "references", label: "Reference list", on: true },
+  { kind: "appendix", label: "Appendices", on: true },
+  { kind: "symbols", label: "Lone dashes and symbols", on: true },
+  { kind: "captions", label: "Figure and table captions", on: false },
+  { kind: "headings", label: "Headings", on: false },
+  { kind: "quotations", label: "Quotations", on: false },
+  { kind: "numbers", label: "Numbers", on: false },
+];
+const essayDefault: EssayOptions = {
+  skip: essayKinds.filter((k) => k.on).map((k) => k.kind),
+  splitDashes: true,
+};
+const essay = (value: string) => countEssayWords(value, essayDefault).words;
+for (const e of tokenExamples) {
+  if (stat(e.text).words !== e.n || essay(e.text) !== e.essay) {
+    throw new Error(`word-counter page: "${e.text}" → ${stat(e.text).words}, ${essay(e.text)}`);
+  }
+}
+
+const citationExamples: { text: string; n: number; essay: number; note: string }[] = [
+  { text: "Prices doubled (Smith, 2020).", n: 4, essay: 2, note: "APA: author and year" },
+  { text: "Smith (2020) disagrees.", n: 3, essay: 2, note: "the name is part of the sentence" },
+  {
+    text: "Both agree (Lee & Park, 2019, p. 4; WHO, 2021).",
+    n: 10,
+    essay: 2,
+    note: "several sources and a page",
+  },
+  { text: "The tide turned (Morrison 45).", n: 5, essay: 3, note: "MLA: author and page" },
+  { text: "It was measured twice [3, 7–9].", n: 6, essay: 4, note: "IEEE: numbers in brackets" },
+  { text: "He repeats it (ibid., p. 12).", n: 6, essay: 3, note: "ibid. with a page" },
+  {
+    text: "The war (which ended in 1945) began.",
+    n: 7,
+    essay: 7,
+    note: "an aside with a year stays",
+  },
+  {
+    text: "The result (see Figure 2) holds.",
+    n: 6,
+    essay: 6,
+    note: "so does a pointer to a figure",
+  },
+  {
+    text: "Wins (1990, 1992, 1993 and 1996) followed.",
+    n: 7,
+    essay: 7,
+    note: "so does a list of years",
+  },
+  {
+    text: "They flew home (Apollo 11).",
+    n: 5,
+    essay: 3,
+    note: "mistaken for an MLA page: check the list",
+  },
+  {
+    text: "She won gold (London 2012).",
+    n: 5,
+    essay: 3,
+    note: "mistaken for an author and a year",
+  },
+];
+for (const e of citationExamples) {
+  if (stat(e.text).words !== e.n || essay(e.text) !== e.essay) {
+    throw new Error(`word-counter page: "${e.text}" → ${stat(e.text).words}, ${essay(e.text)}`);
+  }
+}
+
+/** What counts towards the limit: quoted from the pages linked in the first column. */
+const policies: {
+  who: string;
+  url: string;
+  citations: string;
+  quotes: string;
+  notes: string;
+  list: string;
+  tables: string;
+  margin: string;
+}[] = [
+  {
+    who: "St George's, London",
+    url: "https://www.staff.sgul.ac.uk/legal-governance/policies/word-count-limit",
+    citations: "count",
+    quotes: "—",
+    notes: "count",
+    list: "no",
+    tables: "no; headings count",
+    margin: "none; marking stops at the limit",
+  },
+  {
+    who: "Staffordshire",
+    url: "https://www.staffs.ac.uk/students/course-administration/academic-policies-and-regulations/assessment-limit-guidance",
+    citations: "count",
+    quotes: "count",
+    notes: "no",
+    list: "no",
+    tables: "no; their titles, captions and headings count",
+    margin: "10% over, then marking stops",
+  },
+  {
+    who: "York, Psychology",
+    url: "https://uoy.atlassian.net/wiki/display/PsySharedDocs/UG+Word+Limits",
+    citations: "count",
+    quotes: "—",
+    notes: "—",
+    list: "no",
+    tables: "no; legends and titles count",
+    margin: "—",
+  },
+  {
+    who: "Warwick, History",
+    url: "https://warwick.ac.uk/fac/arts/history/studenthub/assessment/formatting/",
+    citations: "—",
+    quotes: "count",
+    notes: "no",
+    list: "no",
+    tables: "captions no; subtitles count",
+    margin: "none; marks are deducted",
+  },
+  {
+    who: "Auckland, Law",
+    url: "https://www.auckland.ac.nz/en/law/current-students/llb-students/academic-information/word-limits.html",
+    citations: "—",
+    quotes: "—",
+    notes: "count",
+    list: "no",
+    tables: "count; headings count",
+    margin: "5% over, then 5 marks per 10% or part of it",
+  },
+  {
+    who: "ANU, Arts and Social Sciences",
+    url: "https://cass.anu.edu.au/current-students/coursework-policy-and-guidelines/word-limits",
+    citations: "—",
+    quotes: "—",
+    notes: "no",
+    list: "no",
+    tables: "—",
+    margin: "10% over, then a 10% penalty",
+  },
+  {
+    who: "IB extended essay (2027 rubric, school guide)",
+    url: "https://learn.wab.edu/hs/ee/final",
+    citations: "no",
+    quotes: "count",
+    notes: "count unless they are citations",
+    list: "no",
+    tables: "tables, equations no; headings count",
+    margin: "none; reading stops at 4,000",
+  },
+];
+
+const limits: { where: string; limit: string; goal: string; name: string; url: string }[] = [
+  {
+    where: "IELTS Academic Writing, Task 1",
+    limit: "at least 150 words",
+    goal: "150+",
+    name: "ielts.org",
+    url: "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing",
+  },
+  {
+    where: "IELTS Academic Writing, Task 2",
+    limit: "at least 250 words; more is not penalised",
+    goal: "250+",
+    name: "ielts.org",
+    url: "https://ielts.org/take-a-test/test-types/ielts-academic-test/ielts-academic-format-writing",
+  },
+  {
+    where: "PTE Academic, Write Essay",
+    limit: "200 to 300 words",
+    goal: "200-300",
+    name: "Pearson PTE",
+    url: "https://www.pearsonpte.com/pte-academic/test-format/speaking-writing",
+  },
+  {
+    where: "Common App personal essay",
+    limit: "no more than 650 words",
+    goal: "650",
+    name: "GradPilot, from the 2026 form",
+    url: "https://gradpilot.com/news/common-app-essay-word-limit",
+  },
+  {
+    where: "UCAS personal statement",
+    limit: "4,000 characters with spaces over three answers, at least 350 in each",
+    goal: "4000",
+    name: "UCAS",
+    url: "https://www.ucas.com/applying/applying-to-university/writing-your-personal-statement/how-to-write-your-personal-statement",
+  },
+  {
+    where: "IB extended essay",
+    limit: "4,000 words, citations and bibliography excluded",
+    goal: "4000",
+    name: "WAB guide, 2027 rubric",
+    url: "https://learn.wab.edu/hs/ee/final",
+  },
+  {
+    where: "PLOS ONE abstract",
+    limit: "300 words",
+    goal: "300",
+    name: "PLOS ONE",
+    url: "https://journals.plos.org/plosone/s/submission-guidelines",
+  },
+  {
+    where: "X post",
+    limit: "280 characters; an emoji or a CJK character is 2, a link is 23",
+    goal: "280",
+    name: "X docs",
+    url: "https://docs.x.com/fundamentals/counting-characters",
+  },
+  {
+    where: "LinkedIn post",
+    limit: "3,000 characters",
+    goal: "3000",
+    name: "LinkedIn Help",
+    url: "https://www.linkedin.com/help/linkedin/answer/a528176",
+  },
+  {
+    where: "Instagram caption",
+    limit: "2,200 characters",
+    goal: "2200",
+    name: "Meta docs",
+    url: "https://developers.facebook.com/docs/instagram-platform/instagram-graph-api/reference/ig-user/media",
+  },
+  {
+    where: "Telegram message",
+    limit: "4,096 characters",
+    goal: "4096",
+    name: "Telegram Bot API",
+    url: "https://core.telegram.org/bots/api#sendmessage",
+  },
+  {
+    where: "SMS, one segment",
+    limit:
+      "160 characters; 70 if one of them is outside GSM-7: an emoji, a curly quote, a Cyrillic letter",
+    goal: "160",
+    name: "Twilio",
+    url: "https://www.twilio.com/docs/glossary/what-sms-character-limit",
+  },
+];
+
+const sentenceExamples: { text: string; n: number; note: string }[] = [
+  { text: "He arrived. She left.", n: 2, note: "a full stop ends a sentence" },
+  { text: "What?! Nothing...", n: 2, note: "a run of marks counts as one ending" },
+  { text: "The parcel weighs 3.5 kg.", n: 1, note: "a dot between digits is a decimal point" },
+  { text: "We saw Dr. Smith.", n: 1, note: "the dot of a title is not an ending" },
+  { text: "J. R. R. Tolkien wrote it.", n: 1, note: "neither are the dots of initials" },
+  { text: "Bring water, e.g. two litres.", n: 1, note: "a common abbreviation" },
+  { text: "He flew to the U.S. in May.", n: 1, note: "a small letter goes on with it" },
+  { text: "He is in the U.S. She is not.", n: 2, note: "a word that opens a sentence" },
+  { text: '"Why?" she asked.', n: 1, note: "speech that the sentence goes on after" },
+  { text: "Visit belun.app today.", n: 1, note: "a dot inside an address" },
+];
+for (const e of sentenceExamples) {
+  const got = stat(e.text).sentences;
+  if (got !== e.n) throw new Error(`word-counter page: "${e.text}" → ${got} sentences`);
+}
+
+const trims: [string, string][] = [
+  ["in order to", "to"],
+  ["due to the fact that", "because"],
+  ["at this point in time", "now"],
+  ["has the ability to", "can"],
+  ["a large number of", "many"],
+  ["in the event that", "if"],
+  ["The report was written by the team", "The team wrote the report"],
+  ["There are many people who think", "Many people think"],
+];
+
+const presets: { label: string; value: string; unit: string }[] = [
+  { label: "IELTS Task 2: 250+", value: "250+", unit: "words" },
+  { label: "PTE: 200–300", value: "200-300", unit: "words" },
+  { label: "Common App: 650", value: "650", unit: "words" },
+  { label: "1,000 words", value: "1000", unit: "words" },
+  { label: "2,000 ±10%, essay count", value: "2000 ±10%", unit: "essay" },
+  { label: "UCAS: 4,000 characters", value: "4000", unit: "characters" },
+  { label: "X: 280 characters", value: "280", unit: "characters" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/word-counter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/word-counter" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="word-counter"
+  name="Word Counter"
+  heading="Word Counter Online: Count Words, Characters and Pages"
+  title="Free Word Counter Online: Words, Characters, Pages"
+  description={`Count words, characters and real pages in a text or Word file, leave citations and references out. 1,000 characters is about ${soft(1000 / ratios.perWord)} words.`}
+  intro="The counter shows words, characters with and without spaces, sentences, paragraphs, pages, reading time and grade level as you type. A second figure, the essay count, leaves out citations, the reference list and whatever else your limit excludes, and lists every piece it removed."
+  howTo={[
+    {
+      name: "Paste your text or open a file",
+      text: "Paste or type into the box, press Open file, or drop a .docx or .txt on it. The count starts at once; there is no button to press.",
+    },
+    {
+      name: "Read the number you need",
+      text: "Words, characters, sentences and time are under the box. Select a part of the text to count only that part.",
+    },
+    {
+      name: "Match the count to your limit",
+      text: "In Essay count, tick what your limit leaves out: citations, reference list, appendices, captions, headings, quotations, numbers. Open the list to see each removed piece; a click selects it in the text.",
+    },
+    {
+      name: "Set a goal",
+      text: "Type 650, 250-650, 250+ or 2000 ±10% and choose words, characters or the essay count. The bar shows how many are left or over.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How many words is this text?",
+      answer:
+        "Paste it into the box: the Words tile shows the number at once. The text is split at spaces, tabs and line breaks, so 'state-of-the-art' is one word and '1 200' is two.",
+    },
+    {
+      question: "How many words is 1,700 characters?",
+      answer: `About ${soft(1700 / ratios.perWord)} words with spaces counted, or about ${soft(1700 / ratios.perWordNoSpaces)} if the 1,700 leaves spaces out. Across the ${corpus.files} English pages measured for this answer the result ranges from ${range(1700, corpus.bandWithSpaces).replace("–", " to ")} words.`,
+    },
+    {
+      question: "How many words is 7,000 or 12,000 characters?",
+      answer: `7,000 characters with spaces is about ${soft(7000 / ratios.perWord)} words, or ${dec1(volume(7000, "characters").pages)} double-spaced pages. 12,000 characters is about ${soft(12000 / ratios.perWord)} words, or ${dec1(volume(12000, "characters").pages)} pages. Both use ${ratios.perWord} characters per word, the average of this site's English pages.`,
+    },
+    {
+      question: "What does 10% over the word limit mean?",
+      answer:
+        "With a 10% margin a 2,000-word essay may run to 2,200 words; if your brief applies it both ways, the range is 1,800 to 2,200. Type 2000 ±10% or 2000 +10% into the goal field and the bar uses those limits. Some schools give no margin at all.",
+    },
+    {
+      question: "Can I count the words in a Word document or a PDF?",
+      answer:
+        "A .docx opens directly with the Open file button, and so do .txt and .md files. The file is read in your browser. From a PDF, copy the text and paste it, then check the line breaks: a word cut by a hyphen at the end of a line counts as two.",
+    },
+    {
+      question: "How many words is a 5-minute speech?",
+      answer: `About ${speechWords(5)} words at an average ${SPEAKING_WPM} words per minute: ${speechWords(3)} for 3 minutes and ${speechWords(10)} for 10 minutes. The Words to Minutes Calculator shows slow, average and fast delivery side by side.`,
+    },
+    {
+      question: "How many sentences is 100 words?",
+      answer: `Usually ${Math.round(100 / corpus.bandSentence[1])} to ${Math.round(100 / corpus.bandSentence[0])}. On the pages measured here an average sentence has ${dec1(corpus.perSentence)} words. Dialogue runs shorter, legal and academic prose longer.`,
+    },
+    {
+      question: "Is my text saved if I close the tab?",
+      answer:
+        "As a draft in this browser only. It is kept in local storage on your device, put back the next time you open the counter. Clear deletes it.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes Calculator",
+      description: "Speaking time for a script at slow, average and fast pace.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with or without spaces.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Word Frequency Counter",
+      description: "See which words repeat and how often.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Readability Checker",
+      description: "Grade level and reading-ease scores.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Case Converter",
+      description: "UPPERCASE, lowercase, Title Case and more.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Strip double spaces, trailing spaces and invisible Unicode characters.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>How many words is this?</strong> Paste the text into the box and the Words tile answers
+      at once. If you only know the number of characters, divide it by {ratios.perWord}, the average
+      on {corpus.files} English pages of this site; eight in ten are between {
+        dec1(corpus.bandWithSpaces[0])
+      } and {dec1(corpus.bandWithSpaces[1])}.
+    </p>
+    <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Characters to words">
+      <table class="w-full text-sm border-collapse">
+        <tbody>
+          <tr>
+            <th scope="row" class="py-1 pr-2 sm:pr-3 text-left font-medium">Characters</th>
+            {leadChars.map((n) => <td class:list={[leadCell(n), "tabular-nums"]}>{group(n)}</td>)}
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-2 sm:pr-3 text-left font-medium">Words</th>
+            {
+              leadChars.map((n) => (
+                <td class:list={[leadCell(n), "tabular-nums"]}>≈{soft(volume(n, "characters").words)}</td>
+              ))
+            }
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-2 sm:pr-3 text-left font-medium sm:whitespace-nowrap">Pages, double</th>
+            {
+              leadChars.map((n) => (
+                <td class:list={[leadCell(n), "tabular-nums"]}>{pagesOf(volume(n, "characters").pages)}</td>
+              ))
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      Spaces included; {group(corpus.words)} words were measured.
+      <a href="#convert" class={link}>Convert another number</a> ·
+      <a href="#pages" class={link}>words to pages</a> ·
+      <a href="#essay" class={link}>what counts in an essay</a> ·
+      <a href="#limits" class={link}>limits</a>
+    </p>
+  </div>
+
+  <div
+    id="word-counter"
+    class="space-y-4"
+    data-locale="en"
+    data-forms-words="word|words"
+    data-forms-chars="character|characters"
+    data-target-left="{count} to go"
+    data-target-over="{count} over the target"
+    data-target-done="Exactly on target"
+    data-target-min="{count} to go to the minimum"
+    data-target-within="Within the range, {count} to the maximum"
+    data-target-past="Minimum reached, {count} above it"
+    data-copied-label="Stats copied"
+    data-copy-failed-label="Copy failed. Select the numbers and press Ctrl+C"
+  >
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Paste or type your text here…"
+      aria-label="Text input for word counting"
+      class="w-full h-56 sm:h-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p data-summary aria-live="polite" class="w-full sm:w-auto sm:mr-auto text-sm font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
+        0 words · 0 characters
+      </p>
+      <button type="button" data-open-file class={button}>Open file</button>
+      <input type="file" data-file-input hidden accept=".docx,.txt,.md,.csv,.srt,text/plain" aria-label="A .docx or .txt file" />
+      <button type="button" data-clear class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Clear</button>
+      <button type="button" data-copy-stats class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"><span data-copy-label>Copy stats</span></button>
+    </div>
+    <p data-selection hidden data-template="Selected: {words} · {chars} · {noSpaces} without spaces" class="text-sm tabular-nums text-zinc-700 dark:text-zinc-300"></p>
+    <div
+      data-file-status
+      hidden
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-700 dark:text-zinc-300"
+      data-opened-word="Opened {name}: {paragraphs} paragraphs. Headers and footers are not counted."
+      data-opened-notes="Opened {name}: {paragraphs} paragraphs. Footnotes and endnotes, {notes} words, are not counted."
+      data-opened-text="Opened {name}."
+      data-big="{name} is larger than 30 MB."
+      data-format="{name} cannot be opened. Use .docx or a text file; save .doc, .odt or .rtf as .docx, and copy the text out of a PDF."
+      data-broken="{name} cannot be read. Open it in Word, save it as .docx and try again."
+      data-empty="{name} has no text in it."
+    >
+      <p data-file-message aria-live="polite" class="min-w-0 break-words"></p>
+      <button type="button" data-file-notes hidden class="min-h-11 underline underline-offset-2">Add the notes to the text</button>
+      <button type="button" data-file-undo hidden class="min-h-11 underline underline-offset-2">Put the previous text back</button>
+    </div>
+    <p data-unspaced hidden class="text-sm text-zinc-700 dark:text-zinc-300">
+      Chinese, Japanese and Thai put no spaces between words, so Words, reading time and grade level do
+      not fit this text. Go by Characters.
+    </p>
+    <p data-restored hidden class="text-xs text-zinc-500 dark:text-zinc-400">Your last draft was restored from this browser. Clear deletes it.</p>
+
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3" role="region" aria-label="Text statistics">
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-words class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Words</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-characters class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Characters</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-chars-no-spaces class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">No spaces</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-sentences class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Sentences</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-paragraphs class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Paragraphs</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-reading-time class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Min read</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
+      <div class="flex flex-wrap items-end gap-2">
+        <div class="flex flex-col gap-1">
+          <label for="wc-target" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Goal</label>
+          <input
+            id="wc-target"
+            data-target-input
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="650 or 250-650"
+            aria-describedby="wc-target-error"
+            class="w-40 min-h-11 tabular-nums rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="flex flex-col gap-1 min-w-0">
+          <label for="wc-target-unit" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Count in</label>
+          <select id="wc-target-unit" data-target-unit class="min-h-11 max-w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+            <option value="words">words</option>
+            <option value="essay">words, essay count</option>
+            <option value="characters">characters</option>
+            <option value="noSpaces">characters without spaces</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Common targets">
+        {
+          presets.map((p) => (
+            <button
+              type="button"
+              data-target-preset
+              data-value={p.value}
+              data-unit={p.unit}
+              aria-pressed="false"
+              class={presetClass}
+            >
+              {p.label}
+            </button>
+          ))
+        }
+      </div>
+      <div data-target-progress hidden>
+        <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+          <span data-target-bar class="block h-full w-0 bg-zinc-900 dark:bg-zinc-100"></span>
+        </div>
+        <p data-target-status aria-live="polite" class="mt-2 text-sm font-medium tabular-nums"></p>
+      </div>
+      <p id="wc-target-error" data-target-error hidden aria-live="polite" class="text-sm text-red-600 dark:text-red-400">
+        Type a number (650), a range (250-650), a minimum (250+) or a margin (2000 ±10%).
+      </p>
+    </div>
+
+    <div
+      data-essay
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3"
+      data-forms-words="word|words"
+      data-empty="Paste an essay to see what the limit leaves out."
+      data-none="Nothing to leave out was found."
+      data-skipped="Left out {count}: {list}."
+      data-added="Added by splitting joined words: {count}."
+      data-more="Show {n} more"
+    >
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Essay count</p>
+      <div data-stat class="flex items-baseline gap-2 text-sm">
+        <span data-stat-value data-essay-words class="text-xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-zinc-500 dark:text-zinc-400">words, essay count</span>
+      </div>
+      <p data-essay-note aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300 break-words">
+        Paste an essay to see what the limit leaves out.
+      </p>
+      <fieldset class="text-sm">
+        <legend class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Leave out</legend>
+        <div class="flex flex-wrap gap-x-5">
+          {
+            essayKinds.map((k) => (
+              <label class={check}>
+                <input type="checkbox" data-essay-skip={k.kind} checked={k.on} class="size-4" />
+                {k.label}
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+      <fieldset class="text-sm">
+        <legend class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Split</legend>
+        <div class="flex flex-wrap gap-x-5">
+          <label class={check}><input type="checkbox" data-essay-dashes checked class="size-4" /> Words joined by a dash or a slash</label>
+          <label class={check}><input type="checkbox" data-essay-hyphens class="size-4" /> Hyphenated words as separate words</label>
+        </div>
+      </fieldset>
+      <details data-essay-list hidden>
+        <summary class="cursor-pointer text-sm font-medium min-h-11 flex items-center gap-2">
+          What was left out: <span data-essay-list-count class="tabular-nums">0</span>
+        </summary>
+        <div class="max-h-96 overflow-auto" tabindex="0" role="group" aria-label="What was left out">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={headRow}>
+                <th class="py-2 pr-3 font-medium">Kind</th>
+                <th class="py-2 pr-3 font-medium">Words</th>
+                <th class="py-2 font-medium">Text (click to select it)</th>
+              </tr>
+            </thead>
+            <tbody data-essay-rows></tbody>
+          </table>
+        </div>
+        <button type="button" data-essay-more hidden class={`${button} mt-2`}></button>
+      </details>
+    </div>
+
+    <div data-pages class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">Pages</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div data-stat class="flex items-baseline gap-2">
+          <span data-stat-value data-page-out="1" data-pages-single class="text-xl font-bold tabular-nums">0.00</span>
+          <span data-stat-label class="text-zinc-500 dark:text-zinc-400">single-spaced</span>
+        </div>
+        <div data-stat class="flex items-baseline gap-2">
+          <span data-stat-value data-page-out="1.5" class="text-xl font-bold tabular-nums">0.00</span>
+          <span data-stat-label class="text-zinc-500 dark:text-zinc-400">1.5 spacing</span>
+        </div>
+        <div data-stat class="flex items-baseline gap-2">
+          <span data-stat-value data-page-out="2" data-pages-double class="text-xl font-bold tabular-nums">0.00</span>
+          <span data-stat-label class="text-zinc-500 dark:text-zinc-400">double-spaced</span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="wc-font">Font</label>
+        <select id="wc-font" data-page-font class={field}>
+          {FONTS.map((f) => <option value={f.value}>{f.name}</option>)}
+        </select>
+        <label class="sr-only" for="wc-size">Type size</label>
+        <select id="wc-size" data-page-size class={field}>
+          <option value="10">10 pt</option>
+          <option value="11">11 pt</option>
+          <option value="12" selected>12 pt</option>
+          <option value="14">14 pt</option>
+        </select>
+        <label class="sr-only" for="wc-paper">Paper</label>
+        <select id="wc-paper" data-page-paper class={field}>
+          <option value="letter">Letter</option>
+          <option value="a4">A4</option>
+        </select>
+        <label class="sr-only" for="wc-margin">Margins</label>
+        <select id="wc-margin" data-page-margin class={field}>
+          <option value="0.5">0.5 in margins</option>
+          <option value="0.75">0.75 in margins</option>
+          <option value="1" selected>1 in (2.54 cm) margins</option>
+          <option value="1.25">1.25 in margins</option>
+        </select>
+        <label class={`${check} text-sm`}><input type="checkbox" data-page-indent checked class="size-4" /> Indent paragraphs</label>
+      </div>
+      <p
+        data-page-note
+        data-template="{lines} lines of type in this format, about {words} words on a double-spaced page."
+        data-short="{lines} lines of type in this format."
+        data-empty="Your text is broken into lines with the real letter widths of the font."
+        class="text-xs text-zinc-500 dark:text-zinc-400"
+      >
+        Your text is broken into lines with the real letter widths of the font.
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Full breakdown</p>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 text-sm">
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Unique words</dt>
+          <dd data-stat-value data-unique-words class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Lines</dt>
+          <dd data-stat-value data-lines class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Letters</dt>
+          <dd data-stat-value data-letters class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Syllables</dt>
+          <dd data-stat-value data-syllables class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Digits</dt>
+          <dd data-stat-value data-digits class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Spaces</dt>
+          <dd data-stat-value data-spaces class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Punctuation</dt>
+          <dd data-stat-value data-punctuation class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Longest sentence</dt>
+          <dd data-stat-value data-longest-sentence class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Avg word length</dt>
+          <dd data-stat-value data-avg-word-length class="font-semibold tabular-nums">0.00</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Avg words / sentence</dt>
+          <dd data-stat-value data-avg-sentence-words class="font-semibold tabular-nums">0.00</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Min read aloud</dt>
+          <dd data-stat-value data-speaking-time class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Grade level</dt>
+          <dd data-stat-value data-grade class="font-semibold tabular-nums">—</dd>
+        </div>
+      </dl>
+    </div>
+
+    <details
+      data-unique
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+      data-forms-unique="different word|different words"
+      data-forms-of="word|words"
+      data-forms-phrases="repeated phrase|repeated phrases"
+      data-phrases="{n}, each met at least twice. A phrase stops at a comma or at the end of a sentence."
+      data-no-phrases="No phrase is met twice."
+      data-summary="{unique} out of {total}, {share}%. Met once: {once}."
+      data-per100="{n} different words per 100 in a row."
+      data-short="A text of 100 words or more also gets a variety figure."
+      data-empty="Paste a text and the list appears here."
+      data-loading="Loading the dictionary, about 0.2 MB…"
+      data-failed="The dictionary did not load. Check the connection and tick the box again."
+      data-more="Show {n} more"
+      data-csv-header="Word|Count|Share %|Forms in the text"
+      data-csv-name="words.csv"
+      data-copied-label="List copied"
+      data-copy-failed-label="Copy failed"
+    >
+      <summary class="cursor-pointer text-sm font-medium min-h-11 flex items-center gap-2">
+        Word and phrase list: <span data-unique-words class="tabular-nums">0</span> unique words
+      </summary>
+      <div class="mt-3 space-y-3">
+        <p data-unique-summary aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <label class={check}><input type="checkbox" data-unique-merge class="size-4" /> Merge forms (cat, cats)</label>
+          <label class={check}><input type="checkbox" data-unique-stop class="size-4" /> Skip function words</label>
+          <label class={check}><input type="checkbox" data-unique-numbers class="size-4" /> Skip numbers</label>
+          <label class={check}><input type="checkbox" data-unique-once class="size-4" /> Only words met once</label>
+        </div>
+        <p data-unique-status aria-live="polite" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="wc-unique-size" class="sr-only">What to list</label>
+          <select id="wc-unique-size" data-unique-size class={field}>
+            <option value="1">single words</option>
+            <option value="2">2-word phrases</option>
+            <option value="3">3-word phrases</option>
+            <option value="4">4-word phrases</option>
+          </select>
+          <label for="wc-unique-order" class="sr-only">Order of the list</label>
+          <select id="wc-unique-order" data-unique-order class={field}>
+            <option value="count">most frequent first</option>
+            <option value="alphabet">alphabetical</option>
+            <option value="length">longest first</option>
+            <option value="text">as in the text</option>
+          </select>
+          <button type="button" data-unique-copy disabled class={button}><span data-copy-label>Copy list</span></button>
+          <button type="button" data-unique-csv disabled class={button}>Download CSV</button>
+        </div>
+        <div data-unique-table hidden class="max-h-96 overflow-auto" tabindex="0" role="group" aria-label="Words and phrases">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={headRow}>
+                <th class="py-2 pr-3 font-medium">Word</th>
+                <th class="py-2 pr-3 font-medium">Count</th>
+                <th class="py-2 pr-3 font-medium">Share</th>
+              </tr>
+            </thead>
+            <tbody data-unique-rows></tbody>
+          </table>
+        </div>
+        <button type="button" data-unique-more hidden class={button}></button>
+      </div>
+    </details>
+
+    <details
+      data-sentence-list
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+      data-forms="sentence|sentences"
+      data-forms-words="word|words"
+      data-summary="{n}, {avg} on average. Shortest: {min}, longest: {max}."
+      data-empty="Paste a text and the list appears here."
+      data-more="Show {n} more"
+    >
+      <summary class="cursor-pointer text-sm font-medium min-h-11 flex items-center gap-2">
+        Sentence list: <span data-sentences class="tabular-nums">0</span>
+      </summary>
+      <div class="mt-3 space-y-3">
+        <p data-sentences-summary aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <label for="wc-sentences-order" class="sr-only">Order of sentences</label>
+        <select id="wc-sentences-order" data-sentences-order class={field}>
+          <option value="text">as in the text</option>
+          <option value="long">longest first</option>
+          <option value="short">shortest first</option>
+        </select>
+        <div data-sentences-table hidden class="max-h-96 overflow-auto" tabindex="0" role="group" aria-label="Sentences of the text">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={headRow}>
+                <th class="py-2 pr-3 font-medium">No.</th>
+                <th class="py-2 pr-3 font-medium">Words</th>
+                <th class="py-2 pr-3 font-medium">Sentence (click to select it)</th>
+              </tr>
+            </thead>
+            <tbody data-sentences-rows></tbody>
+          </table>
+        </div>
+        <button type="button" data-sentences-more hidden class={button}></button>
+      </div>
+    </details>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="characters" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How many words is 450, 1,700 or 7,000 characters</h2>
+      <p class={`${text} mb-4`}>
+        Words differ in length, so there is no exact answer. These are measured: {corpus.files} English
+        pages of this site ({group(corpus.words)} words) went through the code that runs in the box. A
+        word takes {ratios.perWord} characters with its space and {ratios.perWordNoSpaces} without. Eight
+        pages out of ten fall inside the range.
+      </p>
+      <div
+        id="convert"
+        class="scroll-mt-20 max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-3 mb-6"
+        data-volume
+        data-per-word={ratios.perWord}
+        data-per-word-no-spaces={ratios.perWordNoSpaces}
+        data-per-sentence={ratios.perSentence}
+        data-page-words={ratios.pageWords}
+        data-dense-page-words={ratios.densePageWords}
+      >
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="flex flex-col gap-1">
+            <label for="wc-volume" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Your number</label>
+            <input
+              id="wc-volume"
+              data-volume-input
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value="1700"
+              placeholder="1,700 characters"
+              aria-describedby="wc-volume-error"
+              class={`${field} w-40 tabular-nums`}
+            />
+          </div>
+          <div class="flex flex-col gap-1 min-w-0">
+            <label for="wc-volume-unit" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Given in</label>
+            <select id="wc-volume-unit" data-volume-unit class={field}>
+              <option value="characters">characters with spaces</option>
+              <option value="noSpaces">characters without spaces</option>
+              <option value="words">words</option>
+              <option value="pages">pages, double-spaced</option>
+              <option value="sentences">sentences</option>
+            </select>
+          </div>
+        </div>
+        <p id="wc-volume-error" data-volume-error hidden aria-live="polite" class="text-sm text-red-600 dark:text-red-400">
+          Type a number above zero, for example 1,700 or "3 pages".
+        </p>
+        <dl data-volume-results aria-live="polite" class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-sm">
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Words</dt>
+            <dd data-volume-out="words" class="font-semibold tabular-nums">≈ {soft(sample.words)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Characters with spaces</dt>
+            <dd data-volume-out="characters" class="font-semibold tabular-nums">{group(sample.characters)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Characters without spaces</dt>
+            <dd data-volume-out="noSpaces" class="font-semibold tabular-nums">≈ {soft(sample.noSpaces)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Sentences</dt>
+            <dd data-volume-out="sentences" class="font-semibold tabular-nums">≈ {soft(sample.sentences)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Pages, double-spaced</dt>
+            <dd data-volume-out="pages" class="font-semibold tabular-nums">≈ {soft(sample.pages)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Pages, single-spaced</dt>
+            <dd data-volume-out="densePages" class="font-semibold tabular-nums">≈ {soft(sample.densePages)}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="group/rows">
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Characters to words table">
+        <table class="w-full text-sm border-collapse">
+          <caption class="sr-only">How many words, sentences and pages a number of characters makes</caption>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Characters</th>
+              <th class={th}>Words, spaces counted</th>
+              <th class={th}>Words, spaces not counted</th>
+              <th class={`${th} hidden sm:table-cell`}>Sentences</th>
+              <th class="py-2 font-medium">Pages, double</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              charsToWords.map((n) => (
+                <tr class:list={[bodyRow, !charsShown.has(n) && more]}>
+                  <td class={`${num} font-medium`}>{group(n)}</td>
+                  <td class={num}>
+                    ≈{soft(n / ratios.perWord)}
+                    <span class="block sm:inline text-zinc-500 dark:text-zinc-400">
+                      ({range(n, corpus.bandWithSpaces)})
+                    </span>
+                  </td>
+                  <td class={num}>≈{soft(n / ratios.perWordNoSpaces)}</td>
+                  <td class={`${num} hidden sm:table-cell`}>{sentences(volume(n, "characters").sentences)}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">{pagesOf(volume(n, "characters").pages)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        <label class={`${check} text-sm mt-2`}>
+          <input type="checkbox" data-all-rows class="size-4" />
+          Show all {charsToWords.length} rows
+        </label>
+      </div>
+    </section>
+
+    <section id="pages" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Words to pages</h2>
+      <p class={`${text} mb-4`}>
+        By convention a double-spaced page is 250 words and a single-spaced one 500. Real type holds
+        more: 12 pt Times New Roman on Letter paper with one-inch margins has {linesPerPage(TIMES_DOUBLE)} double-spaced
+        lines, and a page of nothing but prose comes to {Math.round(DOUBLE)} words, or {
+          Math.round(SINGLE)
+        } single-spaced. Use the convention when an assignment is set by it, the other columns when the
+        page itself is checked. The Pages block above lays out your own text.
+      </p>
+      <div class="group/rows">
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Words to pages table">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Words</th>
+              <th class={th}>At 250 a page</th>
+              <th class={th}>Times 12, double</th>
+              <th class={th}>Times 12, single</th>
+              <th class={th}>Arial 12, double</th>
+              <th class={th}>Characters</th>
+              <th class={th}>Paragraphs</th>
+              <th class={th}>Read silently</th>
+              <th class="py-2 font-medium">Read aloud</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              pageLadder.map((w) => (
+                <tr class:list={[bodyRow, !pagesShown.has(w) && more]}>
+                  <td class={`${td} font-semibold`}>{group(w)}</td>
+                  <td class={td}>{pagesOf(w / 250)}</td>
+                  <td class={td}>{pagesOf(w / DOUBLE)}</td>
+                  <td class={td}>{pagesOf(w / SINGLE)}</td>
+                  <td class={td}>{pagesOf(w / ARIAL_DOUBLE)}</td>
+                  <td class={td}>≈{soft(w * ratios.perWord)}</td>
+                  <td class={td}>
+                    {paragraphs(w)}
+                  </td>
+                  <td class={td}>{minutes(w, READING_WPM)}</td>
+                  <td class="py-1.5">{minutes(w, SPEAKING_WPM)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        <label class={`${check} text-sm mt-2`}>
+          <input type="checkbox" data-all-rows class="size-4" />
+          Show all {pageLadder.length} rows
+        </label>
+      </div>
+      <p class={`${text} mt-3`}>
+        Paragraphs are taken at 100 to 150 words, the usual length in an essay. For a timed talk use the <a
+          href="/text/words-to-minutes-calculator/"
+          class={link}>Words to Minutes Calculator</a
+        >, which runs on the same reading and speaking norms.
+      </p>
+      <h3 class="text-base font-semibold mt-6 mb-2">Words per page by font, size and spacing</h3>
+      <p class={`${text} mb-4`}>
+        {group(setIn.length)} words of English prose in paragraphs of {PARAGRAPH} words, one-inch margins,
+        half-inch first-line indent, broken into lines with the letter widths of each font.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Words per page">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Font</th>
+              <th class={th}>Size</th>
+              <th class={th}>Single</th>
+              <th class={th}>1.5</th>
+              <th class={th}>Double</th>
+              <th class="py-2 font-medium">Double, A4</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              perPageRows.map((r) => (
+                <tr class={bodyRow}>
+                  <td class={td}>{r.font}</td>
+                  <td class={num}>{r.size} pt</td>
+                  {r.cells.map((n) => (
+                    <td class={num}>{Math.round(n)}</td>
+                  ))}
+                  <td class="py-1.5 font-mono">{Math.round(r.a4)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-3`}>
+        The test of this page has Chromium set a 1,200-word text in Times New Roman, Arial and Calibri at 11
+        and 12 pt and fails if the line counts differ by more than two. Not modelled: headings in a larger size, tables,
+        hyphenation and the widow control of a word processor.
+      </p>
+    </section>
+
+    <section id="essay" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">What counts towards an essay word limit</h2>
+      <p class={`${text} mb-4`}>
+        A dash means the linked page does not say. They agree on one thing: the reference list is
+        outside the limit. Everything else differs, so read your own brief and set the boxes in Essay count to match.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Word limit rules">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Who</th>
+              <th class={th}>In-text citations</th>
+              <th class={th}>Quotations</th>
+              <th class={th}>Footnotes</th>
+              <th class={th}>Reference list</th>
+              <th class={th}>Tables, captions, headings</th>
+              <th class="py-2 font-medium">Margin</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              policies.map((p) => (
+                <tr class={bodyRow}>
+                  <td class={td}>
+                    <a href={p.url} class={link} rel="nofollow noopener" target="_blank">
+                      {p.who}
+                    </a>
+                  </td>
+                  <td class={td}>{p.citations}</td>
+                  <td class={td}>{p.quotes}</td>
+                  <td class={td}>{p.notes}</td>
+                  <td class={td}>{p.list}</td>
+                  <td class={td}>{p.tables}</td>
+                  <td class="py-1.5">{p.margin}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3 class="text-base font-semibold mt-6 mb-2">What the essay count takes for a citation</h3>
+      <div class="group/rows">
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Citations">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Text</th>
+              <th class={th}>All words</th>
+              <th class={th}>Essay count</th>
+              <th class="py-2 font-medium">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              citationExamples.map((e, i) => (
+                <tr class:list={[bodyRow, i >= CITATIONS_SHOWN && more]}>
+                  <td class={td}>{e.text}</td>
+                  <td class={num}>{e.n}</td>
+                  <td class={`${num} font-semibold`}>{e.essay}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        <label class={`${check} text-sm mt-2`}>
+          <input type="checkbox" data-all-rows class="size-4" />
+          Show all {citationExamples.length} rows
+        </label>
+      </div>
+      <p class={`${text} mt-3`}>
+        A reference list starts at a line that says References, Bibliography, Works Cited or the like
+        and runs to the end or to an appendix; the same word in a contents page is ignored. Headings
+        are short lines without a final mark before running text. All of it is found by punctuation,
+        so look through the list of removed pieces once before you submit.
+      </p>
+    </section>
+
+    <section id="limits" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Common word and character limits</h2>
+      <p class={`${text} mb-4`}>
+        Type the third column into the goal field. A plus sign means a minimum, so going over it is not
+        marked red.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Limits">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Where</th>
+              <th class={th}>Limit</th>
+              <th class={th}>Goal</th>
+              <th class="py-2 font-medium">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limits.map((l) => (
+                <tr class={bodyRow}>
+                  <td class={`${td} font-medium`}>{l.where}</td>
+                  <td class={td}>{l.limit}</td>
+                  <td class={num}>{l.goal}</td>
+                  <td class="py-1.5">
+                    <a href={l.url} class={link} rel="nofollow noopener" target="_blank">
+                      {l.name}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="counting" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How a text is split into words</h2>
+      <p class={`${text} mb-4`}>
+        A word is any run of characters between spaces, tabs and line breaks. The essay count adds two
+        rules: a mark on its own is not a word, and a dash or a slash without spaces does not glue two words together.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Splitting into words">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Text</th>
+              <th class={th}>Words</th>
+              <th class={th}>Essay count</th>
+              <th class="py-2 font-medium">Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tokenExamples.map((e) => (
+                <tr class={bodyRow}>
+                  <td class={`${td} font-mono`}>{e.text}</td>
+                  <td class={`${num} font-semibold`}>{e.n}</td>
+                  <td class={num}>{e.essay}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sentences" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How sentences and paragraphs are counted</h2>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Sentences">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Text</th>
+              <th class={th}>Sentences</th>
+              <th class="py-2 font-medium">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sentenceExamples.map((e) => (
+                <tr class={bodyRow}>
+                  <td class={`${td} font-mono`}>{e.text}</td>
+                  <td class={`${num} font-semibold`}>{e.n}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-4`}>
+        A paragraph is a block separated by a blank line, a line is any line with something on it, so a
+        seven-item list without blank lines is one paragraph and seven lines. An abbreviation or an initial
+        before a capital letter can still be misread ("Plan B. Everyone agreed"). Syllables in English are
+        estimated by vowel groups. Grade level is the Flesch–Kincaid formula of the <a
+          href="/text/readability-checker/"
+          class={link}>readability checker</a
+        >.
+      </p>
+    </section>
+
+    <section id="word-app" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Why Word, Google Docs and LibreOffice disagree</h2>
+      <ul class={`${text} space-y-2 list-disc pl-5`}>
+        <li>
+          Microsoft Word leaves footnotes and endnotes out unless told otherwise: in its automation
+          interface <a
+            href="https://learn.microsoft.com/en-us/office/vba/api/word.document.computestatistics"
+            class={link}
+            rel="nofollow noopener"
+            target="_blank">IncludeFootnotesAndEndnotes</a
+          > is off by default, and the Word Count dialog has a checkbox for it.
+        </li>
+        <li>
+          Google Docs counts <a
+            href="https://support.google.com/docs/answer/39003"
+            class={link}
+            rel="nofollow noopener"
+            target="_blank">everything except headers, footers and footnotes</a
+          >, unless a part of the document is selected.
+        </li>
+        <li>
+          LibreOffice Writer also <a
+            href="https://help.libreoffice.org/latest/en-US/text/swriter/guide/words_count.html"
+            class={link}
+            rel="nofollow noopener"
+            target="_blank">splits at em and en dashes</a
+          >, while plug-in and user/config are one word each. The list of extra separators can be edited.
+        </li>
+      </ul>
+      <p class={`${text} mt-3`}>
+        A pasted document carries its notes and table cells with it or loses them, depending on the
+        program. On plain prose the counts agree; a gap of more than a couple of percent points to notes or tables.
+      </p>
+    </section>
+
+    <section id="unique" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How many unique words a text has</h2>
+      <p class={`${text} mb-4`}>
+        The share of unique words falls as a text grows, because "the" and "of" come back and new words
+        run out. Only texts of one length can be compared. These are the openings of the English pages of this site.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Unique words by length">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Words in the text</th>
+              <th class={th}>Unique, typical</th>
+              <th class={th}>Share</th>
+              <th class={th}>Range (80% of pages)</th>
+              <th class="py-2 font-medium">Pages</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              corpus.unique
+                .filter((u) => u.pages >= 20)
+                .map((u) => (
+                  <tr class={bodyRow}>
+                    <td class={`${num} font-medium`}>{group(u.words)}</td>
+                    <td class={num}>{group(u.median)}</td>
+                    <td class={num}>{Math.round((u.median / u.words) * 100)}%</td>
+                    <td class={num}>
+                      {group(u.low)}–{group(u.high)}
+                    </td>
+                    <td class="py-1.5 font-mono">{u.pages}</td>
+                  </tr>
+                ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-4`}>
+        The variety figure in the word list does not depend on length: it averages the different words in
+        every 100 in a row (moving-average type–token ratio, Covington and McFall, 2010). On these pages it
+        is {Math.round(corpus.unique100.low)} to {Math.round(corpus.unique100.high)}, usually {
+          Math.round(corpus.unique100.median)
+        }. For charts and word clouds of frequencies there is the <a
+          href="/text/word-frequency-counter/"
+          class={link}>word frequency counter</a
+        >, and for one search phrase the <a href="/seo/keyword-density-checker/" class={link}
+          >keyword density checker</a
+        >.
+      </p>
+    </section>
+
+    <section id="trim" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Edits that bring a word count down</h2>
+      <p class={`${text} mb-4`}>
+        Sort the sentence list by length and start at the top: the longest sentences hide most of these.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Shorter wording">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Before</th>
+              <th class={th}>After</th>
+              <th class="py-2 font-medium">Words saved</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              trims.map(([before, after]) => (
+                <tr class={bodyRow}>
+                  <td class={td}>{before}</td>
+                  <td class={td}>{after}</td>
+                  <td class="py-1.5 font-mono">
+                    {stat(before).words - stat(after).words} of {stat(before).words}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="method" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Method and sources</h2>
+      <ul class={`${text} space-y-2 list-disc pl-5`}>
+        <li>
+          Silent reading is {READING_WPM} words per minute, the adult average for English non-fiction in <a
+            href="https://doi.org/10.1016/j.jml.2019.104047"
+            class={link}
+            rel="nofollow noopener"
+            target="_blank">Brysbaert (2019)</a
+          >; reading aloud is {SPEAKING_WPM}, an average presentation pace. Both are rounded up to a minute.
+        </li>
+        <li>
+          Characters are counted as a reader sees them: an emoji or an accented letter is one. X counts an
+          emoji as two, so a post full of them is longer there; the <a
+            href="/text/character-counter/"
+            class={link}>character counter</a
+          > has platform meters.
+        </li>
+        <li>
+          Language models charge by tokens. OpenAI's <a
+            href="https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them"
+            class={link}
+            rel="nofollow noopener"
+            target="_blank">rule of thumb</a
+          > is 100 tokens for 75 words, so 1,000 words is about {group(1000 / 0.75)} tokens.
+        </li>
+        <li>
+          Conversions and page figures are computed when the site is built, from its own English pages; the
+          examples in the tables are counted by the engine, and the build stops if one changes. Letter widths and
+          line heights are read from the fonts' own metrics.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount, mountConverter } from "../../tools/word-counter/mount";
+  const el = document.getElementById("word-counter");
+  if (el) mount(el);
+  const volume = document.querySelector<HTMLElement>("[data-volume]");
+  if (volume) mountConverter(volume);
+</script>

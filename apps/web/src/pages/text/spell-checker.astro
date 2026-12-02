@@ -1,0 +1,191 @@
+---
+import { createSpeller } from "@belun/tool-engines/text/spell-checker";
+import enAff from "../../../public/dict/en.aff.txt?raw";
+import enDic from "../../../public/dict/en.dic.txt?raw";
+import enFreq from "../../../public/dict/en.freq.txt?raw";
+import SpellCheckerTool from "../../components/SpellCheckerTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+// Built with the same dictionary and suggestion ranking as the tool: the second column is
+// the first suggestion the checker shows for the word in the first.
+const en = createSpeller("en", enAff, enDic, enFreq);
+const commonRows = [
+  "recieve",
+  "beleive",
+  "foriegn",
+  "wierd",
+  "definately",
+  "seperately",
+  "occured",
+  "occassion",
+  "arguement",
+  "concious",
+  "privelege",
+  "neccessary",
+  "accomodation",
+  "reccomend",
+  "begining",
+].map((wrong) => {
+  if (en.correct(wrong)) throw new Error(`spell-checker table: "${wrong}" is a word`);
+  return { wrong, right: en.suggest(wrong, 1)[0] ?? "—" };
+});
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/spell-checker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/spell-checker" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="spell-checker"
+  name="Spell Checker"
+  heading="Free Online Spell Checker"
+  title="Spell Checker Online — Fix Spelling Errors Free"
+  description="Check spelling in US English and Russian: suggestions for every typo, one-click Fix all with Undo, your own dictionary."
+  intro="Paste your text into the box and click Check Spelling to highlight every misspelled word. Each flagged word gets up to three suggestions: click one to put it into the text, or fix the clear cases at once and undo if needed. Doubled words, extra spaces, unpaired brackets and quotes are marked too. Words are checked against the full en_US Hunspell dictionary from SCOWL, and Russian words against a Russian one. The dictionary is downloaded to your browser, so your text is never sent anywhere."
+  howTo={[
+    {
+      name: "Paste or type your text",
+      text: "Click the text area and paste English or Russian text: an email draft, a document excerpt, a social media post. A .txt file opens too. The first check downloads the dictionary, which usually takes a second or two.",
+    },
+    {
+      name: "Click Check Spelling",
+      text: "Press the button (or Ctrl+Enter) to run the spell check. Misspelled words are highlighted in red with a wavy underline, and the result keeps up with your edits after the first check.",
+    },
+    {
+      name: "Review the issues list",
+      text: "Below the highlighted text, each misspelled word is listed with up to three suggested corrections. Click a suggestion to put it into the text, or use Fix all and Undo, then press Copy.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How does this spell checker work?",
+      answer: "Every word is looked up in a Hunspell dictionary, the format LibreOffice and Firefox use: about 49,000 English stems from SCOWL plus the rules that turn them into plurals, past tenses and other forms, so walked and happier are known while recieve is not. For an unknown word the tool tries the slips people actually make (swapped letters, a missing or doubled letter, a wrong vowel) and offers the closest real words, common words first.",
+    },
+    {
+      question: "Why is a correctly spelled word flagged?",
+      answer: "It is not in the dictionary: new coinages, jargon, slang and rare surnames are the usual cases. All-caps abbreviations such as NASA are not flagged, and neither are capitalised names in the middle of a sentence, unless a well-known name or word is one slip away: Amercia is marked, Zelensky is not. Press Add to dictionary and the word is never flagged again in this browser.",
+    },
+    {
+      question: "Can it fix every mistake at once?",
+      answer: "Fix all corrects every mistake that has one clear correction, and Undo brings the old text back. Where several words fit (stor may be store, star or story) it leaves the choice to you. Read the result over all the same.",
+    },
+    {
+      question: "Does it support languages other than English?",
+      answer: "English and Russian. Latin-script words are checked against the English dictionary and Cyrillic words against a Russian one, so mixed text works. Words in other alphabets are skipped, and the summary says how many.",
+    },
+    {
+      question: "Does it check US or UK spelling?",
+      answer: "US spelling: the dictionary is en_US, so British forms such as colour, organise and travelling are flagged. Treat those flags as a US/UK difference rather than a mistake if you write British English.",
+    },
+    {
+      question: "Will it catch wrong words like their and there?",
+      answer: "No. A spell checker only flags strings that are not words, and their, there and they're all are. Wrong-word errors, homophones and typos that form another real word need a grammar checker or a careful read.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "grammar-checker",
+      category: "text",
+      name: "Grammar Checker",
+      description: "Check text for grammar, style, and punctuation issues.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, or camelCase.",
+    },
+  ]}
+>
+  <SpellCheckerTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Spelling errors a dictionary check cannot see</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A dictionary checker flags only strings it does not know. Homophones pass untouched: their, there and they're are all valid words, as are its and it's. Typos that land on another real word pass too, such as form typed for from or manger for manager. Stationery (paper) and stationary (not moving) sound alike yet mean different things. Read for these by eye after the check.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Frequently misspelled English words by pattern</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Pattern</th>
+              <th class="py-2 pr-4 font-medium">Correct spelling</th>
+              <th class="py-2 pr-4 font-medium">Why it goes wrong</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">ie / ei</td>
+              <td class="py-1.5 pr-4">receive, believe, achieve, foreign</td>
+              <td class="py-1.5 pr-4">The i-before-e rule has many exceptions</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Doubled consonants</td>
+              <td class="py-1.5 pr-4">necessary (one c, two s), accommodation (two c, two m), occurrence (two c, two r), recommend (one c, two m), beginning (two n)</td>
+              <td class="py-1.5 pr-4">No reliable doubling rule</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Silent letters</td>
+              <td class="py-1.5 pr-4">Wednesday (first d), knight and kneel (k), subtle and doubt (b), receipt (p)</td>
+              <td class="py-1.5 pr-4">Spelling kept from older speech</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">-ance / -ence</td>
+              <td class="py-1.5 pr-4">maintenance, relevance; existence, difference</td>
+              <td class="py-1.5 pr-4">Learned word by word</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">-ible / -able</td>
+              <td class="py-1.5 pr-4">responsible, possible; comfortable, capable</td>
+              <td class="py-1.5 pr-4">Learned word by word</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Common misspellings and what the checker suggests</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The second column is the first suggestion the tool shows for the misspelling on the left;
+        the table is built from the same dictionary when the page is published.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Misspelled</th>
+              <th class="py-2 pr-4 font-medium">First suggestion</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              commonRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class="py-1.5 pr-4 font-mono">{r.wrong}</td>
+                  <td class="py-1.5 pr-4 font-mono font-medium">{r.right}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/spell-checker/mount";
+  const el = document.getElementById("spell-checker");
+  if (el) mount(el);
+</script>

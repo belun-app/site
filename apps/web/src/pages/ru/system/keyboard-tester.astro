@@ -1,0 +1,456 @@
+---
+import type { KeyCodeGroup, LayoutSize } from "@belun/tool-engines/system/keyboard-tester";
+import KeyboardTesterTool from "../../../components/KeyboardTesterTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  CODE_COUNT,
+  COMBO_NAMES,
+  RU_KEY_WORDS,
+  SIZE_ROWS,
+  codeGroups,
+  codesOf,
+  comboRows,
+  sizeRow,
+} from "../../../lib/keyboard-tables";
+
+const thead = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const th = "py-2 pr-4 font-medium";
+const tr = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const td = "py-1.5 pr-4";
+const num = "py-1.5 pr-4 tabular-nums whitespace-nowrap";
+const muted = "py-1.5 pr-4 text-zinc-600 dark:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+
+const groupNames: Record<KeyCodeGroup, string> = {
+  letters: "Буквы",
+  digits: "Цифры",
+  symbols: "Знаки и буквы справа: Х, Ъ, Ж, Э, Б, Ю, Ё",
+  control: "Enter, Esc, Tab, пробел, Backspace, Caps Lock",
+  modifiers: "Shift, Ctrl, Alt, Win и Menu",
+  navigation: "Стрелки и навигация",
+  function: "F1–F24",
+  numpad: "Цифровой блок",
+  media: "Мультимедиа и браузер",
+};
+
+const lackNames: Record<KeyCodeGroup, string> = {
+  letters: "буквы",
+  digits: "цифры",
+  symbols: "знаки",
+  control: "управление",
+  modifiers: "модификаторы",
+  navigation: "навигация",
+  function: "ряд F",
+  numpad: "цифровой блок",
+  media: "мультимедиа",
+};
+
+const sizeNames: Record<LayoutSize, string> = {
+  full: "Полная (100%)",
+  tkl: "Без цифрового блока (TKL, 80%)",
+  laptop: "Ноутбук",
+  "75": "75%",
+  "65": "65%",
+  "60": "60%",
+};
+
+const yes = (ok: boolean) => (ok ? "хватает" : "не хватает");
+const combos = comboRows(RU_KEY_WORDS);
+const over6 = combos.filter((c) => !c.fits6).map((c) => `«${COMBO_NAMES.ru[c.id]}»`);
+const groups = codeGroups(RU_KEY_WORDS);
+
+const invisible = [
+  {
+    key: "Fn",
+    why: "Её обычно обрабатывает сама клавиатура.",
+    test: "Зажмите Fn и нажмите клавишу со второй функцией, например стрелку, которая с Fn даёт Home или End.",
+  },
+  {
+    key: "Яркость, Wi-Fi, тачпад",
+    why: "Их обрабатывает сам ноутбук.",
+    test: "Смотрите, меняется ли яркость и отключается ли сеть. Громкость и плеер до страницы доходят и попадают в «Клавиши вне схемы».",
+  },
+  {
+    key: "PrtSc в Windows",
+    why: "Браузер получает только отпускание.",
+    test: "Тест засчитывает её по отпусканию.",
+  },
+  {
+    key: "Caps Lock на Mac",
+    why: "macOS присылает только нажатие, как переключатель.",
+    test: "Клавиша сразу станет зелёной и не покажется зажатой.",
+  },
+  {
+    key: "Win, Alt+Tab, Ctrl+W, Ctrl+T",
+    why: "Раньше страницы на них реагируют система и браузер.",
+    test: "Нажмите «На весь экран»: Chrome и Edge отдадут тесту большую часть. Выход — удерживать Esc две секунды.",
+  },
+  {
+    key: "Ctrl+Alt+Del",
+    why: "Windows не отдаёт это сочетание программам.",
+    test: "Проверьте три клавиши по одной.",
+  },
+];
+
+const sources = [
+  {
+    href: "https://learn.microsoft.com/en-us/windows/win32/inputdev/about-keyboard-input",
+    text: "Microsoft: скан-коды и USB HID",
+  },
+  {
+    href: "https://www.usb.org/sites/default/files/hid1_11.pdf",
+    text: "USB HID 1.11, приложения C и F: отчёт на шесть клавиш, фантомные нажатия",
+  },
+  { href: "https://www.w3.org/TR/uievents-code/", text: "W3C: значения code" },
+  { href: "https://www.w3.org/TR/uievents-key/", text: "W3C: значения key и клавиша Fn" },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/keyCode",
+    text: "MDN: keyCode, отличия Firefox и PrintScreen",
+  },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent",
+    text: "MDN: KeyboardEvent, Caps Lock в macOS",
+  },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp",
+    text: "MDN: точность времени событий",
+  },
+  {
+    href: "https://developer.chrome.com/docs/capabilities/web-apis/keyboard-lock",
+    text: "Chrome: захват системных клавиш",
+  },
+  { href: "https://wicg.github.io/keyboard-lock/", text: "WICG: Keyboard Lock и Ctrl+Alt+Del" },
+];
+
+const phi = codesOf("KeyA");
+const numEnter = codesOf("NumpadEnter");
+const enter = codesOf("Enter");
+const s75 = sizeRow("75");
+const s65 = sizeRow("65");
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/system/keyboard-tester"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/system/keyboard-tester" }]}
+  category="system"
+  categoryLabel="Системные инструменты"
+  slug="keyboard-tester"
+  name="Тест клавиатуры"
+  heading="Тест клавиатуры онлайн: залипание, дребезг и гостинг"
+  title="Проверка клавиатуры онлайн: клавиши, залипание"
+  description="Проверьте все клавиши на полной, TKL или ноутбучной раскладке: залипание, дребезг, сколько клавиш нажимается одновременно."
+  intro="Нажмите любую клавишу — и она подсветится на схеме выше. Схему можно переключить на полную, без цифрового блока (TKL), ноутбучную, 75, 65 или 60%, ANSI или ISO, Windows или Mac, а клавиши, которых у вас нет, убрать из подсчёта. Пока клавиша зажата, она тёмная, после отпускания становится зелёной: мёртвая клавиша — та, что так и не поменяла цвет. Счётчики показывают, сколько клавиш клавиатура передаёт одновременно (гостинг), и ловят двойные срабатывания (дребезг). Под схемой видно, какая клавиша нажата: код, символ, USB HID и скан-код."
+  howTo={[
+    {
+      name: "Выберите схему и начинайте нажимать",
+      text: "Под схемой выберите размер (полная, TKL, ноутбук, 75, 65 или 60%), стандарт ANSI или ISO и систему Windows или Mac. Затем нажимайте клавиши; если фокус стоит на кнопке или списке, сначала кликните по схеме клавиатуры.",
+    },
+    {
+      name: "Пройдите по всей раскладке",
+      text: "Нажимайте клавиши по очереди. Зажатая клавиша темнеет, отпущенная становится зелёной, а при двойном срабатывании — жёлтой. Зажмите несколько клавиш сразу, чтобы проверить гостинг. Tab засчитывается с первого нажатия, второе нажатие уводит фокус со схемы.",
+    },
+    {
+      name: "Посмотрите, что осталось",
+      text: "В списке «Ещё не проверены» перечислены клавиши, которые ни разу не сработали. Если клавиша осталась в списке после нажатия — она не работает. Клавиши, которых у вас нет, уберите кнопкой «Убрать лишние клавиши», а итог скопируйте для продавца или мастера.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как понять, что клавиша действительно сломана?",
+      answer: "Нажмите её несколько раз и следите сразу за схемой и за панелью с кодом. Если не реагирует ни то ни другое, сигнал вообще не доходит до браузера. Если клавиша срабатывает только при сильном нажатии или с третьего раза, переключатель обычно цел. Чаще всего она забита мусором или имеет изношенный контакт.",
+    },
+    {
+      question: "Чем отличаются code, key и keyCode?",
+      answer: "code — это физическое положение клавиши на плате, оно не меняется: клавиша слева от S всегда KeyA, даже на французской раскладке AZERTY. key показывает символ, который это положение выдаёт в вашей текущей раскладке. keyCode — старое числовое значение, оставленное для совместимости: формально устарело, но всё ещё выручает при отладке старого софта.",
+    },
+    {
+      question: "Почему вкладка не реагирует на некоторые клавиши?",
+      answer: "Fn, яркость, Wi-Fi и тачпад обрабатывает сам ноутбук, а сочетания с Win и Ctrl+W — система и браузер. Это не поломка; как проверить каждую, сказано в таблице «Клавиши, которых сайт не видит». Громкость и плеер обычно доходят и попадают в «Клавиши вне схемы».",
+    },
+    {
+      question: "Можно ли так проверить залипшую клавишу?",
+      answer: "Да. Залипшая клавиша остаётся тёмной, хотя вы её не трогаете, и висит в поле «Зажато сейчас». Второй частый дефект — дребезг контакта, когда одно нажатие регистрируется дважды. Тест отмечает нажатие, пришедшее быстрее 50 мс после отпускания той же клавиши (порог можно поставить 30 или 80 мс), красит клавишу в жёлтый и считает такие случаи.",
+    },
+    {
+      question: "На ноутбуке нет цифрового блока — это проблема?",
+      answer: "Нет. Переключите схему на «Ноутбук» или «Без цифрового блока (TKL)», и лишние клавиши уйдут из подсчёта. Ноутбуки отличаются друг от друга, поэтому клавиши, которых нет именно на вашей модели, уберите кнопкой «Убрать лишние клавиши». Если буква подсвечивает код цифрового блока, включён Num Lock поверх букв: нажмите NumLk или Fn+NumLk.",
+    },
+    {
+      question: "Как проверить клавиатуру на ноутбуке?",
+      answer: "Выберите схему «Ноутбук», стандарт ISO, если у клавиатуры высокий Enter и лишняя клавиша возле левого Shift, и Mac для MacBook. Пройдите все клавиши, включая F1–F12: на многих ноутбуках они по умолчанию управляют звуком и яркостью, поэтому нажмите их ещё и с Fn.",
+    },
+    {
+      question: "Как проверить клавиатуру на гостинг (сколько клавиш нажимается одновременно)?",
+      answer: "Выберите готовое сочетание под счётчиками и зажмите все его клавиши: тест назовёт ту, что не дошла. Или зажмите свои и добавляйте по одной: «Максимум одновременно» хранит рекорд. Зажатая клавиша не потемнела — клавиатура её потеряла.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Тест скорости печати",
+      description: "Знаков в минуту, WPM и точность набора за 30 секунд.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Индикатор громкости, осциллограмма и запись с прослушиванием.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Проверка веб-камеры",
+      description: "Живой предпросмотр камеры, разрешение, частота кадров и снимок.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "Какое у меня разрешение экрана",
+      description: "Разрешение экрана, окно просмотра и плотность пикселей.",
+    },
+    {
+      slug: "gamepad-tester",
+      category: "system",
+      name: "Тест геймпада",
+      description: "Кнопки, триггеры и дрейф стиков игрового контроллера.",
+    },
+  ]}
+>
+  <KeyboardTesterTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Мёртвая клавиша: что проверить по порядку</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Если клавиша подсвечивается на схеме, но печатает не ту букву, с железом всё хорошо. В системе выбрана другая раскладка, и это меняется в языковых настройках. Когда клавиша не отзывается совсем, идите по таблице сверху вниз.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Шаг</th>
+              <th class="py-2 pr-4 font-medium">Что исключает</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Подключить кабель прямо в USB-порт компьютера, без хаба и док-станции</td>
+              <td class="py-1.5 pr-4">Потерю нажатий в доке; перегруженный хаб обычно подводит все устройства сразу</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Попробовать клавиатуру на другом компьютере</td>
+              <td class="py-1.5 pr-4">Программную причину: если там клавиша работает, плата исправна</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Удалить клавиатуру в диспетчере устройств и перезагрузиться, чтобы Windows заново поставила драйвер</td>
+              <td class="py-1.5 pr-4">Сбойный драйвер</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Снять колпачок, продуть сжатым воздухом, протереть ватной палочкой с изопропиловым спиртом</td>
+              <td class="py-1.5 pr-4">Крошки, волосы и засохшие напитки, главную причину отказов на ноутбуках</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Найти в специальных возможностях Windows пункты «Фильтрация ввода» и «Залипание клавиш»</td>
+              <td class="py-1.5 pr-4">Случайное включение: залипание срабатывает после пяти нажатий Shift подряд</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Когда отказал сам переключатель клавиатуры</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Клавиша, которая молчит после всех шагов, требует замены переключателя. Дребезг, когда одно нажатие даёт два символа, тоже чаще говорит об износе, чем о грязи. В механических платах с hot-swap-гнёздами переключатель вынимается без пайки, для припаянного нужен паяльник. У ноутбука обычно заменяют всю клавиатурную сборку.
+      </p>
+    </section>
+
+    <section id="ghosting" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Гостинг и NKRO: сколько клавиш доходит вместе</h2>
+      <p class={`${prose} mb-4`}>
+        В базовом режиме USB клавиатура передаёт байт модификаторов и до шести других клавиш:
+        Shift, Ctrl, Alt и Win в предел не входят. Когда зажато больше шести, вместо клавиш уходит
+        код ошибки. То же разрешено для сочетания, которое плата не может различить, поэтому
+        простая клавиатура теряет третью клавишу в одной тройке и передаёт другую целиком.
+        «Хватает» в таблице значит, что место в отчёте есть, а дойдут ли клавиши, видно только при
+        нажатии.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Сочетания и предел нажатий">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Сочетание</th>
+              <th class={th}>Клавиши</th>
+              <th class={th}>В счёт</th>
+              <th class={th}>2KRO</th>
+              <th class={th}>3KRO</th>
+              <th class={th}>6KRO (USB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              combos.map((c) => (
+                <tr class={tr}>
+                  <td class={td}>{COMBO_NAMES.ru[c.id]}</td>
+                  <td class={td}>{c.keys}</td>
+                  <td class={num}>{c.counted}</td>
+                  <td class={muted}>{yes(c.fits2)}</td>
+                  <td class={muted}>{yes(c.fits3)}</td>
+                  <td class={muted}>{yes(c.fits6)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Больше шести клавиш только в сочетаниях {over6.join(" и ")}: по ним видно, есть ли у
+        клавиатуры NKRO. Если игровая клавиатура останавливается на шести, поищите переключатель
+        NKRO в её программе.
+      </p>
+    </section>
+
+    <section id="limits" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-4">Клавиши, которых сайт не видит, и как их проверить</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Клавиши, которых сайт не видит">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Клавиша</th>
+              <th class={th}>Почему</th>
+              <th class={th}>Как проверить</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              invisible.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{r.key}</td>
+                  <td class={muted}>{r.why}</td>
+                  <td class={muted}>{r.test}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sizes" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Размеры клавиатур: сколько клавиш проверять</h2>
+      <p class={`${prose} mb-4`}>
+        Посчитано по схемам теста, без Fn: у «84-клавишной» 75% проверяются {s75.ansi} клавиши, у
+        «68-клавишной» 65% — {s65.ansi}.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Размеры клавиатур">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Схема</th>
+              <th class={th}>ANSI</th>
+              <th class={th}>ISO</th>
+              <th class={th}>Mac</th>
+              <th class={th}>Чего нет по сравнению с полной</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_ROWS.map((r) => (
+                <tr class={tr}>
+                  <td class={td}>{sizeNames[r.size]}</td>
+                  <td class={num}>{r.ansi}</td>
+                  <td class={num}>{r.iso}</td>
+                  <td class={num}>{r.mac}</td>
+                  <td class={muted}>
+                    {r.lacks.length
+                      ? r.lacks.map(([g, n]) => `${lackNames[g]} ${n}`).join(", ")
+                      : "ничего"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="key-codes" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Коды клавиш: code, keyCode, USB HID и скан-код</h2>
+      <p class={`${prose} mb-4`}>
+        {CODE_COUNT} клавиш, те же числа, что показывает тест. Русская буква стоит рядом с
+        латинской: code, HID и скан-код зависят от места клавиши, поэтому у Ф и A они одни —
+        {phi.code}, {phi.hid} и {phi.scan}. keyCode указан для Chrome, Edge и Safari в раскладке
+        США, у Firefox отличия подписаны. Скан-коды из набора Set 1: у Enter цифрового блока
+        {numEnter.scan}, у основного {enter.scan}.
+      </p>
+      <div class="space-y-3">
+        {
+          groups.map((g, i) => (
+            <details open={i === 0} class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-3">
+              <summary class="min-h-11 py-3 cursor-pointer text-sm font-medium">
+                {groupNames[g.id]} ({g.rows.length})
+              </summary>
+              <div class="overflow-x-auto pb-3" tabindex="0" role="region" aria-label={groupNames[g.id]}>
+                <table class="w-full text-sm border-collapse">
+                  <thead>
+                    <tr class={thead}>
+                      <th class={th}>Клавиша</th>
+                      <th class={th}>code</th>
+                      <th class={th}>key</th>
+                      <th class={th}>keyCode</th>
+                      <th class={th}>USB HID</th>
+                      <th class={th}>Скан-код</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {g.rows.map((r) => (
+                      <tr class={tr}>
+                        <td class={td}>{r.russian ? `${r.name} / ${r.russian}` : r.name}</td>
+                        <td class={`${td} font-mono`}>{r.code}</td>
+                        <td class={`${td} font-mono`}>{r.key}</td>
+                        <td class={num}>{r.keyCode}</td>
+                        <td class={`${num} font-mono`}>{r.hid}</td>
+                        <td class={`${num} font-mono`}>{r.scan}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="method" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Как работает тест и где его пределы</h2>
+      <p class={`${prose} mb-3`}>
+        Страница слушает события keydown и keyup и сопоставляет их со схемой по code, поэтому язык
+        ввода не важен. Время берётся из самих событий: Chrome округляет его до 0,1 мс, Firefox и
+        Safari до 1 мс. Порог дребезга и 10 секунд для залипания выбраны для этого теста, стандарта
+        на них нет. Частоту опроса и задержку ввода сайт не измерит: событие приходит уже после
+        клавиатуры, USB и системы. Экранная клавиатура телефона шлёт текст, а не клавиши, и тест её
+        не проверяет.
+      </p>
+      <ul class="text-sm text-zinc-600 dark:text-zinc-400 space-y-1 list-disc pl-5">
+        {
+          sources.map((s) => (
+            <li>
+              <a href={s.href} class={link} rel="noopener">
+                {s.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/keyboard-tester/mount";
+  const el = document.getElementById("keyboard-tester");
+  if (el) mount(el);
+</script>

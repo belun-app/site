@@ -1,0 +1,182 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/readability-checker"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/readability-checker" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="readability-checker"
+  name="Проверка читабельности"
+  heading="Проверка читабельности текста — индекс Флеша и уровень класса"
+  title="Проверка читабельности — индекс Флеша и уровень класса | belun.app"
+  description="Проверьте читабельность текста онлайн. Индекс Флеша, уровень Флеша-Кинкейда, подсчёт слогов и длина предложений."
+  intro="Вставьте текст, чтобы мгновенно получить индекс удобочитаемости Флеша и уровень читабельности по Флешу-Кинкейду — два наиболее распространённых показателя сложности текста. Инструмент также считает слова, предложения, слоги и среднюю длину предложения."
+  faq={[
+    {
+      question: "Подходит ли индекс Флеша для русского текста?",
+      answer: "Да, но с другими коэффициентами. Текст, где больше кириллицы, оценивается по русской адаптации Оборневой (2006): 206,835 − 1,3 × слов в предложении − 60,1 × слогов в слове, а слоги считаются точно, по гласным. Другие языки идут по английской формуле Флеша, и оценка для них приблизительная.",
+    },
+    {
+      question: "Как считаются слоги?",
+      answer: "В русском тексте слоги считаются по гласным буквам, и это точное число: в каждом русском слоге одна гласная. В английском инструмент считает группы гласных a, e, i, o, u, y и вычитает немую конечную e, так что там получается оценка.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Слова в минуты",
+      description: "Время речи при медленном, среднем и быстром темпе.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "grammar-checker",
+      category: "text",
+      name: "Проверка грамматики",
+      description: "Проверка текста на повторы, ошибки a/an и пунктуацию.",
+    },
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Проверка орфографии",
+      description: "Найдите и выделите орфографические ошибки в тексте.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов с пробелами и без.",
+    },
+  ]}
+>
+  <div id="readability-checker" class="space-y-4">
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Вставьте или введите текст здесь…"
+      aria-label="Поле ввода для анализа читабельности"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-6 px-4 text-center"
+      >
+        <span data-flesch-score class="text-5xl font-bold tabular-nums">—</span>
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mt-2"
+          >Индекс Флеша</span
+        >
+        <span data-label class="text-xs text-zinc-500 mt-1">—</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-6 px-4 text-center"
+      >
+        <span data-grade-level class="text-5xl font-bold tabular-nums">—</span>
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mt-2">Уровень класса</span
+        >
+        <span class="text-xs text-zinc-500 mt-1">Флеш-Кинкейд</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" role="region" aria-label="Статистика текста">
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-words class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Слова</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-sentences class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Предложения</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-syllables class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Слоги</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-avg-words class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Слов/предл.</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-avg-syllables class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Слог./слово</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Шкала индекса Флеша по типам текстов</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Формулу Рудольф Флеш опубликовал в 1948 году. Для статей в интернете разумный ориентир около 65 баллов, а уровень класса у сайтов для широкой публики обычно от 6 до 10.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Баллы</th>
+              <th class="py-2 pr-4 font-medium">Где встречается</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">90–100</td>
+              <td class="py-1.5 pr-4">комиксы, книжки для малышей</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">70–80</td>
+              <td class="py-1.5 pr-4">бытовые инструкции, короткие новости</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">60–70</td>
+              <td class="py-1.5 pr-4">газетные статьи, типичные веб-тексты</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">50–60</td>
+              <td class="py-1.5 pr-4">деловые и технические материалы</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">30–50</td>
+              <td class="py-1.5 pr-4">научные работы</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">ниже 30</td>
+              <td class="py-1.5 pr-4">юридические тексты, научные журналы</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что сильнее всего поднимает индекс читабельности</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Длина предложений обычно влияет сильнее, чем длина слов: разбить фразу из 35 слов на две по 17 выгоднее, чем заменить одно длинное слово. Ищите предложения длиннее 25 слов, большинство из них делится по союзу. Глагол лучше ставить ближе к началу, чтобы читателю не приходилось долго держать подлежащее в голове.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Индекс видит только внешние признаки текста. Плохо выстроенные мысли запутают и при 75 баллах, а мануал для специалистов при 35 может быть вполне понятен. Статья о машинном обучении на 40 баллов вполне нормальна, письмо новому клиенту с тем же результатом стоит переписать.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/readability-checker/mount";
+  const el = document.getElementById("readability-checker");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,428 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/days-between-dates-calculator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/math/days-between-dates-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="days-between-dates-calculator"
+  name="Калькулятор дней между датами"
+  heading="Калькулятор дней между датами — дни, недели и месяцы"
+  title="Сколько дней между датами — онлайн-калькулятор | belun.app"
+  description="Посчитайте точное число дней, недель и месяцев между двумя датами. С учётом или без учёта конечной даты, будни и выходные отдельно."
+  intro="Выберите начальную и конечную дату — и увидите точное число дней между ними, а также тот же интервал в неделях, календарных месяцах и в разбивке «годы — месяцы — дни». Отдельно считаются будни и выходные, а флажок позволяет включить в подсчёт саму конечную дату — это разница между подсчётом ночей и подсчётом дней. Ниже второй калькулятор: он прибавляет к дате или вычитает из неё дни, недели, месяцы и годы, в том числе только рабочие дни."
+  faq={[
+    {
+      question: "Входит ли конечная дата в подсчёт?",
+      answer: "По умолчанию нет: калькулятор считает дни между датами, поэтому с понедельника по пятницу выходит 4 дня. Поставьте флажок «Включая конечную дату», чтобы учесть обе границы: тогда с понедельника по пятницу получится 5 дней.",
+    },
+    {
+      question: "Почему разная длина месяцев не ломает подсчёт месяцев?",
+      answer: "Календарный месяц засчитывается каждый раз, когда снова наступает то же число: с 15 января по 15 марта ровно 2 месяца. Если в целевом месяце такого числа нет, например 31 января плюс месяц, дата прижимается к последнему дню, 28 или 29 февраля. Так же работает функция ДАТАМЕС (EDATE) в таблицах.",
+    },
+    {
+      question: "Что считается будним днём?",
+      answer: "Понедельник — пятница. Суббота и воскресенье считаются выходными. Государственные праздники не вычитаются — в каждой стране они свои, поэтому число будней стоит воспринимать как верхнюю оценку рабочих дней.",
+    },
+    {
+      question: "Как работает режим рабочих дней?",
+      answer: "С включённой галочкой поля недель и дней считаются в рабочих днях: субботы и воскресенья перешагиваются и не расходуют счёт, а неделя считается за пять рабочих дней. Если сама начальная дата попала на выходной, она сначала сдвигается к ближайшему рабочему дню в сторону движения. Годы и месяцы остаются календарными. Отдельная строка показывает, сколько выходных было пропущено.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Рассчитайте точный возраст в годах, месяцах и днях по дате рождения.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Конвертер таймстампов",
+      description: "Преобразование Unix-времени в читаемые даты и обратно.",
+    },
+    {
+      slug: "timezone-converter",
+      category: "utility",
+      name: "Конвертер часовых поясов",
+      description: "Текущее время в разных часовых поясах мира рядом друг с другом.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / Таймер",
+      description: "Таймер обратного отсчёта и секундомер с кругами в браузере.",
+    },
+  ]}
+>
+  <div id="days-between-dates-calculator" class="space-y-6">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1.5">
+        <label
+          for="dbd-start"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Начальная дата
+        </label>
+        <input
+          data-start
+          id="dbd-start"
+          type="date"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <button
+        data-swap
+        type="button"
+        title="Поменять даты местами"
+        aria-label="Поменять даты местами"
+        class="px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        ⇄
+      </button>
+      <div class="space-y-1.5">
+        <label
+          for="dbd-end"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Конечная дата
+        </label>
+        <input
+          data-end
+          id="dbd-end"
+          type="date"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <label class="flex items-center gap-2 pb-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input
+          data-include-end
+          type="checkbox"
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Включая конечную дату
+      </label>
+    </div>
+
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 text-center"
+    >
+      <div class="text-4xl font-bold tabular-nums"><span data-total-days>0</span></div>
+      <div class="mt-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Всего дней
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums">
+          <span data-full-weeks>0</span>
+        </div>
+        <div class="mt-1 text-xs text-zinc-500">
+          недель + <span data-week-remainder>0</span> дн.
+        </div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-total-months>0</span></div>
+        <div class="mt-1 text-xs text-zinc-500">полных месяцев</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-weekdays>0</span></div>
+        <div class="mt-1 text-xs text-zinc-500">будних (пн–пт)</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-weekend-days>0</span></div>
+        <div class="mt-1 text-xs text-zinc-500">выходных</div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-3">
+        Календарная разница
+      </div>
+      <div class="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <div class="text-2xl font-bold tabular-nums"><span data-years>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">лет</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold tabular-nums"><span data-months>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">месяцев</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold tabular-nums"><span data-days>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">дней</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-10 pt-8 border-t border-zinc-200 dark:border-zinc-800" aria-labelledby="add-days-heading">
+    <h2 id="add-days-heading" class="text-xl font-semibold mb-4">Прибавить или вычесть дни от даты</h2>
+    <div id="date-calculator" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-6" data-locale="ru" data-yes="Да" data-no="Нет" data-placeholder="—" data-copied-label="Скопировано">
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="dc-start"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Начальная дата
+          </label>
+          <input
+            data-start
+            id="dc-start"
+            type="date"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <button
+          data-today
+          type="button"
+          class="px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Сегодня
+        </button>
+        <div class="space-y-1.5">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            Направление
+          </span>
+          <div class="flex gap-4 py-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <label class="flex items-center gap-2">
+              <input
+                data-direction
+                type="radio"
+                name="dc-direction"
+                value="add"
+                checked
+                class="h-4 w-4 border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+              />
+              Прибавить
+            </label>
+            <label class="flex items-center gap-2">
+              <input
+                data-direction
+                type="radio"
+                name="dc-direction"
+                value="subtract"
+                class="h-4 w-4 border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+              />
+              Отнять
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="space-y-1.5">
+          <label
+            for="dc-years"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Годы
+          </label>
+          <input
+            data-years-input
+            id="dc-years"
+            type="number"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="dc-months"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Месяцы
+          </label>
+          <input
+            data-months-input
+            id="dc-months"
+            type="number"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="dc-weeks"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Недели
+          </label>
+          <input
+            data-weeks-input
+            id="dc-weeks"
+            type="number"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="dc-days"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Дни
+          </label>
+          <input
+            data-days-input
+            id="dc-days"
+            type="number"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <input
+            data-business
+            type="checkbox"
+            class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Считать только рабочие дни (без сб и вс)
+        </label>
+        <button
+          data-reset
+          type="button"
+          class="px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Сбросить
+        </button>
+      </div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 text-center"
+      >
+        <div class="text-2xl sm:text-3xl font-bold"><span data-result-date>—</span></div>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <code
+            class="rounded-lg bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-sm tabular-nums"
+            data-result-iso>—</code
+          >
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+        <div class="mt-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Итоговая дата
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-total-offset>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">дней от начала</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold"><span data-result-weekday>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">день недели</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-day-of-year>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">день в году</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-iso-week>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">номер недели (ISO)</div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <dl class="space-y-2 text-sm">
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-zinc-500">Осталось дней в году</dt>
+            <dd class="font-semibold tabular-nums"><span data-days-left>0</span></dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-zinc-500">Високосный год</dt>
+            <dd class="font-semibold"><span data-leap-year>Нет</span></dd>
+          </div>
+          <div class="flex items-center justify-between gap-4" data-weekend-skipped-row hidden>
+            <dt class="text-zinc-500">Пропущено выходных</dt>
+            <dd class="font-semibold tabular-nums"><span data-weekend-skipped>0</span></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Как считают дни в разных ситуациях</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Расхождение на единицу похоже на задачу о заборе: десяти пролётам нужно одиннадцать столбов.
+        Расстояние считают без последнего дня, срок пребывания чаще с ним.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Случай</th>
+              <th class="py-2 pr-4 font-medium">С 10-го по 13-е</th>
+              <th class="py-2 pr-4 font-medium">Последний день</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Гостиница, оплата за ночи</td>
+              <td class="py-1.5 pr-4">3</td>
+              <td class="py-1.5 pr-4">Не входит</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Аренда автомобиля, оплата за сутки</td>
+              <td class="py-1.5 pr-4">Нередко 4</td>
+              <td class="py-1.5 pr-4">Входит</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Правило високосного года и неровные месяцы</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Високосным считается год, кратный 4. Исключение: годы, кратные 100, кроме тех, что делятся
+        ещё и на 400. Поэтому 2000-й был високосным, а 1900-й нет. Месяцы плохо переводятся в дни:
+        с 1 февраля по 1 марта проходит полный месяц за 28 дней, а с 1 по 31 июля набегает 30 дней
+        без единого полного месяца. По этой причине в договорах срок часто пишут как время и дату,
+        например «не позднее 23:59 30 июня», а не как число дней.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/days-between-dates-calculator/mount";
+  import { mount as mountDateCalculator } from "../../../tools/date-calculator/mount";
+  const el = document.getElementById("days-between-dates-calculator");
+  if (el) mount(el);
+  const dateCalculator = document.getElementById("date-calculator");
+  if (dateCalculator) mountDateCalculator(dateCalculator);
+</script>

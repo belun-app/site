@@ -1,0 +1,312 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/image-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/image-converter" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="image-converter"
+  name="Image Converter"
+  heading="Image Converter — Convert WebP, JPG, PNG Online"
+  title="Image Converter Online — WebP to JPG, PNG & More | belun.app"
+  description="Convert WebP to JPG, PNG to JPG or AVIF and GIF to PNG in your browser: many files at once, quality slider, ZIP download, nothing uploaded."
+  intro="Converts JPG, PNG, WebP, GIF, BMP and AVIF images to JPEG, PNG or WebP, one file or a whole batch with a ZIP of the results. A transparent background turns white in JPEG and stays transparent in PNG and WebP."
+  faq={[
+    {
+      question: "Which output formats are available?",
+      answer: "JPEG and PNG in every browser; WebP and AVIF only where the browser can encode them. On load the page test-encodes a 1×1 image in each and removes the button when the result comes back as another format: Chrome and Edge, for example, hand back a PNG when asked for AVIF, so there the AVIF button disappears instead of saving a PNG under an .avif name.",
+    },
+    {
+      question: "What happens to an animated GIF when I convert it?",
+      answer: "Only one frame is converted. The page decodes the file into a single bitmap, and the HTML standard takes the format's default image or, failing that, the first frame, so the output is a still picture.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Compress JPG, PNG, and WebP images with an adjustable quality slider.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact pixel dimensions in the browser.",
+    },
+    {
+      slug: "heic-to-jpg-converter",
+      category: "image",
+      name: "HEIC to JPG Converter",
+      description: "Convert iPhone HEIC photos to JPG, PNG, or WebP in batches.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio in the browser.",
+    },
+  ]}
+>
+  <div
+    id="image-converter"
+    class="space-y-5"
+    data-msg-smaller="{percent} smaller"
+    data-msg-larger="{percent} larger"
+    data-msg-download="Download {format}"
+    data-msg-not-image="{name} is not an image — skipped."
+    data-msg-heic="{name} is an iPhone HEIC photo: open it in the HEIC to JPG converter."
+    data-msg-read-failed="Could not read this image."
+    data-msg-unsupported="This browser cannot save {format}."
+    data-msg-progress="Converting {n} of {total}…"
+    data-msg-zip="Download all ({count}) as ZIP"
+    data-msg-zip-name="converted-images.zip"
+  >
+    <!-- Drop zone -->
+    <div
+      data-dropzone
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 focus-within:border-zinc-900 dark:focus-within:border-zinc-100 focus-within:ring-2 focus-within:ring-zinc-900/20 dark:focus-within:ring-zinc-100/20 transition-colors"
+    >
+      <input aria-label="Choose a file" type="file" data-file-input accept="image/*" multiple class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        <circle cx="9" cy="9" r="2"></circle>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Drop an image here or <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >click to choose</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          JPG · PNG · WebP · GIF · BMP · AVIF — one or several files
+        </p>
+      </div>
+    </div>
+
+    <!-- Workspace (shown after file is loaded) -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- File bar -->
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-2.5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0 text-zinc-400"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+          <circle cx="9" cy="9" r="2"></circle>
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+        </svg>
+        <span data-filename class="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300"
+        ></span>
+        <button
+          data-change-btn
+          type="button"
+          class="shrink-0 text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Choose other images
+        </button>
+      </div>
+
+      <!-- Side-by-side preview -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <p class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Original</p>
+          <img
+            data-original-img
+            alt="Original image"
+            class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 object-contain max-h-56 bg-zinc-100 dark:bg-zinc-800"
+          />
+          <p data-original-size class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Converted</p>
+          <div class="relative">
+            <img
+              data-converted-img
+              alt="Converted image"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 object-contain max-h-56 bg-zinc-100 dark:bg-zinc-800 transition-opacity"
+            />
+            <div
+              data-converting
+              class="hidden absolute inset-0 flex items-center justify-center rounded-lg bg-white/75 dark:bg-zinc-900/75"
+            >
+              <span class="text-sm text-zinc-500">Converting…</span>
+            </div>
+          </div>
+          <p data-converted-size class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mr-1">To</span>
+          <button data-format="jpeg" type="button">JPEG</button>
+          <button data-format="png" type="button">PNG</button>
+          <button
+            data-format="webp"
+            type="button"
+            disabled
+            aria-busy="true"
+            class="relative overflow-hidden px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 cursor-wait"
+          >
+            WebP
+            <span
+              data-probe-bar
+              class="absolute bottom-0 left-0 h-0.5 w-full animate-pulse bg-zinc-300 dark:bg-zinc-600"
+            ></span>
+          </button>
+          <button
+            data-format="avif"
+            type="button"
+            disabled
+            aria-busy="true"
+            class="relative overflow-hidden px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-500 cursor-wait"
+          >
+            AVIF
+            <span
+              data-probe-bar
+              class="absolute bottom-0 left-0 h-0.5 w-full animate-pulse bg-zinc-300 dark:bg-zinc-600"
+            ></span>
+          </button>
+        </div>
+        <div data-quality-group class="flex items-center gap-2">
+          <span class="text-sm text-zinc-500">Quality</span>
+          <input
+            type="range"
+            data-quality
+            min="1"
+            max="100"
+            value="85"
+            class="w-28 accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span data-quality-label class="w-9 text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >85%</span
+          >
+        </div>
+      </div>
+
+      <!-- Download -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div data-download-area class="hidden">
+          <a
+            data-download-link
+            class="inline-block px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors cursor-pointer"
+          >
+            Download JPEG
+          </a>
+        </div>
+        <button
+          data-zip
+          type="button"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 transition-colors"
+        ></button>
+        <p data-progress class="hidden text-sm text-zinc-500 dark:text-zinc-400" aria-live="polite"></p>
+      </div>
+
+      <!-- Batch list (two or more files) -->
+      <ul
+        data-list
+        aria-label="Converted files"
+        class="hidden divide-y divide-zinc-200 dark:divide-zinc-800 rounded-xl border border-zinc-200 dark:border-zinc-700 text-sm"
+      ></ul>
+      <template data-row-template>
+        <li class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2">
+          <button
+            data-row-pick
+            type="button"
+            class="min-w-0 flex-1 truncate text-left text-zinc-800 dark:text-zinc-200 hover:underline"
+          ></button>
+          <span data-row-meta class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"></span>
+          <a
+            data-row-download
+            class="text-xs font-medium underline underline-offset-2 text-zinc-900 dark:text-zinc-100"
+            >Download</a
+          >
+        </li>
+      </template>
+    </div>
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400" role="alert"></p>
+  </div>
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">JPEG, PNG or WebP: which format for which picture</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Two 1280-pixel photos saved with this converter in Chrome came out about 7 times smaller as
+        JPEG at 85% than as PNG, and WebP at 80% was another 27–32% smaller than that JPEG. Safari
+        opens WebP since version 14, but older mail clients and office programs often do not, so
+        for email attachments and documents JPEG or PNG is the safer choice.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Formats compared">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Format</th>
+              <th class="py-2 pr-4 font-medium">Transparency</th>
+              <th class="py-2 pr-4 font-medium">Quality</th>
+              <th class="py-2 pr-4 font-medium">Best for</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4"><span class="font-medium">JPEG</span><br /><span class="text-xs text-zinc-500 dark:text-zinc-400">lossy</span></td>
+              <td class="py-1.5 pr-4">no, becomes white</td>
+              <td class="py-1.5 pr-4 tabular-nums">80–90%</td>
+              <td class="py-1.5 pr-4">photos, gradients, product shots</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4"><span class="font-medium">PNG</span><br /><span class="text-xs text-zinc-500 dark:text-zinc-400">lossless</span></td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4">no slider</td>
+              <td class="py-1.5 pr-4">logos, icons, screenshots, graphics with text</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4"><span class="font-medium">WebP</span><br /><span class="text-xs text-zinc-500 dark:text-zinc-400">lossy</span></td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4 tabular-nums">75–80%</td>
+              <td class="py-1.5 pr-4">any picture on a website</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        The converter redraws the pixels and writes a new file, so EXIF data (camera, date, GPS
+        location) is not carried over; a photo shot sideways is saved already turned upright.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/image-converter/mount";
+  const el = document.getElementById("image-converter");
+  if (el) mount(el);
+</script>

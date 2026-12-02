@@ -1,0 +1,943 @@
+---
+import BarcodeTool from "../../components/BarcodeTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  AI_COUNT,
+  AI_ROWS,
+  BARCODE_SAMPLES,
+  CODE128_TABLE,
+  COLOUR_ROWS,
+  DPI_ROWS,
+  EAN_MIN_MODULES,
+  FORMAT_ROWS,
+  GS1_ROWS,
+  MAGNIFICATION,
+  SHEET_ROWS,
+  SIZE_ROWS,
+  TEN_DIGITS,
+  checkWorked,
+  code128SetRows,
+  code128Worked,
+  formsRow,
+  picture,
+  prefixRows,
+  upceRow,
+  weightWorked,
+} from "../../lib/barcode-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const headCls = "text-left text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400";
+const table = "w-full text-sm border-collapse";
+const h2 = "text-xl font-semibold mb-2";
+const h3 = "text-base font-semibold mt-6 mb-2";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const jump =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap";
+const make =
+  "min-h-11 sm:min-h-8 px-3 py-1 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap";
+const summary =
+  "cursor-pointer min-h-11 flex items-center text-sm font-medium text-zinc-700 dark:text-zinc-300 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-600";
+
+const LEAD = [
+  {
+    what: "Parts, shelves, parcels, badges: any text",
+    type: "Code 128",
+    enter: "the text as it is",
+    load: "code128|PART-00482-A",
+  },
+  {
+    what: "Product sold outside the US and Canada",
+    type: "EAN-13",
+    enter: "12 or 13 digits from GS1",
+    load: `ean13|${BARCODE_SAMPLES.ean13}`,
+  },
+  {
+    what: "Product sold in the US or Canada",
+    type: "UPC-A",
+    enter: "11 or 12 digits from GS1",
+    load: `upca|${BARCODE_SAMPLES.upca}`,
+  },
+  {
+    what: "Book",
+    type: "ISBN",
+    enter: "ISBN, hyphens are fine",
+    load: `isbn|${BARCODE_SAMPLES.isbn}`,
+  },
+  {
+    what: "Carton of one product",
+    type: "ITF-14",
+    enter: "13 or 14 digits",
+    load: `itf14|${BARCODE_SAMPLES.itf14}`,
+  },
+  {
+    what: "Pallet or carton with batch and expiry",
+    type: "GS1-128 (EAN-128)",
+    enter: "(01)…(17)…(10)…",
+    load: `gs1128|${BARCODE_SAMPLES.gs1128}`,
+  },
+];
+
+const SET_ROWS = code128SetRows([
+  "PART-00482-A",
+  "12345678",
+  "123456789",
+  "SN00012345678",
+  "Hello World 123",
+]);
+const WORKED = code128Worked("AB1234");
+const EAN = checkWorked("400638133393");
+const UPC = formsRow("036000291452");
+const UPC_E = upceRow("042100005264");
+const UPC_E_FORMS = formsRow(UPC_E.upca);
+const GERMAN = formsRow("4006381333931");
+const BOOK = formsRow("9780306406157");
+const WEIGHT = weightWorked("12345", "0399");
+const PREFIXES = prefixRows("en");
+const DPI300 = DPI_ROWS.find((r) => r.dpi === 300);
+const ROW128 = TEN_DIGITS[0];
+const ROW39 = TEN_DIGITS[TEN_DIGITS.length - 1];
+const SMALL = SHEET_ROWS.find((s) => s.id === "l7651");
+
+const DIGITS = [
+  {
+    n: "7 or 8",
+    what: "EAN-8 for a small pack, or UPC-E",
+    note: "Eight digits fit both. A US pack with 0 in front is UPC-E, the rest is EAN-8.",
+  },
+  {
+    n: "10",
+    what: "Old ISBN, or an Amazon ASIN or FNSKU (with letters)",
+    note: "ISBN-10 becomes a 978 EAN. ASIN and FNSKU are Code 128 text.",
+  },
+  { n: "11 or 12", what: "UPC-A", note: "The 12th digit is the check digit." },
+  {
+    n: "12 or 13",
+    what: "EAN-13",
+    note: "The 13th digit is the check digit. 978 and 979 are books, 977 magazines.",
+  },
+  {
+    n: "14",
+    what: "ITF-14, or GS1-128 with (01)",
+    note: "A carton: one packing digit in front of the product number.",
+  },
+  { n: "15", what: "No retail format", note: "Serial numbers such as an IMEI go in Code 128." },
+  {
+    n: "18",
+    what: "GS1-128 with (00)",
+    note: "An SSCC, the number on a pallet label and in an ASN.",
+  },
+  { n: "Any other", what: "Code 128", note: "Up to 80 characters here." },
+];
+
+const RANGES = [
+  { from: "04 (UPC 4)", use: "Inside one company", safe: "Yes, for your own stock and tests" },
+  {
+    from: "02, 20–29 (UPC 2)",
+    use: "Inside the shops of one country: weighed goods, in-store labels",
+    safe: "Yes, until the goods leave your shop",
+  },
+  {
+    from: "EAN-8 000–099, 200–299",
+    use: "Inside one company",
+    safe: "Yes, for your own stock and tests",
+  },
+  { from: "952", use: "GS1 demonstrations and examples", safe: "Yes, for documents and tests" },
+  {
+    from: "977, 978–979",
+    use: "Magazines, books",
+    safe: "No, issued by the ISSN and ISBN agencies",
+  },
+  {
+    from: "Almost everything else",
+    use: "Products of companies registered with GS1",
+    safe: "No, a random one may be somebody's product",
+  },
+];
+
+const colourName: Record<string, string> = {
+  "#000000": "black",
+  "#ffffff": "white",
+  "#1d4ed8": "blue",
+  "#0f5132": "dark green",
+  "#dc2626": "red",
+  "#facc15": "yellow",
+  "#c69c6d": "kraft brown",
+  "#7c2d12": "dark brown",
+  "#f97316": "orange",
+};
+const colourWhy: Record<string, string> = {
+  "": "",
+  inverted: "light bars on a dark ground",
+  "bars-light": "red light bounces off the bars too",
+  low: "under red light both look the same",
+};
+const usage: Record<string, string> = {
+  code128: "Stock, parcels, tickets, FNSKU labels",
+  gs1128: "Pallets, cartons, healthcare: data with meaning",
+  ean13: "Products in shops worldwide",
+  ean8: "Products too small for an EAN-13",
+  upca: "Products in the US and Canada",
+  upce: "Small packs in the US and Canada",
+  isbn: "Books",
+  itf14: "Cartons, also printed straight on corrugated board",
+  itf: "Older warehouse and film labels",
+  code39: "Industry and government labels, staff badges",
+  code93: "A denser Code 39",
+  codabar: "Libraries, blood banks, older parcel slips",
+  msi: "Shelf labels in older stock systems",
+  pharmacode: "Packing control in pharmacy plants",
+};
+const charset: Record<string, string> = {
+  code128: "All 128 ASCII characters",
+  gs1128: "Application identifiers + data, up to 48",
+  ean13: "13 digits",
+  ean8: "8 digits",
+  upca: "12 digits",
+  upce: "8 digits, hides a 12-digit UPC-A",
+  isbn: "13 digits starting 978 or 979",
+  itf14: "14 digits",
+  itf: "Digits, an even number",
+  code39: "A–Z, 0–9, space, - . $ / + %",
+  code93: "All 128 ASCII characters",
+  codabar: "0–9, - $ : / . +, letters A–D at the ends",
+  msi: "Digits",
+  pharmacode: "A number from 3 to 131070",
+};
+const checkName: Record<string, string> = { auto: "added", optional: "optional", none: "none" };
+const gs1Name: Record<string, string> = {
+  carton: "Carton: contents, expiry, count, batch",
+  pallet: "Pallet: SSCC (the code behind an ASN)",
+  weight: "Weighed meat: GTIN, 1.250 kg, best before",
+};
+const sheetLabel = (s: (typeof SHEET_ROWS)[number]) =>
+  s.per === 1
+    ? `${s.label[0]} × ${s.label[1]} mm roll`
+    : `${s.stock}: ${s.cols} × ${s.rows}, ${s.label[0]} × ${s.label[1]} mm`;
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/barcode-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/barcode-generator" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="barcode-generator"
+  name="Barcode Generator"
+  heading="Barcode Generator: Code 128, EAN‑13, UPC and Label Sheets"
+  title="Free Barcode Generator: Code 128, EAN-13, UPC, GS1-128"
+  description="Make Code 128, EAN-13, UPC and GS1-128 barcodes as SVG, PNG or PDF. Check digits, sizes in mm, bulk label sheets, random numbers, a reader."
+  intro="Fourteen linear formats in one form. A full number is checked before it is drawn, every picture is read back by the page's own decoder, and the size can be set in millimetres for your printer. Lists of up to 2,000 values go to a label sheet, a ZIP or a CSV."
+  howTo={[
+    {
+      name: "Pick a barcode type",
+      text: "Code 128 for any text, EAN-13 or UPC-A for a product number, GS1-128 for data in brackets. The line under the field says what the type accepts.",
+    },
+    {
+      name: "Type the text or number",
+      text: "Leave the check digit off and it is calculated; type it and it is verified. Random number fills in a value from the ranges GS1 keeps for use inside a shop or company.",
+    },
+    {
+      name: "Set the size",
+      text: "Pixels for a screen, millimetres and printer dpi for paper. In millimetres the bars snap to whole printer dots and are compared with the GS1 limits.",
+    },
+    {
+      name: "Download or print",
+      text: "SVG or PDF for print, PNG for documents. For many barcodes open the Many tab, paste a list or number a series, and take a PDF with labels.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Which Code 128 set should I use: A, B or C?",
+      answer: "Auto, unless a specification names one. Set B has upper and lower case, set A has capitals and control characters such as Tab and Enter, set C packs two digits into each symbol. Auto mixes them for the shortest code, so a long number comes out about a third narrower than in set B.",
+    },
+    {
+      question: "Is Code 128 the same as EAN-128 or GS1-128?",
+      answer: "The bars are the same, the content is not. GS1-128, formerly called EAN-128 or UCC/EAN-128, is a Code 128 symbol that begins with FNC1 and carries application identifiers such as (01) for a product and (10) for a batch. A shipping number or part number is plain Code 128.",
+    },
+    {
+      question: "Do I need to enter the check digit myself?",
+      answer: "No. For EAN-13 enter 12 digits, for UPC-A 11, and the last one is calculated. If you paste a full number, its last digit is checked: when it does not match, the tool tells you what it should be and draws nothing, because a silently corrected number would belong to someone else's product.",
+    },
+    {
+      question: "How do I get a real barcode number for a product?",
+      answer: "From the GS1 organisation of your country (GS1 US in the United States). It licenses either single numbers or a company prefix. A generator draws the number; it cannot issue one. Marketplaces and shops compare the number with the GS1 registry.",
+    },
+    {
+      question: "Can I convert an ASIN to a barcode?",
+      answer: "Not to an EAN or UPC: an ASIN is Amazon's catalogue number and holds no product code inside. You can draw the ten characters in Code 128, and a scanner will type them. A unit label for Amazon needs the FNSKU from Seller Central, also in Code 128. For books the ISBN-10 usually doubles as the ASIN, and that does convert to a 978 barcode.",
+    },
+    {
+      question: "What size should a product barcode be?",
+      answer: `An EAN-13 or UPC-A at 100 % is 37.29 mm wide with quiet zones and 22.85 mm high without the digits, with a bar of 0.33 mm. GS1 allows 80 % to 200 %, so nothing under 29.83 × 18.28 mm at a checkout.`,
+    },
+    {
+      question: "Why does my barcode not scan?",
+      answer: "Usually one of five reasons. The quiet zone beside the bars is cut off, the picture was scaled after download so bars fell between printer dots, the bars are red or orange, light bars stand on a dark ground, or the label is curved along the bars. If the Read tab decodes a photo of it, check the formats enabled on the scanner.",
+    },
+    {
+      question: "How can I scan a Code 128 barcode online?",
+      answer: "Open the Read tab and use the camera, or load a photo. It reads Code 128 and GS1-128, EAN, UPC, ITF, Code 39, Code 93 and Codabar, shows Tab, Enter and FNC1 as words, names the code sets in use, and splits GS1 data into its identifiers.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "QR Code Generator",
+      description: "Generate QR codes from any URL or text in the browser.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Random Number Generator",
+      description: "Random integers in any range, with or without repeats.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "UUID Generator",
+      description: "Generate random UUID v4 identifiers for development and testing.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Millimetres, inches, mils and other units.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Type a value and the barcode appears. For text choose Code 128, for a product number EAN-13 or
+    UPC-A.
+  </p>
+
+  <BarcodeTool lang="en" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="which-type" class="scroll-mt-20">
+      <h2 class={h2}>Which barcode type to take</h2>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>You are labelling</th>
+              <th scope="col" class={th}>Type</th>
+              <th scope="col" class={th}>Enter</th>
+              <th scope="col" class={th}><span class="sr-only">Try it</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LEAD.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>{r.what}</td>
+                  <td class={`${td} font-semibold`}>{r.type}</td>
+                  <td class={td}>{r.enter}</td>
+                  <td class={td}>
+                    <button type="button" class={make} data-barcode-load={r.load}>
+                      Try<span class="sr-only"> {r.type}</span>
+                    </button>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        A barcode that scans is not yet one a shop accepts: EAN and UPC numbers come from GS1. For
+        your own shelves any Code 128 text will do.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <a href="#code-128" class={jump}>Code 128 sets A, B, C ↓</a> ·
+        <a href="#ean-upc" class={jump}>EAN, UPC and check digits ↓</a> ·
+        <a href="#random" class={jump}>random numbers ↓</a> ·
+        <a href="#print-size" class={jump}>print size ↓</a> ·
+        <a href="#labels" class={jump}>label sheets ↓</a> ·
+        <a href="#formats" class={jump}>all 14 formats ↓</a>
+      </p>
+    </section>
+
+    <section id="code-128" class="scroll-mt-20">
+      <h2 class={h2}>Code 128: sets A, B and C</h2>
+      <p class={p}>
+        A set is a reading of the same 106 bar patterns. Pattern 33 is the letter A in sets A and B and
+        the pair 33 in set C. Widths below include the 10-module quiet zone on each side; a module is the
+        narrowest bar, 0.33 mm in the last column. A dash means the set has no such characters.
+      </p>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Value</th>
+              <th scope="col" class={th}>Set A</th>
+              <th scope="col" class={th}>Set B</th>
+              <th scope="col" class={th}>Set C</th>
+              <th scope="col" class={th}>Auto</th>
+              <th scope="col" class={th}>Auto uses</th>
+              <th scope="col" class={th}>Printed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SET_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.value}</td>
+                  <td class={`${td} tabular-nums`}>{r.a ?? "—"}</td>
+                  <td class={`${td} tabular-nums`}>{r.b ?? "—"}</td>
+                  <td class={`${td} tabular-nums`}>{r.c ?? "—"}</td>
+                  <td class={`${td} tabular-nums font-semibold`}>{r.auto}</td>
+                  <td class={td}>{r.used}</td>
+                  <td class={`${td} whitespace-nowrap`}>{r.mm} mm</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        Auto tries every mix of sets and keeps the shortest. It uses C for four digits or more at either
+        end of a value and six or more in the middle, because each switch costs a symbol.
+      </p>
+
+      <details>
+        <summary class={summary}>How the check symbol comes out: AB1234</summary>
+        <div class="relative overflow-x-auto" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Symbol</th>
+                <th scope="col" class={th}>Value</th>
+                <th scope="col" class={th}>Value × position</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                WORKED.steps.map((s) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} font-mono`}>{s.kind === "check" ? "check symbol" : s.label}</td>
+                    <td class={`${td} font-mono tabular-nums`}>{s.value}</td>
+                    <td class={`${td} font-mono tabular-nums`}>
+                      {s.weight ? `${s.value} × ${s.weight} = ${s.product}` : ""}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class={`${p} mt-4`}>
+          The sum is {WORKED.sum}; {WORKED.sum} mod 103 = {WORKED.check}. The check symbol is never printed
+          under the bars and a scanner does not send it. “How it is encoded” in the tool shows this table
+          for your own value, with a button that copies it as text for a Code 128 font (Libre Barcode 128
+          and fonts with the same character map).
+        </p>
+      </details>
+      <details>
+        <summary class={summary}>The whole Code 128 table, values 0 to 106</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Value</th>
+                <th scope="col" class={th}>Set A</th>
+                <th scope="col" class={th}>Set B</th>
+                <th scope="col" class={th}>Set C</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                CODE128_TABLE.map((r) => (
+                  <tr class={rowCls}>
+                    <td class="py-0.5 pr-4 font-mono tabular-nums">{r.value}</td>
+                    <td class="py-0.5 pr-4 font-mono">{r.a}</td>
+                    <td class="py-0.5 pr-4 font-mono">{r.b}</td>
+                    <td class="py-0.5 pr-4 font-mono">{r.c}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="ean-upc" class="scroll-mt-20">
+      <h2 class={h2}>EAN-13 and UPC-A: check digit and conversion</h2>
+      <div class="flex flex-wrap gap-6 mb-4">
+        <div class="bg-white rounded-lg border border-zinc-200 p-2" set:html={picture("4006381333931", "ean13", "EAN-13 4006381333931")} />
+        <div class="bg-white rounded-lg border border-zinc-200 p-2" set:html={picture(UPC.upca ?? "", "upca", `UPC-A ${UPC.upca}`)} />
+        <div class="bg-white rounded-lg border border-zinc-200 p-2" set:html={picture(UPC_E.upce, "upce", `UPC-E ${UPC_E.upce}`)} />
+      </div>
+      <p class={p}>
+        Multiply the digits by 1 and 3 in turn so that the last one gets 3, add them up, and subtract the
+        sum from the next ten. For {EAN.data}:
+        <span class="font-mono">{EAN.expr} = {EAN.sum}</span>, and {EAN.ten} − {EAN.sum} =
+        <strong>{EAN.check}</strong>. The full number is {EAN.full}. One wrong digit always breaks the sum;
+        so do most swaps of two neighbours.
+      </p>
+      <details>
+        <summary class={summary}>Four numbers in every form: EAN-13, UPC-A, UPC-E, GTIN-14, ISBN-10</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Number</th>
+                <th scope="col" class={th}>EAN-13</th>
+                <th scope="col" class={th}>UPC-A</th>
+                <th scope="col" class={th}>UPC-E</th>
+                <th scope="col" class={th}>GTIN-14</th>
+                <th scope="col" class={th}>ISBN-10</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                [
+                  { name: "US product", f: UPC },
+                  { name: "US product with zeros", f: UPC_E_FORMS },
+                  { name: "German product", f: GERMAN },
+                  { name: "Book", f: BOOK },
+                ].map(({ name, f }) => (
+                  <tr class={rowCls}>
+                    <td class={td}>{name}</td>
+                    <td class={`${td} font-mono`}>{f.ean13 ?? "—"}</td>
+                    <td class={`${td} font-mono`}>{f.upca ?? "—"}</td>
+                    <td class={`${td} font-mono`}>{f.upce ?? "—"}</td>
+                    <td class={`${td} font-mono`}>{f.gtin14}</td>
+                    <td class={`${td} font-mono`}>{f.isbn10 ?? "—"}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class={`${p} mt-4`}>
+        A UPC-A is an EAN-13 that starts with 0, bar for bar: drop the zero or put it in front. An EAN that starts with another digit has no
+        UPC. UPC-E is not a separate number but a UPC-A with its run of zeros left out, so few numbers
+        have one. A carton in ITF-14 carries the product number with a packing digit from 1 to 8 in front
+        and a new check digit.
+      </p>
+
+      <details id="digits" class="scroll-mt-20">
+        <summary class={summary}>How many digits do you have?</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Digits</th>
+                <th scope="col" class={th}>Barcode</th>
+                <th scope="col" class={th}>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                DIGITS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} whitespace-nowrap`}>{r.n}</td>
+                    <td class={td}>{r.what}</td>
+                    <td class={td}>{r.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="random" class="scroll-mt-20">
+      <h2 class={h2}>Random barcode numbers that belong to nobody</h2>
+      <p class={p}>
+        Twelve random digits with a right check digit make a valid EAN-13, and often somebody's product.
+        GS1 keeps a few ranges out of that: numbers from them are never issued to a company. Random
+        number draws from those ranges only. UPC-E has none, so its random numbers are for testing a
+        scanner and nothing else.
+      </p>
+      <details>
+        <summary class={summary}>Ranges GS1 keeps free, and which you may use</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Starts with</th>
+                <th scope="col" class={th}>GS1 keeps it for</th>
+                <th scope="col" class={th}>Free to use</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                RANGES.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} whitespace-nowrap`}>{r.from}</td>
+                    <td class={td}>{r.use}</td>
+                    <td class={td}>{r.safe}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details>
+        <summary class={summary}>Whose number is it: GS1 prefixes by country</summary>
+        <p class={`${p} pt-2`}>
+          The first three digits name the GS1 organisation that issued the number, not the country where
+          the goods were made.
+        </p>
+        <ul class="columns-2 sm:columns-3 text-sm gap-6">
+          {
+            PREFIXES.map((r) => (
+              <li class="break-inside-avoid py-0.5">
+                <span class="font-mono tabular-nums">{r.range}</span> {r.name}
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </section>
+
+    <section id="random-weight" class="scroll-mt-20">
+      <h2 class={h2}>Random-weight barcodes: price inside the code</h2>
+      <p class={p}>
+        “Random weight” is the trade name for goods of varying weight: meat, cheese, salads. Their UPC-A
+        starts with 2 and holds the price, so every pack gets its own code. For item {WEIGHT.item} at $3.99:
+      </p>
+      <details>
+        <summary class={summary}>The label digit by digit</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Part</th>
+                <th scope="col" class={th}>Digits</th>
+                <th scope="col" class={th}>Where it comes from</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class={rowCls}><td class={td}>Prefix</td><td class={`${td} font-mono`}>{WEIGHT.prefix}</td><td class={td}>Variable-measure goods</td></tr>
+              <tr class={rowCls}><td class={td}>Item</td><td class={`${td} font-mono`}>{WEIGHT.item}</td><td class={td}>The shop's own number</td></tr>
+              <tr class={rowCls}><td class={td}>Price check digit</td><td class={`${td} font-mono`}>{WEIGHT.priceCheck}</td><td class={td}>Calculated from the four price digits</td></tr>
+              <tr class={rowCls}><td class={td}>Price</td><td class={`${td} font-mono`}>{WEIGHT.field}</td><td class={td}>$3.99 without the point</td></tr>
+              <tr class={rowCls}><td class={td}>Check digit</td><td class={`${td} font-mono`}>{WEIGHT.check}</td><td class={td}>The usual UPC one</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class={`${p} mt-4`}>
+        Together: <span class="font-mono">{WEIGHT.digits}</span>. The price check digit uses its own table of
+        weights (GS1 General Specifications 7.9.3; the five-digit version is 7.9.4). Many countries use
+        EAN-13 with a prefix from 20 to 29 and a layout of their own, often five digits of item and five of
+        weight. Choose UPC-A or EAN-13 in the tool and open “Price or weight label”; check the layout your
+        till expects.
+      </p>
+      <button type="button" class={make} data-barcode-load={`upca|${WEIGHT.digits}`}>Try this label</button>
+    </section>
+
+    <section id="gs1-128" class="scroll-mt-20">
+      <h2 class={h2}>GS1-128 (EAN-128): application identifiers</h2>
+      <p class={p}>
+        Type each identifier in brackets. The brackets are printed under the bars but not encoded. The
+        tool knows all {AI_COUNT} identifiers of the GS1 list: it checks length, characters, check digits and
+        dates, and puts an FNC1 separator after a field of variable length unless it is the last. Put such
+        fields last and the code gets shorter. One symbol holds up to 48 characters and 165.1 mm.
+      </p>
+      <details>
+        <summary class={summary}>Common identifiers, their format and FNC1</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>AI</th>
+                <th scope="col" class={th}>GS1 title</th>
+                <th scope="col" class={th}>Format</th>
+                <th scope="col" class={th}>FNC1 after it</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                AI_ROWS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} font-mono`}>({r.ai})</td>
+                    <td class={td}>{r.title}</td>
+                    <td class={`${td} font-mono`}>{r.format}</td>
+                    <td class={td}>{r.fnc1 ? "yes" : "no"}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class={`${p} mt-4`}>
+        N is digits, X is letters and signs, a number alone is a fixed length and .. means “up to”. The n in
+        310n is the number of decimals: (3103)001250 is 1.250 kg.
+      </p>
+      <ul class="space-y-2 text-sm">
+        {
+          GS1_ROWS.map((r) => (
+            <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="text-zinc-600 dark:text-zinc-400">{gs1Name[r.id]}:</span>
+              <span class="font-mono break-all">{r.value}</span>
+              <span class="text-zinc-600 dark:text-zinc-400">{r.mm} mm wide at 0.495 mm</span>
+              <button type="button" class={make} data-barcode-load={`gs1128|${r.value}`}>
+                Try<span class="sr-only"> {r.id}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="print-size" class="scroll-mt-20">
+      <h2 class={h2}>Print size, quiet zones and printer dots</h2>
+      <p class={p}>
+        GS1 sets the width of the narrowest bar and the height of the bars. Checkout formats and warehouse
+        formats have different limits.
+      </p>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Format</th>
+              <th scope="col" class={th}>Scanned</th>
+              <th scope="col" class={th}>Bar, min</th>
+              <th scope="col" class={th}>Target</th>
+              <th scope="col" class={th}>Max</th>
+              <th scope="col" class={th}>Height at min / target</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.name}</td>
+                  <td class={td}>{r.use === "retail" ? "at a checkout" : "in a warehouse"}</td>
+                  <td class={`${td} tabular-nums`}>{r.min.toFixed(3)} mm</td>
+                  <td class={`${td} tabular-nums`}>{r.target.toFixed(3)} mm</td>
+                  <td class={`${td} tabular-nums`}>{r.max.toFixed(3)} mm</td>
+                  <td class={`${td} tabular-nums`}>{r.heightMin.toFixed(2)} / {r.heightTarget.toFixed(2)} mm</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        Quiet zones, in modules left and right: EAN-13 11 and 7, EAN-8 7 and 7, UPC-A 9 and 9, UPC-E 9 and 7,
+        ITF-14, GS1-128 and Code 128 10 and 10. The downloads include them, so do not crop the white edge.
+        Code 128 without GS1 data has no size limit of its own.
+      </p>
+      <details>
+        <summary class={summary}>EAN-13 and UPC-A by magnification and in printer dots</summary>
+        <div class="grid gap-6 sm:grid-cols-2">
+          <div class="relative overflow-x-auto" tabindex="0">
+            <h3 class={h3}>EAN-13 and UPC-A by magnification</h3>
+            <table class={table}>
+              <thead>
+                <tr class={headCls}>
+                  <th scope="col" class={th}>Size</th>
+                  <th scope="col" class={th}>Bar</th>
+                  <th scope="col" class={th}>Width</th>
+                  <th scope="col" class={th}>Height</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  MAGNIFICATION.map((r) => (
+                    <tr class={rowCls}>
+                      <td class={`${td} tabular-nums`}>{r.pct} %</td>
+                      <td class={`${td} tabular-nums`}>{r.x}</td>
+                      <td class={`${td} tabular-nums`}>{r.width}</td>
+                      <td class={`${td} tabular-nums`}>{r.height}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+            <p class="text-xs text-zinc-600 dark:text-zinc-400 mt-2">
+              Millimetres; width is {EAN_MIN_MODULES} modules with quiet zones, height is without the digits.
+            </p>
+          </div>
+          <div class="relative overflow-x-auto" tabindex="0">
+            <h3 class={h3}>The same in printer dots</h3>
+            <table class={table}>
+              <thead>
+                <tr class={headCls}>
+                  <th scope="col" class={th}>Printer</th>
+                  <th scope="col" class={th}>Smallest allowed</th>
+                  <th scope="col" class={th}>Nearest to 100 %</th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  DPI_ROWS.map((r) => (
+                    <tr class={rowCls}>
+                      <td class={`${td} whitespace-nowrap`}>{r.dpi} dpi</td>
+                      <td class={`${td} tabular-nums`}>{r.minDots} dots, {r.minWidth} mm wide</td>
+                      <td class={`${td} tabular-nums`}>{r.dots} dots, {r.pct} %, {r.width} mm</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+      <p class={`${p} mt-4`}>
+        A bar can only be a whole number of dots. On a 300 dpi printer the nearest step to 0.33 mm is
+        {DPI300?.dots} dots, {DPI300?.x} mm. In millimetre mode the tool does this rounding and writes the dpi
+        into the PNG, so each pixel lands on one dot. Scale that picture in Word and the steps are lost:
+        use the SVG or the PDF there.
+      </p>
+    </section>
+
+    <section id="colours" class="scroll-mt-20">
+      <h2 class={h2}>Colours a scanner can see</h2>
+      <p class={p}>
+        Laser scanners and verifiers use red light of about 660 nm. Blue, green and black ink absorb it and
+        look dark; red and orange reflect it and vanish on white. The grade is symbol contrast by the limits
+        of ISO/IEC 15416 (70, 55, 40 and 20 %), estimated from the red channel of the screen colour. Real
+        ink differs, so print a proof. Camera phones are more forgiving than lasers.
+      </p>
+      <details>
+        <summary class={summary}>Eleven colour pairs, graded</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Bars on background</th>
+                <th scope="col" class={th}>Contrast in red light</th>
+                <th scope="col" class={th}>Grade</th>
+                <th scope="col" class={th}>Scans</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                COLOUR_ROWS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={td}>
+                      <span
+                        aria-hidden="true"
+                        class="inline-block w-10 h-4 mr-2 align-middle border border-zinc-300 rounded-sm"
+                        style={`background:repeating-linear-gradient(90deg,${r.color} 0 2px,${r.background} 2px 5px)`}
+                      />
+                      {colourName[r.color]} on {colourName[r.background]}
+                    </td>
+                    <td class={`${td} tabular-nums`}>{Math.max(0, Math.round(r.contrast * 100))} %</td>
+                    <td class={td}>{r.grade}</td>
+                    <td class={td}>{r.reads ? "yes" : `no: ${colourWhy[r.reason]}`}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="labels" class="scroll-mt-20">
+      <h2 class={h2}>Bulk barcodes on label sheets</h2>
+      <p class={p}>
+        The PDF draws bars as vectors, places them by the sheet's geometry and picks the widest bar that
+        fits in whole printer dots. Paste two columns from a spreadsheet, or open a CSV, and the second becomes the caption; column names are left out.
+        Lines with a wrong check digit are listed and left out; the rest print. “Labels already used” starts
+        a half-empty sheet at the right place.
+      </p>
+      <details>
+        <summary class={summary}>What fits on each label</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Label</th>
+                <th scope="col" class={th}>Per page</th>
+                <th scope="col" class={th}>EAN-13 bar at 300 dpi</th>
+                <th scope="col" class={th}>Code 128, 10 characters</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                SHEET_ROWS.map((s) => (
+                  <tr class={rowCls}>
+                    <td class={td}>{sheetLabel(s)}</td>
+                    <td class={`${td} tabular-nums`}>{s.per}</td>
+                    <td class={`${td} tabular-nums`}>
+                      {s.ean ? `${s.ean} mm${s.eanOk ? "" : ", below the checkout minimum"}` : "does not fit"}
+                    </td>
+                    <td class={`${td} tabular-nums`}>{s.code128 ? `${s.code128} mm` : "does not fit"}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class={`${p} mt-4`}>
+        On {SMALL?.label[0]} × {SMALL?.label[1]} mm an EAN-13 comes out under 0.264 mm at 300 dpi. It is fine for
+        your own shelves, and too small for somebody else's checkout.
+      </p>
+    </section>
+
+    <section id="formats" class="scroll-mt-20">
+      <h2 class={h2}>All 14 formats compared</h2>
+      <details>
+        <summary class={summary}>The table of 14 formats</summary>
+        <div class="relative overflow-x-auto pt-2" tabindex="0">
+          <table class={table}>
+            <thead>
+              <tr class={headCls}>
+                <th scope="col" class={th}>Format</th>
+                <th scope="col" class={th}>Holds</th>
+                <th scope="col" class={th}>Check digit</th>
+                <th scope="col" class={th}>Example, width</th>
+                <th scope="col" class={th}>Used for</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                FORMAT_ROWS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} font-semibold`}>{r.name}</td>
+                    <td class={td}>{charset[r.id]}</td>
+                    <td class={td}>{checkName[r.check]}</td>
+                    <td class={td}>
+                      <span class="font-mono break-all">{r.sample}</span>, {r.mm} mm
+                    </td>
+                    <td class={td}>{usage[r.id]}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class={`${p} mt-4`}>
+        Width is at the GS1 target bar where there is one and at 0.33 mm elsewhere, with quiet zones. For the
+        same ten digits the formats differ twofold:
+        {TEN_DIGITS.map((r, i) => `${i ? ", " : ""}${r.name} ${r.mm} mm`).join("")}. So take {ROW128.name} for
+        a new label, and {ROW39.name} only where the reader's system asks for it.
+      </p>
+    </section>
+
+    <section id="method">
+      <h2 class={h2}>Method and sources</h2>
+      <p class={p}>
+        Every picture is decoded again in your browser from its own pixels, with the colours you chose, and
+        the line under it says what came out. During development the bars of all formats were compared
+        with bwip-js and, where it supports the format, read by ZXing. The tables on this page are computed
+        by the same code as the tool.
+      </p>
+      <ul class="list-disc pl-5 text-sm text-zinc-600 dark:text-zinc-400 space-y-1">
+        <li><a class={jump} href="https://ref.gs1.org/standards/genspecs/" rel="noopener">GS1 General Specifications</a>, release 26.0 (January 2026): prefixes 1.2.3, EAN/UPC 5.2, ITF-14 5.3, GS1-128 5.4, sizes 5.12.3, check digits 7.9.</li>
+        <li><a class={jump} href="https://ref.gs1.org/ai/" rel="noopener">GS1 application identifiers</a>, dataset of 26 January 2026.</li>
+        <li><a class={jump} href="https://gs1uk.org/knowledge-hub/barcodes/how-big-should-a-point-of-sale-barcode-be" rel="noopener">GS1 UK</a>: magnification table.</li>
+        <li><a class={jump} href="https://axicon.com/fractional-grading" rel="noopener">Axicon</a>: ISO/IEC 15416 grades.</li>
+        <li><a class={jump} href="https://en.wikipedia.org/wiki/List_of_GS1_country_codes" rel="noopener">List of GS1 country codes</a>, Wikipedia.</li>
+        <li><a class={jump} href="https://graphicore.github.io/librebarcode/documentation/code128" rel="noopener">Libre Barcode 128</a>: the font's character map.</li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>

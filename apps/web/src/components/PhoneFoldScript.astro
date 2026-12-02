@@ -1,0 +1,26 @@
+---
+/** Runs while the page is parsed, so a folded table is never painted open. See PhoneFold.astro. */
+---
+
+<script is:inline>
+  (() => {
+    const folds = [...document.querySelectorAll("details[data-phone-fold]")];
+    const phone = matchMedia("(max-width: 639.98px)");
+    const openTarget = () => {
+      const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      if (target) for (const fold of folds) if (target.contains(fold)) fold.open = true;
+    };
+    const apply = () => {
+      for (const fold of folds) fold.open = !phone.matches;
+      openTarget();
+    };
+    apply();
+    phone.addEventListener("change", apply);
+    window.addEventListener("hashchange", openTarget);
+    // A link to the anchor already in the address fires no hashchange.
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element && event.target.closest('a[href^="#"]');
+      if (link && link.hash === location.hash) openTarget();
+    });
+  })();
+</script>

@@ -1,0 +1,19 @@
+---
+import PwaRegister from "./PwaRegister.astro";
+
+/**
+ * Favicons, touch icon and web app manifest: the same set on every page. Russian pages
+ * link the Russian manifest (same app id, Russian name and start page). The service
+ * worker is registered everywhere except the embed widgets, which live in other sites'
+ * iframes and must not install anything.
+ */
+const path = Astro.url.pathname;
+const ru = path === "/ru/" || path.startsWith("/ru/");
+const embed = /^\/(?:ru\/)?embed\//.test(path);
+---
+
+<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href={ru ? "/ru/manifest.webmanifest" : "/manifest.webmanifest"} />
+{!embed && <PwaRegister />}

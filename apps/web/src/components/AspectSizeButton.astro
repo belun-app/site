@@ -1,0 +1,21 @@
+---
+/** A size in a table or a list that loads itself into the calculator (mount.ts). */
+interface Props {
+  w: number;
+  h: number;
+  lang: "en" | "ru";
+}
+
+const { w, h, lang } = Astro.props;
+const hint =
+  lang === "ru" ? `Подставить ${w}×${h} в калькулятор` : `Load ${w}×${h} into the calculator`;
+---
+
+<button
+  type="button"
+  data-use-size
+  data-w={w}
+  data-h={h}
+  title={hint}
+  class="inline-block py-0.5 font-mono tabular-nums whitespace-nowrap underline decoration-dotted underline-offset-4 hover:decoration-solid"
+>{w}×{h}</button>

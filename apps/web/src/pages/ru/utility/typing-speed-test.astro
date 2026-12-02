@@ -1,0 +1,424 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import { ruPlural } from "@belun/tool-engines/_plural";
+import { PASSAGES_RU } from "@belun/tool-engines/utility/typing-speed-test";
+import TypingCalc from "../../../components/TypingCalc.astro";
+import TypingLeadTable from "../../../components/TypingLeadTable.astro";
+import TypingSpeedTool from "../../../components/TypingSpeedTool.astro";
+import TypingTable from "../../../components/TypingTable.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { RULE_NAMES, SPEED_LEVEL_NAMES } from "../../../lib/typing-labels";
+import {
+  AGE_ROWS,
+  EN_CHARS_PER_WORD,
+  EXAMPLE_FIXED,
+  EXAMPLE_SECONDS,
+  FINGER_ROWS,
+  LEAD_ROWS,
+  LEVEL_ROWS,
+  NORM_MEAN,
+  NORM_MEDIAN,
+  NORM_PAPER_MEAN_WPM,
+  NORM_PARTICIPANTS,
+  PAGE_CHARS,
+  RU_CHARS_PER_WORD,
+  SETUP_ROWS,
+  SPEED_ROWS,
+  STROKES_PER_CHAR,
+  STROKE_ROWS,
+  cpmFromStrokes,
+  exampleRun,
+  groupRow,
+  levelStart,
+  speedRow,
+} from "../../../lib/typing-tables";
+
+const num = (n: number, maxDecimals = 1) => formatNumber(n, "ru", { maxDecimals });
+const pct = (n: number) => `${num(n)} %`;
+const people = num(NORM_PARTICIPANTS, 0);
+/** «253 знака», «40 знаков» */
+const chars = (n: number) => `${num(n, 0)} ${ruPlural(n, ["знак", "знака", "знаков"])}`;
+
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const levels = SPEED_LEVEL_NAMES.ru;
+const example = exampleRun("ru");
+
+const sixty = speedRow(60);
+const above = levelStart("above");
+const top10 = levelStart("fast");
+const fifty = speedRow(50);
+const forty = speedRow(40);
+const tenFingers = groupRow(FINGER_ROWS, "9-10");
+const twoFingers = groupRow(FINGER_ROWS, "1-2");
+const course = groupRow(SETUP_ROWS, "course");
+const noCourse = groupRow(SETUP_ROWS, "no-course");
+const typist = cpmFromStrokes(200);
+const grownUps = AGE_ROWS.filter((r) => Number.parseInt(r.key, 10) >= 16).map((r) => r.mean);
+
+const setupNames: Record<string, string> = {
+  full: "Обычная клавиатура",
+  laptop: "Ноутбук",
+  "on-screen": "Экранная клавиатура",
+  course: "Проходили курс печати",
+  "no-course": "Курс не проходили",
+};
+
+const groupTables = [
+  {
+    title: "Возраст",
+    short: "Возраст",
+    rows: AGE_ROWS.map((r) => ({
+      ...r,
+      name: r.key === "60-90" ? "60 и старше" : r.key.replace("-", "–"),
+    })),
+  },
+  {
+    title: "Сколькими пальцами печатают",
+    short: "Пальцев",
+    rows: FINGER_ROWS.map((r) => ({ ...r, name: r.key.replace("-", "–") })),
+  },
+  {
+    title: "Клавиатура и обучение",
+    short: "Клавиатура и обучение",
+    rows: SETUP_ROWS.map((r) => ({ ...r, name: setupNames[r.key] })),
+  },
+];
+
+const authors = [...new Set(PASSAGES_RU.map((p) => p.source.split(",")[0]))].join(", ");
+
+const faq = [
+  {
+    question: "Что такое WPM?",
+    answer: `WPM (words per minute, по-русски пишут и «ВПМ») — слова в минуту. Слово условное: пять знаков вместе с пробелами и запятыми. ${fifty.wpm} WPM — это ${fifty.cpm} знаков в минуту. Настоящих русских слов при этом выходит около ${fifty.ruWords}, потому что в русском тексте слово с пробелом занимает в среднем ${num(RU_CHARS_PER_WORD)} знака.`,
+  },
+  {
+    question: "Какой WPM считается хорошим?",
+    answer: `От ${above.wpm} WPM (${above.cpm} зн/мин), в таблице это уровень «выше среднего»: быстрее ${pct(above.percent)} участников исследования Аалто. С ${top10.wpm} WPM начинаются верхние 10 %. ${sixty.wpm} WPM (${sixty.cpm} зн/мин) обгоняют ${pct(sixty.percent)}, но по шкале это ещё средняя скорость; половина участников печатает медленнее ${num(NORM_MEDIAN.wpm)} WPM.`,
+  },
+  {
+    question: "Сколько знаков в минуту печатает средний человек?",
+    answer: `${NORM_MEAN.cpm} зн/мин (${num(NORM_MEAN.wpm)} WPM) в среднем по файлу данных исследования 2018 года (${people} участников); в самой статье — ${num(NORM_PAPER_MEAN_WPM, 2)} WPM. Участники набирали английские предложения и сами пришли на сайт с тестами печати. Для русского текста исследования такого размера нет.`,
+  },
+  {
+    question: "Как перевести знаки в минуту в WPM?",
+    answer: `Разделить на пять: ${forty.cpm} зн/мин — это ${forty.wpm} WPM, 350 зн/мин — 70 WPM. Обратно: WPM × 5. Знаки считаются вместе с пробелами; если тренажёр пробелы не считает, он покажет меньше при той же скорости.`,
+  },
+  {
+    question: "Какая скорость печати нужна для работы?",
+    answer: `Квалификационный справочник Минтруда требует от машинистки I категории свыше 200 ударов в минуту, это около ${typist} зн/мин с учётом Shift, или ${Math.round(typist / 5)} WPM. Федеральные вакансии clerk-typist в США требуют 40 WPM на отрезке 5 минут, не более трёх ошибок. Остальные работодатели ставят свою планку, смотрите вакансию.`,
+  },
+  {
+    question: "Что считается ошибкой точности?",
+    answer:
+      "Каждое нажатие сравнивается с текстом: неверная буква, лишняя буква и пропущенная в зафиксированном слове считаются ошибкой. Точность — доля верных нажатий от всех. Опечатку можно исправить Backspace до пробела: слово засчитается в скорость как верное, но точность она всё равно снизит. Слово, которое вы допечатывали в момент окончания времени, в минус не идёт, а «ё» и «е» засчитываются одинаково.",
+  },
+  {
+    question: "Почему на клавогонках или в другом тесте результат другой?",
+    answer:
+      "Отличаются правила и текст. Одни тесты считают только верные слова, другие весь набор, третьи вычитают слово за каждую ошибку. Отдельные слова в нижнем регистре набирать проще, чем текст с заглавными и запятыми. После заезда откройте «Сколько это по правилам других тестов»: там один и тот же заезд посчитан четырьмя способами.",
+  },
+  {
+    question: "Как увеличить скорость печати?",
+    answer: `Подключить все пальцы: участники, которые печатают 9–10 пальцами, набирают в среднем ${num(tenFingers.mean)} WPM, а двумя — ${num(twoFingers.mean)}. Прошедшие курс печати показали ${num(course.mean)} WPM против ${num(noCourse.mean)}. Дальше помогает разбор ошибок: после заезда нажмите «Тренировать эти буквы», и следующий заезд соберётся из слов с ними.`,
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/typing-speed-test"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/typing-speed-test" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="typing-speed-test"
+  name="Тест скорости печати"
+  heading="Тест WPM (ВПМ): скорость печати"
+  title="Тест WPM (ВПМ): проверка скорости печати онлайн"
+  description="Узнайте свой WPM и знаки в минуту за 15 секунд – 10 минут: слова, проза или свой текст. Слабые буквы, рекорды, сравнение с 168 594 людьми."
+  intro={`Печатайте слова из поля, и тест покажет скорость в знаках в минуту и в WPM прямо по ходу. В конце будут удары в минуту с Shift, график по отрезкам, буквы и пальцы, которые ошибаются, и место среди ${people} участников исследования Аалто. Набирать можно частые слова, русскую и английскую прозу с заглавными и запятыми или свой текст. Рекорды хранятся только в этом браузере.`}
+  howTo={[
+    {
+      name: "Выберите длительность и текст",
+      text: "От 15 секунд до 10 минут; отдельные слова, связный текст или свой. Таймер стартует с первым нажатием клавиши.",
+    },
+    {
+      name: "Жмите пробел после каждого слова",
+      text: "Пробел фиксирует слово и переводит к следующему. Неверные и лишние буквы краснеют сразу, опечатку можно исправить до пробела.",
+    },
+    {
+      name: "Смотрите результат",
+      text: "Знаки и удары в минуту, WPM, точность, график, слабые буквы и каждое неверное слово с тем, что вы набрали. Новый заезд — Enter на кнопке «Заново» (фокус уже на ней) или Esc в любой момент.",
+    },
+    {
+      name: "Сохраните или потренируйтесь",
+      text: "Скопируйте результат одной строкой, скачайте картинку PNG с именем или нажмите «Тренировать эти буквы».",
+    },
+  ]}
+  faq={faq}
+  relatedTools={[
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Тест клавиатуры",
+      description: "Подсветка нажатых клавиш на схеме — ищем мёртвые и залипшие.",
+    },
+    {
+      slug: "click-speed-test",
+      category: "utility",
+      name: "Тест скорости клика",
+      description: "Клики в секунду (CPS) мышью или пальцем.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Знаки с пробелами и без, слова и страницы.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / Таймер",
+      description: "Таймер обратного отсчёта и секундомер с кругами.",
+    },
+  ]}
+>
+  <div slot="lead" class="max-w-2xl space-y-3">
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>WPM (ВПМ) — слова в минуту: знаки с пробелами ÷ 5 ÷ минуты.</strong> Средний результат
+      — {num(NORM_MEAN.wpm)} WPM, это {chars(NORM_MEAN.cpm)} в минуту. Хороший — от {above.wpm} WPM: быстрее
+      {pct(above.percent)} людей.
+    </p>
+    <TypingLeadTable
+      label="WPM и знаки в минуту"
+      rows={[
+        { text: "WPM", short: "WPM", cells: LEAD_ROWS.map((r) => r.wpm) },
+        { text: "Знаков в минуту", short: "Зн/мин", cells: LEAD_ROWS.map((r) => r.cpm) },
+        { text: "Быстрее, чем", short: "Быстрее", cells: LEAD_ROWS.map((r) => pct(r.percent)) },
+      ]}
+    />
+  </div>
+
+  <TypingSpeedTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">
+      <a href="#rezultat" class={link}>Вся таблица</a> ·
+      <a href="#perevod" class={link}>перевести WPM в знаки</a> ·
+      <a href="#vozrast" class={link}>скорость по возрасту</a> ·
+      <a href="#raznye-testy" class={link}>почему тесты расходятся</a>
+    </p>
+    <section id="rezultat" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Что значит ваш WPM</h2>
+      <p class={`${prose} mb-4`}>
+        «Быстрее, чем» — доля участников исследования Аалто, которые печатают медленнее. Страница —
+        {num(PAGE_CHARS, 0)} знаков с пробелами. Русские слова посчитаны по {num(RU_CHARS_PER_WORD)}
+        {" "}знака на слово с пробелом.
+      </p>
+      <TypingTable
+        name="speed"
+        label="Таблица скоростей печати"
+        columns={[
+          { text: "WPM", class: "font-medium" },
+          { text: "Знаков в минуту", short: "Зн/мин" },
+          { text: "Быстрее, чем", short: "Быстрее", class: "whitespace-nowrap" },
+          { text: "Уровень", class: "text-zinc-600 dark:text-zinc-400 sm:whitespace-nowrap" },
+          { text: "Русских слов в минуту", phone: false },
+          { text: "Страница, мин", short: "Стр., мин" },
+        ]}
+        rows={SPEED_ROWS.map((r) => [
+          r.wpm,
+          r.cpm,
+          pct(r.percent),
+          levels[r.level],
+          r.ruWords,
+          num(r.pageMinutes),
+        ])}
+      />
+      <h3 class="text-base font-semibold mt-6 mb-2">Границы уровней</h3>
+      <p class={`${prose} mb-3`}>
+        Границы — 10-й, 25-й, 75-й, 90-й и 99-й процентили того же исследования. Подробный разбор
+        норм — в статье
+        <a href="/ru/blog/typing-speed-test-guide/" class={link}>«Какая скорость печати считается хорошей»</a>.
+      </p>
+      <ul class="text-sm space-y-1">
+        {
+          LEVEL_ROWS.map((r) => (
+            <li>
+              <span class="font-medium">{levels[r.level]}</span>:{" "}
+              {r.toWpm === null
+                ? `от ${r.fromWpm} WPM (от ${r.fromCpm} зн/мин)`
+                : r.fromWpm === 0
+                  ? `до ${r.toWpm} WPM (до ${r.toCpm} зн/мин)`
+                  : `${r.fromWpm}–${r.toWpm} WPM (${r.fromCpm}–${r.toCpm} зн/мин)`}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="perevod" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Перевести WPM в знаки в минуту</h2>
+      <TypingCalc lang="ru" />
+    </section>
+
+    <section id="edinicy" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">WPM, знаки, удары, слова: чем отличаются</h2>
+      <ul class="text-sm space-y-2 max-w-2xl text-zinc-700 dark:text-zinc-300">
+        <li>
+          <strong>WPM</strong> — условные слова по пять знаков. Единица английская: там
+          слово с пробелом в прозе теста занимает {num(EN_CHARS_PER_WORD)} знака, в русской
+          {" "}{num(RU_CHARS_PER_WORD)}. Поэтому {fifty.wpm} WPM — это около {fifty.ruWords} русских слов.
+        </li>
+        <li>
+          <strong>Знаки в минуту (зн/мин, CPM)</strong> — символы с пробелами. Ровно WPM × 5.
+        </li>
+        <li>
+          <strong>Удары в минуту</strong> — нажатия клавиш. Заглавная буква и запятая на русской
+          раскладке требуют Shift, это два удара.
+        </li>
+        <li>
+          <strong>BPM</strong> — удары в минуту в музыке, к печати не относится: для них есть
+          <a href="/ru/media/online-metronome/" class={link}>метроном</a>. Клики мышью в секунду
+          (CPS) меряет <a href="/ru/utility/click-speed-test/" class={link}>тест скорости клика</a>.
+        </li>
+      </ul>
+      <h3 class="text-base font-semibold mt-6 mb-2">Сколько ударов в одной и той же строке</h3>
+      <TypingTable
+        name="stroke"
+        label="Знаки и удары"
+        columns={[{ text: "Текст", class: "font-mono" }, { text: "Знаков" }, { text: "Ударов" }]}
+        rows={STROKE_ROWS.map((r) => [r.text, r.chars, r.strokes])}
+      />
+      <p class={`${prose} mt-3`}>
+        Shift считается один раз на ряд заглавных подряд: его держат. В прозе этого теста выходит
+        {" "}{num(STROKES_PER_CHAR, 2)} удара на знак, и норма машинистки I категории «свыше 200 ударов»
+        превращается в {chars(typist)} в минуту, то есть {Math.round(typist / 5)} WPM. Сам справочник не
+        пишет, как считать удары; здесь удар — это нажатие клавиши.
+      </p>
+    </section>
+
+    <section id="raznye-testy" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Почему тесты показывают разный WPM</h2>
+      <p class={`${prose} mb-3`}>
+        Пример: за {EXAMPLE_SECONDS} секунд набрано «{example.typed}». В слове «{example.wrongTarget}» осталась
+        опечатка, ещё {EXAMPLE_FIXED} неверные буквы исправлены по дороге. Это {chars(example.chars)} с
+        пробелами и четыре разных результата:
+      </p>
+      <TypingTable
+        name="rule"
+        label="Один заезд по разным правилам"
+        columns={[
+          { text: "Правило", class: "text-zinc-600 dark:text-zinc-400" },
+          { text: "зн/мин" },
+          { text: "WPM" },
+        ]}
+        rows={example.rules.map((r) => [RULE_NAMES.ru[r.rule], r.cpm, r.wpm])}
+      />
+      <p class={`${prose} mt-3`}>
+        Клавогонки, кроме брутто, показывают нетто: текст там нельзя закончить с опечаткой, и
+        исправление просто съедает время. Ratatype тоже не пускает дальше ошибки. Сравнивать
+        результаты честно только внутри одного теста, одной длительности и одного вида текста.
+      </p>
+    </section>
+
+    <section id="vozrast" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Средняя скорость печати по возрасту и числу пальцев</h2>
+      <p class={`${prose} mb-4`}>
+        Посчитано для этой страницы по открытому файлу участников исследования Аалто: {people} человек,
+        английские предложения. «Каждый десятый» — с такой скоростью или быстрее печатают 10 % группы.
+      </p>
+      <div class="space-y-6">
+        {
+          groupTables.map((g) => (
+            <TypingTable
+              name="group"
+              label={g.title}
+              columns={[
+                { text: g.title, short: g.short, class: "font-medium sm:whitespace-nowrap" },
+                { text: "Среднее, WPM", short: "Среднее" },
+                { text: "зн/мин", phone: false },
+                { text: "Середина, WPM", short: "Середина" },
+                { text: "Каждый десятый, WPM", short: "Топ 10 %" },
+                { text: "Человек", class: "whitespace-nowrap" },
+              ]}
+              rows={g.rows.map((r) => [
+                r.name,
+                num(r.mean),
+                r.meanCpm,
+                num(r.median),
+                num(r.p90),
+                num(r.people, 0),
+              ])}
+            />
+          ))
+        }
+      </div>
+      <p class={`${prose} mt-3`}>
+        Дети до 12 лет печатают заметно медленнее. С 16 лет средняя скорость групп держится между
+        {" "}{num(Math.min(...grownUps))} и {num(Math.max(...grownUps))} WPM, в том числе после 60. Число
+        пальцев решает больше: между одним-двумя и девятью-десятью разница
+        {" "}{num(tenFingers.mean - twoFingers.mean)} WPM.
+      </p>
+    </section>
+
+    <section id="metodika" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Как считает этот тест</h2>
+      <ul class="text-sm space-y-2 max-w-2xl text-zinc-700 dark:text-zinc-300">
+        <li>
+          <strong>Знаки в минуту</strong> — буквы верно набранных слов и пробел после каждого,
+          делённые на минуты. WPM — то же число, делённое на пять.
+        </li>
+        <li>
+          <strong>Точность</strong> — верные нажатия от всех; исправленная опечатка остаётся ошибкой.
+        </li>
+        <li>
+          <strong>Удары в минуту</strong> — знаки набранного текста плюс Shift. Backspace и
+          исправленные буквы не входят.
+        </li>
+        <li>
+          <strong>Ровность темпа</strong> — 100 % минус разброс скорости между отрезками (стандартное
+          отклонение к среднему). Отрезок — 5 секунд в заезде на полминуты и минуту, 3 секунды в
+          15-секундном, двенадцатая часть в длинных.
+        </li>
+        <li>
+          <strong>Пальцы</strong> — по схеме слепой печати ЙЦУКЕН и QWERTY; если печатаете иначе,
+          смотрите на буквы.
+        </li>
+        <li>
+          <strong>Тексты</strong> — {authors}; английские — Кэрролл и Мелвилл. Всё в общественном
+          достоянии, взято из Викитеки; кавычки и тире заменены на те, что есть на клавиатуре.
+        </li>
+      </ul>
+      <h3 class="text-base font-semibold mt-6 mb-2">Источники</h3>
+      <ul class="text-sm space-y-2 max-w-2xl text-zinc-600 dark:text-zinc-400">
+        <li>
+          Dhakal, Feit, Kristensson, Oulasvirta (2018).
+          <a href="https://userinterfaces.aalto.fi/136Mkeystrokes/" class={link} rel="noopener" target="_blank">Observations on Typing from 136 Million Keystrokes</a>,
+          CHI 2018. Проценты и группы посчитаны по файлу metadata_participants.txt, столбец AVG_WPM_15;
+          среднее по нему — {num(NORM_MEAN.wpm, 2)} WPM, в статье — {num(NORM_PAPER_MEAN_WPM, 2)} WPM.
+        </li>
+        <li>
+          Palin, Feit, Kim, Kristensson, Oulasvirta (2019).
+          <a href="https://userinterfaces.aalto.fi/typing37k/" class={link} rel="noopener" target="_blank">How do People Type on Mobile Devices?</a>
+          MobileHCI 2019.
+        </li>
+        <li>
+          <a href="https://base.garant.ru/180422/3e22e51c74db8e0b182fad67b502e640/" class={link} rel="noopener" target="_blank">Квалификационный справочник, «Машинистка»</a>,
+          постановление Минтруда России от 21.08.1998 № 37.
+        </li>
+        <li>
+          OPM,
+          <a href="https://www.opm.gov/policy-data-oversight/classification-qualifications/general-schedule-qualification-standards/tabs/group-standards/" class={link} rel="noopener" target="_blank">Clerical and Administrative Support Positions</a>
+          (норма 40 WPM).
+        </li>
+        <li>
+          Правила подсчёта:
+          <a href="https://www.speedtypingonline.com/typing-equations" class={link} rel="noopener" target="_blank">Speed Typing Online</a>,
+          <a href="https://klavogonki.ru/wiki/Скорость" class={link} rel="noopener" target="_blank">Клавогонки</a>,
+          <a href="https://www.ratatype.com/ru/typing-test/" class={link} rel="noopener" target="_blank">Ratatype</a>.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>

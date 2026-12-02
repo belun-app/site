@@ -1,0 +1,240 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/online-signature"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/online-signature" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="online-signature"
+  name="Подпись онлайн"
+  heading="Подпись онлайн — нарисовать и скачать PNG с прозрачным фоном"
+  title="Подпись онлайн — нарисовать и скачать PNG бесплатно | belun.app"
+  description="Нарисуйте подпись мышкой, тачпадом или пальцем и скачайте её в PNG с прозрачным фоном или в SVG."
+  intro="Распишитесь мышкой, тачпадом или пальцем и скачайте результат в PNG с прозрачным фоном — такую подпись можно вставить в договор, письмо или PDF. Цвет и толщину пера можно менять, а при экспорте картинка обрезается по краям чернил, так что лишних полей не останется. Ничего никуда не загружается: рисунок остаётся в браузере."
+  faq={[
+    {
+      question: "Фон у скачанного PNG действительно прозрачный?",
+      answer: "Да. Если в списке выбран «Прозрачный», сохраняются только чернила: вокруг штрихов и между ними альфа-канал равен нулю, поэтому подпись ляжет поверх бланка или договора без белого прямоугольника.",
+    },
+    {
+      question: "Какое разрешение у готовой картинки?",
+      answer: "PNG рендерится в три раза крупнее подписи на экране и обрезается по чернилам: росчерк шириной 600 px на экране даёт 1800 px в файле. SVG векторный и остаётся чётким при любом размере.",
+    },
+    {
+      question: "Как вставить подпись в PDF или Word?",
+      answer: "Скачайте PNG с прозрачным фоном и вставьте его как картинку. В Word это «Вставка → Рисунки», затем обтекание «Перед текстом». В PDF-редакторах, которые принимают изображение как штамп, порядок такой же.",
+    },
+    {
+      question: "Почему подпись выходит дрожащей?",
+      answer: "Мышь — плохая замена ручке. Рисуйте медленнее и крупнее, чем привыкли на бумаге, или распишитесь пальцем на телефоне. Линия сглаживается автоматически, а чем крупнее росчерк, тем лучше работает сглаживание.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрежьте картинку по рамке или заданным пропорциям.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "Удаление EXIF",
+      description: "Уберите EXIF и геометки из фото перед публикацией.",
+    },
+    {
+      slug: "image-to-base64",
+      category: "dev",
+      name: "Изображение в Base64",
+      description: "Переведите картинку в data-URI для HTML или письма.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Изображения в PDF",
+      description: "Соберите JPG, PNG и WebP в один PDF-файл.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Подписать PDF",
+      description: "Поставить нарисованную или набранную подпись прямо на страницу PDF.",
+    },
+  ]}
+>
+  <div id="online-signature" data-lang="ru" class="space-y-5">
+    <div class="relative">
+      <canvas
+        data-canvas
+        aria-label="Поле для подписи"
+        class="w-full h-56 sm:h-72 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white touch-none cursor-crosshair"
+      ></canvas>
+      <p
+        data-hint
+        class="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-zinc-400"
+      >
+        Распишитесь здесь мышкой, тачпадом или пальцем
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="flex items-center gap-2">
+        <label for="sig-color" class="text-sm text-zinc-600 dark:text-zinc-400">Цвет пера</label>
+        <input
+          data-color
+          id="sig-color"
+          type="color"
+          value="#111827"
+          class="h-9 w-12 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+        />
+        <button
+          data-preset="#111827"
+          type="button"
+          aria-label="Чёрное перо"
+          class="w-7 h-7 rounded-full border border-zinc-300 dark:border-zinc-600"
+          style="background-color:#111827"></button>
+        <button
+          data-preset="#1e3a8a"
+          type="button"
+          aria-label="Синее перо"
+          class="w-7 h-7 rounded-full border border-zinc-300 dark:border-zinc-600"
+          style="background-color:#1e3a8a"></button>
+        <button
+          data-preset="#7f1d1d"
+          type="button"
+          aria-label="Красное перо"
+          class="w-7 h-7 rounded-full border border-zinc-300 dark:border-zinc-600"
+          style="background-color:#7f1d1d"></button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sig-width" class="text-sm text-zinc-600 dark:text-zinc-400">Толщина</label>
+        <input data-width id="sig-width" type="range" min="1" max="12" step="1" value="3" class="w-32" />
+        <span data-width-value class="text-sm font-mono text-zinc-500 w-12">3 px</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sig-bg" class="text-sm text-zinc-600 dark:text-zinc-400">Фон</label>
+        <select
+          data-background
+          id="sig-bg"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="transparent">Прозрачный</option>
+          <option value="#ffffff">Белый</option>
+        </select>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <input data-trim type="checkbox" checked class="rounded" />
+        Обрезать по краям чернил
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-download-png
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Скачать PNG
+      </button>
+      <button
+        data-download-svg
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Скачать SVG
+      </button>
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Копировать PNG
+      </button>
+      <button
+        data-undo
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Отменить
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class="hidden text-sm text-zinc-600 dark:text-zinc-400"></div>
+
+    <div class="grid grid-cols-2 gap-3 max-w-md">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Штрихов</div>
+        <div data-stat-strokes class="text-lg font-semibold">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Размер росчерка</div>
+        <div data-stat-size class="text-lg font-semibold font-mono">0 × 0</div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Формат файла для подписи: PNG, SVG или JPG</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Снимок подписи на бумаге приносит с собой сероватый прямоугольник фона. В документе он закрывает линию для подписи, шапку бланка и соседний текст. Поверх страницы чернила ложатся только из формата с альфа-каналом.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Формат</th>
+              <th class="py-2 pr-4 font-medium">Прозрачный фон</th>
+              <th class="py-2 pr-4 font-medium">Куда подходит</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">PNG</td>
+              <td class="py-1.5 pr-4">Есть</td>
+              <td class="py-1.5 pr-4">Word, штамп в PDF, подпись к письму</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">SVG</td>
+              <td class="py-1.5 pr-4">Есть</td>
+              <td class="py-1.5 pr-4">Любой масштаб без размытия</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">JPG</td>
+              <td class="py-1.5 pr-4">Нет, фон всегда станет белым</td>
+              <td class="py-1.5 pr-4">Для подписи не годится</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Размер, сглаживание и где хватит простой подписи</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Для подписи в письме картинку лучше уменьшить до 200–250 px в ширину, иначе каждый ответ тяжелеет на сотни килобайт. Штрихи строятся квадратичными кривыми через середины отрезков между точками, поэтому линия выглядит как чернильная. Если не вышла одна буква, отмените последний штрих вместо полной очистки.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Простой электронной подписи обычно достаточно для NDA, договора с фрилансером, согласия на обработку данных или школьных бумаг. Квалифицированную подпись выдаёт только аккредитованный удостоверяющий центр.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/online-signature/mount";
+  const el = document.getElementById("online-signature");
+  if (el) mount(el);
+</script>

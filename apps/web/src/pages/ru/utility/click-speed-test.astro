@@ -1,0 +1,166 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const statCard =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3";
+const statLabel = "text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const statValue = "mt-1 text-2xl font-semibold tabular-nums";
+const smallStat = "mt-1 text-lg font-semibold tabular-nums";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/click-speed-test"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/click-speed-test" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="click-speed-test"
+  name="Тест скорости клика"
+  heading="Тест скорости клика — CPS за 1, 5, 10, 30 или 60 секунд"
+  title="Тест скорости клика (CPS-тест) — сколько кликов в секунду | belun.app"
+  description="Тест скорости клика: клики в секунду за 1, 5, 10, 30 или 60 секунд. Живой счётчик, пиковый CPS, ровность ритма и сохранённый личный рекорд."
+  intro="Кликайте по площадке как можно быстрее — отсчёт стартует с первого клика, отдельной кнопки «Старт» здесь нет. Когда таймер дойдёт до нуля, вы увидите число кликов в секунду и в минуту, самую быструю секунду и то, насколько ровным был ритм. Лучший результат для каждой длительности хранится на вашем устройстве: без регистрации, без загрузки файлов, без установки."
+  faq={[
+    {
+      question: "Почему таймер запускается с первого клика?",
+      answer: "Отдельная кнопка «Старт» засчитала бы время, пока вы переводите курсор на площадку. Отсчёт с первого клика означает, что каждая измеренная миллисекунда приходится на реальные клики.",
+    },
+    {
+      question: "Что означают пиковый CPS и ровность?",
+      answer: "Пиковый CPS показывает наибольшее число кликов в любом односекундном окне забега, то есть ваш лучший рывок. Ровность сравнивает разброс интервалов между кликами со средним интервалом: метрономно ровный забег даёт около 100%, а серия рывков с паузами заметно меньше при том же среднем CPS.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Тест скорости печати",
+      description: "Замер скорости в знаках и словах в минуту с подсветкой ошибок.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / таймер",
+      description: "Секундомер с кругами и таймер обратного отсчёта с полноэкранным режимом.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Таймер Помодоро",
+      description: "Таймер фокуса с автоматической сменой работы и перерывов.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Генератор случайных чисел",
+      description: "Случайные числа в любом диапазоне, с повторами или без.",
+    },
+  ]}
+>
+  <div
+    id="click-speed-test"
+    class="space-y-5"
+    data-idle-text="Кликайте здесь, чтобы начать"
+    data-running-text="Продолжайте кликать!"
+    data-done-text="Время вышло"
+    data-ms-text="мс"
+    data-no-best-text="—"
+    data-rank-slow="Разминка"
+    data-rank-average="Средне"
+    data-rank-fast="Быстро"
+    data-rank-very-fast="Очень быстро"
+    data-rank-insane="Невероятно"
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <label class="text-sm text-zinc-600 dark:text-zinc-400" for="cps-duration">Длительность</label
+      >
+      <select
+        id="cps-duration"
+        data-duration
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="1">1 секунда</option>
+        <option value="5">5 секунд</option>
+        <option value="10" selected>10 секунд</option>
+        <option value="30">30 секунд</option>
+        <option value="60">60 секунд</option>
+      </select>
+      <button
+        data-btn-reset
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Сбросить
+      </button>
+    </div>
+
+    <button
+      data-pad
+      type="button"
+      class="w-full min-h-56 select-none touch-manipulation rounded-2xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:bg-zinc-200 dark:active:bg-zinc-700 transition-colors focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+    >
+      <span data-pad-label class="block text-lg font-medium">Кликайте здесь, чтобы начать</span>
+      <span data-clicks class="mt-2 block text-6xl font-bold tabular-nums">0</span>
+    </button>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div class={statCard}>
+        <div class={statLabel}>Осталось времени</div>
+        <div class={statValue}><span data-time-left>10,0</span> с</div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Текущий CPS</div>
+        <div class={statValue}><span data-live-cps>0,00</span></div>
+      </div>
+      <div class={statCard}>
+        <div class={statLabel}>Рекорд для этой длительности</div>
+        <div class={statValue}><span data-best>—</span></div>
+      </div>
+    </div>
+
+    <div data-result class="hidden space-y-3" aria-live="polite">
+      <div
+        data-best-note
+        class="hidden rounded-xl border border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/30 px-4 py-2 text-sm font-medium text-emerald-800 dark:text-emerald-200"
+      >
+        Новый личный рекорд!
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class={statCard}>
+          <div class={statLabel}>Кликов в секунду</div>
+          <div class={statValue}><span data-cps>0,00</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Кликов в минуту</div>
+          <div class={smallStat}><span data-cpm>0</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Всего кликов</div>
+          <div class={smallStat}><span data-total-clicks>0</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Уровень</div>
+          <div class={smallStat}><span data-rank>—</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Пиковый CPS (лучшая секунда)</div>
+          <div class={smallStat}><span data-peak>0</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Средний интервал</div>
+          <div class={smallStat}><span data-interval>0 мс</span></div>
+        </div>
+        <div class={statCard}>
+          <div class={statLabel}>Ровность</div>
+          <div class={smallStat}><span data-consistency>0%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/click-speed-test/mount";
+  const el = document.getElementById("click-speed-test");
+  if (el) mount(el);
+</script>

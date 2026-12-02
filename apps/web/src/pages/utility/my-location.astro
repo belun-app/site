@@ -1,0 +1,177 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/my-location"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/my-location" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="my-location"
+  name="My Location Finder"
+  heading="What Is My Location — GPS Coordinates & Browser Geolocation Response"
+  title="What Is My Location — GPS Coordinates & Accuracy | belun.app"
+  description="Find your exact location and GPS coordinates in the browser: latitude, longitude, accuracy, altitude, and the raw Geolocation API response."
+  intro="Ask your browser where you are and see everything it hands back: latitude and longitude, the accuracy radius in metres, altitude, heading, and speed. The raw Geolocation API response is shown in full, so developers can see the exact object the browser returns. Your location is requested only after you click and grant permission."
+  faq={[
+    {
+      question: "What does the accuracy value mean?",
+      answer: "It is the radius, in metres, of a circle around the reported point that has roughly 68% confidence of containing you. A phone with GPS might report 5 metres; a desktop on Wi-Fi could report several thousand.",
+    },
+    {
+      question: "Why do I get a permission-denied error?",
+      answer: "Either you blocked location access for this site, or the page is not served over HTTPS. Browsers require a secure connection for geolocation. Check the site permissions in your browser's address bar to re-enable it.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "ip-address-lookup",
+      category: "utility",
+      name: "IP Address Lookup",
+      description: "Find the location and ISP behind any IP address.",
+    },
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "What Is My IP",
+      description: "See your public IP address instantly.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Query A, AAAA, MX, TXT, CNAME, and NS records.",
+    },
+    {
+      slug: "what-is-my-user-agent",
+      category: "utility",
+      name: "What Is My User Agent",
+      description: "See the browser and system your user agent gives away, part by part.",
+    },
+  ]}
+>
+  <div id="my-location" data-unit-m="m" data-unit-km="km" data-unit-kmh="km/h" data-msg-not-available="Not available" data-msg-not-moving="Not moving" data-compass="N|NE|E|SE|S|SW|W|NW" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-detect
+        data-again-label="Update location"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Detect my location
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Latitude</div>
+          <div data-latitude class="text-lg font-bold font-mono break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Longitude</div>
+          <div data-longitude class="text-lg font-bold font-mono break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Accuracy</div>
+          <div data-accuracy class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Altitude</div>
+          <div data-altitude class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Altitude accuracy</div>
+          <div data-altitude-accuracy class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Heading</div>
+          <div data-heading class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Speed</div>
+          <div data-speed class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Timestamp</div>
+          <div data-timestamp class="text-sm font-medium break-all">—</div>
+        </div>
+      </div>
+
+      <div>
+        <a
+          data-map
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden inline-block text-sm text-zinc-500 underline hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Open coordinates on OpenStreetMap →
+        </a>
+      </div>
+
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+        <div
+          class="flex items-center justify-between gap-3 px-4 py-2 border-b border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900"
+        >
+          <span class="text-xs uppercase tracking-wide text-zinc-500">Raw browser response</span>
+          <button
+            data-copy-raw
+            data-copied-label="Copied!"
+            type="button"
+            class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+        <pre class="overflow-x-auto px-4 py-3 text-xs font-mono leading-relaxed"><code data-raw>{}</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Geolocation API position fields and when they are null</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The page calls <code>navigator.geolocation.getCurrentPosition</code>, the same function map sites use when a visitor shares a location. A laptop without GPS sends the list of Wi-Fi access points it can see to a positioning service, usually run by Google or Apple, and receives an estimate. When only the IP address is available, the result drops to a rough city-level guess. On a plain <code>http://</code> page the call fails with a permission error before any prompt appears.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Field</th>
+              <th class="py-2 pr-4 font-medium">Filled when</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">latitude, longitude, accuracy</td>
+              <td class="py-1.5 pr-4">Always, from any positioning source</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">altitude</td>
+              <td class="py-1.5 pr-4">A real GPS fix exists; Wi-Fi positioning cannot measure height</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">altitudeAccuracy</td>
+              <td class="py-1.5 pr-4">Only alongside a non-null altitude</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">heading, speed</td>
+              <td class="py-1.5 pr-4">The device is moving under continuous tracking</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/my-location/mount";
+  const el = document.getElementById("my-location");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,32 @@
+---
+/**
+ * Horizontal scroll box for wide tables (typing speed test, triangle calculator). When columns are hidden past an edge,
+ * a shadow lies on that edge; it goes away at the end of the scroll (no script).
+ */
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<div class="typing-scroll overflow-x-auto" tabindex="0" role="region" aria-label={label}>
+  <slot />
+</div>
+
+<style>
+  .typing-scroll {
+    --page: #ffffff;
+    --shade: rgb(0 0 0 / 0.28);
+    background:
+      linear-gradient(to right, var(--page) 40%, transparent) left / 48px 100% no-repeat local,
+      linear-gradient(to left, var(--page) 40%, transparent) right / 48px 100% no-repeat local,
+      linear-gradient(to right, var(--shade), transparent) left / 16px 100% no-repeat scroll,
+      linear-gradient(to left, var(--shade), transparent) right / 16px 100% no-repeat scroll;
+  }
+
+  :global(.dark) .typing-scroll {
+    --page: #09090b;
+    --shade: rgb(255 255 255 / 0.32);
+  }
+</style>

@@ -1,0 +1,376 @@
+---
+import UaReference from "../../components/UaReference.astro";
+import UserAgentTool from "../../components/UserAgentTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { WINDOWS_HINT_ROWS, partRows } from "../../lib/ua-tables";
+
+const parts = partRows("chrome-windows", "en");
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-2 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const headCls = "text-left text-xs text-zinc-600 dark:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const link = "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900";
+
+const FIND = [
+  {
+    browser: "Chrome, Edge, Opera, Brave",
+    where:
+      "Type chrome://version in the address bar (edge://version, opera://about, brave://version) and read the User Agent line. Works in Chrome for Android too.",
+  },
+  {
+    browser: "Firefox",
+    where: "Open about:support. User Agent is in the first table, Application Basics.",
+  },
+  {
+    browser: "Safari on a Mac",
+    where:
+      "Settings → Advanced → Show features for web developers, then Develop → Show JavaScript Console and type navigator.userAgent.",
+  },
+  {
+    browser: "iPhone and iPad",
+    where: "No setting shows it. Open this page in the browser you are asking about.",
+  },
+  {
+    browser: "An app (Instagram, Facebook, a mail client)",
+    where:
+      "Send yourself the link to this page and open it inside the app: in-app browsers have a string of their own.",
+  },
+  {
+    browser: "Any desktop browser",
+    where:
+      "F12 → Network, reload, click the first request and find User-Agent under Request Headers. That is the header itself, not the copy scripts see.",
+  },
+];
+
+const CHANGE = [
+  {
+    browser: "Chrome and Edge",
+    how: "F12 → three dots → More tools → Network conditions, untick Use browser default, pick a browser or type a string. Lasts while DevTools is open.",
+  },
+  {
+    browser: "Firefox",
+    how: "Ctrl+Shift+M opens Responsive Design Mode with a user agent field. For the whole browser, add general.useragent.override as a string in about:config; delete it to go back.",
+  },
+  {
+    browser: "Safari on a Mac",
+    how: "Develop → User Agent, then a browser from the list or Other.",
+  },
+  {
+    browser: "Phones",
+    how: "Desktop site in the Chrome menu, Request Desktop Website in Safari. Both swap the string for a computer's.",
+  },
+  {
+    browser: "Command line",
+    how: 'curl -A "MyClient/1.0" https://example.com, or chrome --user-agent="…" for a whole session.',
+  },
+];
+
+const CODE = [
+  { place: "JavaScript in the page", code: "navigator.userAgent" },
+  { place: "Node.js", code: 'req.headers["user-agent"]' },
+  { place: "PHP", code: "$_SERVER['HTTP_USER_AGENT']" },
+  { place: "Python, Flask", code: 'request.headers.get("User-Agent")' },
+  { place: "nginx log format", code: "$http_user_agent" },
+  { place: "Apache log format", code: "%{User-Agent}i" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/what-is-my-user-agent"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/utility/what-is-my-user-agent" },
+  ]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="what-is-my-user-agent"
+  name="What Is My User Agent"
+  heading="What Is My User Agent? See and Decode Your UA"
+  title="What Is My User Agent? Check and Decode the String"
+  description="See your user agent at once: browser, real Windows 11, macOS or Android version, every part explained. Look up any UA string, crawler or access log."
+  intro="The same box is a user agent lookup: paste a string from a log, a bug report or another device and each part is explained as you type. Crawlers are named with their owner and the way to tell a real one from a copy. A list of up to 5,000 strings, or a raw Apache or nginx log, goes into the last panel and comes back as counts and a CSV."
+  howTo={[
+    {
+      name: "Read your user agent",
+      text: "It is in the box when the page opens, with the browser, system, engine and device under it. Copy takes the string alone; Copy report adds the screen, languages, time zone and Client Hints, which is what support teams usually ask for.",
+    },
+    {
+      name: "See what each part means",
+      text: "The table under the result goes through the string piece by piece and marks the pieces that are the same for everyone.",
+    },
+    {
+      name: "Look up another string",
+      text: "Paste it over yours, or press one of the examples. Copy link makes an address that opens with that string decoded; the string sits after #, so it is not sent to the server. My User Agent brings yours back.",
+    },
+    {
+      name: "Check that yours is real",
+      text: "Open Is your user agent the real one. It compares the string with the header our server received, with Client Hints, the platform and the engine that is running, and shows where an extension or DevTools has changed it.",
+    },
+  ]}
+  faq={[
+    {
+      question: "What is my default user agent?",
+      answer: "The one your browser sends when nothing overrides it: no extension, no DevTools setting, no desktop-site switch. If you have changed it and want it back, remove the override and reload. The check panel on this page says whether the string still fits the rest of the browser.",
+    },
+    {
+      question: "Why does my user agent say Mozilla when I use Chrome?",
+      answer: "Early sites sent their better version only to Netscape, whose code name was Mozilla, so every later browser claimed to be Mozilla too. Chrome also lists AppleWebKit and Safari for the same reason. The real name is the Chrome part, or the Edg, OPR or SamsungBrowser part after it.",
+    },
+    {
+      question: "Why does it say Windows NT 10.0 when I have Windows 11?",
+      answer: "Windows 11 kept the number, and the browsers froze it. Chromium browsers give the platform version through Client Hints instead: 13 and above is Windows 11, 1 to 10 is Windows 10. The tool reads it. Firefox does not answer, so there you see Windows 10 / 11.",
+    },
+    {
+      question: "Why does my Mac show 10.15.7 and Intel?",
+      answer: "Every browser on macOS 11 and later stays at 10_15_7, Firefox at 10.15, and an Apple silicon Mac still says Intel. Sites expected the version to start with 10 and broke when it said 11. Chrome and Edge give the real version and processor through Client Hints; Safari and Firefox do not.",
+    },
+    {
+      question: "Is the user agent on an iPhone real?",
+      answer: "Partly. Since iOS 26 Safari keeps the system number at 18 and puts its own version after Version/, so Version/27.2 means iOS 27.2. Chrome on iPhone still builds the number from the running system. Firefox writes a constant 18_7. An iPad pretends to be a Mac until you ask for mobile sites.",
+    },
+    {
+      question: "Why does my browser show as Chrome when it is Brave?",
+      answer: "Brave sends Chrome's string on purpose, so the string alone cannot tell them apart. Its name is in the brand list of Client Hints, and for your own browser the tool takes it from there. A pasted string carries no hints, so a Brave string from a log stays Chrome.",
+    },
+    {
+      question: "Can a website identify me by my user agent?",
+      answer: "Not by the string alone: everyone with the same browser version on the same kind of system sends the same text. It becomes one ingredient of a fingerprint together with screen size, fonts, languages and time zone, which is why browsers have been cutting it down.",
+    },
+    {
+      question: "How do I know that a Googlebot visit is genuine?",
+      answer: "Not from the user agent, which anyone can copy. Look up the reverse DNS name of the address: it must end in googlebot.com, google.com or googleusercontent.com, and a forward lookup of that name must give the same address back. Google also publishes the addresses as JSON.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "What Is My IP",
+      description: "See your public IP address instantly, with city, country, and ISP.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "What Is My Screen Resolution",
+      description: "Detect your screen resolution, viewport size, and pixel ratio live.",
+    },
+    {
+      slug: "robots-txt-generator",
+      category: "seo",
+      name: "Robots.txt Generator",
+      description: "Allow or block crawlers by their user agent token, AI bots included.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Look up the DNS records of any domain.",
+    },
+  ]}
+>
+  <UserAgentTool lang="en" />
+
+  <div slot="lead" class="max-w-2xl space-y-3 text-zinc-600 dark:text-zinc-400 leading-relaxed">
+    <p>
+      Your user agent is the string in the box: the text your browser sends with every request to
+      say which browser, engine and system it runs. The bold line is the short answer.
+    </p>
+    <p>
+      If yours says <code>Windows NT 10.0</code>, <code>Mac OS X 10_15_7</code> or
+      <code>Android 10; K</code>, that number is a
+      <a href="#frozen" class={link}>placeholder everyone sends</a>. In Chrome, Edge, Opera, Brave
+      and Samsung Internet the cards under the string show the real version, taken from Client Hints.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="find">
+      <h2 class="text-xl font-semibold mb-2">How to find your user agent in each browser</h2>
+      <p class={prose}>
+        Opening this page is the quickest way. These are the places inside the browsers themselves.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Where browsers show the user agent">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Browser</th>
+              <th scope="col" class={th}>Where the string is</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FIND.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-medium`}>{r.browser}</td>
+                  <td class={td}>{r.where}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="parts">
+      <h2 class="text-xl font-semibold mb-2">User agent string, explained part by part</h2>
+      <p class={prose}>
+        By RFC 9110 the header is a list of products, each with an optional version, and comments in
+        parentheses. Here is Chrome on Windows. Of its {parts.length} parts, {
+          parts.filter((p) => p.frozen).length
+        } are the same on every computer with the same kind of browser.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Parts of a user agent string">
+        <table class="w-full text-sm border-collapse" data-parts-example>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Part</th>
+              <th scope="col" class={th}>Meaning</th>
+              <th scope="col" class={th}>Says anything?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              parts.map((p) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    <code>{p.text}</code>
+                  </td>
+                  <td class={td}>{p.meaning}</td>
+                  <td class={td}>{p.frozen ? "No, constant" : "Yes"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <UaReference lang="en" section="frozen" />
+
+    <section id="windows-11">
+      <h3 class="text-lg font-semibold mb-2">Windows 10 or 11: the value that decides</h3>
+      <p class={prose}>
+        Microsoft documents the <code>platformVersion</code> hint as the way to tell them apart. A
+        site asks for it with <code>Accept-CH: Sec-CH-UA-Platform-Version</code> or, in a script, with
+        <code>navigator.userAgentData.getHighEntropyValues</code>.
+      </p>
+      <table class="w-full max-w-md text-sm border-collapse">
+        <thead>
+          <tr class={headCls}>
+            <th scope="col" class={th}>platformVersion</th>
+            <th scope="col" class={th}>Windows</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            WINDOWS_HINT_ROWS.map((r) => (
+              <tr class={rowCls}>
+                <td class={td}>{r.value}</td>
+                <td class={td}>{r.windows}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section id="android">
+      <h2 class="text-xl font-semibold mb-2">User agents on Android</h2>
+      <p class={prose}>
+        One phone sends a different string from each browser, and they give away different things.
+        Chrome and Edge send <code>Android 10; K</code> whatever the phone is, and so does Samsung
+        Internet since version 24. Firefox writes the real Android version (10 at the lowest) and no
+        model. A page opened inside an app goes through Android WebView, marked <code>wv</code>. Up to
+        Android 15 its string still names the version, the model and the firmware build; Google has
+        <a
+          class={link}
+          href="https://android-developers.googleblog.com/2024/12/user-agent-reduction-on-android-webview.html"
+          >announced</a
+        > the same cut for it, from Android 17 on. Apps that set
+        their own string keep it.
+      </p>
+      <p class={prose}>
+        The word <code>Mobile</code> separates phones from tablets: Chrome on a tablet leaves it out.
+        With Desktop site on, or in a desktop window, Chrome stops saying Android and sends
+        <code>X11; Linux x86_64</code> or the ChromeOS string. The check panel of the tool recognises
+        that case by the platform and the touch screen.
+      </p>
+    </section>
+
+    <UaReference lang="en" section="current" />
+
+    <section id="change">
+      <h2 class="text-xl font-semibold mb-2">How to change your user agent</h2>
+      <p class={prose}>
+        A changed string shows you what a site serves to another browser. It does not change the
+        engine, so a page may break, and the platform, Client Hints and touch support can still give
+        the real browser away.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="How to change the user agent">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Browser</th>
+              <th scope="col" class={th}>Steps</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CHANGE.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-medium`}>{r.browser}</td>
+                  <td class={td}>{r.how}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <UaReference lang="en" section="bots" />
+
+    <section id="code">
+      <h2 class="text-xl font-semibold mb-2">Reading the user agent in code and logs</h2>
+      <p class={prose}>
+        Prefer feature detection to the string wherever you can: the string is a claim, and the parts
+        that would help most are the frozen ones.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="User agent in code">
+        <table class="w-full max-w-xl text-sm border-collapse">
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Where</th>
+              <th scope="col" class={th}>Expression</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CODE.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.place}</td>
+                  <td class={td}>
+                    <code>{r.code}</code>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="text-xs text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+      Sources:
+      <a class={link} href="https://www.rfc-editor.org/rfc/rfc9110.html#name-user-agent">RFC 9110</a>,
+      <a class={link} href="https://www.chromium.org/updates/ua-reduction/">Chromium: user agent reduction</a>,
+      <a class={link} href="https://learn.microsoft.com/en-us/microsoft-edge/web-platform/how-to-detect-win11">Microsoft: detecting Windows 11</a>,
+      <a class={link} href="https://bugs.webkit.org/show_bug.cgi?id=298473">WebKit bug 298473</a> on the frozen iOS number,
+      the source code of Chromium, Firefox and Firefox for iOS, and
+      <a class={link} href="https://developer.samsung.com/internet/user-agent-string-format.html">Samsung</a>.
+      Crawler strings link to their owners' pages in the table.
+    </p>
+  </div>
+</ToolPage>

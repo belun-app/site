@@ -1,0 +1,353 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import TypingCalc from "../../components/TypingCalc.astro";
+import TypingLeadTable from "../../components/TypingLeadTable.astro";
+import TypingSpeedTool from "../../components/TypingSpeedTool.astro";
+import TypingTable from "../../components/TypingTable.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { RULE_NAMES, SPEED_LEVEL_NAMES } from "../../lib/typing-labels";
+import {
+  AGE_ROWS,
+  EN_CHARS_PER_WORD,
+  EXAMPLE_FIXED,
+  EXAMPLE_SECONDS,
+  FINGER_ROWS,
+  LEAD_ROWS,
+  LEVEL_ROWS,
+  NORM_MEAN,
+  NORM_MEDIAN,
+  NORM_PAPER_MEAN_WPM,
+  NORM_PARTICIPANTS,
+  SETUP_ROWS,
+  SPEED_ROWS,
+  exampleRun,
+  groupRow,
+  levelStart,
+  speedRow,
+} from "../../lib/typing-tables";
+
+const num = (n: number, maxDecimals = 1) => formatNumber(n, "en", { maxDecimals });
+const pct = (n: number) => `${num(n)}%`;
+const people = num(NORM_PARTICIPANTS, 0);
+
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const levels = SPEED_LEVEL_NAMES.en;
+const example = exampleRun("en");
+
+const forty = speedRow(40);
+const sixty = speedRow(60);
+const eighty = speedRow(80);
+const above = levelStart("above");
+const top10 = levelStart("fast");
+const tenFingers = groupRow(FINGER_ROWS, "9-10");
+const twoFingers = groupRow(FINGER_ROWS, "1-2");
+const course = groupRow(SETUP_ROWS, "course");
+const noCourse = groupRow(SETUP_ROWS, "no-course");
+const grownUps = AGE_ROWS.filter((r) => Number.parseInt(r.key, 10) >= 16).map((r) => r.mean);
+
+const setupNames: Record<string, string> = {
+  full: "Desktop keyboard",
+  laptop: "Laptop",
+  "on-screen": "On-screen keyboard",
+  course: "Took a typing course",
+  "no-course": "No typing course",
+};
+
+const groupTables = [
+  {
+    title: "Age",
+    rows: AGE_ROWS.map((r) => ({
+      ...r,
+      name: r.key === "60-90" ? "60 and over" : r.key.replace("-", "–"),
+    })),
+  },
+  {
+    title: "Fingers used",
+    rows: FINGER_ROWS.map((r) => ({ ...r, name: r.key.replace("-", "–") })),
+  },
+  {
+    title: "Keyboard and training",
+    rows: SETUP_ROWS.map((r) => ({ ...r, name: setupNames[r.key] })),
+  },
+];
+
+const faq = [
+  {
+    question: "What is a good typing speed?",
+    answer: `From ${above.wpm} WPM, the “above average” level of the table: faster than ${pct(above.percent)} of the ${people} people in the Aalto study. ${top10.wpm} WPM opens the top 10%. 60 WPM beats ${pct(sixty.percent)} of them and 80 WPM beats ${pct(eighty.percent)}.`,
+  },
+  {
+    question: "What is the average typing speed?",
+    answer: `${num(NORM_MEAN.wpm)} WPM, with half of the participants under ${num(NORM_MEDIAN.wpm)}: both computed from the participant file of the 2018 study. The paper itself prints ${num(NORM_PAPER_MEAN_WPM, 2)}. Those people came to a typing site on their own and copied English sentences, so the general public is probably slower.`,
+  },
+  {
+    question: "How are net and raw WPM calculated?",
+    answer:
+      "One word is five characters, spaces included. Net WPM counts the characters of correctly typed words plus a space after each, divided by five and by the minutes. Raw WPM counts the text as you left it, wrong words included; letters you deleted are not counted.",
+  },
+  {
+    question: "What counts as an accuracy mistake?",
+    answer:
+      "Every wrong letter, every extra letter and every letter left out of a finished word. Fixing a typo with Backspace before the space makes the word count for speed, but the wrong keystroke stays in the accuracy. The word you are typing when time runs out is not held against you.",
+  },
+  {
+    question: "What typing speed do employers ask for?",
+    answer: `US federal clerk-typist and office automation jobs require ${forty.wpm} WPM on a 5-minute sample with three or fewer errors; data transcribers need 20 to 25 WPM. Data entry ads often count keystrokes per hour: ${forty.wpm} WPM is ${num(forty.perHour, 0)} characters an hour. Private employers set their own bar.`,
+  },
+  {
+    question: "Why do I get a different WPM on another site?",
+    answer:
+      "The rules and the texts differ. Some tests count only correct words, some the whole text, some take off a word per error, and lowercase words are easier than sentences with capitals and commas. After a run, open “The same run by other tests’ rules” to see your result counted four ways.",
+  },
+  {
+    question: "Which test length should I choose?",
+    answer:
+      "1 minute to compare with other people. 15 and 30 seconds show a burst; 5 minutes is what the US federal norm is measured on. Records are kept apart for each length and each kind of text.",
+  },
+  {
+    question: "How can I type faster?",
+    answer: `Use more fingers: people who type with 9–10 fingers average ${num(tenFingers.mean)} WPM, with one or two ${num(twoFingers.mean)}. Those who took a typing course reach ${num(course.mean)} against ${num(noCourse.mean)}. Then work on your own mistakes: “Practise these letters” builds the next run from words with the letters you missed.`,
+  },
+  {
+    question: "How fast do people type on a phone?",
+    answer:
+      "36.2 WPM on average, from 37,370 volunteers in a 2019 study (Palin et al.). Open this page on the phone, tap the field and type; words taken from the suggestion bar are counted.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/typing-speed-test"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/typing-speed-test" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="typing-speed-test"
+  name="Typing Speed Test"
+  heading="Typing Speed Test: WPM and Accuracy"
+  title="Typing Speed Test — Free 1-Minute WPM Test"
+  description="Test your typing speed in WPM and CPM, 15 seconds to 10 minutes: words, prose or your own text. Weak letters, records, your rank among 168,594 typists."
+  intro="The test takes common words, English or Russian prose with capitals and punctuation, or any text you paste. At the end it shows net and raw WPM, characters and keystrokes per minute, how even your pace was, the letters and fingers that miss, and the share of study participants you outrun."
+  howTo={[
+    {
+      name: "Choose the length and the text",
+      text: "15 seconds to 10 minutes; single words, connected prose or your own text. The timer starts on the first keystroke.",
+    },
+    {
+      name: "Press space after each word",
+      text: "The space bar commits the word and moves on. Wrong and extra letters turn red at once and can be fixed before the space.",
+    },
+    {
+      name: "Read the result",
+      text: "WPM, accuracy, a speed chart, weak letters and every mistyped word with what you typed. Enter on the focused Restart button, or Esc at any time, starts a new run.",
+    },
+    {
+      name: "Keep it or practise",
+      text: "Copy the result as one line, download it as a PNG, or press “Practise these letters”. Past runs and records stay in this browser until you clear them.",
+    },
+  ]}
+  faq={faq}
+  relatedTools={[
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Keyboard Tester",
+      description: "Light up each key on a virtual layout to find dead or stuck keys.",
+    },
+    {
+      slug: "click-speed-test",
+      category: "utility",
+      name: "Click Speed Test",
+      description: "Clicks per second (CPS) with a mouse or a finger.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Countdown timer and stopwatch with lap times.",
+    },
+  ]}
+>
+  <div slot="lead" class="max-w-2xl space-y-3">
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>The average typing speed is {num(NORM_MEAN.wpm)} WPM ({NORM_MEAN.cpm} characters a minute).</strong>
+      A good one starts at {above.wpm} WPM, faster than {pct(above.percent)} of the {people} people in
+      Aalto University’s study.
+    </p>
+    <TypingLeadTable
+      label="WPM and share of slower typists"
+      rows={[
+        { text: "WPM", short: "WPM", cells: LEAD_ROWS.map((r) => r.wpm) },
+        { text: "Characters/min (CPM)", short: "CPM", cells: LEAD_ROWS.map((r) => r.cpm) },
+        { text: "Faster than", short: "Faster than", cells: LEAD_ROWS.map((r) => pct(r.percent)) },
+      ]}
+    />
+  </div>
+
+  <TypingSpeedTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="wpm-table" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">What your WPM means</h2>
+      <p class={`${prose} mb-4`}>
+        “Faster than” is the share of the Aalto study’s participants who type slower. KPH is
+        characters per hour, Shift not counted. 1,000 words are real English words,
+        {" "}{num(EN_CHARS_PER_WORD)} characters each with the space.
+      </p>
+      <TypingTable
+        name="speed"
+        label="Typing speed table"
+        columns={[
+          { text: "WPM", class: "font-medium" },
+          { text: "CPM" },
+          { text: "KPH", phone: false },
+          { text: "Faster than", short: "Faster" },
+          { text: "Level", class: "text-zinc-600 dark:text-zinc-400 sm:whitespace-nowrap" },
+          { text: "1,000 words, min" },
+        ]}
+        rows={SPEED_ROWS.map((r) => [
+          r.wpm,
+          r.cpm,
+          num(r.perHour, 0),
+          pct(r.percent),
+          levels[r.level],
+          num(r.thousandMinutes, 0),
+        ])}
+      />
+      <h3 class="text-base font-semibold mt-6 mb-2">Where each level starts</h3>
+      <p class={`${prose} mb-3`}>
+        The limits are the 10th, 25th, 75th, 90th and 99th percentiles of the same study. More on
+        percentiles and job norms:
+        <a href="/blog/typing-speed-test-guide/" class={link}>what is a good typing speed</a>.
+      </p>
+      <ul class="text-sm space-y-1">
+        {
+          LEVEL_ROWS.map((r) => (
+            <li>
+              <span class="font-medium">{levels[r.level]}</span>:{" "}
+              {r.toWpm === null
+                ? `${r.fromWpm} WPM and up`
+                : r.fromWpm === 0
+                  ? `under ${r.toWpm} WPM`
+                  : `${r.fromWpm}–${r.toWpm} WPM`}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="wpm-to-cpm" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">WPM to CPM converter</h2>
+      <TypingCalc lang="en" />
+    </section>
+
+    <section id="by-age" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Average typing speed by age, fingers and keyboard</h2>
+      <p class={`${prose} mb-4`}>
+        Computed for this page from the study’s open participant file. “One in ten” is the speed the
+        fastest 10% of the group reach.
+      </p>
+      <div class="space-y-6">
+        {
+          groupTables.map((g) => (
+            <TypingTable
+              name="group"
+              label={g.title}
+              columns={[
+                { text: g.title, class: "font-medium sm:whitespace-nowrap" },
+                { text: "Mean WPM", short: "Mean" },
+                { text: "Median WPM", short: "Median" },
+                { text: "One in ten, WPM", short: "1 in 10" },
+                { text: "People" },
+              ]}
+              rows={g.rows.map((r) => [
+                r.name,
+                num(r.mean),
+                num(r.median),
+                num(r.p90),
+                num(r.people, 0),
+              ])}
+            />
+          ))
+        }
+      </div>
+      <p class={`${prose} mt-3`}>
+        From 16 up, every age group averages between {num(Math.min(...grownUps))} and
+        {" "}{num(Math.max(...grownUps))} WPM, people over 60 included. The number of fingers matters
+        more: one or two against nine or ten is a gap of {num(tenFingers.mean - twoFingers.mean)} WPM.
+      </p>
+    </section>
+
+    <section id="other-tests" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Why typing tests show different WPM</h2>
+      <p class={`${prose} mb-3`}>
+        One run of {EXAMPLE_SECONDS} seconds: “{example.typed}”. The typo in “{example.wrongTarget}” was
+        left in, {EXAMPLE_FIXED} more wrong letters were deleted on the way. That is {example.chars}
+        {" "}characters with spaces and four different results:
+      </p>
+      <TypingTable
+        name="rule"
+        label="One run by different rules"
+        columns={[
+          { text: "Rule", class: "text-zinc-600 dark:text-zinc-400" },
+          { text: "CPM" },
+          { text: "WPM" },
+        ]}
+        rows={example.rules.map((r) => [RULE_NAMES.en[r.rule], r.cpm, r.wpm])}
+      />
+    </section>
+
+    <section id="method" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How this test scores</h2>
+      <ul class="text-sm space-y-2 max-w-2xl text-zinc-700 dark:text-zinc-300">
+        <li>
+          <strong>Keystrokes per minute</strong>: the characters of the text you typed plus Shift, once
+          per run of capitals. Backspace and deleted letters are not counted.
+        </li>
+        <li>
+          <strong>Evenness</strong>: 100% minus the spread of speed between parts of the run (standard
+          deviation over mean). A part is 3 seconds in a 15-second run, 5 seconds up to a minute, a
+          twelfth of a longer run.
+        </li>
+        <li>
+          <strong>Fingers</strong>: by the touch-typing chart for QWERTY. If you type differently, look
+          at the letters.
+        </li>
+        <li>
+          <strong>Prose</strong>: Lewis Carroll and Herman Melville, public domain, from Wikisource.
+          Quotes and dashes are the ones on the keyboard; curly ones are accepted too.
+        </li>
+      </ul>
+      <h3 class="text-base font-semibold mt-6 mb-2">Sources</h3>
+      <ul class="text-sm space-y-2 max-w-2xl text-zinc-600 dark:text-zinc-400">
+        <li>
+          Dhakal, Feit, Kristensson, Oulasvirta (2018).
+          <a href="https://userinterfaces.aalto.fi/136Mkeystrokes/" class={link} rel="noopener" target="_blank">Observations on Typing from 136 Million Keystrokes</a>,
+          CHI 2018. Percentiles and groups computed from metadata_participants.txt, column AVG_WPM_15:
+          mean {num(NORM_MEAN.wpm, 2)} WPM, the paper prints {num(NORM_PAPER_MEAN_WPM, 2)}.
+        </li>
+        <li>
+          Palin, Feit, Kim, Kristensson, Oulasvirta (2019).
+          <a href="https://userinterfaces.aalto.fi/typing37k/" class={link} rel="noopener" target="_blank">How do People Type on Mobile Devices?</a>
+          MobileHCI 2019.
+        </li>
+        <li>
+          US Office of Personnel Management,
+          <a href="https://www.opm.gov/policy-data-oversight/classification-qualifications/general-schedule-qualification-standards/tabs/group-standards/" class={link} rel="noopener" target="_blank">Clerical and Administrative Support Positions</a>.
+        </li>
+        <li>
+          Scoring rules:
+          <a href="https://www.speedtypingonline.com/typing-equations" class={link} rel="noopener" target="_blank">Speed Typing Online</a>,
+          <a href="https://monkeytype.com/about" class={link} rel="noopener" target="_blank">Monkeytype</a>.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>

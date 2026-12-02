@@ -1,0 +1,120 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/css-box-shadow-generator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/dev/css-box-shadow-generator" },
+  ]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="css-box-shadow-generator"
+  name="CSS Box Shadow Generator"
+  heading="CSS Box Shadow Generator — Copy-Paste box-shadow Code"
+  title="CSS Box Shadow Generator — Visual Shadow Builder | belun.app"
+  description="Build CSS box-shadow code visually. Adjust offset, blur, spread, color, and opacity, stack multiple layers, and copy the result."
+  intro="A visual builder for the CSS box-shadow property. Drag the sliders for offset, blur, and spread, pick a color and opacity, toggle inset, and copy the ready-to-paste declaration. Stack several layers to get the soft, realistic depth that a single shadow can't produce — the preview updates live as you adjust."
+  relatedTools={[
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial gradients visually and copy the CSS.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS code to reduce file size.",
+    },
+    {
+      slug: "favicon-generator",
+      category: "dev",
+      name: "Favicon Generator",
+      description: "Generate favicons in all required sizes from text or an image.",
+    },
+  ]}
+>
+  <div
+    id="css-box-shadow-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-5"
+    data-labels='{"layer":"Layer","color":"color","remove":"Remove layer","offsetX":"Offset X","offsetY":"Offset Y","blur":"Blur","spread":"Spread","opacity":"Opacity","copied":"Copied!"}'
+  >
+    <div
+      class="flex h-56 sm:h-64 w-full items-center justify-center rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-700/40"
+    >
+      <div
+        data-preview-box
+        aria-label="Shadow preview"
+        style="box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.25);"
+        class="h-28 w-44 rounded-xl bg-white"
+      >
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Shadow layers</span
+        >
+        <button
+          data-add-layer
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >+ Add layer</button
+        >
+      </div>
+      <div data-layers class="space-y-3"></div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.25);</code
+      >
+      <button
+        data-copy
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Copy</button
+      >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Box-shadow defaults and conventions</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Spread is optional and falls back to zero, which is why three-length shadows such as 0 4px 12px
+        are so common. Interface shadows usually keep X at zero and Y slightly positive, imitating light
+        that comes from above. A blur of 0 gives a hard-edged copy of the box. The shadow follows the
+        element's border-radius on its own, so badly shaped corners show up in the shadow as well. When
+        a shadow looks dirty, the cause is nearly always too much opacity rather than too much size.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How a design system layers box-shadow</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Tailwind's shadow-md is two layers, both black at 10% opacity: 0 4px 6px -1px and 0 2px 4px -2px.
+        Each carries a negative spread, so neither one leaks past the sides of the box. Material Design
+        goes up to three layers per elevation level. The pattern stays constant: a small sharp layer
+        marks the contact point, a large soft one adds the ambient falloff.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/css-box-shadow-generator/mount";
+  const el = document.getElementById("css-box-shadow-generator");
+  if (el) mount(el);
+</script>

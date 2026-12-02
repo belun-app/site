@@ -1,0 +1,599 @@
+---
+/**
+ * The triangle calculator widget, one markup for EN and RU. Behaviour lives in
+ * tools/triangle-calculator/mount.ts; the written solution comes from the engine.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const t = ru
+  ? {
+      known: "Что известно",
+      groupAny: "Любой треугольник",
+      groupSpecial: "Особые случаи",
+      modes: {
+        sss: "Три стороны",
+        sas: "Две стороны и угол между ними",
+        asa: "Сторона и два прилежащих угла",
+        aas: "Два угла и сторона против одного из них",
+        ssa: "Две стороны и угол не между ними",
+        coords: "Координаты трёх вершин",
+        right: "Прямоугольный треугольник",
+        iso: "Равнобедренный треугольник",
+        equi: "Равносторонний треугольник",
+        base: "Основание и высота (только площадь)",
+      },
+      side: "Сторона",
+      sideAria: "Длина стороны",
+      angle: "Угол",
+      height: "Высота h",
+      area: "Площадь S",
+      eg: "напр.",
+      right: { a: "Катет a", b: "Катет b", c: "Гипотенуза c" },
+      iso: { a: "Основание a", b: "Боковая b" },
+      base: { a: "Основание a" },
+      vertex: "Вершина",
+      calculate: "Вычислить",
+      two: "Под эти данные подходят два треугольника:",
+      triangle: "Треугольник",
+      areaCard: "Площадь",
+      perimeter: "Периметр",
+      bySides: "По сторонам",
+      byAngles: "По углам",
+      unit: "Углы показывать",
+      units: {
+        deg: "в градусах: 36,87°",
+        dms: "в градусах и минутах: 36°52′",
+        rad: "в радианах: 0,6435",
+      },
+      heightTo: "Высота к",
+      median: "Медиана",
+      bisector: "Биссектриса",
+      inradius: "Радиус вписанной r",
+      circumradius: "Радиус описанной R",
+      semi: "Полупериметр p",
+      show: "Показать на чертеже",
+      overlays: {
+        heights: "высоты",
+        medians: "медианы",
+        bisectors: "биссектрисы",
+        incircle: "вписанная окружность",
+        circumcircle: "описанная окружность",
+      },
+      download: "Скачать",
+      steps: "Решение по шагам",
+      copySteps: "Копировать решение",
+      copyLink: "Ссылка на этот треугольник",
+      insert: "Вставить",
+      copied: "Скопировано",
+      copyFailed: "Не удалось скопировать",
+    }
+  : {
+      known: "What you know",
+      groupAny: "Any triangle",
+      groupSpecial: "Special cases",
+      modes: {
+        sss: "Three sides (SSS)",
+        sas: "Two sides and the angle between (SAS)",
+        asa: "Two angles and the side between (ASA)",
+        aas: "Two angles and another side (AAS)",
+        ssa: "Two sides and a non-included angle (SSA)",
+        coords: "Coordinates of three vertices",
+        right: "Right triangle",
+        iso: "Isosceles triangle",
+        equi: "Equilateral triangle",
+        base: "Base and height (area only)",
+      },
+      side: "Side",
+      sideAria: "Side",
+      angle: "Angle",
+      height: "Height h",
+      area: "Area S",
+      eg: "e.g.",
+      right: { a: "Leg a", b: "Leg b", c: "Hypotenuse c" },
+      iso: { a: "Base a", b: "Equal side b" },
+      base: { a: "Base a" },
+      vertex: "Vertex",
+      calculate: "Calculate",
+      two: "Two triangles fit these values:",
+      triangle: "Triangle",
+      areaCard: "Area",
+      perimeter: "Perimeter",
+      bySides: "By sides",
+      byAngles: "By angles",
+      unit: "Show angles",
+      units: {
+        deg: "in degrees: 36.87°",
+        dms: "in degrees and minutes: 36°52′",
+        rad: "in radians: 0.6435",
+      },
+      heightTo: "Height to",
+      median: "Median",
+      bisector: "Bisector",
+      inradius: "Inradius r",
+      circumradius: "Circumradius R",
+      semi: "Semi-perimeter p",
+      show: "Show on the drawing",
+      overlays: {
+        heights: "heights",
+        medians: "medians",
+        bisectors: "bisectors",
+        incircle: "incircle",
+        circumcircle: "circumcircle",
+      },
+      download: "Download",
+      steps: "Step-by-step solution",
+      copySteps: "Copy solution",
+      copyLink: "Link to this triangle",
+      insert: "Insert",
+      copied: "Copied",
+      copyFailed: "Copy failed",
+    };
+
+/** Error texts, one per engine code; a `-mode` suffix overrides the text in that case. */
+const messages: Record<string, string> = ru
+  ? {
+      "missing-sss": "Введите все три стороны.",
+      missing: "Заполните все три величины для этого случая.",
+      "missing-right": "Заполните любые два поля: две стороны или одну сторону и угол A.",
+      "missing-iso": "Заполните любые два поля, хотя бы одно из них должно быть длиной.",
+      "missing-equi": "Заполните одно поле: сторону, высоту или площадь.",
+      "missing-coords": "Введите обе координаты каждой вершины.",
+      "missing-base": "Введите основание и высоту.",
+      "too-many": "Заполнено лишнее: оставьте ровно два поля.",
+      "too-many-equi": "Заполнено лишнее: оставьте одно поле.",
+      "no-length": "По одним углам размер не найти: добавьте хотя бы одну длину.",
+      "non-positive": "Стороны должны быть положительными числами.",
+      "non-positive-iso": "Основание, боковая сторона и высота должны быть больше нуля.",
+      "non-positive-equi": "Сторона, высота и площадь должны быть больше нуля.",
+      "non-positive-base": "Основание и высота должны быть больше нуля.",
+      inequality:
+        "Такого треугольника не существует: каждая сторона должна быть меньше суммы двух других (неравенство треугольника).",
+      "out-of-range": "Значения слишком большие или слишком маленькие для расчёта.",
+      "bad-angle": "Угол должен быть больше 0° и меньше 180°.",
+      "not-acute": "Этот угол должен быть меньше 90°.",
+      "angle-sum": "Сумма двух углов должна быть меньше 180°.",
+      "no-solution":
+        "Треугольника с такими данными нет: сторона a слишком короткая и не достаёт до третьей стороны.",
+      hypotenuse: "Гипотенуза c должна быть длиннее каждого катета.",
+      "not-right": "Эти стороны не образуют прямоугольный треугольник: a² + b² ≠ c².",
+      height: "Высота должна быть короче боковой стороны.",
+      "iso-base": "Основание должно быть короче двух боковых сторон вместе.",
+      collinear: "Три точки лежат на одной прямой, треугольника нет.",
+      "bad-coordinate": "Координаты должны быть числами.",
+      "mixed-units": "В полях разные единицы. Введите все длины в одних и тех же.",
+      unreadable:
+        "Не получилось прочитать отмеченное поле. Длины: 3,5, 3/4, 5√3, 3 см. Углы: 36,87, 36°52′, π/6, cos = 0,6.",
+    }
+  : {
+      "missing-sss": "Please enter all three sides.",
+      missing: "Fill in all three values for this case.",
+      "missing-right": "Fill in any two fields: two sides, or a side and angle A.",
+      "missing-iso": "Fill in any two fields; at least one must be a length.",
+      "missing-equi": "Fill in one field: the side, the height or the area.",
+      "missing-coords": "Enter both coordinates of every vertex.",
+      "missing-base": "Enter the base and the height.",
+      "too-many": "Too many values: leave exactly two fields filled.",
+      "too-many-equi": "Too many values: leave one field filled.",
+      "no-length": "Angles alone do not set the size: add at least one length.",
+      "non-positive": "All sides must be positive numbers.",
+      "non-positive-iso": "The base, the equal side and the height must be above zero.",
+      "non-positive-equi": "The side, the height and the area must be above zero.",
+      "non-positive-base": "The base and the height must be above zero.",
+      inequality:
+        "These side lengths cannot form a triangle: each side must be shorter than the other two together (triangle inequality).",
+      "out-of-range": "These values are too large or too small to calculate.",
+      "bad-angle": "Angles must be greater than 0° and less than 180°.",
+      "not-acute": "This angle must be less than 90°.",
+      "angle-sum": "The two angles must add up to less than 180°.",
+      "no-solution": "No triangle has these values: side a is too short to reach the third side.",
+      hypotenuse: "The hypotenuse c must be longer than either leg.",
+      "not-right": "These sides do not make a right triangle: a² + b² ≠ c².",
+      height: "The height must be shorter than the equal side.",
+      "iso-base": "The base must be shorter than the two equal sides together.",
+      collinear: "The three points lie on one line, so there is no triangle.",
+      "bad-coordinate": "Coordinates must be numbers.",
+      "mixed-units": "The fields have different units. Enter every length in the same unit.",
+      unreadable:
+        "The marked field is not a number. Lengths: 3.5, 3/4, 5√3, 3 cm. Angles: 36.87, 36°52′, π/6, cos = 0.6.",
+    };
+
+const angleNote = ru
+  ? "Угол: 36,87, 36°52′, π/6 или cos = 0,6."
+  : "Angles: 36.87, 36°52′, π/6 or cos = 0.6.";
+const lengthNote = ru ? "Длины: 3,5, 3/4 или 5√3." : "Lengths: 3.5, 3/4 or 5√3.";
+const hints: Record<string, string> = ru
+  ? {
+      sss: `Углы по теореме косинусов, площадь по формуле Герона. ${lengthNote}`,
+      sas: `Стороны a и b и угол C между ними. ${angleNote}`,
+      asa: `Сторона c и два прилежащих к ней угла A и B. ${angleNote}`,
+      aas: `Углы A и B и сторона a, лежащая против угла A. ${angleNote}`,
+      ssa: `Стороны a и b и угол A против стороны a. Треугольников может быть два, один или ни одного. ${angleNote}`,
+      coords: "Вершины A, B и C на плоскости, координаты бывают отрицательными.",
+      right: `Угол C = 90°, катет a лежит против угла A. Заполните любые два поля, хотя бы одно из них сторона. ${angleNote}`,
+      iso: `Основание a, боковые стороны b = c, высота h к основанию, угол A при вершине, угол B при основании. Заполните любые два поля, хотя бы одно из них длина. ${angleNote}`,
+      equi: "Достаточно одного числа: стороны, высоты или площади.",
+      base: "Основание a и высота h к нему задают только площадь: таких треугольников бесконечно много.",
+    }
+  : {
+      sss: `Angles by the law of cosines, area by Heron's formula. ${lengthNote}`,
+      sas: `Sides a and b and the angle C between them. ${angleNote}`,
+      asa: `Side c and the two angles at its ends, A and B. ${angleNote}`,
+      aas: `Angles A and B and side a, opposite angle A. ${angleNote}`,
+      ssa: `Sides a and b and angle A, opposite side a. There can be two triangles, one or none. ${angleNote}`,
+      coords: "Vertices A, B and C on the plane; coordinates can be negative.",
+      right: `Angle C is 90° and leg a is opposite angle A. Fill in any two fields, at least one of them a side. ${angleNote}`,
+      iso: `Base a, equal sides b = c, height h to the base, apex angle A, base angle B. Fill in any two fields, at least one of them a length. ${angleNote}`,
+      equi: "One number is enough: the side, the height or the area.",
+      base: "A base a and its height h fix the area only: infinitely many triangles share them.",
+    };
+
+const texts = {
+  ...Object.fromEntries(Object.entries(messages).map(([k, v]) => [`data-msg-${k}`, v])),
+  ...Object.fromEntries(Object.entries(hints).map(([k, v]) => [`data-hint-${k}`, v])),
+  "data-label-equilateral": ru ? "Равносторонний" : "Equilateral",
+  "data-label-isosceles": ru ? "Равнобедренный" : "Isosceles",
+  "data-label-scalene": ru ? "Разносторонний" : "Scalene",
+  "data-label-right": ru ? "Прямоугольный" : "Right",
+  "data-label-acute": ru ? "Остроугольный" : "Acute",
+  "data-label-obtuse": ru ? "Тупоугольный" : "Obtuse",
+  "data-label-drawing": ru
+    ? "Чертёж треугольника в масштабе с подписями сторон и углов"
+    : "The triangle drawn to scale with its sides and angles",
+  "data-png-failed": ru ? "Не удалось сохранить PNG" : "PNG failed",
+};
+
+const anyModes = ["sss", "sas", "asa", "aas", "ssa", "coords"] as const;
+const specialModes = ["right", "iso", "equi", "base"] as const;
+
+const fields = [
+  {
+    key: "a",
+    attr: "data-side-a",
+    label: `${t.side} a`,
+    aria: `${t.sideAria} a`,
+    eg: "3",
+    on: true,
+  },
+  {
+    key: "b",
+    attr: "data-side-b",
+    label: `${t.side} b`,
+    aria: `${t.sideAria} b`,
+    eg: "4",
+    on: true,
+  },
+  {
+    key: "c",
+    attr: "data-side-c",
+    label: `${t.side} c`,
+    aria: `${t.sideAria} c`,
+    eg: "5",
+    on: true,
+  },
+  { key: "h", attr: "data-in-h", label: t.height, aria: t.height, eg: "4", on: false },
+  { key: "S", attr: "data-in-s", label: t.area, aria: t.area, eg: "10", on: false },
+  {
+    key: "A",
+    attr: "data-angle-in-a",
+    label: `${t.angle} A, °`,
+    aria: `${t.angle} A, °`,
+    eg: "30",
+    on: false,
+  },
+  {
+    key: "B",
+    attr: "data-angle-in-b",
+    label: `${t.angle} B, °`,
+    aria: `${t.angle} B, °`,
+    eg: "60",
+    on: false,
+  },
+  {
+    key: "C",
+    attr: "data-angle-in-c",
+    label: `${t.angle} C, °`,
+    aria: `${t.angle} C, °`,
+    eg: "90",
+    on: false,
+  },
+].map((f) => ({
+  ...f,
+  // A label of its own in the cases where the side has a name.
+  own: Object.fromEntries(
+    (["right", "iso", "base"] as const).flatMap((m) => {
+      const name = (t[m] as Record<string, string>)[f.key];
+      return name ? [[`data-${m}`, name]] : [];
+    }),
+  ),
+}));
+const vertices = ["A", "B", "C"].map((v, i) => ({
+  name: v,
+  x: `x${i + 1}`,
+  y: `y${i + 1}`,
+  eg: [
+    ["0", "0"],
+    ["4", "0"],
+    ["0", "3"],
+  ][i],
+}));
+
+const labelCls = "text-xs font-semibold text-zinc-600 dark:text-zinc-400";
+const inputCls =
+  "w-full min-w-0 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-red-400";
+const selectCls =
+  "w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const card =
+  "flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-2 min-w-0 text-center";
+const chip =
+  "inline-flex items-center justify-center min-h-10 sm:min-h-8 px-3 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors";
+const small = "text-xs text-zinc-600 dark:text-zinc-400 mt-0.5";
+const overlays = [
+  { key: "heights", color: "#0284c7" },
+  { key: "medians", color: "#16a34a" },
+  { key: "bisectors", color: "#d97706" },
+  { key: "incircle", color: "#7c3aed" },
+  { key: "circumcircle", color: "#db2777" },
+] as const;
+const sides = ["a", "b", "c"];
+const keys = [
+  { text: "√", angle: false },
+  { text: "/", angle: false },
+  { text: "°", angle: true },
+  { text: "′", angle: true },
+  { text: "π", angle: true },
+] as const;
+---
+
+<div
+  id="triangle-calculator"
+  class="space-y-5 scroll-mt-20"
+  data-copied-label={t.copied}
+  data-copy-failed-label={t.copyFailed}
+  {...texts}
+>
+  <div class="space-y-3">
+    <div class="flex flex-col gap-1.5 max-w-sm">
+      <label for="tri-mode" class={labelCls}>{t.known}</label>
+      <select id="tri-mode" data-mode class={selectCls} autocomplete="off">
+        <optgroup label={t.groupAny}>
+          {anyModes.map((m) => <option value={m} selected={m === "sss"}>{t.modes[m]}</option>)}
+        </optgroup>
+        <optgroup label={t.groupSpecial}>
+          {specialModes.map((m) => <option value={m}>{t.modes[m]}</option>)}
+        </optgroup>
+      </select>
+    </div>
+    <p data-mode-hint class="text-xs text-zinc-600 dark:text-zinc-400 max-w-sm">{hints.sss}</p>
+    <div data-fields-main class="grid grid-cols-3 gap-3 max-w-sm">
+      {
+        fields.map((f) => (
+          <div class={`flex flex-col gap-1.5 min-w-0 justify-end ${f.on ? "" : "hidden"}`} data-field={f.key}>
+            <label
+              for={`tri-${f.key === f.key.toUpperCase() ? "big-" : ""}${f.key}`}
+              class={labelCls}
+              data-field-label
+              data-default={f.label}
+              {...f.own}
+            >
+              {f.label}
+            </label>
+            <input
+              id={`tri-${f.key === f.key.toUpperCase() ? "big-" : ""}${f.key}`}
+              {...{ [f.attr]: "" }}
+              type="text"
+              inputmode={f.attr.startsWith("data-angle") ? "text" : "decimal"}
+              autocomplete="off"
+              placeholder={`${t.eg} ${f.eg}`}
+              aria-label={f.aria}
+              data-aria={f.aria}
+              class={inputCls}
+            />
+          </div>
+        ))
+      }
+    </div>
+    <div data-fields-coords class="hidden space-y-2 max-w-sm">
+      {
+        vertices.map((v) => (
+          <div class="flex items-center gap-3">
+            <span class={`${labelCls} w-20 shrink-0`}>{t.vertex} {v.name}</span>
+            {([v.x, v.y] as const).map((key, j) => (
+              <div class="flex-1 min-w-0" data-field={key}>
+                <input
+                  {...{ [`data-in-${key}`]: "" }}
+                  type="text"
+                  inputmode="text"
+                  autocomplete="off"
+                  placeholder={`${j === 0 ? "x" : "y"}: ${v.eg[j]}`}
+                  aria-label={`${t.vertex} ${v.name}, ${j === 0 ? "x" : "y"}`}
+                  class={inputCls}
+                />
+              </div>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button
+      data-btn-calculate
+      type="button"
+      class="px-5 py-2.5 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+    >
+      {t.calculate}
+    </button>
+    {
+      [false, true].map((angle) => (
+        <div {...(angle ? { "data-insert-angle": "", class: "hidden" } : {})}>
+          <div class="flex gap-2">
+            {keys
+              .filter((k) => k.angle === angle)
+              .map((k) => (
+                <button
+                  type="button"
+                  data-insert={k.text}
+                  aria-label={`${t.insert} ${k.text}`}
+                  class={`${chip} min-w-10`}
+                >
+                  {k.text}
+                </button>
+              ))}
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <p data-error class="hidden text-sm text-red-600 dark:text-red-400" role="alert"></p>
+
+  <div data-result class="hidden space-y-4">
+    <div data-solutions class="hidden flex flex-wrap items-center gap-2 text-sm">
+      <span class="text-zinc-600 dark:text-zinc-400">{t.two}</span>
+      {
+        [0, 1].map((i) => (
+          <button
+            type="button"
+            data-solution={i}
+            aria-pressed={i === 0 ? "true" : "false"}
+            class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 font-medium"
+          >
+            {t.triangle} {i + 1}
+          </button>
+        ))
+      }
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite">
+      <div class={`${card} py-4`}>
+        <span data-area class="text-xl font-bold tabular-nums break-all">—</span>
+        <span data-area-exact class="hidden text-sm tabular-nums"></span>
+        <span class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{t.areaCard}</span>
+      </div>
+      <div class={`${card} py-4`} data-triangle-only>
+        <span data-perimeter class="text-xl font-bold tabular-nums break-all">—</span>
+        <span class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{t.perimeter}</span>
+      </div>
+      <div class={`${card} py-4`} data-triangle-only>
+        <span data-shape class="text-base sm:text-xl font-bold break-words max-w-full">—</span>
+        <span class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{t.bySides}</span>
+      </div>
+      <div class={`${card} py-4`} data-triangle-only>
+        <span data-angle-type class="text-base sm:text-xl font-bold break-words max-w-full">—</span>
+        <span class="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{t.byAngles}</span>
+      </div>
+    </div>
+    <div class="space-y-4" data-triangle-only>
+      <div class="grid grid-cols-3 gap-3">
+        {
+          sides.map((s) => (
+            <div class={`${card} py-3`}>
+              <span {...{ [`data-angle-${s}`]: "" }} class="text-lg font-bold tabular-nums break-all">—</span>
+              <span class={small}>{t.angle} {s.toUpperCase()}</span>
+            </div>
+          ))
+        }
+        {
+          sides.map((s) => (
+            <div class={`${card} py-3`}>
+              <span {...{ [`data-height-${s}`]: "" }} class="text-lg font-bold tabular-nums break-all">—</span>
+              <span class={small}>{t.heightTo} {s}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="tri-unit" class="text-xs text-zinc-600 dark:text-zinc-400">{t.unit}</label>
+        <select
+          id="tri-unit"
+          data-angle-unit
+          autocomplete="off"
+          class="min-h-10 sm:min-h-8 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 text-xs"
+        >
+          <option value="deg" selected>{t.units.deg}</option>
+          <option value="dms">{t.units.dms}</option>
+          <option value="rad">{t.units.rad}</option>
+        </select>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 items-start">
+        <div class="space-y-3 min-w-0">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-xs text-zinc-600 dark:text-zinc-400">
+                <th class="py-1.5 pr-3 font-medium text-left"><span class="sr-only">{t.side}</span></th>
+                {sides.map((s) => <th class="py-1.5 pr-3 font-medium text-left"><em>{s}</em></th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                [
+                  { name: t.side, attr: "out-side" },
+                  { name: t.median, attr: "median" },
+                  { name: t.bisector, attr: "bisector" },
+                ].map((row) => (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <th class="py-1.5 pr-3 font-medium text-left" scope="row">{row.name}</th>
+                    {sides.map((s) => (
+                      <td class="py-1.5 pr-3 tabular-nums" {...{ [`data-${row.attr}-${s}`]: "" }}>—</td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+            <dt class="text-zinc-600 dark:text-zinc-400">{t.inradius}</dt>
+            <dd class="tabular-nums" data-inradius>—</dd>
+            <dt class="text-zinc-600 dark:text-zinc-400">{t.circumradius}</dt>
+            <dd class="tabular-nums" data-circumradius>—</dd>
+            <dt class="text-zinc-600 dark:text-zinc-400">{t.semi}</dt>
+            <dd class="tabular-nums" data-semiperimeter>—</dd>
+          </dl>
+        </div>
+        <div class="space-y-3 min-w-0">
+          <div data-drawing class="flex justify-center"></div>
+          <fieldset class="min-w-0">
+            <legend class="text-xs text-zinc-600 dark:text-zinc-400 mb-1">{t.show}</legend>
+            <div class="flex flex-wrap gap-x-3 gap-y-1">
+              {
+                overlays.map((o) => (
+                  <label class="inline-flex items-center gap-1.5 min-h-8 text-xs cursor-pointer">
+                    <input type="checkbox" data-overlay={o.key} autocomplete="off" style={`accent-color:${o.color}`} />
+                    <span class="size-2 rounded-full" style={`background:${o.color}`} aria-hidden="true"></span>
+                    {t.overlays[o.key]}
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-btn-png class={chip}>{t.download} PNG</button>
+            <button type="button" data-btn-svg class={chip}>{t.download} SVG</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <section
+      data-steps-box
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3 min-w-0"
+    >
+      <p class="text-sm font-semibold" id="tri-steps-title">{t.steps}</p>
+      <div
+        data-steps
+        class="space-y-3 text-sm leading-relaxed [overflow-wrap:anywhere]"
+        aria-labelledby="tri-steps-title"
+        role="group"
+      >
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-btn-copy-steps class={chip}>{t.copySteps}</button>
+        <button type="button" data-btn-copy-link class={chip}>{t.copyLink}</button>
+      </div>
+    </section>
+  </div>
+</div>

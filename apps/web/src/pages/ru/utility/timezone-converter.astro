@@ -1,0 +1,136 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/timezone-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/timezone-converter" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="timezone-converter"
+  name="Конвертер часовых поясов"
+  heading="Конвертер часовых поясов — мировое время онлайн"
+  title="Конвертер часовых поясов — мировые часы и сравнение времени | belun.app"
+  description="Конвертер часовых поясов и мировые часы: текущее время в разных городах и перевод даты и времени между поясами."
+  intro="Добавьте нужные города и смотрите их текущее время рядом — оно обновляется каждую секунду. Нужно назначить звонок? Закрепите дату и время в одном поясе и сразу увидите соответствующее время во всех остальных. Переход на летнее время учитывается автоматически."
+  faq={[
+    {
+      question: "Учитывается ли переход на летнее время?",
+      answer: "Да. Смещения рассчитываются для указанной даты по базе часовых поясов IANA в браузере, поэтому переходы на летнее и зимнее время учитываются, а для прошлой или будущей даты берутся правила, действующие именно в этот день, а не сегодняшние.",
+    },
+    {
+      question: "Почему у города стоит +1 или -1 день?",
+      answer: "Пояса далеко к востоку или западу от исходного в тот же момент могут уже находиться на следующей календарной дате или ещё на предыдущей. Метка дня показывает, когда переведённое время пересекает полночь относительно исходного пояса.",
+    },
+    {
+      question: "Сколько поясов можно добавить?",
+      answer: "Сколько угодно. Выбранные пояса и формат 12/24 часа сохраняются в браузере, так что при следующем открытии они останутся на месте.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / таймер",
+      description: "Секундомер с кругами и таймер обратного отсчёта.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Конвертер временных меток",
+      description: "Перевод Unix-timestamp в дату и обратно.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах и днях.",
+    },
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "Какой у меня IP",
+      description: "Ваш публичный IP, город, страна и часовой пояс.",
+    },
+  ]}
+>
+  <div
+    id="timezone-converter"
+    class="space-y-5"
+    data-locale="ru-RU"
+    data-day-next="Следующий день"
+    data-day-prev="Предыдущий день"
+    data-remove-label="Удалить"
+  >
+    <!-- Source controls -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-3">
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Дата
+          <input
+            data-date
+            type="date"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Время
+          <input
+            data-time
+            type="time"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 flex-1 min-w-48">
+          Исходный часовой пояс
+          <select
+            data-source-zone
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+          </select>
+        </label>
+        <button
+          data-now
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Сейчас
+        </button>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 select-none">
+        <input data-hour12 type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        12-часовой формат (AM/PM)
+      </label>
+    </div>
+
+    <!-- Add a zone -->
+    <div class="flex flex-wrap gap-2">
+      <select
+        data-add-zone
+        aria-label="Добавить часовой пояс"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+      </select>
+      <button
+        data-add-btn
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Добавить пояс
+      </button>
+    </div>
+
+    <!-- Zone cards -->
+    <div data-zones class="space-y-2"></div>
+    <p data-empty class="hidden text-sm text-zinc-500 dark:text-zinc-400">
+      Часовых поясов пока нет — добавьте один выше, чтобы начать сравнение.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/timezone-converter/mount";
+  const el = document.getElementById("timezone-converter");
+  if (el) mount(el);
+</script>

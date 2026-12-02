@@ -1,0 +1,221 @@
+---
+import { UA_STRINGS } from "../lib/ua-strings";
+import { EXAMPLE_IDS, exampleOf } from "../lib/ua-tables";
+
+/**
+ * The user-agent tool, one markup for EN and RU. Behaviour lives in
+ * tools/what-is-my-user-agent/, sentences in lib/ua-strings.ts.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const { ui: t, script } = UA_STRINGS[lang];
+
+const mainBtn =
+  "min-h-9 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const ghostBtn =
+  "min-h-9 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const chip =
+  "min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const card = "rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3";
+const cardLabel = "text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400 mb-0.5";
+const field =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y";
+const panel = "rounded-xl border border-zinc-200 dark:border-zinc-700";
+const summary =
+  "cursor-pointer select-none px-4 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-200";
+const hint = "text-xs text-zinc-600 dark:text-zinc-400";
+const th = "py-2 pr-4 text-left font-medium text-xs text-zinc-600 dark:text-zinc-400";
+---
+
+<div
+  id="what-is-my-user-agent"
+  class="space-y-4 scroll-mt-20"
+  data-strings={JSON.stringify(script)}
+  data-copied-label={script.copied}
+  data-copy-failed-label={script.copyFailed}
+>
+  <div
+    class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-5 py-5 space-y-3"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div data-caption class="text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+        {script.captionOwn}
+      </div>
+      <div class="flex gap-2">
+        <button data-copy type="button" class={mainBtn}>{t.copy}</button>
+        <button data-reset type="button" class={ghostBtn}>{t.reset}</button>
+      </div>
+    </div>
+    <p data-summary hidden aria-live="polite" class="text-lg font-semibold"></p>
+    <textarea
+      data-ua-input
+      rows="4"
+      spellcheck="false"
+      autocapitalize="off"
+      autocomplete="off"
+      aria-label={t.label}
+      placeholder={t.placeholder}
+      class={field}></textarea>
+    <p data-length class={hint}></p>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class={card}>
+      <div class={cardLabel}>{t.browser}</div>
+      <div data-browser class="text-sm font-medium break-all">—</div>
+      <div data-in-app hidden class={hint}></div>
+    </div>
+    <div class={card}>
+      <div class={cardLabel}>{t.os}</div>
+      <div data-os class="text-sm font-medium break-all">—</div>
+    </div>
+    <div class={card}>
+      <div class={cardLabel}>{t.engine}</div>
+      <div data-engine class="text-sm font-medium break-all">—</div>
+    </div>
+    <div class={card}>
+      <div class={cardLabel}>{t.device}</div>
+      <div data-device class="text-sm font-medium break-all">—</div>
+    </div>
+    <div class={`${card} sm:col-span-2`}>
+      <div class={cardLabel}>{t.platform}</div>
+      <div data-platform class="text-sm font-medium break-all">—</div>
+    </div>
+  </div>
+
+  <div
+    data-bot
+    hidden
+    class="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 space-y-1 text-sm text-zinc-800 dark:text-zinc-200"
+  >
+    <p data-bot-who></p>
+    <p data-bot-verify></p>
+    <p data-bot-links class="flex flex-wrap gap-x-4"></p>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2">
+    <button data-copy-report type="button" class={ghostBtn}>{t.copyReport}</button>
+    <button data-copy-link type="button" class={ghostBtn}>{t.copyLink}</button>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-2" role="group" aria-label={t.examples}>
+    <span class={hint}>{t.examples}</span>
+    {
+      EXAMPLE_IDS.map((id) => {
+        const example = exampleOf(id, lang);
+        return (
+          <button type="button" class={chip} data-example={example.ua}>
+            {example.label}
+          </button>
+        );
+      })
+    }
+  </div>
+
+  <details class={panel} data-parts open>
+    <summary class={summary}>{t.parts}</summary>
+    <div
+      class="mx-4 mb-4 relative overflow-x-auto"
+      tabindex="0"
+      role="region"
+      aria-label={t.parts}
+    >
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr>
+            <th scope="col" class={th}>{t.part}</th>
+            <th scope="col" class={th}>{t.meaning}</th>
+          </tr>
+        </thead>
+        <tbody data-parts-body></tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class={panel} data-hints>
+    <summary class={summary}>{t.hints}</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <p class={hint}>{t.hintsIntro}</p>
+      <p data-hints-note hidden class="text-sm"></p>
+      <div
+        data-hints-table
+        hidden
+        class="relative overflow-x-auto"
+        tabindex="0"
+        role="region"
+        aria-label={t.hints}
+      >
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr>
+              <th scope="col" class={th}>{t.hintField}</th>
+              <th scope="col" class={th}>{t.hintSaid}</th>
+              <th scope="col" class={th}>{t.hintReal}</th>
+            </tr>
+          </thead>
+          <tbody data-hints-body></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <details class={panel} data-checks>
+    <summary class={summary}>{t.checks}</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <p class={hint}>{t.checksIntro}</p>
+      <ul data-checks-list aria-live="polite" class="space-y-2 text-sm"></ul>
+    </div>
+  </details>
+
+  <details class={panel} data-list>
+    <summary class={summary}>{t.list}</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <p class={hint}>{t.listIntro}</p>
+      <textarea
+        data-list-input
+        rows="5"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        aria-label={t.listLabel}
+        placeholder={t.listPlaceholder}
+        class={field}></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button data-list-run type="button" class={mainBtn}>{t.listRun}</button>
+        <span data-list-csv-wrap hidden>
+          <button data-list-csv type="button" class={ghostBtn}>{t.listCsv}</button>
+        </span>
+      </div>
+      <div data-list-status aria-live="polite" class="space-y-1 text-sm"></div>
+      <div
+        data-list-table
+        hidden
+        class="relative overflow-x-auto"
+        tabindex="0"
+        role="region"
+        aria-label={t.listTable}
+      >
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr>
+              <th scope="col" class={th}>{t.listCount}</th>
+              <th scope="col" class={th}>{t.browser}</th>
+              <th scope="col" class={th}>{t.os}</th>
+              <th scope="col" class={th}>{t.device}</th>
+            </tr>
+          </thead>
+          <tbody data-list-body></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+  import { mount } from "../tools/what-is-my-user-agent/mount";
+  const el = document.getElementById("what-is-my-user-agent");
+  if (el) mount(el);
+</script>

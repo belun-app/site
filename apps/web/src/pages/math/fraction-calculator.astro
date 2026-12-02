@@ -1,0 +1,120 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/fraction-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/fraction-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="fraction-calculator"
+  name="Fraction Calculator"
+  heading="Fraction Calculator — Add, Subtract, Multiply, Divide"
+  title="Fraction Calculator — Simplify to Lowest Terms | belun.app"
+  description="Free fraction calculator: add, subtract, multiply, and divide fractions and mixed numbers. Results simplify to lowest terms with decimal conversion."
+  intro="Type two fractions, pick an operation, and get the answer instantly — simplified to lowest terms, shown as a mixed number, and converted to a decimal. Whole numbers, mixed numbers like 1 1/2, and decimals like 0.75 all work as inputs. Everything runs in your browser as you type."
+  faq={[
+    {
+      question: "How do I enter a mixed number?",
+      answer: "Type the whole part, a space, then the fraction: 2 1/3 means two and one third. A leading minus applies to the whole number, so -2 1/3 is negative two and one third, or -7/3.",
+    },
+    {
+      question: "Can I enter decimals?",
+      answer: "Yes. A decimal like 0.75 is converted to the exact fraction 3/4 before calculating, so 0.75 + 1/4 gives exactly 1. Up to nine decimal places are accepted.",
+    },
+    {
+      question: "Is the decimal result exact?",
+      answer: "When the decimal terminates (like 3/4 = 0.75) it is exact. Repeating decimals such as 1/3 are rounded to six decimal places and marked with the ≈ sign.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change, and difference.",
+    },
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Scientific Calculator",
+      description: "Trigonometry, logarithms, powers, roots, and memory.",
+    },
+    {
+      slug: "statistics-calculator",
+      category: "math",
+      name: "Statistics Calculator",
+      description: "Mean, median, mode, and standard deviation.",
+    },
+    {
+      slug: "gpa-calculator",
+      category: "math",
+      name: "GPA Calculator",
+      description: "Grade point average from grades and credit hours.",
+    },
+  ]}
+>
+  <div id="fraction-calculator" class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        data-a
+        type="text"
+        inputmode="numeric"
+        placeholder="1 1/2"
+        aria-label="First fraction"
+        spellcheck="false"
+        autocomplete="off"
+        class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 text-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <div class="flex gap-1.5" role="group" aria-label="Operation">
+        <button data-op="add" type="button" aria-label="Add" class="">+</button>
+        <button data-op="subtract" type="button" aria-label="Subtract" class="">−</button>
+        <button data-op="multiply" type="button" aria-label="Multiply" class="">×</button>
+        <button data-op="divide" type="button" aria-label="Divide" class="">÷</button>
+      </div>
+      <input
+        data-b
+        type="text"
+        inputmode="numeric"
+        placeholder="3/4"
+        aria-label="Second fraction"
+        spellcheck="false"
+        autocomplete="off"
+        class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 text-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+    </div>
+
+    <p
+      data-error
+      data-msg-bad-input="Enter fractions like 3/4, mixed numbers like 1 1/2, whole numbers, or decimals like 0.75."
+      data-msg-divide-by-zero="Division by zero is not defined — the second fraction must not be zero."
+      data-msg-overflow="The numbers are too large to show exactly. Use smaller numerators and denominators."
+      class="hidden text-sm text-amber-600 dark:text-amber-400"
+    >
+    </p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Result</div>
+        <div data-result class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div data-mixed-row class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Mixed number</div>
+        <div data-mixed class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Decimal</div>
+        <div data-decimal class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <p data-equation aria-live="polite" class="text-sm font-mono text-zinc-500 dark:text-zinc-400"></p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/fraction-calculator/mount";
+  const el = document.getElementById("fraction-calculator");
+  if (el) mount(el);
+</script>

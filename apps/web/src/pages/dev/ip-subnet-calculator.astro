@@ -1,0 +1,287 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const maskFor = (prefix: number) => {
+  const value = prefix === 0 ? 0 : 4294967296 - 2 ** (32 - prefix);
+  return [
+    Math.floor(value / 16777216) % 256,
+    Math.floor(value / 65536) % 256,
+    Math.floor(value / 256) % 256,
+    value % 256,
+  ].join(".");
+};
+
+const prefixes = Array.from({ length: 33 }, (_, i) => i);
+
+const referencePrefixes = [8, 16, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+const reference = referencePrefixes.map((prefix) => {
+  const total = 2 ** (32 - prefix);
+  const usable = prefix <= 30 ? total - 2 : total;
+  return {
+    prefix,
+    mask: maskFor(prefix),
+    total: total.toLocaleString("en-US"),
+    usable: usable.toLocaleString("en-US"),
+  };
+});
+
+const fields = [
+  { key: "cidr-notation", label: "Network (CIDR)" },
+  { key: "netmask", label: "Subnet mask" },
+  { key: "wildcard", label: "Wildcard mask" },
+  { key: "network", label: "Network address" },
+  { key: "broadcast", label: "Broadcast address" },
+  { key: "host-range", label: "Usable host range" },
+  { key: "usable-hosts", label: "Usable hosts" },
+  { key: "total-addresses", label: "Total addresses" },
+  { key: "host-bits", label: "Host bits" },
+  { key: "ip-class", label: "Class" },
+  { key: "scope", label: "Address scope" },
+  { key: "decimal-address", label: "Decimal" },
+  { key: "hex-address", label: "Hexadecimal" },
+];
+
+const binaryFields = [
+  { key: "binary-address", label: "Address in binary" },
+  { key: "binary-netmask", label: "Mask in binary" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/ip-subnet-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/ip-subnet-calculator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="ip-subnet-calculator"
+  name="IP Subnet Calculator"
+  heading="IP Subnet Calculator — CIDR, Netmask, and Host Range"
+  title="IP Subnet Calculator — CIDR to Netmask & Hosts | belun.app"
+  description="Calculate network address, broadcast, usable host range, netmask, wildcard mask, and host count from any IPv4 address and CIDR prefix."
+  intro="Enter an IPv4 address and a prefix length, or both at once as 10.0.0.0/8, to get the network and broadcast addresses, the usable host range, the subnet and wildcard masks, and how many hosts the block holds. It also names the block — private, loopback, CGNAT, multicast — so you can tell at a glance whether an address is routable on the internet. Everything is computed in your browser."
+  faq={[
+    {
+      question: "How many usable hosts are in a /24?",
+      answer: "254. A /24 holds 256 addresses, and two of them are reserved: the first is the network address and the last is the broadcast address. The same subtraction applies to every prefix up to /30, which is why a /30 gives you only two usable addresses out of four.",
+    },
+    {
+      question: "Why does a /31 show two usable hosts?",
+      answer: "RFC 3021 allows /31 prefixes on point-to-point links. There is no broadcast address to reserve on a link with exactly two endpoints, so both addresses are assignable. Older equipment that predates the RFC may still reject a /31, in which case use a /30.",
+    },
+    {
+      question: "Which IPv4 ranges are not routable on the internet?",
+      answer: "10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16 per RFC 1918. This calculator also flags 100.64.0.0/10 (carrier-grade NAT), 127.0.0.0/8 (loopback), 169.254.0.0/16 (link-local), and the RFC 5737 documentation ranges, since those are the ones people mistake for routable space.",
+    },
+    {
+      question: "Does it support IPv6?",
+      answer: "No, this calculator is IPv4 only. IPv6 uses 128-bit addresses and has no broadcast address or usable-host subtraction, so the maths and the output fields differ enough to need a separate tool.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Query A, AAAA, MX, TXT, CNAME, and NS records.",
+    },
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "What Is My IP",
+      description: "See your public IP address, city, ISP, and timezone.",
+    },
+    {
+      slug: "ip-address-lookup",
+      category: "utility",
+      name: "IP Address Lookup",
+      description: "Look up the country, city, and ISP behind any IP.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Number Base Converter",
+      description: "Convert between binary, octal, decimal, and hexadecimal.",
+    },
+  ]}
+>
+  <div id="ip-subnet-calculator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." data-lang="en" class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-[1fr_auto_auto] sm:items-end">
+      <div>
+        <label
+          for="subnet-ip"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          IPv4 address
+        </label>
+        <input
+          id="subnet-ip"
+          data-ip
+          type="text"
+          value="192.168.1.10"
+          placeholder="192.168.1.10"
+          autocomplete="off"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div>
+        <label
+          for="subnet-cidr"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Prefix
+        </label>
+        <select
+          id="subnet-cidr"
+          data-cidr
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          {
+            prefixes.map((prefix) => (
+              <option value={String(prefix)} selected={prefix === 24}>
+                /{prefix} — {maskFor(prefix)}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <button
+        data-copy-all
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy all
+      </button>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400" aria-live="polite"></p>
+
+    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        fields.map((field) => (
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-3">
+            <span class="block text-xs font-medium uppercase tracking-wide text-zinc-500 mb-1">
+              {field.label}
+            </span>
+            <span
+              data-out={field.key}
+              data-label={field.label}
+              class="block text-sm font-mono break-words text-zinc-900 dark:text-zinc-100"
+            >
+              —
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      {
+        binaryFields.map((field) => (
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+            <span class="block text-xs font-medium uppercase tracking-wide text-zinc-500 mb-1">
+              {field.label}
+            </span>
+            <span
+              data-out={field.key}
+              data-label={field.label}
+              class="block text-xs sm:text-sm font-mono break-all text-zinc-900 dark:text-zinc-100"
+            >
+              —
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <p data-note class="hidden text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed"></p>
+
+    <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+      <span class="block text-sm font-medium mb-3 text-zinc-700 dark:text-zinc-300">
+        CIDR to subnet mask reference
+      </span>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Prefix</th>
+              <th class="py-2 pr-4 font-medium">Subnet mask</th>
+              <th class="py-2 pr-4 font-medium">Addresses</th>
+              <th class="py-2 font-medium">Usable hosts</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              reference.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class="py-1.5 pr-4">/{row.prefix}</td>
+                  <td class="py-1.5 pr-4">{row.mask}</td>
+                  <td class="py-1.5 pr-4">{row.total}</td>
+                  <td class="py-1.5">{row.usable}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Block-size shortcut for finding subnet boundaries</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Subtract the mask octet that is neither 255 nor 0 from 256 to get the block size; every subnet starts on a multiple of it. A /26 has the mask 255.255.255.192, so blocks are 64 wide and begin at .0, .64, .128 and .192. A /20 masks the third octet with 240, giving steps of 16 there. That places 172.16.37.9/20 in 172.16.32.0.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Prefixes shorter than /24 cross third-octet values, a common trap. For 10.0.5.200/23 the network is 10.0.4.0, not 10.0.5.0, and the broadcast is 10.0.5.255.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Address or block</th>
+              <th class="py-2 pr-4 font-medium">What it tells you</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">169.254.x.x</td>
+              <td class="py-1.5 pr-4">Self-assigned (APIPA): the host requested DHCP and received no answer</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">100.64.0.0/10 on a WAN port</td>
+              <td class="py-1.5 pr-4">The ISP runs carrier-grade NAT, so inbound connections cannot arrive</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">127.0.0.0/8</td>
+              <td class="py-1.5 pr-4">The entire /8 is loopback, not only 127.0.0.1</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24</td>
+              <td class="py-1.5 pr-4">Reserved for examples in documentation</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">/32</td>
+              <td class="py-1.5 pr-4">A single-host route, common on loopbacks</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why CIDR replaced classful addressing</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        RFC 1519 defined CIDR in 1993, when Class B allocations were running out. Under the class system, a site needing 300 addresses received a Class B with 65,534 hosts.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/ip-subnet-calculator/mount";
+  const el = document.getElementById("ip-subnet-calculator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,437 @@
+---
+import PomodoroTool from "../../components/PomodoroTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { classicFacts, countRows, patternRows, spanRows } from "../../lib/pomodoro-tables";
+import { STACKED } from "../../lib/stacked-table";
+
+const facts = classicFacts("en");
+const counts = countRows("en");
+const spans = spanRows("en");
+const patterns = patternRows("en");
+
+const th = "py-2 pr-3 sm:pr-4 font-medium";
+const td = "py-2 pr-3 sm:pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const headCls = "text-left text-xs text-zinc-600 dark:text-zinc-400";
+/** The wide tables stack on phones. */
+const stackRow = `${rowCls} ${STACKED.row}`;
+const stackTd = `${td} ${STACKED.cell}`;
+const labelTd = `${stackTd} ${STACKED.inline}`;
+/** Presets: the button on the left, its note and four figures beside it. */
+const presetRow = `${rowCls} max-md:grid max-md:grid-cols-[4.5rem_1fr_1fr] sm:max-md:grid-cols-[4.5rem_repeat(4,1fr)] max-md:gap-x-2 max-md:py-3`;
+const presetTd = `${stackTd} ${STACKED.above}`;
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const link = "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900";
+const chip =
+  "inline-flex items-center min-h-8 px-3 py-1 text-xs font-medium tabular-nums rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+
+/** Francesco Cirillo, The Pomodoro Technique, version 1.3 (2007); section numbers are his. */
+const RULES = [
+  {
+    rule: "25 minutes of work, then a 3–5 minute break",
+    paper: "The traditional Pomodoro is 30 minutes: 25 of work plus a 5-minute break (2.1, 2.1.1)",
+    timer: "The default lengths. The bell starts the break by itself.",
+  },
+  {
+    rule: "A longer break after every four",
+    paper: "15 to 30 minutes, nothing complicated during it (2.1.2)",
+    timer: "15 minutes by default, after the number of sessions you set.",
+  },
+  {
+    rule: "A pomodoro is indivisible",
+    paper: "No halves. One cut short is void, as if it had never been set (2.1.1)",
+    timer: "Skip and Reset do not add to the count or bring the long break closer.",
+  },
+  {
+    rule: "When it rings, stop",
+    paper: "No “just a few more minutes”, even if you are sure you could finish (2.1.1)",
+    timer: "The alarm moves you on. If the rule gets in your way, +5 min is there.",
+  },
+  {
+    rule: "Finished early? Keep going until it rings",
+    paper: "Use what is left to review and improve what you did (2.1.3)",
+    timer: "Tick the task off in the list; the clock goes on.",
+  },
+  {
+    rule: "More than 5–7 pomodoros: break the task down",
+    paper: "Big estimates are poor estimates. Less than one: combine small tasks (2.3)",
+    timer: "A task estimated above 7 sessions gets a note saying so.",
+  },
+  {
+    rule: "Write interruptions down",
+    paper: "Mark each one and go back to the task (2.2)",
+    timer: "The Interrupted button, or the I key. The count goes into the log.",
+  },
+];
+
+const STUDIES = [
+  {
+    href: "https://doi.org/10.1111/bjep.12593",
+    name: "Biwer et al., 2023",
+    who: "87 students, one day of self-study",
+    what: "24/6 and 12/3 breaks against breaks whenever you like",
+    result:
+      "Those who chose their own breaks worked and rested longer, felt more tired and distracted, less focused and motivated. Tasks completed: no difference.",
+  },
+  {
+    href: "https://doi.org/10.3390/bs15070861",
+    name: "Smits et al., 2025",
+    who: "94 students, two hours of study",
+    what: "25/5 against Flowtime and free breaks",
+    result:
+      "With 25/5 fatigue grew faster and motivation fell faster, though the overall levels did not differ. Productivity, completion and flow: no difference.",
+  },
+  {
+    href: "https://doi.org/10.3390/bs16071158",
+    name: "Göksu et al., 2026",
+    who: "176 students, one reading task and a test",
+    what: "Fixed short breaks against free breaks",
+    result:
+      "Better mood, energy and concentration with free breaks. Test results: no significant difference.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/pomodoro-timer"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/pomodoro-timer" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="pomodoro-timer"
+  name="Pomodoro Timer"
+  heading="Pomodoro Timer Online: 25/5 Focus and Breaks"
+  title="Pomodoro Timer Online: 25/5, Tasks and Day Plan"
+  description="Free Pomodoro timer that rings on time in a background tab. 25/5, 50/10 or your own lengths, tasks with a finish time, timetable to your calendar."
+  intro="An online Pomodoro timer that moves between focus, short break and long break by itself, keeps a task list with planned sessions and tells you when you will be done. It can also draw up the whole day: say you work until 17:30, and it lists every session and break by the clock, ready to copy or drop into a calendar. A reload does not lose the countdown."
+  howTo={[
+    {
+      name: "Pick the lengths",
+      text: "Start with 25/5, or tap 50/10, 52/17 or 90/20. Any other length from 1 to 180 minutes goes into the four fields under the clock.",
+    },
+    {
+      name: "Add what you are working on",
+      text: "Type a task and how many sessions you expect it to take. The line under the clock shows when the list will be finished, breaks included.",
+    },
+    {
+      name: "Press Start or Space",
+      text: "The alarm is queued straight away. When it rings, the break starts by itself, and after it the next session. Untick automatic start under Sound if you prefer to press the button.",
+    },
+    {
+      name: "Plan the day",
+      text: "Open Timetable for today, enter the time you stop or the number of sessions, then copy the list or download it as an .ics file for Google Calendar, Outlook or Apple Calendar.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Why 25 minutes?",
+      answer: "It is the length Cirillo settled on by trying. In his paper, teams that could choose started with an hour, went to two hours, then 45 and 10 minutes, and settled on 30 minutes. He calls 20 to 35 minutes ideal and 40 the maximum. None of the studies on this page singles out 25.",
+    },
+    {
+      question: "How many pomodoros are in an hour, and in an 8-hour day?",
+      answer: `Two in an hour (${spans[0].classicFocus} of focus) and ${facts.inEightHours} in eight hours with a 15-minute break after every four, which is ${facts.focusInEightHours} of focus. Few people reach that: calls, mail and lunch take their share, so plan fewer and see how many you finish.`,
+    },
+    {
+      question: "Does the timer keep running in a background tab?",
+      answer: "Yes. The countdown follows the system clock, and the alarm is queued on the browser's audio clock the moment a phase starts, so it rings on time even in Chrome, which wakes the timers of a long-hidden tab only once a minute. A sleeping laptop or a phone that has switched to another app cannot play anything: when you return, the timer tells you when the session ended and waits instead of inventing the ones you missed.",
+    },
+    {
+      question: "Does a reload or closing the tab reset my progress?",
+      answer: "A reload does not: the countdown goes on, and you only need to click once to bring the sound back. Tasks, settings and the daily log stay in this browser after the tab is closed. A running countdown belongs to its tab, so a new tab starts with a fresh one.",
+    },
+    {
+      question: "Should I stop in the middle of something when it rings?",
+      answer: "By the book, yes: a pomodoro that runs over stops being one, and the pause is where the next one gets its energy. If you are one sentence from the end, finish it. If you need more than that every time, 25 minutes is too short for your work, so switch to 50/10.",
+    },
+    {
+      question: "What counts as a completed session?",
+      answer: "Only one that ran to the bell. Skip and Reset throw the current session away, as the technique asks, and the long break comes after four real ones. The statistics show sessions, focus minutes and interruptions per day, and the log downloads as CSV.",
+    },
+    {
+      question: "Which keys work?",
+      answer: "Space starts and pauses, S skips to the next phase, R starts over, I notes an interruption, F opens full screen and M turns the sound off and on. The keys go by position, so they also work on a Russian or Greek layout.",
+    },
+    {
+      question: "Can I keep the countdown on top of other windows?",
+      answer: "Yes, on a computer in Chrome, Edge and recent Firefox: Mini window opens a small always-on-top clock with a pause button. Other browsers do not have this feature, so the button is hidden there; the time left is in the tab title everywhere.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Stopwatch with laps and a one-off countdown with an alarm.",
+    },
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Time Duration Calculator",
+      description: "Time between two clock times, across midnight too.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Online Notepad",
+      description: "Distraction-free notes that autosave to your browser.",
+    },
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes",
+      description: "How long a text takes to read or say.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Sleep Calculator",
+      description: "Best bedtimes or wake-up times based on 90-minute sleep cycles.",
+    },
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Typing Speed Test",
+      description: "Measure your typing speed in words per minute.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+    25 minutes of work, a 5-minute break, and 15–30 minutes after every fourth round. Four rounds
+    take {facts.setWork}.
+  </p>
+
+  <PomodoroTool lang="en" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="how-long">
+      <h2 class="text-xl font-semibold mb-2">How long do 4, 8 or 12 pomodoros take?</h2>
+      <p class={prose}>
+        Four pomodoros are {facts.setFocus} of work and {facts.setWork} with the three breaks
+        between them, or {facts.setFull} if you count the long break as well. Eight come to
+        {facts.eight}. The table uses 25/5 with 15 minutes after every fourth.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="How long pomodoros take">
+        <table class="w-full max-w-xl text-sm border-collapse tabular-nums" data-count-table>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Pomodoros</th>
+              <th scope="col" class={th}>Focus</th>
+              <th scope="col" class={th}>With breaks</th>
+              <th scope="col" class={th}>Start at 9:00, done at</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              counts.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.n}</td>
+                  <td class={td}>{row.focus}</td>
+                  <td class={td}>{row.total}</td>
+                  <td class={td}>{row.finish}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-6`}>
+        The other way round, this is how many whole sessions fit into the time you have:
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="How many pomodoros fit">
+        <table class="w-full max-w-xl text-sm border-collapse tabular-nums" data-span-table>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>You have</th>
+              <th scope="col" class={th}>25/5</th>
+              <th scope="col" class={th}>Focus</th>
+              <th scope="col" class={th}>50/10</th>
+              <th scope="col" class={th}>Focus</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              spans.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.span}</td>
+                  <td class={td}>{row.classic}</td>
+                  <td class={td}>{row.classicFocus}</td>
+                  <td class={td}>{row.fifty}</td>
+                  <td class={td}>{row.fiftyFocus}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="intervals">
+      <h2 class="text-xl font-semibold mb-2">25/5, 50/10, 52/17: which interval to choose</h2>
+      <p class={prose}>
+        Take 25/5 for a task you would rather avoid: a short block is easy to begin. Take 50/10 for
+        work that needs a run-up, such as code or a long text. Tap a row to load it into the timer;
+        the address then carries the lengths, so you can bookmark it or send it to someone.
+      </p>
+      <div class="overflow-x-auto">
+        <table role="table" class={`${STACKED.table} tabular-nums`} data-pattern-table>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={headCls}>
+              <th role="columnheader" scope="col" class={th}>Work/break</th>
+              <th role="columnheader" scope="col" class={th}>Long break</th>
+              <th role="columnheader" scope="col" class={th}>Full set</th>
+              <th role="columnheader" scope="col" class={th}>Share of work</th>
+              <th role="columnheader" scope="col" class={th}>In 8 hours</th>
+              <th role="columnheader" scope="col" class={th}>Where it comes from, what it suits</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              patterns.map((row) => (
+                <tr role="row" class={presetRow}>
+                  <td role="cell" class={`${stackTd} max-md:order-first max-md:row-span-3`}>
+                    <a href={row.href} class={chip} aria-label={`Set the timer to ${row.name} with a ${row.long}-minute long break`}>
+                      {row.name}
+                    </a>
+                  </td>
+                  <td role="cell" data-label="Long break" class={`${presetTd} md:whitespace-nowrap`}>
+                    {row.long} min after {row.every}
+                  </td>
+                  <td role="cell" data-label="Full set" class={`${presetTd} md:whitespace-nowrap`}>
+                    {row.set}
+                  </td>
+                  <td role="cell" data-label="Share of work" class={presetTd}>
+                    {row.share}
+                  </td>
+                  <td role="cell" data-label="In 8 hours" class={`${presetTd} md:whitespace-nowrap`}>
+                    {row.sessions8h} ({row.focus8h})
+                  </td>
+                  <td
+                    role="cell"
+                    class={`${stackTd} text-zinc-600 dark:text-zinc-400 md:min-w-48 max-md:order-first max-md:col-span-2 sm:max-md:col-span-4`}
+                  >
+                    {row.note}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        The DeskTime figures are averages measured by a time-tracking app among its most productive
+        users. They describe a habit and prescribe nothing. Source: <a
+          href="https://desktime.com/blog/17-52-ratio-most-productive-people"
+          class={link}
+          rel="noopener">DeskTime, 2014 and 2021</a
+        >.
+      </p>
+    </section>
+
+    <section id="rules">
+      <h2 class="text-xl font-semibold mb-2">The rules, from Cirillo's own paper</h2>
+      <p class={prose}>
+        These come from Francesco Cirillo's paper “The Pomodoro Technique” (2006, version 1.3 from
+        2007), with his section numbers in brackets. Break lengths quoted elsewhere vary;
+        these are the ones he gives.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Rules of the technique">
+        <table role="table" class={STACKED.table}>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={headCls}>
+              <th role="columnheader" scope="col" class={th}>Rule</th>
+              <th role="columnheader" scope="col" class={th}>In the paper</th>
+              <th role="columnheader" scope="col" class={th}>In this timer</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              RULES.map((row) => (
+                <tr role="row" class={stackRow}>
+                  <td role="cell" class={`${stackTd} font-medium md:min-w-36`}>
+                    {row.rule}
+                  </td>
+                  <td role="cell" data-label="In the paper" class={`${labelTd} md:min-w-44`}>
+                    {row.paper}
+                  </td>
+                  <td
+                    role="cell"
+                    data-label="In this timer"
+                    class={`${labelTd} text-zinc-600 dark:text-zinc-400 md:min-w-44`}
+                  >
+                    {row.timer}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        On length he writes that 20 to 35 minutes is ideal and 40 the limit (3.2), and that breaks
+        between pomodoros which keep running past 5–10 minutes break the rhythm (3.3). He also
+        wants a timer you can hear ticking (3.10): switch that on under Sound. The method is now
+        kept at <a href="https://www.pomodorotechnique.com/what-is-the-pomodoro-technique/" class={link} rel="noopener">pomodorotechnique.com</a>;
+        Pomodoro is Cirillo's trademark, and this timer has no connection with him.
+      </p>
+    </section>
+
+    <section id="evidence">
+      <h2 class="text-xl font-semibold mb-2">Does it work? Three studies</h2>
+      <p class={prose}>
+        Timed breaks have been compared with breaks taken at will. How much people got done, or scored on a test, did not differ in any of the three; how they
+        felt depended on the study.
+      </p>
+      <div class="overflow-x-auto">
+        <table role="table" class={STACKED.table}>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={headCls}>
+              <th role="columnheader" scope="col" class={th}>Study</th>
+              <th role="columnheader" scope="col" class={th}>Who</th>
+              <th role="columnheader" scope="col" class={th}>Compared</th>
+              <th role="columnheader" scope="col" class={th}>Result</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              STUDIES.map((row) => (
+                <tr role="row" class={stackRow}>
+                  <td role="cell" class={`${stackTd} whitespace-nowrap`}>
+                    <a href={row.href} class={link} rel="noopener">
+                      {row.name}
+                    </a>
+                  </td>
+                  <td role="cell" data-label="Who" class={`${labelTd} md:min-w-32`}>
+                    {row.who}
+                  </td>
+                  <td role="cell" data-label="Compared" class={`${labelTd} md:min-w-36`}>
+                    {row.what}
+                  </td>
+                  <td
+                    role="cell"
+                    data-label="Result"
+                    class={`${labelTd} text-zinc-600 dark:text-zinc-400 md:min-w-56`}
+                  >
+                    {row.result}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        So the timer is worth having if you tend to work on until you are drained, or cannot get
+        started. If you take breaks in time without it, you lose nothing by leaving it off. For a
+        single countdown with no phases, use the <a href="/utility/stopwatch-timer/" class={link}
+          >stopwatch and timer</a
+        >.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pomodoro-timer/mount";
+  const el = document.getElementById("pomodoro-timer");
+  if (el) mount(el);
+</script>

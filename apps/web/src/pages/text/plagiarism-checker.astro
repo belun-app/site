@@ -1,0 +1,128 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/plagiarism-checker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/plagiarism-checker" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="plagiarism-checker"
+  name="Text Similarity Checker"
+  heading="Compare Two Texts for Similarity"
+  title="Compare Two Texts for Similarity | belun.app"
+  description="Paste two texts and see how much they overlap: Jaccard word similarity, matching sentences and shared vocabulary. Compares the two texts only, not the web."
+  intro="Paste two pieces of text to measure how much they overlap. The tool computes Jaccard similarity over unique words, counts sentences that appear in both and lists the shared vocabulary. It compares only the two texts on this page: it does not search the web or a database of published work, so it is a check between drafts, not a plagiarism scan."
+  faq={[
+    {
+      question: "What similarity score indicates plagiarism?",
+      answer: "No percentage defines plagiarism, and this tool cannot detect it: it compares only the two texts on the page. The labels are its own cut-offs: Low similarity under 20%, Moderate from 20%, High from 50%.",
+    },
+    {
+      question: "How is the similarity percentage calculated?",
+      answer: "It divides the number of distinct words found in both texts by the number of distinct words across both texts (Jaccard similarity), then rounds to a whole percent. Case is ignored, and a word repeated ten times counts once.",
+    },
+    {
+      question: "What counts as a matching sentence?",
+      answer: "Sentences are split on punctuation and then normalised (lowercased, punctuation stripped). Two sentences are counted as matching if their normalised forms are identical.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "grammar-checker",
+      category: "text",
+      name: "Grammar Checker",
+      description: "Check text for repeated words, a/an errors, and punctuation issues.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, and more.",
+    },
+  ]}
+>
+  <div
+    id="plagiarism-checker"
+    class="space-y-4"
+    data-label-low="Low similarity"
+    data-label-moderate="Moderate similarity"
+    data-label-high="High similarity"
+  >
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Source Text</label>
+        <textarea
+          data-source
+          rows="10"
+          placeholder="Paste your original text here…"
+          aria-label="Source text"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-2">
+        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Compare Text</label>
+        <textarea
+          data-compare
+          rows="10"
+          placeholder="Paste the text to compare here…"
+          aria-label="Compare text"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex justify-center">
+      <button
+        data-btn-check
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Check Similarity
+      </button>
+    </div>
+
+    <div data-results class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-5">
+      <div class="flex items-center justify-between">
+        <span class="text-2xl font-bold text-zinc-900 dark:text-zinc-100" data-similarity>0%</span>
+        <span class="text-sm font-medium text-zinc-500 dark:text-zinc-400" data-label>Low similarity</span>
+      </div>
+      <div class="w-full h-3 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+        <div data-bar class="h-3 rounded-full bg-green-500 transition-all duration-500" style="width:0%"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 pt-2">
+        <div class="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Matching sentences</p>
+          <p class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            <span data-matching-sentences>0</span>/<span data-total-sentences>0</span>
+          </p>
+        </div>
+        <div class="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Common words</p>
+          <p class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            <span data-common-words>0</span>
+          </p>
+        </div>
+        <div class="rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Unique words (A / B)</p>
+          <p class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            <span data-words-a>0</span> / <span data-words-b>0</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/plagiarism-checker/mount";
+  const el = document.getElementById("plagiarism-checker");
+  if (el) mount(el);
+</script>

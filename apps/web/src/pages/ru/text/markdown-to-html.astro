@@ -1,0 +1,125 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/markdown-to-html"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/markdown-to-html" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="markdown-to-html"
+  name="Markdown в HTML"
+  heading="Конвертер Markdown в HTML"
+  title="Конвертер Markdown в HTML | belun.app"
+  description="Конвертируйте Markdown в HTML прямо в браузере. Поддерживаются заголовки, жирный, курсив, ссылки, списки, блоки кода и цитаты."
+  intro="Вставьте Markdown-текст и получите чистый HTML в реальном времени. Поддерживается весь основной синтаксис: заголовки, жирный и курсив, ссылки, изображения, списки, инлайн-код, блоки кода, цитаты и горизонтальные разделители. Всё работает в браузере — ничего никуда не загружается."
+  faq={[
+    {
+      question: "Какой синтаксис Markdown понимает конвертер?",
+      answer: "Заголовки, абзацы, жирный, курсив, жирный курсив, зачёркнутый, инлайн-код, блоки кода, ссылки, изображения, маркированные и нумерованные списки, цитаты и горизонтальные линии. Таблицы не конвертируются: таблица с вертикальными чертами выйдет одним абзацем с чертами внутри, а флажки списка задач останутся текстом [ ].",
+    },
+    {
+      question: "Что происходит с HTML в Markdown?",
+      answer: "HTML-теги, введённые в поле Markdown, экранируются: <br> превращается в &lt;br&gt; и показывается как текст. У ссылок с адресом javascript: вместо адреса ставится #, а тегов script, style и link в результате не бывает.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "text-diff",
+      category: "text",
+      name: "Text Diff",
+      description: "Сравнение двух текстов с подсветкой изменений.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON в браузере.",
+    },
+  ]}
+>
+  <div id="markdown-to-html" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label
+          for="md-input"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Markdown
+        </label>
+        <textarea
+          id="md-input"
+          data-input
+          rows="16"
+          placeholder={"# Заголовок\n\nВведите или вставьте **Markdown** сюда.\n\n- Пункт один\n- Пункт два\n\n```js\nconsole.log('hello');\n```"}
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Предпросмотр HTML
+        </span>
+        <div
+          data-preview
+          class="md-preview w-full min-h-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-5 py-4 text-sm overflow-auto"
+        >
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать HTML
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-lines>0</span> строк &middot; <span data-chars>0</span> символов
+      </span>
+    </div>
+
+    <div class="space-y-2">
+      <label
+        for="md-output"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        HTML-код
+      </label>
+      <textarea
+        id="md-output"
+        data-output
+        rows="8"
+        readonly
+        placeholder="Сгенерированный HTML появится здесь…"
+        spellcheck="false"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/markdown-to-html/mount";
+  const el = document.getElementById("markdown-to-html");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,671 @@
+---
+import { buildSamplePdf, convertPdf } from "@belun/tool-engines/pdf/pdf-to-word";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+// The sample on this page is converted by the same engine at build time (its streams are not
+// compressed, so no inflater is needed): the figures below are what the tool itself reports.
+const sample = buildSamplePdf();
+const converted = await convertPdf(sample.bytes, async (d) => d);
+const s = converted.stats;
+const joinedAcross = converted.text.includes("The header and the page number of both pages");
+const rejoined = converted.text.includes("takes out a hyphen where");
+const tableRows = converted.text.split("\n").filter((l) => l.split("\t").length === 3).length;
+const found = [
+  ["Lines of text", `${sample.lines} separate lines`, `${s.words} words in paragraphs that reflow`],
+  ["Headings", "Larger type, nothing else", `${s.headings} paragraphs in Word heading styles`],
+  ["Lists", "Bullet and number characters", `${s.lists} Word lists: press Enter for the next item`],
+  ["Table", "Ruled lines and loose text", `${s.tables} Word table, ${tableRows} rows, 3 columns`],
+  ["Link", "A rectangle over the text", `${s.links} clickable link`],
+  [
+    "Header and page number",
+    "Repeated on every page as text",
+    s.header && s.footer ? "Word header, Word footer with a page number field" : "Body text",
+  ],
+  [
+    "Paragraph over two pages",
+    "Two unrelated blocks",
+    joinedAcross ? "One paragraph" : "Two paragraphs",
+  ],
+  ["Word split at a line end", "“hy-” and “phen”", rejoined ? "“hyphen”" : "“hy-phen”"],
+];
+
+// Read on the vendors' own pages on 24 November 2026 (Sejda: 25 November).
+const limits = [
+  {
+    name: "Smallpdf",
+    url: "https://smallpdf.com/support",
+    limit: "2 conversions a day on a free account",
+    account: "Not to try it",
+    scans: "OCR is a Pro feature",
+    deleted: "One hour after processing",
+  },
+  {
+    name: "iLovePDF",
+    url: "https://www.ilovepdf.com/pricing",
+    limit: "15 MB and one file per task",
+    account: "Not stated",
+    scans: "OCR is a Premium feature",
+    deleted: "Within 2 hours",
+  },
+  {
+    name: "Adobe Acrobat online",
+    url: "https://www.adobe.com/acrobat/online/pdf-to-word.html",
+    limit: "“Daily conversion limits apply”",
+    account: "“You may be asked to sign in to download it”",
+    scans: "Not stated for the free tool",
+    deleted: "Deleted unless you sign in to save it",
+  },
+  {
+    name: "Sejda",
+    url: "https://www.sejda.com/pdf-to-word",
+    limit: "50 pages or 50 MB, 3 tasks per hour",
+    account: "Not stated",
+    scans: "Scans are not converted",
+    deleted: "After 2 hours",
+  },
+  {
+    name: "Foxit",
+    url: "https://www.foxit.com/pdf-to-word-converter/",
+    limit: "15 MB",
+    account: "Not required",
+    scans: "Separate OCR tool first",
+    deleted: "After download",
+  },
+  {
+    name: "PDF24",
+    url: "https://tools.pdf24.org/en/pdf-to-word",
+    limit: "None stated",
+    account: "Not required",
+    scans: "Separate OCR tool",
+    deleted: "After one hour",
+  },
+];
+
+// Measured on 25 November 2026 in Chromium on a desktop. Time: the fastest of three runs with the
+// default settings, from choosing the file to the finished .docx. Words: see the paragraph above
+// the table; "running" was set to "Leave in the text", the last column has the pictures off.
+const tests = [
+  [
+    "GDPR, Regulation (EU) 2016/679",
+    "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+    "88",
+    "2.2 s",
+    "95 headings, page header, 1 table, numbered recitals",
+    "99.98%",
+    "99.98%",
+  ],
+  [
+    "IRS Publication 505",
+    "https://www.irs.gov/pub/irs-pdf/p505.pdf",
+    "48",
+    "3.2 s",
+    "85 headings, three columns, 54 tables, 29 drawings, 76 links",
+    "99.8%",
+    "99.9%",
+  ],
+  [
+    "IRS Form W-9",
+    "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+    "6",
+    "0.5 s",
+    "24 headings, 9 tables, two columns",
+    "99.97%",
+    "99.97%",
+  ],
+  [
+    "“Attention Is All You Need” (LaTeX)",
+    "https://arxiv.org/abs/1706.03762",
+    "15",
+    "1.3 s",
+    "26 headings, 5 footnotes, 9 tables, 3 pictures, 3 drawings",
+    "95.7%",
+    "99.7%",
+  ],
+  [
+    "“Deep Residual Learning” (LaTeX)",
+    "https://arxiv.org/abs/1512.03385",
+    "12",
+    "1.1 s",
+    "22 headings, 4 footnotes, two columns, 26 tables, 11 drawings",
+    "97.3%",
+    "99.4%",
+  ],
+  [
+    "The GDPR repeated to 1,000 pages",
+    "",
+    "1,000",
+    "19 s",
+    "628,458 words",
+    "not compared",
+    "not compared",
+  ],
+  [
+    "60 photos, one per page, 132 MB",
+    "",
+    "60",
+    "4.2 s",
+    "60 pictures",
+    "not compared",
+    "not compared",
+  ],
+];
+
+const inputClass =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 disabled:opacity-50";
+const labelClass = "block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1";
+const btnClass =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50";
+const btn2Class =
+  "px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const checkClass = "inline-flex items-center gap-2 text-sm";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+// On a phone every row of a wide table becomes a card: nothing to scroll sideways.
+const cards =
+  "w-full text-sm border-collapse max-sm:block [&>tbody]:max-sm:block [&>tbody]:max-sm:space-y-2";
+const cardRow =
+  "border-t border-zinc-200 dark:border-zinc-800 max-sm:block max-sm:rounded-xl max-sm:border max-sm:px-3 max-sm:py-1.5";
+const cardStat =
+  "py-1.5 pr-4 align-top text-zinc-600 dark:text-zinc-400 max-sm:block max-sm:py-0.5 max-sm:pr-0 max-sm:before:content-[attr(data-label)] max-sm:before:block max-sm:before:text-xs max-sm:before:leading-tight max-sm:before:text-zinc-500 max-sm:dark:before:text-zinc-400";
+const cardHead = "py-1.5 pr-4 align-top text-left font-medium max-sm:block max-sm:pr-0";
+const cardCell =
+  "py-1.5 pr-4 align-top text-zinc-600 dark:text-zinc-400 max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:py-0.5 max-sm:pr-0 max-sm:text-right max-sm:before:content-[attr(data-label)] max-sm:before:shrink-0 max-sm:before:text-left max-sm:before:text-zinc-500 max-sm:dark:before:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/pdf-to-word-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/pdf-to-word-converter" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="pdf-to-word-converter"
+  name="PDF to Word Converter"
+  heading="PDF to Word Converter: No Sign-Up, No Email"
+  title="PDF to Word Converter: Free, No Sign-Up, No Email"
+  description="Convert PDF to an editable .docx with no account, email or daily limit. Keeps tables, pictures and headings, reads scans with OCR, works offline."
+  intro="The converter rebuilds the document instead of copying lines: paragraphs that reflow, headings, lists, footnotes, tables with merged cells, columns, pictures, links, and real Word headers and footers. After each file it reports what it found and what it could not carry over, so you know where to look before you send the document on."
+  howTo={[
+    {
+      name: "Add one or more PDFs",
+      text: "Drop the files onto the box or pick them. Up to 50 are converted one after another, and a password box appears for files that need one to open.",
+    },
+    {
+      name: "Read the report",
+      text: "Each file shows its pages, words, headings, lists, tables and pictures, and warns about scanned pages, characters it could not read and text it left out. Open the text preview to check the reading order.",
+    },
+    {
+      name: "Change the settings if you need to",
+      text: "Keep the layout or take the text only, convert selected pages, choose what happens to headers and footers and where new pages start. The files are converted again straight away.",
+    },
+    {
+      name: "Download the .docx",
+      text: "Save each Word file, or all of them in one ZIP. They open in Word, Google Docs, LibreOffice and Pages.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Does this PDF to Word converter work offline?",
+      answer: "Yes, once the page is open. Load it, turn the connection off, and conversion still works, because the code is already in the browser. The exception is OCR for scanned pages, which downloads a recognition engine from cdn.jsdelivr.net the first time you use it.",
+    },
+    {
+      question: "How big a PDF can I convert to Word?",
+      answer: "No limit is set. The file and its pictures have to fit in your browser's memory. In our test a 132 MB PDF of photos took 4 seconds and a 1,000-page text 19 seconds on a desktop computer; a phone has less memory to spare. If a very large file fails, split it into parts first, or enter a page range and convert it in pieces.",
+    },
+    {
+      question: "Can it convert a scanned PDF to Word?",
+      answer: "Yes. Pages without text go into the Word file as pictures, and the report offers a button to recognize them: the OCR runs in the browser in 34 languages, two at once for a mixed scan, and replaces the page picture with text, keeping headings, lists and the scan's own pictures. If the scan already carries an invisible text layer, that text is used and no OCR is needed. Scans compressed as JBIG2, CCITT or JPEG 2000 cannot be read.",
+    },
+    {
+      question: "Why does the Word file not look exactly like the PDF?",
+      answer: "A PDF fixes every letter at a point on the page; Word lays text out again each time it opens the file, with the fonts installed on that computer. If the PDF uses a font you do not have, Word substitutes another one and lines can break in different places. Pages of running text are allowed to flow on for that reason; choose a new page after every PDF page if you want the page count to match.",
+    },
+    {
+      question: "Can I convert a password-protected PDF?",
+      answer: "Yes, if you know the password. Files that only block copying or printing open without one. A file that asks for a password in a viewer asks for it here too; it is used on your device to decrypt the file and is not stored.",
+    },
+    {
+      question: "Can Word open a PDF by itself?",
+      answer: "Yes. Word 2016 and newer, including Microsoft 365, turn a PDF into an editable document through File, Open, and Microsoft says this works best with files that are mostly text. If you have Word, try that first for a contract or a letter. The converter here is for computers without Word, for batches, and for scans.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-to-pdf-converter",
+      category: "pdf",
+      name: "Word to PDF",
+      description: "The other direction: .docx to PDF, in the browser.",
+    },
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "PDF Splitter",
+      description: "Cut a large PDF into parts before converting it.",
+    },
+    {
+      slug: "image-to-text-ocr",
+      category: "image",
+      name: "Image to Text (OCR)",
+      description: "Text from photos and screenshots in 34 languages.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Compress PDF",
+      description: "Make a PDF smaller by recompressing its images.",
+    },
+  ]}
+>
+  <div
+    id="pdf-to-word-converter"
+    class="space-y-4"
+    data-label-not-pdf="{name} is not a PDF."
+    data-label-too-many="Only the first {n} files were added."
+    data-label-waiting="Waiting…"
+    data-label-reading="Converting page {n} of {total}…"
+    data-label-building="Building the Word file…"
+    data-label-error-empty="The file is empty."
+    data-label-error-not-pdf="This file is not a PDF."
+    data-label-error-corrupt="The PDF looks damaged: no pages could be read from it."
+    data-label-error-password="This PDF needs a password to open."
+    data-label-error-wrong-password="That password does not open this PDF."
+    data-label-error-encrypted="This PDF uses an encryption method that is not supported."
+    data-label-error-no-pages="No pages found in this PDF."
+    data-label-error-range="Use page numbers and ranges such as 1-3, 5 (1 to {total})."
+    data-label-error-no-text="Nothing to convert on the selected pages."
+    data-label-error-unreadable="This PDF could not be read."
+    data-label-pages="page|pages"
+    data-label-words="word|words"
+    data-label-headings="heading|headings"
+    data-label-footnotes="footnote|footnotes"
+    data-label-lists="list|lists"
+    data-label-tables="table|tables"
+    data-label-images="picture|pictures"
+    data-label-drawings="drawing|drawings"
+    data-label-links="link|links"
+    data-label-header="page header"
+    data-label-footer="page footer"
+    data-label-scanned="Page {list} is a scan without text: it is in the Word file as a picture you cannot edit."
+    data-label-scanned-many="Pages {list} are scans without text: they are in the Word file as pictures you cannot edit."
+    data-label-scanned-all="This PDF is a scan: there is no text in it, and the Word file holds pictures of the pages."
+    data-label-scanned-plain="Scans without text (pages: {list})."
+    data-label-loose-notes="Notes at the foot of the page that stay in the text, because their mark was not found above (pages: {list})."
+    data-label-unreadable="Damaged pages, part of the content is missing: {list}."
+    data-label-recognized="Recognized with OCR (pages: {list}). Check names and numbers."
+    data-label-ocr-loading="Loading the OCR engine…"
+    data-label-ocr-page="Recognizing page {n} ({i} of {count})…"
+    data-label-ocr-blocked="The OCR engine could not be downloaded. Check the connection or a content blocker."
+    data-label-ocr-failed="OCR failed on this file."
+    data-label-ocr-nothing="OCR found no text on those pages."
+    data-label-lost="{count} without a character code could not be read: some letters are missing."
+    data-label-lost-forms="glyph|glyphs"
+    data-label-skipped="Left out: {count} in JPEG 2000, JBIG2 or CCITT format."
+    data-label-skipped-forms="picture|pictures"
+    data-label-dropped="Left out: lines at the page edge that change from page to page ({list})."
+    data-label-moved="{percent}% of the text repeats on the pages and went to the Word header and footer. If it belongs to the text, choose “Leave in the text”."
+    data-label-drawn="{count} inside charts and drawings stay in the pictures. Turn off “Pictures and charts” to get them as text."
+    data-label-edge="Left out: diagonal or margin text (pages: {list})."
+    data-label-missing="About {percent}% of the text read from the PDF is not in the file: compare it with the original."
+    data-label-engine-failed="The converter did not load. Check the connection and reload the page."
+    data-label-no-inflate="This browser cannot unpack compressed PDF pages. Update it."
+    data-label-done="Ready: {name}"
+    data-label-done-scan="{name} has no text yet: recognize the scanned pages to edit them."
+  >
+    <div
+      data-drop-zone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p data-drop-hint class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop PDF files here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-100"
+      >
+        Choose PDF files
+        <input
+          aria-label="Choose PDF files"
+          data-file-input
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          class="sr-only"
+        />
+      </label>
+      <button type="button" data-sample data-drop-hint class={`${btn2Class} ml-2`}>
+        Try a sample
+      </button>
+      <p data-drop-hint class="text-xs text-zinc-500 dark:text-zinc-400 mt-3">
+        Up to 50 files. They are read by this page and not uploaded.
+      </p>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <div data-list class="space-y-3"></div>
+
+    <template data-item-template>
+      <section class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-3" data-item>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span data-name class="text-sm font-medium min-w-0 break-all"></span>
+          <span data-size class="text-xs text-zinc-500 dark:text-zinc-400"></span>
+          <div class="ml-auto flex items-center gap-2">
+            <a data-download href="#" class={`hidden ${btnClass}`}>Download .docx</a>
+            <button
+              type="button"
+              data-remove
+              title="Remove"
+              class="px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        <progress
+          data-progress
+          max="1"
+          value="0"
+          aria-label="Progress"
+          class="hidden w-full h-2 accent-zinc-900 dark:accent-zinc-100"></progress>
+        <p data-progress-text class="hidden text-sm text-zinc-500 dark:text-zinc-400"></p>
+        <p data-item-error role="alert" class="hidden text-sm text-red-600 dark:text-red-400"></p>
+        <div
+          data-ocr
+          class="hidden rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-3 flex flex-wrap items-end gap-3"
+        >
+          <p data-ocr-text class="basis-full text-sm font-medium text-amber-900 dark:text-amber-200"></p>
+          <button type="button" data-ocr-run class={btnClass}>Recognize text (OCR)</button>
+          <label>
+            <span class={labelClass}>Language of the scan</span>
+            <select data-ocr-lang data-default="eng" class={inputClass}></select>
+          </label>
+          <label>
+            <span class={labelClass}>Second language</span>
+            <select data-ocr-lang2 data-default="" class={inputClass}>
+              <option value="">None</option>
+            </select>
+          </label>
+          <p class="basis-full text-xs text-zinc-600 dark:text-zinc-400">
+            The first run downloads Tesseract and the language data from cdn.jsdelivr.net, a public CDN: about 4 MB for English, about 3 MB more for a second language. The pages themselves stay on this device.
+          </p>
+        </div>
+        <p data-report class="text-sm text-zinc-600 dark:text-zinc-400"></p>
+        <p data-notes class="hidden text-sm text-amber-800 dark:text-amber-300"></p>
+        <form data-password-box class="hidden flex flex-wrap items-end gap-3" novalidate>
+          <label class="min-w-[12rem]">
+            <span class={labelClass}>Password</span>
+            <input data-password type="password" autocomplete="off" class={inputClass} />
+          </label>
+          <button type="submit" class={btnClass}>Open</button>
+        </form>
+        <details data-preview class="hidden">
+          <summary class="cursor-pointer text-sm text-zinc-600 dark:text-zinc-400">Preview the text</summary>
+          <pre
+            data-preview-text
+            tabindex="0"
+            class="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 text-xs leading-relaxed"></pre>
+        </details>
+      </section>
+    </template>
+
+    <div data-actions class="hidden flex flex-wrap gap-2">
+      <button type="button" data-download-all class={btnClass}>Download all (.zip)</button>
+      <button type="button" data-clear class={btn2Class}>Clear</button>
+    </div>
+
+    <form data-options class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="p2w-mode" class={labelClass}>Convert</label>
+          <select id="p2w-mode" data-mode class={inputClass}>
+            <option value="layout" selected>Layout: fonts, tables, pictures</option>
+            <option value="plain">Text only: paragraphs and lists</option>
+          </select>
+        </div>
+        <div>
+          <label for="p2w-pages" class={labelClass}>Pages (one file)</label>
+          <input
+            id="p2w-pages"
+            data-pages
+            type="text"
+            autocomplete="off"
+            placeholder="All, or e.g. 1-3, 7"
+            class={inputClass}
+          />
+        </div>
+        <div>
+          <label for="p2w-running" class={labelClass}>Repeating headers and footers</label>
+          <select id="p2w-running" data-running class={inputClass}>
+            <option value="word" selected>Move to Word header and footer</option>
+            <option value="remove">Remove</option>
+            <option value="text">Leave in the text</option>
+          </select>
+        </div>
+        <div>
+          <label for="p2w-breaks" class={labelClass}>New Word page</label>
+          <select id="p2w-breaks" data-breaks class={inputClass}>
+            <option value="auto" selected>Where the PDF text stops short</option>
+            <option value="all">After every PDF page</option>
+            <option value="none">Never: one continuous text</option>
+          </select>
+        </div>
+      </div>
+      <fieldset class="flex flex-wrap gap-x-6 gap-y-2">
+        <legend class="sr-only">More options</legend>
+        <label class={checkClass}>
+          <input type="checkbox" data-images checked class="rounded" />
+          Pictures and charts
+        </label>
+        <label class={checkClass}>
+          <input type="checkbox" data-dehyphenate checked class="rounded" />
+          Rejoin words split by a hyphen
+        </label>
+      </fieldset>
+    </form>
+  </div>
+
+  <div slot="lead" class="max-w-2xl space-y-3">
+    <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+      <strong>Add the PDF, get the .docx: no account, no email, no watermark, no daily limit.</strong>
+      The file is converted by this page on your device, so nobody needs to know who you are, and it keeps working with the internet switched off.
+    </p>
+    <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-1">
+      <table class="w-full text-sm" data-lead-table>
+        <tbody>
+          <tr>
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Sign-up, email</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">None</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Offline</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">Yes, after the page has loaded</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Big files</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">No set limit; your device's memory decides</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Scanned pages</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">OCR in 34 languages, free</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Several files</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">Up to 50 at once, one ZIP</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What the converter rebuilds</h2>
+      <p class={prose}>
+        A PDF has no paragraphs. It says “put these letters at this point”, and a table is a few ruled lines with text between them. The sample behind the “Try a sample” button holds {sample.pages} pages of such commands; this is what comes out of it.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Sample PDF and the Word file made from it">
+        <table class="w-full text-sm border-collapse" data-sample-table>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Part</th>
+              <th class={th}>In the PDF</th>
+              <th class="py-2 font-medium">In the Word file</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              found.map(([part, pdf, word]) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <th scope="row" class={`${td} text-left font-medium`}>{part}</th>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{pdf}</td>
+                  <td class="py-1.5 align-top text-zinc-600 dark:text-zinc-400">{word}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Developers can run the same converter in their own code: it is the npm package
+        <a href="https://www.npmjs.com/package/pdf-to-docx-browser" class="underline">pdf-to-docx-browser</a>
+        (MIT, source on <a href="https://github.com/belun-app/pdf-to-docx-browser" class="underline">GitHub</a>),
+        without the text recognition of scans and the charts that this page adds as pictures.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Kept, approximated, left out</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="What is carried over to Word">
+        <table class="w-full text-sm border-collapse">
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <th scope="row" class={`${td} text-left font-medium whitespace-nowrap`}>Kept</th>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Text in reading order, bold, italic, underline, colors, sizes, superscripts, headings (from the PDF's tags and bookmarks, type size and weight), footnotes, bullet and numbered lists, ruled tables with merged cells and shading, two and three columns, JPEG and PNG-type pictures, web links, page size and margins, repeating headers and footers with the page number.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <th scope="row" class={`${td} text-left font-medium whitespace-nowrap`}>Approximated</th>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Fonts (by name; Word substitutes what is not installed), tables without rules, charts and drawings (as pictures), text beside pictures, the exact place of line and page breaks.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <th scope="row" class={`${td} text-left font-medium whitespace-nowrap`}>Left out</th>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Formulas as equations (their characters arrive as text), form fields, comments, bookmarks, page background shapes, diagonal watermarks and sideways text in the margin, pictures stored as JPEG 2000, JBIG2 or CCITT.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Tested on public documents</h2>
+      <p class={prose}>
+        Measured on 25 November 2026 in Chromium on a desktop computer, with the network off. “Words kept” is the share of the words read by the MuPDF library (PyMuPDF, <code>get_text</code>) that are in the text of the Word file, with headers left in the text. A word is any run of letters or digits; repeats count, case, hyphens and ligatures do not matter, and list numbers made by Word count as text. Words inside charts and figures become part of a picture, so they count as lost; “Pictures off” is the same count with “Pictures and charts” unticked. The rest is mostly letters glued to formulas. Every file passed the Open XML SDK validator, the check Microsoft publishes for .docx files, with no errors.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Conversion tests">
+        <table class={cards} data-tests-table>
+          <thead class="max-sm:hidden">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Document</th>
+              <th class={th}>Pages</th>
+              <th class={th}>Time</th>
+              <th class={th}>Found in it</th>
+              <th class={th}>Words kept</th>
+              <th class={th}>Pictures off</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tests.map(([doc, url, pages, time, what, kept, plain]) => (
+                <tr class={`${cardRow} max-sm:grid max-sm:grid-cols-4 max-sm:gap-x-3`}>
+                  <th scope="row" class={`${cardHead} max-sm:col-span-4 max-sm:py-0.5`}>
+                    {url ? <a href={url} rel="nofollow noopener" target="_blank" class="underline">{doc}</a> : doc}
+                  </th>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2`} data-label="Pages">{pages}</td>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2 whitespace-nowrap`} data-label="Time">{time}</td>
+                  <td class={`${cardStat} max-sm:order-1 max-sm:col-span-4`} data-label="Found in it">{what}</td>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2`} data-label="Words kept">{kept}</td>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2`} data-label="Pictures off">{plain}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Free limits of upload converters</h2>
+      <p class={prose}>
+        These are the services' own published terms, read on 24 November 2026. They change often, and a cell says “not stated” where the page gives no answer. All six receive a copy of your file.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Free limits of online PDF to Word converters">
+        <table class={cards} data-limits-table>
+          <thead class="max-sm:hidden">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Service</th>
+              <th class={th}>Your file is deleted</th>
+              <th class={th}>Free limit</th>
+              <th class={th}>Account</th>
+              <th class={th}>Scans</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limits.map((l) => (
+                <tr class={cardRow}>
+                  <th scope="row" class={`${cardHead} whitespace-nowrap`}>
+                    <a href={l.url} rel="nofollow noopener" target="_blank" class="underline">{l.name}</a>
+                  </th>
+                  <td class={cardCell} data-label="Your file is deleted">{l.deleted}</td>
+                  <td class={cardCell} data-label="Free limit">{l.limit}</td>
+                  <td class={cardCell} data-label="Account">{l.account}</td>
+                  <td class={cardCell} data-label="Scans">{l.scans}</td>
+                </tr>
+              ))
+            }
+            <tr class={`${cardRow} border-t-2 border-t-zinc-300 dark:border-t-zinc-700`}>
+              <th scope="row" class={`${cardHead} whitespace-nowrap`}>belun.app</th>
+              <td class={cardCell} data-label="Your file is deleted">Never uploaded</td>
+              <td class={cardCell} data-label="Free limit">None set; device memory</td>
+              <td class={cardCell} data-label="Account">None exists</td>
+              <td class={cardCell} data-label="Scans">OCR included</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        You can check “Never uploaded” yourself: open the developer tools (F12), switch to Network and convert a file, or turn Wi-Fi off first. A deletion promise cannot be checked that way.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Other ways that cost nothing</h2>
+      <p class={prose}>
+        <strong>Microsoft Word 2016 or newer</strong>: File, Open, pick the PDF. <a
+          href="https://support.microsoft.com/en-us/office/opening-pdfs-in-word-1d1d2acc-afa0-46ef-891d-b76bcd83d9c8"
+          rel="noopener"
+          target="_blank"
+          class="underline">Microsoft's page</a
+        > says it works best with files that are mostly text, and that a page of charts may turn into one picture. <strong>Google Docs</strong>: upload to Drive and open with Docs; <a
+          href="https://support.google.com/drive/answer/176692"
+          rel="noopener"
+          target="_blank"
+          class="underline">the help page on converting PDFs to text</a
+        > asks for files of 2 MB or less and warns that lists, tables and columns are unlikely to be detected. <strong>LibreOffice Draw</strong> opens a PDF page by page as a drawing, which suits a small correction and not a rewrite.
+      </p>
+      <p class={prose}>
+        If you need a signature or a stamp on a PDF rather than an edit, converting is the long way round: <a href="/pdf/sign-pdf/" class="underline">sign the PDF</a> directly. To go back after editing, use <a href="/pdf/word-to-pdf-converter/" class="underline">Word to PDF</a>.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pdf-to-word-converter/mount";
+  const el = document.getElementById("pdf-to-word-converter");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,189 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/hash-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/hash-generator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="hash-generator"
+  name="Hash Generator"
+  heading="Hash Generator — MD5, SHA-1, SHA-256, SHA-512"
+  title="Hash Generator — MD5, SHA-1, SHA-256, SHA-512 | belun.app"
+  description="Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from any text with one-click copy. Free hash generator that runs in your browser — no data sent."
+  intro="Paste any text to instantly generate its MD5, SHA-1, SHA-256, and SHA-512 hash values. Useful for verifying file integrity, storing passwords securely, creating checksums, and debugging cryptographic workflows. All hashing runs locally in your browser — your input is never transmitted anywhere."
+  faq={[
+    {
+      question: "Why does my hash not match the one from sha256sum?",
+      answer: "The inputs differ by bytes you cannot see. The tool hashes the text in the box exactly, as UTF-8 and without a final newline, while echo abc | sha256sum also hashes the line break: abc gives ba7816bf here and edeaaff3 there. Use printf or echo -n instead.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "file-hash-checker",
+      category: "file",
+      name: "File Hash Checker",
+      description: "Verify a download with MD5, SHA-1, and SHA-256 checksums, no upload.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Percent-encode and decode URL strings.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+  ]}
+>
+  <div id="hash-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <textarea
+      data-input
+      placeholder="Type or paste text here…"
+      rows="4"
+      aria-label="Input text"
+      spellcheck="false"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+    ></textarea>
+
+    <div class="space-y-2">
+      <div class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50">
+        <span
+          class="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+          >MD5</span
+        >
+        <span data-md5 class="min-w-0 flex-1 break-all font-mono text-sm">—</span>
+        <button
+          data-copy="md5"
+          type="button"
+          class="shrink-0 rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+          >Copy</button
+        >
+      </div>
+
+      <div class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50">
+        <span
+          class="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+          >SHA-1</span
+        >
+        <span data-sha1 class="min-w-0 flex-1 break-all font-mono text-sm">—</span>
+        <button
+          data-copy="sha1"
+          type="button"
+          class="shrink-0 rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+          >Copy</button
+        >
+      </div>
+
+      <div class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50">
+        <span
+          class="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+          >SHA-256</span
+        >
+        <span data-sha256 class="min-w-0 flex-1 break-all font-mono text-sm">—</span>
+        <button
+          data-copy="sha256"
+          type="button"
+          class="shrink-0 rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+          >Copy</button
+        >
+      </div>
+
+      <div class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50">
+        <span
+          class="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+          >SHA-512</span
+        >
+        <span data-sha512 class="min-w-0 flex-1 break-all font-mono text-sm">—</span>
+        <button
+          data-copy="sha512"
+          type="button"
+          class="shrink-0 rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+          >Copy</button
+        >
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Hash algorithm digest sizes and status</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Every hex character carries 4 bits, so the digest length follows directly from the output
+        size. SHA-1 lost its standing in 2017, when Google's SHAttered project produced a practical
+        collision. SHA-256 processes 32-bit words while SHA-512 works on 64-bit words, which is why
+        SHA-512 can hash more bytes per second on a 64-bit CPU.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Algorithm</th>
+              <th class="py-2 pr-4 font-medium">Output</th>
+              <th class="py-2 pr-4 font-medium">Status</th>
+              <th class="py-2 pr-4 font-medium">Reasonable use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">MD5</td>
+              <td class="py-1.5 pr-4 tabular-nums">128 bits, 32 hex</td>
+              <td class="py-1.5 pr-4">Collisions demonstrated</td>
+              <td class="py-1.5 pr-4">Spotting accidental corruption when no attacker is involved</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">SHA-1</td>
+              <td class="py-1.5 pr-4 tabular-nums">160 bits, 40 hex</td>
+              <td class="py-1.5 pr-4">Deprecated since SHAttered</td>
+              <td class="py-1.5 pr-4">Reading legacy Git objects and old SSH host fingerprints</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">SHA-256</td>
+              <td class="py-1.5 pr-4 tabular-nums">256 bits, 64 hex</td>
+              <td class="py-1.5 pr-4">No practical attacks known</td>
+              <td class="py-1.5 pr-4">Default for checksums, HMAC, JWT and TLS certificates</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">SHA-512</td>
+              <td class="py-1.5 pr-4 tabular-nums">512 bits, 128 hex</td>
+              <td class="py-1.5 pr-4">No practical attacks known</td>
+              <td class="py-1.5 pr-4">Systems that require it, long-term archival signing</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why a plain SHA hash is wrong for passwords</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        General-purpose hashes are built to be fast, and speed helps an attacker guessing millions
+        of candidate passwords. Even SHA-512 is too quick for this job. Password storage calls for
+        a deliberately slow function such as bcrypt, scrypt or Argon2.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/hash-generator/mount";
+  const el = document.getElementById("hash-generator");
+  if (el) mount(el);
+</script>

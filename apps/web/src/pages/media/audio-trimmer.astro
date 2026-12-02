@@ -1,0 +1,285 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const labels = {
+  unsupported: "This browser cannot decode audio. Try the latest Chrome, Edge, Firefox, or Safari.",
+  idle: "Drop an MP3, WAV, M4A, OGG, or FLAC file to get started.",
+  reading: "Reading the file…",
+  decoding: "Decoding audio…",
+  notAudio: "That does not look like an audio file. Choose an MP3, WAV, M4A, OGG, or FLAC.",
+  decodeFailed: "This browser could not decode the file. Try converting it to MP3 or WAV first.",
+  empty: "The file contains no audio.",
+  ready: "Drag the handles on the waveform, or type exact timecodes below.",
+  losslessReady: "MP3 detected — the lossless cut copies the original frames without re-encoding.",
+  noLossless: "Lossless MP3 copy is unavailable for this format. The WAV export works on any file.",
+  fadeNote: "The lossless MP3 copy cannot apply fades — download WAV to keep them.",
+  encoding: "Building the file…",
+  exportFailed: "Export failed. Try a shorter selection.",
+  snapped: "Snapped to the nearest MP3 frame:",
+  play: "Play selection",
+  stop: "Stop",
+  mono: "Mono",
+  stereo: "Stereo",
+  khz: "kHz",
+};
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/media/audio-trimmer"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/media/audio-trimmer" }]}
+  category="media"
+  categoryLabel="Media Tools"
+  slug="audio-trimmer"
+  name="Audio Trimmer (MP3 Cutter)"
+  heading="Audio Trimmer — Cut MP3 Online Without Re-Encoding"
+  title="MP3 Cutter & Audio Trimmer — Cut Audio Online | belun.app"
+  description="Cut MP3, WAV, and M4A files in your browser: drag the waveform, type exact timecodes, add fades, then download. Lossless MP3 trim, no upload, no signup."
+  intro="Load an audio file, drag the two handles across the waveform, and download just the part you want. MP3 files are cut by copying whole MPEG frames, so the audio you keep is bit-for-bit identical to the original — no re-encoding, no generation loss. Everything runs in the browser tab through the Web Audio API: your file is never uploaded, so there is no size cap, no queue, and nothing to delete afterwards."
+  faq={[
+    {
+      question: "Why does the MP3 cut land a few milliseconds off my timecode?",
+      answer: "A lossless cut can only start and end on an MP3 frame edge. A frame holds 1,152 samples, about 26 ms at 44.1 kHz, so the handles snap to the nearest frame and the tool shows where they landed. For a cut inside that window use the WAV download, which is exact to the sample.",
+    },
+    {
+      question: "What is the largest file I can trim?",
+      answer: "No limit is written into the tool: your device's memory sets it. Decoded audio is held as 32-bit floats, so stereo at 44.1 kHz takes about 21 MB of RAM per minute, roughly 635 MB for a 30-minute file. The lossless MP3 copy needs little memory, but the waveform still needs the decoded audio.",
+    },
+    {
+      question: "Which formats can I load?",
+      answer: "Anything the browser can decode: MP3, WAV, M4A/AAC, OGG, Opus, FLAC and WebM audio. Lossless frame copying works for MP3 only, because it relies on the MPEG frame structure. For a WAV, M4A or FLAC source the MP3 button is hidden and you export WAV instead.",
+    },
+    {
+      question: "Why does my trimmed MP3 click at the start?",
+      answer: "Because of the MP3 bit reservoir: a Layer III frame may store part of its data in the frames before it, and a cut leaves those behind. The first frame can then decode with a short glitch. Start the selection in a quiet moment, or export WAV with a short fade in.",
+    },
+    {
+      question: "Why is my WAV so much bigger than the MP3?",
+      answer: "WAV stores every sample uncompressed: 16-bit stereo at 44.1 kHz is about 10.6 MB per minute, whatever the source was. A 4-minute track that was 4.8 MB as a 160 kbps MP3 comes out around 42 MB as WAV. The tool shows the projected WAV size next to your selection.",
+    },
+    {
+      question: "Can I remove a section from the middle instead of keeping one?",
+      answer: "Not in one pass: the tool keeps the selection rather than deleting it. Export the part before the section and the part after it, then join the two files. For MP3s that can be plain concatenation: on Windows, copy /b part1.mp3 + part2.mp3 out.mp3 gives a playable file, though the first frames after the joint may click.",
+    },
+    {
+      question: "Does the trimmed MP3 keep the title, artist, and cover art?",
+      answer: "No. ID3 tags live outside the audio frames and are left behind on purpose, along with the Xing header that describes the original length, because carrying it over would make players report the wrong duration. Add tags back in your player or music manager if you need them.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Online Voice Recorder",
+      description: "Record your microphone with a live waveform, then download WebM or WAV.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Screen Recorder",
+      description: "Capture your screen, window, or tab with audio and download the WebM.",
+    },
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Online Metronome",
+      description: "BPM click with tap tempo, time signatures and per-beat accents.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Check levels and clipping before you record for real.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Text to Speech",
+      description: "Turn typed text into spoken audio in the browser.",
+    },
+  ]}
+>
+  <div id="audio-trimmer" class="space-y-5" data-labels={JSON.stringify(labels)}>
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop an audio file here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file"
+          data-file-input
+          type="file"
+          accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac"
+          class="sr-only"
+        />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        MP3, WAV, M4A, OGG, FLAC — the file stays on your device, nothing is uploaded.
+      </p>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400"></p>
+
+    <!-- Editor -->
+    <div data-editor class="hidden space-y-5">
+      <!-- File info -->
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-3"
+      >
+        <p data-info-name class="text-sm font-medium break-all"></p>
+        <dl class="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-2 text-xs">
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Format</dt>
+            <dd data-info-format class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Length</dt>
+            <dd data-info-duration class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Sample rate</dt>
+            <dd data-info-samplerate class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Channels</dt>
+            <dd data-info-channels class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Bitrate</dt>
+            <dd data-info-bitrate class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Waveform -->
+      <canvas
+        data-waveform
+        aria-label="Audio waveform with a draggable trim selection"
+        class="h-32 w-full touch-none rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
+      ></canvas>
+
+      <!-- Timecodes and fades -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-sm mb-1" for="trim-start">Start</label>
+          <input
+            id="trim-start"
+            data-start-input
+            type="text"
+            inputmode="decimal"
+            placeholder="0:00.000"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-sm mb-1" for="trim-end">End</label>
+          <input
+            id="trim-end"
+            data-end-input
+            type="text"
+            inputmode="decimal"
+            placeholder="0:30.000"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-sm mb-1" for="trim-fade-in">Fade in (s)</label>
+          <input
+            id="trim-fade-in"
+            data-fade-in
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-sm mb-1" for="trim-fade-out">Fade out (s)</label>
+          <input
+            id="trim-fade-out"
+            data-fade-out
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <!-- Selection summary -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">From</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-start>0:00.000</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">To</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-end>0:00.000</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Kept</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-length>0:00.000</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">WAV size</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-size>0 B</span></div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-play
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Play selection
+        </button>
+        <button
+          data-btn-reset
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Select all
+        </button>
+        <button
+          data-btn-mp3
+          type="button"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Download MP3 (lossless)
+        </button>
+        <button
+          data-btn-wav
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Download WAV
+        </button>
+        <button
+          data-btn-clear
+          type="button"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Clear
+        </button>
+      </div>
+
+      <p data-note class="hidden text-xs text-amber-600 dark:text-amber-400"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/audio-trimmer/mount";
+  const el = document.getElementById("audio-trimmer");
+  if (el) mount(el);
+</script>

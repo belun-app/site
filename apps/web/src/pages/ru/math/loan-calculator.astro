@@ -1,0 +1,163 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/loan-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/loan-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="loan-calculator"
+  name="Кредитный калькулятор"
+  heading="Кредитный калькулятор — платёж и график погашения"
+  title="Кредитный калькулятор — платёж и переплата | belun.app"
+  description="Бесплатный кредитный калькулятор: рассчитайте ежемесячный платёж, переплату и полный график погашения. Для авто, потребительских кредитов и ипотеки."
+  intro="Введите сумму кредита, процентную ставку и срок — калькулятор покажет ежемесячный платёж, общую переплату по процентам и график погашения по годам. Подходит для автокредитов, потребительских и студенческих займов, ипотеки. Все расчёты выполняются прямо в браузере: введённые цифры никуда не отправляются."
+  faq={[
+    {
+      question: "Как рассчитывается ежемесячный платёж по кредиту?",
+      answer: "По формуле аннуитета M = P × r × (1 + r)ⁿ ÷ ((1 + r)ⁿ − 1). Здесь P означает сумму кредита, r годовую ставку, делённую на 12, а n число месяцев. При ставке 0% платёж равен сумме кредита, делённой на число месяцев.",
+    },
+    {
+      question: "Почему в начале почти весь платёж уходит на проценты?",
+      answer: "Проценты начисляются на остаток долга, а в начале он самый большой. По мере уменьшения остатка доля процентов падает, и всё больше платежа идёт на тело кредита. В графике «По годам» этот сдвиг хорошо виден.",
+    },
+    {
+      question: "Почему последний платёж по кредиту отличается на несколько копеек?",
+      answer: "Каждый платёж округляется до копейки, и за весь срок набегает небольшой остаток. Калькулятор гасит его в последнем месяце, поэтому последняя строка графика может отличаться от ежемесячного платежа на несколько копеек.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разность в процентах.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах и днях.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Конвертация единиц длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Число прописью",
+      description: "Сумма прописью с копейками для кредитного договора.",
+    },
+  ]}
+>
+  <div
+    id="loan-calculator"
+    class="space-y-6"
+    data-label-year="Год"
+    data-label-month="Месяц"
+    data-label-principal="Тело"
+    data-label-interest="Проценты"
+    data-label-balance="Остаток"
+  >
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Сумма кредита</label>
+        <div class="flex items-center gap-2">
+          <select
+            data-currency
+            aria-label="Валюта"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="₽">₽</option>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="¥">¥</option>
+            <option value="₸">₸</option>
+          </select>
+          <input
+            data-amount
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="1000000"
+            aria-label="Сумма кредита"
+            class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Ставка</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-rate
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="12"
+            aria-label="Годовая процентная ставка"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% / год</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Срок</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-years
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="5"
+            aria-label="Срок кредита в годах"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">лет</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Ежемесячный платёж</div>
+        <div data-monthly-payment class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Переплата (проценты)</div>
+        <div data-total-interest class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Всего к выплате</div>
+        <div data-total-payment class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <!-- Amortization schedule -->
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3 flex-wrap">
+        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">График погашения</h2>
+        <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+          <button data-btn-yearly type="button" aria-pressed="true" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">По годам</button>
+          <button data-btn-monthly type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">По месяцам</button>
+        </div>
+      </div>
+      <div class="max-h-80 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead data-schedule-head class="sticky top-0 bg-white dark:bg-zinc-900"></thead>
+          <tbody data-schedule></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/loan-calculator/mount";
+  const el = document.getElementById("loan-calculator");
+  if (el) mount(el);
+</script>

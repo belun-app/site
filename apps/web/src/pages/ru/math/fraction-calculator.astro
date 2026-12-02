@@ -1,0 +1,120 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/fraction-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/fraction-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="fraction-calculator"
+  name="Калькулятор дробей"
+  heading="Калькулятор дробей — сложение, вычитание, умножение, деление"
+  title="Калькулятор дробей онлайн — сокращение и десятичный вид | belun.app"
+  description="Бесплатный калькулятор дробей: сложение, вычитание, умножение и деление обыкновенных и смешанных дробей с сокращением и переводом в десятичную запись."
+  intro="Введите две дроби, выберите операцию — и ответ появится мгновенно: сокращённая дробь, смешанное число и десятичная запись. Подходят целые числа, смешанные дроби вида 1 1/2 и десятичные вроде 0,75 (вводится через точку: 0.75). Всё считается в браузере прямо по мере ввода."
+  faq={[
+    {
+      question: "Как ввести смешанное число?",
+      answer: "Наберите целую часть, пробел и дробь: 2 1/3 означает две целых и одну треть. Минус перед числом относится ко всему числу, поэтому -2 1/3 — это минус две целых и одна треть, то есть -7/3.",
+    },
+    {
+      question: "Можно ли вводить десятичные числа?",
+      answer: "Да. Десятичное число вроде 0.75 сначала переводится в точную дробь 3/4, поэтому 0.75 + 1/4 даёт ровно 1. Принимается до девяти знаков после точки; разделитель — точка, не запятая.",
+    },
+    {
+      question: "Десятичный результат точный?",
+      answer: "Если десятичная запись конечна (например, 3/4 = 0.75), она точная. Периодические дроби вроде 1/3 округляются до шести знаков и помечаются знаком ≈.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница в процентах.",
+    },
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Инженерный калькулятор",
+      description: "Тригонометрия, логарифмы, степени, корни и память.",
+    },
+    {
+      slug: "statistics-calculator",
+      category: "math",
+      name: "Статистический калькулятор",
+      description: "Среднее, медиана, мода и стандартное отклонение.",
+    },
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Калькулятор треугольника",
+      description: "Площадь, периметр, углы и высоты по трём сторонам.",
+    },
+  ]}
+>
+  <div id="fraction-calculator" class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        data-a
+        type="text"
+        inputmode="numeric"
+        placeholder="1 1/2"
+        aria-label="Первая дробь"
+        spellcheck="false"
+        autocomplete="off"
+        class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 text-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <div class="flex gap-1.5" role="group" aria-label="Операция">
+        <button data-op="add" type="button" aria-label="Сложить" class="">+</button>
+        <button data-op="subtract" type="button" aria-label="Вычесть" class="">−</button>
+        <button data-op="multiply" type="button" aria-label="Умножить" class="">×</button>
+        <button data-op="divide" type="button" aria-label="Разделить" class="">÷</button>
+      </div>
+      <input
+        data-b
+        type="text"
+        inputmode="numeric"
+        placeholder="3/4"
+        aria-label="Вторая дробь"
+        spellcheck="false"
+        autocomplete="off"
+        class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 text-lg text-center tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+    </div>
+
+    <p
+      data-error
+      data-msg-bad-input="Вводите дроби вида 3/4, смешанные числа 1 1/2, целые числа или десятичные через точку, например 0.75."
+      data-msg-divide-by-zero="Деление на ноль не определено — вторая дробь не должна быть равна нулю."
+      data-msg-overflow="Числа слишком большие, чтобы показать результат точно. Уменьшите числители и знаменатели."
+      class="hidden text-sm text-amber-600 dark:text-amber-400"
+    >
+    </p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Результат</div>
+        <div data-result class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div data-mixed-row class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Смешанное число</div>
+        <div data-mixed class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Десятичная запись</div>
+        <div data-decimal class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <p data-equation aria-live="polite" class="text-sm font-mono text-zinc-500 dark:text-zinc-400"></p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/fraction-calculator/mount";
+  const el = document.getElementById("fraction-calculator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,232 @@
+---
+import {
+  CLASSIC_POMODORO,
+  POMODORO_LIMITS,
+  POMODORO_SOUNDS,
+  TASK_LIMITS,
+  pomodoroHash,
+} from "@belun/tool-engines/utility/pomodoro-timer";
+import { POMODORO_STRINGS } from "../lib/pomodoro-strings";
+import { TOOL_PRESETS } from "../lib/pomodoro-tables";
+
+/**
+ * The Pomodoro timer, one markup for EN and RU. Behaviour lives in tools/pomodoro-timer/,
+ * sentences in lib/pomodoro-strings.ts. Tasks, timetable and statistics are
+ * `data-embed-hide`: the embedded widget keeps the clock and its lengths only.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const { ui: t, script } = POMODORO_STRINGS[lang];
+const c = CLASSIC_POMODORO;
+const { minMinutes, maxMinutes, minSessions, maxSessions } = POMODORO_LIMITS;
+
+const ctrlBtn =
+  "min-h-11 px-6 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const ghostBtn =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const smallBtn =
+  "min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const chip = `${smallBtn} tabular-nums aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900`;
+const input =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const numInput = `w-full text-center font-mono tabular-nums ${input}`;
+const label = "flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400";
+const check = "flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300";
+const panel = "rounded-xl border border-zinc-200 dark:border-zinc-800";
+const summary =
+  "cursor-pointer select-none px-4 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-200";
+const hint = "text-xs text-zinc-600 dark:text-zinc-400";
+---
+
+<div
+  id="pomodoro-timer"
+  class="space-y-5"
+  data-strings={JSON.stringify(script)}
+  data-copied-label={script.copied}
+  data-copy-failed-label={script.copyFailed}
+>
+  <div role="group" aria-label={t.presets} class="flex flex-wrap items-center gap-2">
+    {
+      TOOL_PRESETS.map((p) => (
+        <button type="button" class={chip} data-preset={pomodoroHash(p)} aria-pressed="false">
+          {p.workMinutes}/{p.shortBreakMinutes}
+        </button>
+      ))
+    }
+    <span class={hint}>{t.customNote}</span>
+  </div>
+
+  <div
+    data-ring
+    class="rounded-2xl border-4 border-zinc-900 dark:border-zinc-100 bg-zinc-50 dark:bg-zinc-900 flex flex-col items-center justify-center gap-3 px-4 pt-8 pb-4 transition-colors"
+  >
+    <span
+      data-phase-label
+      class="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400"
+      >{script.phase.work}</span
+    >
+    <span
+      data-display
+      role="timer"
+      class="text-[clamp(3rem,18vw,4.5rem)] leading-none font-mono tabular-nums font-bold"
+      >25:00</span
+    >
+    <span data-task-now class="hidden max-w-full truncate text-sm text-zinc-700 dark:text-zinc-300"
+    ></span>
+    <span data-dots role="img" aria-label={t.progress} class="flex flex-wrap justify-center gap-1.5 min-h-3"></span>
+    <div class="flex flex-wrap items-center justify-center gap-2">
+      <button data-btn-start type="button" class={ctrlBtn}>{script.start}</button>
+      <button data-btn-skip type="button" class={ghostBtn}>{t.skip}</button>
+      <button data-btn-reset type="button" class={ghostBtn}>{t.reset}</button>
+      <button data-btn-more type="button" class={ghostBtn}>{t.more}</button>
+    </div>
+    <p
+      data-status
+      role="status"
+      class="min-h-5 text-center text-sm font-medium text-emerald-700 dark:text-emerald-400"
+    ></p>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-center gap-2">
+    <button data-btn-full type="button" class={smallBtn}>{script.full}</button>
+    <button data-btn-mini type="button" class={smallBtn} data-embed-hide hidden>{t.mini}</button>
+    <button data-btn-interrupted type="button" class={smallBtn} data-embed-hide
+      >{script.interruptions.replace("{n}", "0")}</button
+    >
+  </div>
+
+  <p class="text-center text-sm text-zinc-600 dark:text-zinc-400 tabular-nums">
+    <span data-set-line></span>
+    <span data-finish-line class="block"></span>
+    <span data-today-line class="block" data-embed-hide>{script.todayEmpty}</span>
+  </p>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 items-end gap-3 max-w-2xl mx-auto">
+    <label class={label}>
+      {t.work}
+      <input data-work-minutes type="number" min={minMinutes} max={maxMinutes} value={c.workMinutes} inputmode="numeric" autocomplete="off" class={numInput} />
+    </label>
+    <label class={label}>
+      {t.short}
+      <input data-short-break-minutes type="number" min={minMinutes} max={maxMinutes} value={c.shortBreakMinutes} inputmode="numeric" autocomplete="off" class={numInput} />
+    </label>
+    <label class={label}>
+      {t.long}
+      <input data-long-break-minutes type="number" min={minMinutes} max={maxMinutes} value={c.longBreakMinutes} inputmode="numeric" autocomplete="off" class={numInput} />
+    </label>
+    <label class={label}>
+      {t.every}
+      <input data-sessions-until-long-break type="number" min={minSessions} max={maxSessions} value={c.sessionsUntilLongBreak} inputmode="numeric" autocomplete="off" class={numInput} />
+    </label>
+  </div>
+
+  <div class="space-y-3">
+    <details data-panel="tasks" open class={panel} data-embed-hide>
+      <summary class={summary}>{t.tasksTitle}</summary>
+      <div class="px-4 pb-4 space-y-3">
+        <form data-task-form class="flex flex-wrap items-end gap-2">
+          <label class={`${label} grow basis-48`}>
+            {t.taskName}
+            <input data-task-title type="text" maxlength={TASK_LIMITS.title} autocomplete="off" class={`w-full ${input}`} />
+          </label>
+          <label class={label}>
+            {t.taskEstimate}
+            <input data-task-estimate type="number" min="1" max={TASK_LIMITS.estimate} value="1" inputmode="numeric" autocomplete="off" class={`w-20 text-center ${input}`} />
+          </label>
+          <button type="submit" class={`${smallBtn} min-h-10`}>{t.add}</button>
+        </form>
+        <p data-task-note role="status" class="text-xs text-amber-800 dark:text-amber-300"></p>
+        <ul data-task-list class="space-y-2"></ul>
+        <button data-task-clear type="button" class={smallBtn} hidden>{t.clearDone}</button>
+      </div>
+    </details>
+
+    <details data-panel="plan" class={panel} data-embed-hide>
+      <summary class={summary}>{t.planTitle}</summary>
+      <div class="px-4 pb-4 space-y-3">
+        <form data-plan-form class="flex flex-wrap items-end gap-2">
+          <label class={label}>
+            {t.planBy}
+            <select data-plan-mode class={input} autocomplete="off">
+              <option value="until" selected>{t.planUntil}</option>
+              <option value="count">{t.planCount}</option>
+            </select>
+          </label>
+          <label class={label} data-plan-until-wrap>
+            {t.planUntil}
+            <input data-plan-until type="time" required autocomplete="off" class={input} />
+          </label>
+          <div data-plan-count-wrap class="hidden">
+            <label class={label}>
+              {t.planCount}
+              <input data-plan-count type="number" min="1" max="60" value="8" inputmode="numeric" autocomplete="off" class={`w-24 text-center ${input}`} />
+            </label>
+          </div>
+          <button type="submit" class={`${smallBtn} min-h-10`}>{t.build}</button>
+        </form>
+        <p data-plan-summary role="status" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <button data-plan-tomorrow type="button" class={smallBtn} hidden></button>
+        <div data-plan-result class="hidden">
+          <div class="space-y-3">
+            <div class="overflow-x-auto max-h-96 overflow-y-auto" tabindex="0" role="region" aria-label={t.planTitle}>
+              <table class="w-full text-sm tabular-nums">
+                <thead class="text-left text-xs text-zinc-600 dark:text-zinc-400">
+                  <tr>{t.planHead.map((h) => <th scope="col" class="py-1.5 pr-3 font-medium">{h}</th>)}</tr>
+                </thead>
+                <tbody data-plan-body></tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-plan-copy type="button" class={smallBtn}>{t.copyPlan}</button>
+              <button data-plan-ics type="button" class={smallBtn}>{t.ics}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details data-panel="sound" class={panel}>
+      <summary class={summary}>{t.soundTitle}</summary>
+      <div class="px-4 pb-4 space-y-3">
+        <div class="flex flex-wrap items-end gap-3">
+          <label class={label}>
+            {t.sound}
+            <select data-sound class={input} autocomplete="off">
+              {POMODORO_SOUNDS.map((s) => <option value={s}>{t.sounds[s]}</option>)}
+            </select>
+          </label>
+          <label class={label}>
+            {t.volume}
+            <input data-volume type="range" min="0" max="100" step="5" value="70" autocomplete="off" class="w-36 h-10 accent-zinc-900 dark:accent-zinc-100" />
+          </label>
+          <button data-sound-test type="button" class={`${smallBtn} min-h-10`}>{t.test}</button>
+        </div>
+        <label class={check}><input data-auto-breaks type="checkbox" checked autocomplete="off" class="size-4" />{t.autoBreaks}</label>
+        <label class={check}><input data-auto-work type="checkbox" checked autocomplete="off" class="size-4" />{t.autoWork}</label>
+        <label class={check}><input data-ticking type="checkbox" autocomplete="off" class="size-4" />{t.ticking}</label>
+        <div data-notify-wrap data-embed-hide class="hidden">
+          <label class={check}><input data-notify type="checkbox" autocomplete="off" class="size-4" />{t.notify}</label>
+          <p data-notify-note role="status" class="text-xs text-amber-800 dark:text-amber-300"></p>
+        </div>
+      </div>
+    </details>
+
+    <details data-panel="stats" class={panel} data-embed-hide>
+      <summary class={summary}>{t.statsTitle}</summary>
+      <div class="px-4 pb-4 space-y-3">
+        <p data-stats-line class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <p class={hint}>{t.week}</p>
+        <ol data-week class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs tabular-nums text-zinc-600 dark:text-zinc-400"></ol>
+        <div class="flex flex-wrap gap-2">
+          <button data-log-csv type="button" class={smallBtn}>{t.csv}</button>
+          <button data-log-clear type="button" class={smallBtn}>{t.clear}</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <p class={`text-center ${hint}`} data-embed-hide>{t.keys}</p>
+</div>

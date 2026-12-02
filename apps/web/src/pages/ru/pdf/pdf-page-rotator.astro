@@ -1,0 +1,168 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/pdf-page-rotator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/pdf-page-rotator" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="pdf-page-rotator"
+  name="Поворот страниц PDF"
+  heading="Повернуть страницы PDF онлайн"
+  title="Повернуть страницы PDF онлайн бесплатно | belun.app"
+  description="Повернуть страницы PDF на 90°, 180° или 270° — отдельные или весь файл — и скачать результат. Всё в браузере, без регистрации и водяных знаков."
+  intro="Исправьте PDF, который открывается боком, или переверните несколько сканов правильной стороной вверх. Выберите 90°, 180° или 270°, примените ко всем страницам или только к нужным и скачайте исправленный файл. Поворот идёт в браузере на собственном PDF-движке, поэтому ничего не загружается."
+  faq={[
+    {
+      question: "Что здесь значат 90°, 180° и 270°?",
+      answer: "Поворот идёт по часовой стрелке: 90° поворачивает страницу на четверть оборота вправо, 180° переворачивает вверх ногами, 270° даёт четверть оборота влево, то же, что 90° против часовой. Угол прибавляется к повороту, который у страницы уже был.",
+    },
+    {
+      question: "Ухудшится ли качество при повороте?",
+      answer: "Нет. Поворот меняет только флаг ориентации страницы, а содержимое и изображения копируются побайтово и не перерисовываются. Результат выглядит так же, как оригинал, только повёрнут.",
+    },
+    {
+      question: "Можно ли повернуть PDF с паролем?",
+      answer: "Напрямую нет: зашифрованные файлы отклоняются с понятным сообщением. Откройте PDF в просмотрщике, сохраните копию без защиты и поверните уже её.",
+    },
+    {
+      question: "Какой большой PDF можно повернуть?",
+      answer: "Искусственных лимитов нет. Весь файл держится в оперативной памяти во время обработки, поэтому потолок задаёт память устройства: телефон сдастся на большом скане раньше ноутбука.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "Разделение PDF",
+      description: "Разделите PDF или извлеките страницы без загрузки.",
+    },
+    {
+      slug: "pdf-to-word-converter",
+      category: "pdf",
+      name: "PDF в Word",
+      description: "Конвертация PDF в редактируемые документы Word.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Склейте несколько PDF в один файл без загрузки.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+  ]}
+>
+  <div id="pdf-page-rotator" class="space-y-4">
+    <!-- Зона перетаскивания -->
+    <div
+      data-drop-zone
+      data-reading-text="Читаем…"
+      data-rotating-text="Поворачиваем…"
+      data-not-pdf-text="Выберите файл PDF."
+      data-pages-text="стр."
+      data-page-text="стр."
+      data-done-text="Повёрнуто"
+      data-download-text="Скачать PDF"
+      data-need-file-text="Сначала добавьте PDF."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF-файл сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файл
+        <input aria-label="Выбрать файл" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файл остаётся на устройстве — ничего не загружается.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Настройки -->
+    <div data-controls class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-semibold mb-1">Поворот (по часовой стрелке)</legend>
+        <div class="flex flex-wrap gap-4">
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input data-angle type="radio" name="rotate-angle" value="90" checked class="accent-zinc-900 dark:accent-zinc-100" />
+            90° вправо
+          </label>
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input data-angle type="radio" name="rotate-angle" value="180" class="accent-zinc-900 dark:accent-zinc-100" />
+            180° переворот
+          </label>
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input data-angle type="radio" name="rotate-angle" value="270" class="accent-zinc-900 dark:accent-zinc-100" />
+            270° влево
+          </label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="block text-sm mb-1" for="pdf-rotate-ranges">Какие страницы повернуть</label>
+        <input
+          id="pdf-rotate-ranges"
+          data-ranges-input
+          type="text"
+          placeholder="все страницы"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Оставьте пустым для всего PDF или укажите диапазон, например 2, 4-6.
+        </p>
+      </div>
+    </div>
+
+    <!-- Действия -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-rotate
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Повернуть PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Результат -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать PDF
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/pdf-page-rotator/mount";
+  const el = document.getElementById("pdf-page-rotator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,54 @@
+{
+  "id": "/",
+  "name": "belun.app — бесплатные инструменты в браузере",
+  "short_name": "belun",
+  "description": "Инструменты для PDF, картинок, текста, разработки и повседневных задач прямо в браузере. Открытые однажды инструменты работают и без интернета.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "/ru/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "PDF в Word", "short_name": "PDF в Word", "url": "/ru/pdf/pdf-to-word-converter/" },
+    {
+      "name": "Сжатие изображений",
+      "short_name": "Сжать фото",
+      "url": "/ru/image/image-compressor/"
+    },
+    {
+      "name": "Генератор QR-кодов",
+      "short_name": "QR-код",
+      "url": "/ru/utility/qr-code-generator/"
+    },
+    { "name": "Счётчик слов", "short_name": "Счётчик слов", "url": "/ru/text/word-counter/" }
+  ],
+  "screenshots": [
+    {
+      "src": "/images/pwa/wide-ru.webp",
+      "sizes": "1280x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Главная: поиск и все инструменты по разделам"
+    },
+    {
+      "src": "/images/pwa/narrow-ru.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Счётчик слов на телефоне"
+    }
+  ]
+}

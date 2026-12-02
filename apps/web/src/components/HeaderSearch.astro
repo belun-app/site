@@ -1,0 +1,251 @@
+---
+/**
+ * Tool search in the header of every page except the home page (which has its own big
+ * search): a field and a list of matches, so a visitor goes from one tool to another
+ * without the home page. The list of tools (pages/tools-index/[lang].json.ts) is loaded
+ * on the first focus. ARIA combobox pattern: arrows move, Enter opens, Esc closes.
+ * On phones the field opens over the header from a button.
+ */
+interface Props {
+  lang: string;
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const t = {
+  label: ru ? "Поиск инструментов" : "Search tools",
+  placeholder: ru ? "Найти инструмент…" : "Find a tool…",
+  open: ru ? "Открыть поиск инструментов" : "Open tool search",
+  close: ru ? "Закрыть поиск" : "Close search",
+  none: ru ? "Ничего не нашлось" : "No tool matches",
+  failed: ru ? "Список инструментов не загрузился" : "The list of tools did not load",
+  found: ru ? "Найдено инструментов: {n}" : "{n} tools found",
+};
+---
+
+<div class="header-search min-w-0 flex-1 flex justify-end sm:justify-start" data-header-search data-lang={lang} data-none={t.none} data-failed={t.failed} data-found={t.found}>
+  <button
+    type="button"
+    class="sm:hidden inline-flex items-center justify-center min-h-11 min-w-11 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+    aria-label={t.open}
+    aria-expanded="false"
+    data-hs-open
+  >
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+  </button>
+  <div
+    class="hs-box hidden sm:block absolute sm:relative inset-x-0 top-0 sm:inset-auto h-14 sm:h-auto px-4 sm:px-0 bg-white dark:bg-zinc-950 sm:bg-transparent sm:dark:bg-transparent flex-1 sm:max-w-xs items-center gap-2"
+    data-hs-box
+  >
+    <div class="relative flex-1 min-w-0">
+      <input
+        type="search"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="hs-list"
+        aria-label={t.label}
+        placeholder={t.placeholder}
+        autocomplete="off"
+        spellcheck="false"
+        enterkeyhint="go"
+        class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-base sm:text-sm min-h-11 sm:min-h-9 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        data-hs-input
+      />
+      <ul
+        id="hs-list"
+        role="listbox"
+        aria-label={t.label}
+        class="absolute left-0 right-0 sm:right-auto sm:w-[22rem] max-w-[calc(100vw-2rem)] mt-1 max-h-[70vh] overflow-y-auto rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg py-1 text-sm z-30"
+        hidden
+        data-hs-list
+      >
+      </ul>
+      <p
+        class="absolute left-0 right-0 sm:right-auto sm:w-[22rem] max-w-[calc(100vw-2rem)] mt-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-lg px-3 py-2 text-sm text-zinc-600 dark:text-zinc-400 z-30"
+        hidden
+        data-hs-note
+      >
+      </p>
+      <p class="sr-only" role="status" aria-live="polite" data-hs-status></p>
+    </div>
+    <button
+      type="button"
+      class="sm:hidden inline-flex items-center justify-center min-h-11 min-w-11 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+      aria-label={t.close}
+      data-hs-close
+    >
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
+  </div>
+</div>
+
+<style>
+  .hs-box:not(.hidden) {
+    display: flex;
+  }
+  @media (min-width: 640px) {
+    .hs-box {
+      display: flex;
+    }
+  }
+</style>
+
+<script>
+  import { searchTools, type ToolEntry } from "../lib/tool-search";
+
+  for (const root of document.querySelectorAll<HTMLElement>("[data-header-search]")) {
+    const input = root.querySelector<HTMLInputElement>("[data-hs-input]");
+    const list = root.querySelector<HTMLUListElement>("[data-hs-list]");
+    const box = root.querySelector<HTMLElement>("[data-hs-box]");
+    const openBtn = root.querySelector<HTMLButtonElement>("[data-hs-open]");
+    const closeBtn = root.querySelector<HTMLButtonElement>("[data-hs-close]");
+    const noteEl = root.querySelector<HTMLElement>("[data-hs-note]");
+    const status = root.querySelector<HTMLElement>("[data-hs-status]");
+    if (!input || !list || !box || !openBtn || !closeBtn || !noteEl || !status) continue;
+    const mobile = () => getComputedStyle(openBtn).display !== "none";
+    const lang = root.dataset.lang === "ru" ? "ru" : "en";
+    let tools: ToolEntry[] | null = null;
+    let loading: Promise<void> | null = null;
+    let failed = false;
+    let items: ToolEntry[] = [];
+    let active = -1;
+
+    const load = () => {
+      loading ??= fetch(`/tools-index/${lang}.json`)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((data: ToolEntry[]) => {
+          tools = data;
+        })
+        .catch(() => {
+          failed = true;
+          loading = null;
+        });
+      return loading;
+    };
+
+    const setOpen = (open: boolean) => {
+      list.hidden = !open;
+      noteEl.hidden = true;
+      input.setAttribute("aria-expanded", String(open));
+      if (!open) {
+        active = -1;
+        input.removeAttribute("aria-activedescendant");
+      }
+    };
+
+    // A message is not an option of the list: it goes to its own box and to the status.
+    const note = (text: string) => {
+      items = [];
+      setOpen(false);
+      noteEl.textContent = text;
+      noteEl.hidden = false;
+      status.textContent = text;
+    };
+
+    const render = () => {
+      const q = input.value.trim();
+      if (!q) {
+        items = [];
+        setOpen(false);
+        status.textContent = "";
+        return;
+      }
+      if (!tools) {
+        if (failed) note(root.dataset.failed ?? "");
+        else load()?.then(render);
+        return;
+      }
+      items = searchTools(tools, q, 8);
+      active = -1;
+      input.removeAttribute("aria-activedescendant");
+      if (!items.length) {
+        note(root.dataset.none ?? "");
+        return;
+      }
+      list.replaceChildren(
+        ...items.map((tool, i) => {
+          const li = document.createElement("li");
+          li.id = `hs-opt-${i}`;
+          li.setAttribute("role", "option");
+          li.setAttribute("aria-selected", "false");
+          li.dataset.href = tool.u;
+          li.className = "block px-3 py-2 cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800";
+          const name = document.createElement("span");
+          name.className = "block font-medium text-zinc-900 dark:text-zinc-100";
+          name.textContent = tool.n;
+          const sub = document.createElement("span");
+          sub.className = "block text-xs text-zinc-600 dark:text-zinc-400 truncate";
+          sub.textContent = `${tool.c} · ${tool.d}`;
+          li.append(name, sub);
+          return li;
+        }),
+      );
+      setOpen(true);
+      status.textContent = (root.dataset.found ?? "").replace("{n}", String(items.length));
+    };
+
+    const move = (step: number) => {
+      if (!items.length) return;
+      active = (active + step + items.length) % items.length;
+      list.querySelectorAll("[role=option]").forEach((li, i) => {
+        li.setAttribute("aria-selected", String(i === active));
+        li.classList.toggle("bg-zinc-100", i === active);
+        li.classList.toggle("dark:bg-zinc-800", i === active);
+      });
+      input.setAttribute("aria-activedescendant", `hs-opt-${active}`);
+      list.querySelector(`#hs-opt-${active}`)?.scrollIntoView({ block: "nearest" });
+    };
+
+    const closeMobile = (refocus = true) => {
+      setOpen(false);
+      if (mobile()) {
+        box.classList.add("hidden");
+        openBtn.setAttribute("aria-expanded", "false");
+        if (refocus) openBtn.focus();
+      }
+    };
+
+    input.addEventListener("focus", () => void load());
+    input.addEventListener("input", render);
+    input.addEventListener("keydown", (e) => {
+      // Tools listen to the keyboard (tester, metronome, stopwatch): typing here is not for them.
+      e.stopPropagation();
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (list.hidden) render();
+        move(1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        move(-1);
+      } else if (e.key === "Enter") {
+        const pick = items[active >= 0 ? active : 0];
+        if (pick && !list.hidden) {
+          e.preventDefault();
+          location.href = pick.u;
+        }
+      } else if (e.key === "Escape") {
+        if (!list.hidden) setOpen(false);
+        else closeMobile();
+      }
+    });
+    input.addEventListener("keyup", (e) => e.stopPropagation());
+    // The options are not links: a click opens the tool, a press keeps focus in the field.
+    list.addEventListener("mousedown", (e) => e.preventDefault());
+    list.addEventListener("click", (e) => {
+      const li = (e.target as Element).closest<HTMLElement>("[role=option]");
+      if (li?.dataset.href) location.href = li.dataset.href;
+    });
+    root.addEventListener("focusout", (e) => {
+      if (root.contains(e.relatedTarget as Node | null)) return;
+      setOpen(false);
+      // On a phone the open field covers the logo and the languages: a tap elsewhere closes it.
+      if (mobile() && !input.value) closeMobile(false);
+    });
+    openBtn.addEventListener("click", () => {
+      box.classList.remove("hidden");
+      openBtn.setAttribute("aria-expanded", "true");
+      input.focus();
+    });
+    closeBtn.addEventListener("click", closeMobile);
+  }
+</script>

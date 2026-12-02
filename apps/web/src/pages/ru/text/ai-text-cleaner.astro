@@ -1,0 +1,285 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+/** Вставка, в которой есть по одному маркеру каждого типа. */
+const sample = [
+  "Вот в чём дело — у текста из нейросети есть опознавательные знаки…",
+  "",
+  "• **Тире:** два-три раза на абзац, даже там, где хватило бы запятой",
+  "• **Кавычки:** “такие” вместо «таких»",
+  "• **Невидимки:** неразрывный пробел и нулевой ширины​ спрятались здесь",
+  "",
+  "Выручка выросла на 10–20% в 2024–2025 годах 🚀  И два пробела заодно.",
+].join("\n");
+
+const markers = [
+  { key: "emDashes", label: "Длинное тире (—)" },
+  { key: "enDashes", label: "Среднее тире (–)" },
+  { key: "smartQuotes", label: "Кривые кавычки и апострофы" },
+  { key: "zeroWidth", label: "Символы нулевой ширины" },
+  { key: "unicodeSpaces", label: "Неразрывные и тонкие пробелы" },
+  { key: "ellipses", label: "Символ многоточия (…)" },
+  { key: "bullets", label: "Символы списка (•)" },
+  { key: "boldMarkers", label: "Разметка Markdown" },
+  { key: "emoji", label: "Эмодзи" },
+  { key: "doubleSpaces", label: "Двойные пробелы" },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/ai-text-cleaner"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/ai-text-cleaner" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="ai-text-cleaner"
+  name="Очистка текста после ИИ"
+  heading="Очистка текста после ИИ: убрать тире и лишние символы"
+  title="Очистка текста после ИИ — убрать тире онлайн | belun.app"
+  description="Уберите из текста нейросети длинные тире, кривые кавычки, неразрывные пробелы и символы нулевой ширины."
+  intro="Вставьте текст из ChatGPT, Claude или Gemini и получите копию без типографских отпечатков модели. Тире превращаются в запятые или дефисы, кавычки — в «ёлочки» или прямые, а невидимые символы, которые переезжают вместе с буфером обмена, удаляются. Рядом видно, сколько чего нашлось."
+  faq={[
+    {
+      question: "Чем заменить тире в русском тексте?",
+      answer: "Осторожно. В «Москва — столица России» тире обязательно, и запятая вместо него будет ошибкой. Поэтому для русского текста разумнее выбрать режим «оставить тире» и чистить только невидимые символы и кавычки, а замену на запятую применять к переводным и англоязычным черновикам или вручную просматривать результат.",
+    },
+    {
+      question: "Не испортит ли очистка прямую речь и диапазоны?",
+      answer: "Нет, и именно на этом ломается обычная замена через Ctrl+H. Тире в начале строки — это реплика в диалоге, его трогать нельзя, и оно остаётся. Тире между цифрами — диапазон, поэтому 1990—2000 станет 1990-2000, а не «1990, 2000», что поменяло бы смысл.",
+    },
+    {
+      question: "Что делать с кавычками?",
+      answer: "В режиме «ёлочки» все пары превращаются в «такие»: открывающая или закрывающая половина выбирается по соседним символам, так что одна лишняя кавычка в начале текста не перевернёт все остальные. Режим «прямые» нужен, когда текст идёт в код, CSV или поле админки, где типографские кавычки мешают.",
+    },
+    {
+      question: "Откуда в тексте неразрывные пробелы и символы нулевой ширины?",
+      answer: "Из буфера обмена. Чат рисует ответ как HTML, поэтому вместе с текстом копируются неразрывные пробелы (U+00A0), узкие пробелы, мягкие переносы, иногда пробелы нулевой ширины (U+200B). Выглядят они как ничто, но ломают поиск, сортировку, импорт CSV и сравнение строк.",
+    },
+    {
+      question: "Текст перестанет определяться как написанный ИИ?",
+      answer: "Нет. Инструмент меняет только пунктуацию, кавычки и невидимые символы и не трогает слова, поэтому всё, что детектор видит в формулировках, остаётся на месте. Считайте это типографской чисткой, а сам текст правьте руками.",
+    },
+    {
+      question: "Можно убрать разметку Markdown и эмодзи?",
+      answer: "Да, это два отдельных переключателя. Звёздочки и подчёркивания вокруг слов снимаются, сами слова остаются. Эмодзи удаляются, а знаки ©, ® и ™ сохраняются: формально Unicode относит их к пиктограммам, но удалять их почти никогда не нужно.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Удаление лишних пробелов, табуляций и пустых строк из текста.",
+    },
+    {
+      slug: "find-and-replace-text",
+      category: "text",
+      name: "Найти и заменить текст",
+      description: "Массовая замена с поддержкой регулярных выражений.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра",
+      description: "Перевод текста в верхний, нижний регистр и Заглавные Буквы.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+  ]}
+>
+  <div id="ai-text-cleaner" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="space-y-2">
+        <label
+          for="atc-input"
+          class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Текст из нейросети
+        </label>
+        <textarea
+          id="atc-input"
+          data-input
+          rows="12"
+          spellcheck="false"
+          placeholder="Вставьте сюда текст из ChatGPT, Claude или Gemini."
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-2">
+        <label
+          for="atc-output"
+          class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Очищенный текст
+        </label>
+        <textarea
+          id="atc-output"
+          data-output
+          rows="12"
+          readonly
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <p
+      data-summary
+      data-empty="Вставьте текст, чтобы увидеть, что в нём оставила модель."
+      data-clean="Типографских следов ИИ в этом тексте не найдено."
+      data-found="Найдено маркеров: {n}."
+      class="text-sm text-zinc-500 dark:text-zinc-400"
+    >
+      Вставьте текст, чтобы увидеть, что в нём оставила модель.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <label for="atc-dash" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Заменять тире на
+      </label>
+      <select
+        id="atc-dash"
+        data-dash-mode
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="comma" selected>Запятую: «слово, слово»</option>
+        <option value="hyphen">Дефис с пробелами: «слово - слово»</option>
+        <option value="space">Ничего, только пробел</option>
+        <option value="keep">Оставить тире как есть</option>
+      </select>
+      <label for="atc-quotes" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Кавычки
+      </label>
+      <select
+        id="atc-quotes"
+        data-quote-mode
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="guillemets" selected>Ёлочки: &#171;вот так&#187;</option>
+        <option value="straight">Прямые: "вот так"</option>
+        <option value="keep">Оставить как есть</option>
+      </select>
+    </div>
+
+    <fieldset
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 space-y-2"
+    >
+      <legend class="px-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Что чистить
+      </legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="removeZeroWidth" type="checkbox" checked class="rounded" />
+          Убрать символы нулевой ширины
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="fixUnicodeSpaces" type="checkbox" checked class="rounded" />
+          Заменить неразрывные пробелы
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="normalizeEllipsis" type="checkbox" checked class="rounded" />
+          Многоточие в три точки
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="tidyWhitespace" type="checkbox" checked class="rounded" />
+          Сжать двойные пробелы
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="normalizeBullets" type="checkbox" class="rounded" />
+          Маркеры списка в дефисы
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="removeBoldMarkers" type="checkbox" class="rounded" />
+          Снять разметку Markdown
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="removeEmoji" type="checkbox" class="rounded" />
+          Удалить эмодзи
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Исправлено</div>
+        <div class="text-lg font-semibold"><span data-total>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Символы</div>
+        <div class="text-lg font-semibold">
+          <span data-chars-before>0</span>
+          <span class="text-zinc-400 dark:text-zinc-500 text-sm">→</span>
+          <span data-chars-after>0</span>
+        </div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Слова</div>
+        <div class="text-lg font-semibold"><span data-words>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Приватность</div>
+        <div class="text-lg font-semibold">Локально</div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+      <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">
+        Что нашлось (до → после)
+      </div>
+      <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        {
+          markers.map((marker) => (
+            <div data-marker-row class="hidden">
+              <div class="flex items-center justify-between gap-3 text-sm">
+                <span class="text-zinc-600 dark:text-zinc-400">{marker.label}</span>
+                <span data-count={marker.key} class="font-medium tabular-nums">0 → 0</span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-copy
+        type="button"
+        data-copied-label="Скопировано!"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скопировать
+      </button>
+      <a
+        data-download
+        download="cleaned-text.txt"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Скачать .txt
+      </a>
+      <button
+        data-sample
+        data-sample-text={sample}
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Пример
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/ai-text-cleaner/mount";
+  const el = document.getElementById("ai-text-cleaner");
+  if (el) mount(el);
+</script>

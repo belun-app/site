@@ -1,0 +1,143 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/percentage-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/percentage-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="percentage-calculator"
+  name="Percentage Calculator"
+  heading="Percentage Calculator — % Of, Change, Difference & More"
+  title="Percentage Calculator Online | belun.app"
+  description="Calculate percentages instantly: find X% of Y, what percent X is of Y, percentage change between two values, and percentage difference."
+  intro="Four essential percentage calculations in one place. Find what X% of a number is, work out what percentage one number is of another, calculate the percentage increase or decrease between two values, and compute the symmetric percentage difference — all in your browser with no server calls."
+  relatedTools={[
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Triangle Calculator",
+      description: "Area, perimeter, angles from three sides.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+  ]}
+>
+  <div id="percentage-calculator" class="space-y-6">
+    <!-- Section 1: X% of Y -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">What is X% of Y?</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <input
+          data-s1-pct
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="Percentage"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">% of</span>
+        <input
+          data-s1-val
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="Value"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s1-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+
+    <!-- Section 2: X is what % of Y -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">X is what percent of Y?</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <input
+          data-s2-part
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="Part"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">is what % of</span>
+        <input
+          data-s2-whole
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="Whole"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s2-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+
+    <!-- Section 3: Percentage change -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Percentage change from X to Y</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-zinc-500">From</span>
+        <input
+          data-s3-from
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="From value"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">to</span>
+        <input
+          data-s3-to
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="To value"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s3-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+
+    <!-- Section 4: Percentage difference -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Percentage difference between X and Y</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-zinc-500">Between</span>
+        <input
+          data-s4-a
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="Value A"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">and</span>
+        <input
+          data-s4-b
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="Value B"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s4-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/percentage-calculator/mount";
+  const el = document.getElementById("percentage-calculator");
+  if (el) mount(el);
+</script>

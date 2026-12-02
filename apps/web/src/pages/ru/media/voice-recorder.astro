@@ -1,0 +1,193 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  unsupported:
+    "Этот браузер не умеет записывать звук. Попробуйте свежие Chrome, Edge, Firefox или Safari.",
+  idle: "Нажмите «Записать» и разрешите доступ к микрофону, когда браузер спросит.",
+  waiting: "Ожидание разрешения на доступ к микрофону…",
+  blocked: "Доступ к микрофону заблокирован. Разрешите его в настройках сайта и попробуйте снова.",
+  notFound: "Микрофон не найден. Подключите его или проверьте, что он включён.",
+  busy: "Микрофон занят другим приложением. Закройте его и попробуйте снова.",
+  failed: "Не удалось начать запись. Проверьте микрофон и попробуйте ещё раз.",
+  recording: "Идёт запись…",
+  paused: "Пауза — нажмите «Продолжить», чтобы дописать тот же файл.",
+  ready: "Запись готова. Прослушайте её ниже и скачайте в WebM или WAV.",
+  encoding: "Конвертация в WAV…",
+  encodeFailed:
+    "Конвертация в WAV не удалась в этом браузере. Исходный файл скачивается как обычно.",
+  pause: "Пауза",
+  resume: "Продолжить",
+  device: "Микрофон",
+};
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/media/voice-recorder"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/media/voice-recorder" }]}
+  category="media"
+  categoryLabel="Медиаинструменты"
+  slug="voice-recorder"
+  name="Диктофон онлайн"
+  heading="Диктофон онлайн — запись голоса прямо в браузере"
+  title="Диктофон онлайн — бесплатная запись голоса | belun.app"
+  description="Диктофон онлайн: живая осциллограмма, пауза и продолжение, скачивание в WebM или WAV. Без регистрации, без загрузки на сервер и водяных знаков."
+  intro="Запись с микрофона прямо на странице: живая осциллограмма, таймер и пауза, чтобы один дубль можно было писать в несколько заходов. После остановки запись можно прослушать здесь же и скачать в WebM или в несжатом WAV. Всё происходит внутри вкладки браузера — звук никуда не загружается, поэтому нет ни лимита на размер, ни очереди."
+  faq={[
+    {
+      question: "Какая максимальная длительность записи?",
+      answer: "Сам инструмент ограничений не ставит. Весь дубль хранится в оперативной памяти до скачивания, поэтому потолок задаёт свободная память устройства. Показатели «Размер» и «Битрейт» видны во время записи и показывают, как растёт файл.",
+    },
+    {
+      question: "Что скачивать: WebM или WAV?",
+      answer: "Для отправки берите оригинал: это небольшой сжатый файл, который записал браузер. WAV нужен, если монтажная программа или расшифровка ждёт PCM. Он 16-битный и несжатый, поэтому минута моно при 48 кГц занимает 5,76 МБ, и вернуть детали, выброшенные исходным кодеком, он не может.",
+    },
+    {
+      question: "Можно записать звук системы, видеозвонок или музыку с компьютера?",
+      answer: "Нет. getUserMedia отдаёт только вход микрофона, поэтому всё, что играет в колонках, попадёт в запись, лишь если микрофон услышит это в комнате. Чистая запись звонка требует захвата экрана или вкладки с общим доступом к звуку — это другое разрешение браузера.",
+    },
+    {
+      question: "В каких браузерах работает диктофон?",
+      answer: "В любом браузере с MediaRecorder. Страница сначала просит WebM с Opus, затем Ogg, затем MP4 с AAC, который отдаёт Safari, и называет файл по формату, который получился на самом деле.",
+    },
+    {
+      question: "Таймер идёт, а осциллограмма плоская. В чём дело?",
+      answer: "Браузер пишет с устройства, которое ничего не слышит: обычно это выключенный микрофон, аппаратная кнопка mute на гарнитуре или не тот вход по умолчанию. Проверьте настройки звука системы и убедитесь, что рядом с таймером указан тот микрофон, который вы ждёте.",
+    },
+    {
+      question: "После паузы получаются отдельные файлы?",
+      answer: "Нет. Пауза и продолжение работают в одной сессии MediaRecorder, поэтому промежуток отбрасывается, а на выходе один непрерывный файл. Таймер считает только записанное время, а не время, проведённое на паузе.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Метроном онлайн",
+      description: "Клик с тап-темпом, размерами и акцентом на любой доле.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Проверьте уровень и перегрузку до того, как писать всерьёз.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Текст в речь",
+      description: "Озвучивание напечатанного текста прямо в браузере.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Проверка веб-камеры",
+      description: "Живой предпросмотр камеры, разрешение и частота кадров.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Блокнот онлайн",
+      description: "Наберите сценарий или заметки — они сохранятся в браузере.",
+    },
+  ]}
+>
+  <div id="voice-recorder" class="space-y-5" data-labels={JSON.stringify(labels)}>
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-5 py-6"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <div class="text-4xl font-semibold tabular-nums" data-timer>0:00</div>
+        <div class="text-xs uppercase tracking-wide text-zinc-400">
+          Вход: <span data-device class="normal-case text-zinc-500">не запущен</span>
+        </div>
+      </div>
+
+      <canvas
+        data-waveform
+        aria-label="Осциллограмма микрофона в реальном времени"
+        class="mt-4 h-24 w-full rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+      ></canvas>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-btn-record
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Записать
+      </button>
+      <button
+        data-btn-pause
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Пауза
+      </button>
+      <button
+        data-btn-stop
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Стоп
+      </button>
+      <button
+        data-btn-reset
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500"></p>
+
+    <div data-result class="hidden space-y-4">
+      <audio data-playback controls class="w-full"></audio>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Длительность</div>
+          <div class="text-lg font-semibold"><span data-stat-duration>0:00</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Размер</div>
+          <div class="text-lg font-semibold"><span data-stat-size>0 B</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Формат</div>
+          <div class="text-lg font-semibold"><span data-stat-format>—</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Битрейт</div>
+          <div class="text-lg font-semibold"><span data-stat-bitrate>0 kbps</span></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-webm
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Скачать оригинал
+        </button>
+        <button
+          data-btn-wav
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Скачать WAV
+        </button>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/voice-recorder/mount";
+  const el = document.getElementById("voice-recorder");
+  if (el) mount(el);
+</script>

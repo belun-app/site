@@ -1,0 +1,199 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/image-to-pdf"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/convert/image-to-pdf" }]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="image-to-pdf"
+  name="Изображения в PDF"
+  heading="Конвертер изображений в PDF — JPG, PNG, WebP без загрузки"
+  title="Изображения в PDF | belun.app"
+  description="Объедините JPG, PNG и WebP в один PDF прямо в браузере. Порядок страниц, A4 или размер картинки — без загрузки на сервер, регистрации и водяных знаков."
+  intro="Соберите одну или несколько картинок в единый PDF, никуда их не отправляя. Перетащите файлы JPG, PNG или WebP, расставьте по порядку, выберите формат страницы — по размеру изображения или стандартный A4 / Letter — и скачайте результат. Конвертация целиком происходит в браузере: изображения не покидают ваше устройство."
+  faq={[
+    {
+      question: "Что значит «По размеру изображения»?",
+      answer: "Каждая страница получает размер своей картинки из расчёта 96 пикселей на дюйм, ничего не обрезается и не дополняется: скриншот 1920×1080 станет страницей 20 × 11,25 дюйма. A4 и Letter, наоборот, вписывают каждое изображение в лист и ставят его по центру.",
+    },
+    {
+      question: "Что происходит с прозрачными областями PNG?",
+      answer: "Страницы PDF строятся на изображениях JPEG, у которых нет прозрачности, поэтому прозрачные области заливаются белым. Для фотографий и скриншотов визуальной разницы нет.",
+    },
+    {
+      question: "Есть ли лимит на количество и размер изображений?",
+      answer: "Ограничения на число картинок нет. Изображение длиннее 4096 пикселей по любой стороне уменьшается до 4096, а каждая картинка, включая JPG, перекодируется в JPEG с качеством 0,92 и только потом попадает в PDF.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Слияние нескольких PDF в один файл без загрузки на сервер.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Сжатие JPEG, PNG и WebP с регулируемым качеством.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Сжатие PDF",
+      description: "Уменьшение размера PDF за счёт пересжатия встроенных изображений.",
+    },
+  ]}
+>
+  <div
+    id="image-to-pdf"
+    class="space-y-4"
+    data-labels='{"moveUp":"Выше","moveDown":"Ниже","remove":"Удалить"}'
+  >
+    <div
+      data-dropzone
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Выбрать файлы"
+        type="file"
+        data-file-input
+        multiple
+        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        class="sr-only"
+      />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        <circle cx="9" cy="9" r="2"></circle>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Перетащите JPG, PNG или WebP сюда или <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >выберите файлы</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          Обработка локальная — изображения не покидают ваше устройство
+        </p>
+      </div>
+    </div>
+
+    <p data-error class="hidden text-sm text-amber-600 dark:text-amber-400">
+      Часть файлов добавить не удалось: поддерживаются только JPG, PNG и WebP, повреждённые файлы
+      пропускаются.
+    </p>
+
+    <div data-workspace class="hidden space-y-4">
+      <div data-list class="space-y-2"></div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          data-add-btn
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >+ Добавить изображения</button
+        >
+      </div>
+
+      <div class="grid gap-3 sm:grid-cols-3">
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+            >Формат страницы</span
+          >
+          <select
+            data-page-size
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="fit" selected>По размеру изображения</option>
+            <option value="a4">A4</option>
+            <option value="letter">Letter</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+            >Ориентация</span
+          >
+          <select
+            data-orientation
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 disabled:opacity-50"
+          >
+            <option value="auto" selected>Авто</option>
+            <option value="portrait">Книжная</option>
+            <option value="landscape">Альбомная</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+            >Поля</span
+          >
+          <select
+            data-margin
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="0" selected>Без полей</option>
+            <option value="24">Небольшие</option>
+            <option value="48">Широкие</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          data-convert-btn
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Собрать PDF
+        </button>
+        <span data-status class="hidden text-sm text-zinc-500">Конвертация…</span>
+      </div>
+
+      <div data-result class="hidden">
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+        >
+          <p class="text-sm text-zinc-700 dark:text-zinc-300">
+            PDF готов — страниц: <span data-result-pages class="font-medium">0</span>, размер:
+            <span data-result-size class="font-medium">0 B</span>
+          </p>
+          <a
+            data-download-link
+            href="#"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Скачать PDF
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/image-to-pdf/mount";
+  const el = document.getElementById("image-to-pdf");
+  if (el) mount(el);
+</script>

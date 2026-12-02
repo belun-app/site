@@ -1,0 +1,118 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/qr-code-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/qr-code-generator" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="qr-code-generator"
+  name="QR Code Generator"
+  heading="QR Code Generator — Create QR Codes from Any URL or Text"
+  title="QR Code Generator | belun.app"
+  description="Generate QR codes from any URL, text, or contact info instantly. Customize colors and style. Everything runs in your browser."
+  intro="Turn any URL or text into a scannable QR code right in your browser. Customize colors, dot style, and corner shape — then download as SVG, PNG, or JPG. Nothing is uploaded — generation runs entirely on your device."
+  faq={[
+    {
+      question: "How much text fits in the QR code?",
+      answer: "Up to 213 bytes, not characters: the generator stops at QR version 10 with error correction level M. That is 213 Latin letters, but only about 106 Cyrillic ones, since each takes two bytes in UTF-8, and an emoji takes four. For longer content, link to a page instead.",
+    },
+    {
+      question: "Which download format should I use?",
+      answer: "SVG scales to any size without quality loss, so use it for print and large formats. PNG gives a 1024×1024 pixel image for screens. JPG is a little smaller but lossy, which can blur the module edges, so prefer PNG or SVG when scanning has to be reliable.",
+    },
+    {
+      question: "Will a QR code with rounded dots still scan?",
+      answer: "Usually, yes. The code uses error correction level M, which DENSO WAVE, the inventor of the QR code, rates as restoring about 15% of damaged codewords, and the finder squares keep their layout in every style. What breaks scanning more often is colour: keep a dark foreground on a light background with strong contrast.",
+    },
+  ]}
+  relatedTools={[
+    { slug: "random-password-generator", category: "utility", name: "Random Password Generator", description: "Generate strong random passwords with custom length and character sets." },
+    { slug: "url-encoder", category: "dev", name: "URL Encoder / Decoder", description: "Percent-encode and decode URL strings." },
+    { slug: "barcode-generator", category: "utility", name: "Barcode Generator", description: "Code 128, EAN-13, UPC and GS1-128 barcodes, label sheets, reader." },
+    { slug: "utm-campaign-url-builder", category: "seo", name: "Campaign URL Builder", description: "Tag campaign links with UTM parameters for Google Analytics 4." },
+  ]}
+>
+  <div id="qr-code-generator" class="space-y-4">
+    <div class="flex gap-2">
+      <input
+        data-input
+        type="text"
+        placeholder="https://example.com or any text"
+        aria-label="Text or URL to encode"
+        class="flex-1 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <button
+        data-btn-generate
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Generate
+      </button>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/40 p-4 space-y-3">
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <span>Foreground</span>
+          <input
+            data-fg
+            type="color"
+            value="#000000"
+            class="h-8 w-10 cursor-pointer rounded-md border border-zinc-200 dark:border-zinc-600 bg-transparent p-0.5"
+          />
+        </label>
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <span>Background</span>
+          <input
+            data-bg
+            type="color"
+            value="#ffffff"
+            class="h-8 w-10 cursor-pointer rounded-md border border-zinc-200 dark:border-zinc-600 bg-transparent p-0.5"
+          />
+        </label>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="text-sm text-zinc-500 dark:text-zinc-400 w-16 shrink-0">Dots</span>
+        <div data-dot-style class="flex gap-1.5">
+          <button data-value="square" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-transparent bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 transition-colors">Square</button>
+          <button data-value="rounded" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors">Rounded</button>
+          <button data-value="dot" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors">Dot</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="text-sm text-zinc-500 dark:text-zinc-400 w-16 shrink-0">Corners</span>
+        <div data-finder-style class="flex gap-1.5">
+          <button data-value="square" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-transparent bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 transition-colors">Square</button>
+          <button data-value="rounded" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors">Rounded</button>
+        </div>
+      </div>
+    </div>
+
+    <p data-error class="text-sm text-red-500 dark:text-red-400"></p>
+
+    <div data-output class="flex justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 empty:hidden"></div>
+
+    <div data-download-row class="hidden grid grid-cols-3 gap-2">
+      <button data-btn-svg type="button" class="py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+        SVG
+      </button>
+      <button data-btn-png type="button" class="py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+        PNG
+      </button>
+      <button data-btn-jpg type="button" class="py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">
+        JPG
+      </button>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/qr-code-generator/mount";
+  const el = document.getElementById("qr-code-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,190 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/compress-pdf"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/compress-pdf" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="compress-pdf"
+  name="Сжатие PDF"
+  heading="Сжать PDF онлайн"
+  title="Сжать PDF онлайн бесплатно | belun.app"
+  description="Сжать PDF онлайн: пересжатие встроенных изображений ползунком качества прямо в браузере. Без загрузки на сервер, регистрации и водяных знаков."
+  intro="Сделайте тяжёлый PDF достаточно лёгким, чтобы отправить письмом или загрузить на сайт. Инструмент находит фотографии внутри файла, пересжимает их с выбранным качеством и переписывает документ — всё на PDF-движке прямо в браузере, поэтому сканы, отчёты и портфолио никуда не отправляются."
+  faq={[
+    {
+      question: "Почему PDF не стал меньше?",
+      answer: "Пересжимаются только фотографии JPEG внутри файла. Картинки без потерь, какими обычно бывают скриншоты, JPEG в CMYK, мелкие миниатюры, текст и векторные рисунки остаются как были. Если уменьшить ничего не удалось, вы получите исходный файл без изменений, но никогда не больше исходного.",
+    },
+    {
+      question: "Сохраняются ли закладки и поля форм?",
+      answer: "Страницы, их текст и изображения сохраняются полностью. Общедокументные надстройки — закладки, оглавление и интерактивные поля форм — в переписанный файл не переносятся. Если они нужны, сожмите копию, а оригинал оставьте.",
+    },
+    {
+      question: "Можно ли сжать PDF с паролем?",
+      answer: "Напрямую нет — зашифрованные файлы отклоняются с понятным сообщением. Откройте PDF в просмотрщике, сохраните копию без защиты и сожмите уже её.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "Разделение PDF",
+      description: "Разделите PDF или извлеките страницы, без загрузки.",
+    },
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "Поворот страниц PDF",
+      description: "Поворот страниц на 90°, 180° или 270°, без загрузки.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Склейте несколько PDF в один файл без загрузки.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Уменьшите вес JPEG, PNG и WebP прямо в браузере.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Подписать PDF",
+      description: "Поставить нарисованную или набранную подпись прямо на страницу PDF.",
+    },
+    {
+      slug: "word-to-pdf-converter",
+      category: "pdf",
+      name: "Word в PDF",
+      description: "Документ .docx в PDF с выделяемым текстом, прямо в браузере.",
+    },
+  ]}
+>
+  <div id="compress-pdf" class="space-y-4">
+    <!-- Зона перетаскивания -->
+    <div
+      data-drop-zone
+      data-reading-text="Читаем…"
+      data-compressing-text="Сжимаем…"
+      data-not-pdf-text="Выберите файл PDF."
+      data-pages-text="стр."
+      data-page-text="стр."
+      data-images-text="изобр."
+      data-image-text="изобр."
+      data-no-images-text="Фотографий для пересжатия нет — файл будет очищен и переписан."
+      data-done-text="Готово"
+      data-download-text="Скачать PDF"
+      data-need-file-text="Сначала добавьте PDF."
+      data-smaller-text="меньше"
+      data-saved-text="сэкономлено"
+      data-optimized-text="Уже хорошо оптимизирован — уменьшить сильнее не вышло."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF-файл сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файл
+        <input aria-label="Выбрать файл" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файл остаётся на устройстве — ничего не загружается.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Настройки -->
+    <div data-controls class="hidden space-y-5 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-sm font-medium" for="compress-quality">Качество изображений</label>
+          <span data-quality-label class="text-sm text-zinc-500 dark:text-zinc-400">70%</span>
+        </div>
+        <input
+          id="compress-quality"
+          data-quality
+          type="range"
+          min="10"
+          max="95"
+          step="5"
+          value="70"
+          class="w-full accent-zinc-900 dark:accent-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Ниже качество — меньше файл. Около 70% сканы остаются читаемыми.
+        </p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1" for="compress-max-dim">Максимальный размер изображений</label>
+        <select
+          id="compress-max-dim"
+          data-max-dim
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="0">Сохранить исходное разрешение</option>
+          <option value="2400">Высокое — до 2400 px</option>
+          <option value="1600" selected>Для экрана — до 1600 px</option>
+          <option value="1200">Для книг — до 1200 px</option>
+          <option value="800">Маленькое — до 800 px</option>
+        </select>
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Крупные фото уменьшаются до этого размера по длинной стороне перед пересжатием.
+        </p>
+      </div>
+
+      <p data-hint class="text-sm text-zinc-500 dark:text-zinc-400"></p>
+    </div>
+
+    <!-- Действия -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-compress
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Сжать PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Результат -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/compress-pdf/mount";
+  const el = document.getElementById("compress-pdf");
+  if (el) mount(el);
+</script>

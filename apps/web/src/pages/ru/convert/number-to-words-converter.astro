@@ -1,0 +1,927 @@
+---
+import PhoneFold from "../../../components/PhoneFold.astro";
+import PhoneFoldScript from "../../../components/PhoneFoldScript.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  AFTER_HUNDRED,
+  AGREEMENT_HIGHLIGHTS,
+  AMOUNT_IN_CASES,
+  CASES,
+  CASE_FIGURE,
+  CURRENCY_FORMS,
+  DECLENSION,
+  DOC_EXAMPLES,
+  HUNDREDS,
+  LEAD,
+  ONE_TO_100,
+  ORDINALS,
+  ROUND_AMOUNTS,
+  RUBLE_AGREEMENT,
+  SCALES,
+  SPELLING,
+  VAT_EXAMPLE,
+  VAT_RATE,
+  VAT_ROWS,
+} from "../../../lib/propisyu-tables";
+import { STACKED } from "../../../lib/stacked-table";
+
+/** Главные строки стоят над настройками НДС и падежа, остальные — под ними. */
+const mainRows = [
+  { key: "cheque", label: "Сумма прописью" },
+  { key: "contract", label: "Для договора" },
+  { key: "vat", label: "С НДС" },
+  { key: "words", label: "Число прописью" },
+  { key: "ordinal", label: "Порядковое числительное" },
+];
+const moreRows = [
+  { key: "currency-words", label: "Копейки тоже словами" },
+  { key: "bank", label: "Поле 7 бумажной платёжки" },
+  { key: "grouped", label: "Цифры с разделителями" },
+];
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+/** Ячейка таблицы, которая на телефоне складывается в карточку «колонка: значение». */
+const stackTd = `${td} ${STACKED.cell} ${STACKED.inline}`;
+const rowCls = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const theadCls = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const h2 = "text-xl font-semibold mb-2";
+const para = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const num = "text-zinc-500 font-mono whitespace-nowrap";
+const link =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap";
+const inlineLink = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const field =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelCls = "block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300";
+
+/** 1–100 четырьмя блоками по 25: на телефоне два в ряд, на широком экране все четыре. */
+const chart = [0, 1, 2, 3].map((c) => ONE_TO_100.slice(c * 25, c * 25 + 25));
+/** Порядковые тремя блоками. */
+const ordinalChart = [0, 1, 2].map((c) => ORDINALS.slice(c * 12, c * 12 + 12));
+
+/** Круглые суммы двумя таблицами: рядом на широком экране, друг под другом на телефоне. */
+const half = Math.ceil(ROUND_AMOUNTS.length / 2);
+const amountLists = [ROUND_AMOUNTS.slice(0, half), ROUND_AMOUNTS.slice(half)];
+
+const declined = (digits: string, i: number) =>
+  DECLENSION.find((d) => d.digits === digits)?.forms[i] ?? "";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/number-to-words-converter"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/convert/number-to-words-converter" },
+  ]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="number-to-words-converter"
+  name="Число прописью"
+  heading="Сумма прописью онлайн: цифры и числа словами"
+  title="Сумма прописью онлайн с НДС — цифры и числа прописью"
+  description="Сумма прописью с копейками и НДС для договора и платёжки, в любом из шести падежей. Перевод цифр в слова и слов в цифры, таблица чисел от 1 до 100."
+  intro="Введите число, и оно появится словами: отдельно как сумма для платёжки, как строка договора «1 234 (Одна тысяча…) рубля 56 копеек» и как обычное число. Род, падеж и форма слова «рубль» подставляются сами. Десять валют, числа до 21 знака, а поле внизу читает слова обратно в цифры и сверяет их с суммой."
+  howTo={[
+    {
+      name: "Введите или вставьте сумму",
+      text: "Подойдёт 4500, 1 234,56 ₽, 1,234.56 и даже «1 234 руб. 56 коп.» из письма или Excel. Пробелы, знаки валют и «руб.» отбрасываются.",
+    },
+    {
+      name: "Выберите валюту и регистр",
+      text: "По умолчанию стоят рубли и заглавная первая буква, как в документах. «Без валюты» оставит только число словами и покажет порядковое числительное: 13 — тринадцать, тринадцатый.",
+    },
+    {
+      name: "Добавьте НДС и падеж, если нужны",
+      text: "НДС можно выделить из суммы или начислить сверху. Падеж меняется у всей строки сразу: «не более одной тысячи рублей», «равен одной тысяче рублей».",
+    },
+    {
+      name: "Скопируйте строку и проверьте документ",
+      text: "Кнопка «Копировать» есть у каждой строки. Чтобы проверить чужой документ, вставьте сумму словами в нижнее поле: если она не сходится с цифрами, вы увидите обе.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как правильно написать сумму прописью в договоре?",
+      answer:
+        "Приняты две записи: «1 234 (Одна тысяча двести тридцать четыре) рубля 56 копеек» и «1 234,56 руб. (Одна тысяча двести тридцать четыре рубля 56 копеек)». Рубли пишут словами, копейки цифрами, валюту полностью. Между рублями и копейками запятая не ставится. Выберите одну запись и держитесь её во всём договоре.",
+    },
+    {
+      question: "Нужно ли писать «00 копеек», если сумма целая?",
+      answer:
+        "Не обязательно даже в платёжном поручении. По приложению 1 к Положению Банка России № 762-П копейки у суммы в целых рублях можно не указывать, но тогда в поле 7 после цифр ставят знак «=»: 45000=. С «00 копеек» в поле 7 пишут 45000-00. Флажок под результатом переключает обе записи сразу.",
+    },
+    {
+      question: "С заглавной или строчной буквы писать сумму прописью?",
+      answer:
+        "С заглавной, если с суммы начинается строка: так требует Положение № 762-П для поля 6 бумажной платёжки. Внутри предложения («уплатить одну тысячу рублей») заглавная не нужна. В скобках после цифр встречаются оба варианта, чаще с заглавной.",
+    },
+    {
+      question: "Как правильно: «тысяча рублей» или «одна тысяча рублей»?",
+      answer:
+        "В документе — «одна тысяча»: перед словом «тысяча» в начале строки легко вписать лишнее, а «Одна» место занимает. В обычной речи и то и другое верно. С миллионом так же: «один миллион рублей».",
+    },
+    {
+      question: "Чем число прописью отличается от суммы прописью?",
+      answer:
+        "Число читают как есть, дробь в целых и долях: 1 234,56 —«одна тысяча двести тридцать четыре целых пятьдесят шесть сотых». Сумма — это деньги: «одна тысяча двести тридцать четыре рубля 56 копеек», с округлением до копеек. Инструмент показывает обе строки.",
+    },
+    {
+      question: "Что будет, если цифры и сумма прописью разойдутся?",
+      answer:
+        "В векселе действует сумма прописью: статья 6 Положения о переводном и простом векселе. Для договора такого закона нет, но Арбитражный суд Московского округа в деле № А40-33273/2022, где цифрами стояло 138 250, а словами 135 250, назвал преимущество слов «общеизвестным и широко применяемым обычаем».",
+    },
+    {
+      question: "Как перевести сумму прописью обратно в цифры?",
+      answer:
+        "Вставьте текст в поле «Проверка: слова в цифры». Оно понимает все шесть падежей, копейки цифрами и словами, «тыс.» и «млн», скобки и хвост «в том числе НДС». Опечатку вроде «одинадцать» инструмент назвать числом откажется и покажет, на каком слове остановился.",
+    },
+    {
+      question: "Как округляются копейки?",
+      answer:
+        "Денежные строки округляются до двух знаков: 1,999 превращается в «два рубля 00 копеек». Строка «Число прописью» ничего не округляет: 1,999 — «одна целая девятьсот девяносто девять тысячных». Запятая на этой странице всегда десятичный знак.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "roman-numeral-converter",
+      category: "convert",
+      name: "Конвертер римских цифр",
+      description: "Перевод чисел в римские цифры и обратно, от 1 до 3999.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Конвертер систем счисления",
+      description: "Перевод чисел между двоичной, восьмеричной, десятичной и шестнадцатеричной.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Конвертация длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "discount-calculator",
+      category: "math",
+      name: "Калькулятор скидок",
+      description: "Расчёт цены со скидкой, размера скидки и экономии.",
+    },
+  ]}
+>
+  <div slot="lead">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>Рубли пишут словами, копейки цифрами, первое слово с заглавной.</strong> «Рубль» и
+        «копейка» не сокращаются, запятая между ними не ставится.
+      </p>
+      <dl class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 space-y-1.5">
+        <div>
+          <dt class="inline text-zinc-500">Сумма {LEAD.digits}:</dt>
+          <dd class="inline font-medium">{LEAD.words}</dd>
+        </div>
+        <div>
+          <dt class="inline text-zinc-500">В договоре:</dt>
+          <dd class="inline font-medium">{LEAD.contract}</dd>
+        </div>
+        <div>
+          <dt class="inline text-zinc-500">Число {LEAD.whole}:</dt>
+          <dd class="inline font-medium">{LEAD.wholeWords}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div id="number-to-words-converter" data-lang="ru" class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label
+          for="ntw-input"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Число или сумма
+        </label>
+        <input
+          id="ntw-input"
+          data-input
+          type="text"
+          inputmode="text"
+          value="1234,56"
+          placeholder="1234,56"
+          autocomplete="off"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div>
+        <label
+          for="ntw-currency"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Валюта
+        </label>
+        <select
+          id="ntw-currency"
+          data-currency
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="rub" selected>Рубли (₽)</option>
+          <option value="none">Без валюты</option>
+          <option value="byn">Белорусские рубли</option>
+          <option value="kzt">Тенге (₸)</option>
+          <option value="kgs">Сомы (KGS)</option>
+          <option value="uzs">Узбекские сумы</option>
+          <option value="uah">Гривны (₴)</option>
+          <option value="usd">Доллары США ($)</option>
+          <option value="eur">Евро (€)</option>
+          <option value="gbp">Фунты стерлингов (£)</option>
+          <option value="cny">Юани (¥)</option>
+        </select>
+      </div>
+      <div>
+        <label
+          for="ntw-case"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Регистр
+        </label>
+        <select
+          id="ntw-case"
+          data-case
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="lower">строчные</option>
+          <option value="sentence" selected>Как в предложении</option>
+          <option value="title">Каждое Слово</option>
+          <option value="upper">ЗАГЛАВНЫЕ</option>
+        </select>
+      </div>
+    </div>
+
+    <p
+      data-error
+      data-error-empty="Введите число."
+      data-error-chars="Только цифры, пробелы и один десятичный знак — запятая или точка. Слова переводит в цифры поле внизу."
+      data-error-separators="Лишние разделители: проверьте запятые и точки."
+      data-error-too-big="Слишком большое число: не больше 21 знака до запятой."
+      class="hidden text-sm text-red-600 dark:text-red-400"
+      aria-live="polite"
+    ></p>
+
+    <div
+      data-hint
+      class="hidden rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 px-4 py-2.5 text-sm text-amber-900 dark:text-amber-100"
+    >
+      <span data-hint-text aria-live="polite"></span>
+      <button
+        data-hint-apply
+        type="button"
+        class="ml-1 font-medium underline underline-offset-2 whitespace-nowrap"></button>
+    </div>
+
+    <div class="space-y-3">
+      {
+        mainRows.map((row) => (
+          <div
+            data-row={row.key}
+            class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <span class="block text-xs font-medium uppercase tracking-wide text-zinc-500 mb-1">
+                  {row.label}
+                </span>
+                <p
+                  data-out={row.key}
+                  aria-live="polite"
+                  class="text-sm leading-relaxed break-words text-zinc-900 dark:text-zinc-100"
+                />
+                {row.key === "vat" && (
+                  <p data-vat-figures class="hidden mt-1 text-xs tabular-nums text-zinc-500" />
+                )}
+              </div>
+              <button
+                data-copy={row.key}
+                type="button"
+                class="flex-none px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 transition-colors"
+              >
+                Копировать
+              </button>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <legend class="sr-only">НДС, падеж и копейки</legend>
+      <div>
+        <label for="ntw-vat" class={labelCls}>НДС</label>
+        <select id="ntw-vat" data-vat-mode class={field}>
+          <option value="none" selected>Не указывать</option>
+          <option value="included">В том числе (выделить)</option>
+          <option value="added">Сверху (начислить)</option>
+          <option value="exempt">НДС не облагается</option>
+        </select>
+      </div>
+      <div>
+        <label for="ntw-vat-rate" class={labelCls}>Ставка</label>
+        <select id="ntw-vat-rate" data-vat-rate class={`${field} disabled:opacity-50`} disabled>
+          <option value="22" selected>22%</option>
+          <option value="20">20% (РБ, РФ до 2026)</option>
+          <option value="16">16% (Казахстан)</option>
+          <option value="12">12%</option>
+          <option value="10">10%</option>
+          <option value="7">7% (УСН)</option>
+          <option value="5">5% (УСН)</option>
+        </select>
+      </div>
+      <div>
+        <label for="ntw-ru-case" class={labelCls}>Падеж</label>
+        <select id="ntw-ru-case" data-ru-case class={field}>
+          {
+            CASES.map((c) => (
+              <option value={c.code} selected={c.code === "nom"}>
+                {c.name} ({c.question})
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <div class="flex items-end">
+        <label
+          class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 py-2 cursor-pointer"
+        >
+          <input
+            id="ntw-zero"
+            data-zero-minor
+            type="checkbox"
+            checked
+            class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600"
+          />
+          Писать «00 копеек»
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="space-y-3">
+      {
+        moreRows.map((row) => (
+          <div
+            data-row={row.key}
+            class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <span class="block text-xs font-medium uppercase tracking-wide text-zinc-500 mb-1">
+                  {row.label}
+                </span>
+                <p
+                  data-out={row.key}
+                  aria-live="polite"
+                  class="text-sm leading-relaxed break-words text-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+              <button
+                data-copy={row.key}
+                type="button"
+                class="flex-none px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 transition-colors"
+              >
+                Копировать
+              </button>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 space-y-2">
+      <label for="ntw-check" class={labelCls}>Проверка: слова в цифры</label>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Вставьте сумму словами из договора или счёта, в любом падеже. Она переведётся в цифры и
+        сверится с числом наверху.
+      </p>
+      <textarea
+        id="ntw-check"
+        data-check-input
+        rows="2"
+        spellcheck="false"
+        placeholder="Одна тысяча двести тридцать четыре рубля 56 копеек"
+        class={field}></textarea>
+      <p data-check-out class="hidden text-sm font-medium" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section class="max-w-2xl">
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        На странице:
+        <a href="#tablica-1-100" class={link}>числа 1–100 ↓</a> ·
+        <a href="#sotni" class={link}>сотни ↓</a> ·
+        <a href="#summy" class={link}>круглые суммы ↓</a> ·
+        <a href="#razryady" class={link}>разряды и нули ↓</a> ·
+        <a href="#pravopisanie" class={link}>правописание ↓</a> ·
+        <a href="#soglasovanie" class={link}>рубль или рублей ↓</a> ·
+        <a href="#padezhi" class={link}>падежи ↓</a> ·
+        <a href="#poryadkovye" class={link}>порядковые ↓</a> ·
+        <a href="#nds" class={link}>НДС ↓</a> ·
+        <a href="#dokumenty" class={link}>платёжка и договор ↓</a> ·
+        <a href="#valyuty" class={link}>валюты ↓</a>
+      </p>
+    </section>
+
+    <section id="tablica-1-100">
+      <h2 class={h2}>Числа от 1 до 100 прописью</h2>
+      <p class={para}>
+        Здесь мужской род: «один», «два». С «тысячей», «гривной» и «копейкой» те же числа
+        становятся женскими: одна тысяча, две копейки.
+      </p>
+      <PhoneFold summary="Таблица: 1–100">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-4">
+          {
+            chart.map((block) => (
+              <table class="w-full text-sm border-collapse self-start">
+                <thead class="sr-only">
+                  <tr>
+                    <th>Число</th>
+                    <th>Прописью</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.map((r) => (
+                    <tr class={rowCls}>
+                      <td class="py-1 pr-3 text-zinc-500 font-mono w-10">{r.n}</td>
+                      <td class="py-1">{r.words}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))
+          }
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="sotni">
+      <h2 class={h2}>Сотни прописью</h2>
+      <p class={para}>
+        Круглая сотня — всегда одно слово: «четыреста», а не «четыре ста». Остальные числа пишутся
+        раздельно, по слову на сотни, десятки и единицы: 450 — «четыреста пятьдесят».
+      </p>
+      <PhoneFold summary="Таблица: сотни и числа после ста">
+        <div class="grid gap-x-8 gap-y-4 sm:grid-cols-2 max-w-2xl">
+          {
+            [HUNDREDS, AFTER_HUNDRED].map((list) => (
+              <table class="w-full text-sm border-collapse self-start">
+                <thead>
+                  <tr class={theadCls}>
+                    <th class={th}>Число</th>
+                    <th class={th}>Прописью</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((r) => (
+                    <tr class={rowCls}>
+                      <td class={`${td} ${num}`}>{r.digits}</td>
+                      <td class={td}>{r.words}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))
+          }
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="summy">
+      <h2 class={h2}>Круглые суммы прописью в рублях</h2>
+      <p class={para}>
+        От тысячи до ста миллионов, уже с нужной формой слова «рубль». В документе добавьте копейки
+        цифрами: «Триста шестьдесят тысяч рублей 00 копеек».
+      </p>
+      <PhoneFold summary="Таблица: суммы от 1 000 до 100 000 000">
+        <div class="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+          {
+            amountLists.map((list) => (
+              <table class="w-full text-sm border-collapse self-start">
+                <thead>
+                  <tr class={theadCls}>
+                    <th class={th}>Сумма</th>
+                    <th class={th}>Прописью</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((r) => (
+                    <tr class={rowCls}>
+                      <td class={`${td} ${num}`}>{r.digits}</td>
+                      <td class={td}>{r.words}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))
+          }
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="razryady">
+      <h2 class={h2}>Тысяча, миллион, миллиард: сколько нулей</h2>
+      <p class={para}>
+        Длинное число читают группами по три цифры справа налево. Каждая группа получает своё
+        название, и только «тысяча» из них женского рода.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Разряды и число нулей">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={theadCls}>
+              <th class={th}>Название</th>
+              <th class={th}>Нулей</th>
+              <th class={th}>Цифрами</th>
+              <th class={`${th} max-sm:hidden`}>После пяти</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SCALES.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.words}</td>
+                  <td class={`${td} ${num}`}>{r.zeros}</td>
+                  <td class={`${td} text-zinc-500 font-mono max-sm:text-xs sm:whitespace-nowrap`}>
+                    {r.digits}
+                  </td>
+                  <td class={`${td} max-sm:hidden`}>{r.five}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pravopisanie">
+      <h2 class={h2}>Правописание: где ставить мягкий знак</h2>
+      <p class={para}>
+        Числа от 5 до 20 и 30 пишутся с мягким знаком на конце: пять, семнадцать, тридцать. У 50–80
+        и 500–900 он стоит в середине, потому что там целиком сидит слово «пять», «шесть» и так далее:
+        пят<strong>ь</strong>десят, шест<strong>ь</strong>сот, девят<strong>ь</strong>сот. Второй
+        мягкий знак в словарной форме не ставят, поэтому «шестнадцать», а не «шестьнадцать». Две «н» в
+        «одиннадцать», одна в «двенадцать» и «тринадцать».
+      </p>
+      <PhoneFold summary="Таблица частых ошибок">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Частые ошибки">
+          <table class="w-full max-w-lg text-sm border-collapse">
+            <thead>
+              <tr class={theadCls}>
+                <th class={th}>Число</th>
+                <th class={th}>Правильно</th>
+                <th class={th}>Ошибка</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                SPELLING.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} ${num}`}>{r.digits}</td>
+                    <td class={`${td} font-medium`}>{r.right}</td>
+                    <td class={`${td} text-zinc-500`}>
+                      <s>{r.wrong}</s>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="soglasovanie">
+      <h2 class={h2}>Рубль, рубля или рублей</h2>
+      <p class={para}>
+        Форму выбирают последние одна-две цифры суммы. На 1, кроме 11, — «рубль»; на 2, 3, 4, кроме
+        12–14, — «рубля»; всё остальное, включая круглые числа, — «рублей». Коротко:
+        {
+          AGREEMENT_HIGHLIGHTS.map((r, i, all) => (
+            <Fragment>
+              <span class="font-mono">{r.digits}</span> {r.unit}
+              {i < all.length - 1 ? " · " : "."}
+            </Fragment>
+          ))
+        }
+      </p>
+      <PhoneFold summary="Таблица: 20 сумм с формой слова">
+        <div
+          class="overflow-x-auto"
+          tabindex="0"
+          role="region"
+          aria-label="Согласование слова «рубль»"
+        >
+          <table class="w-full max-w-2xl text-sm border-collapse">
+            <thead>
+              <tr class={theadCls}>
+                <th class={th}>Сумма</th>
+                <th class={th}>Форма</th>
+                <th class={th}>Полностью</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                RUBLE_AGREEMENT.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} ${num}`}>{r.digits}</td>
+                    <td class={`${td} font-semibold`}>{r.unit}</td>
+                    <td class={td}>{r.phrase}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="padezhi">
+      <h2 class={h2}>Сумма прописью по падежам</h2>
+      <p class={para}>
+        В составном числительном склоняется каждое слово, а вместе с ним валюта и копейки. Вот
+        {CASE_FIGURE} ₽ в шести падежах с оборотами, которые встречаются в договорах.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Сумма по падежам">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={theadCls}>
+              <th class={th}>Падеж</th>
+              <th class={th}>Оборот</th>
+              <th class={th}>Сумма</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              AMOUNT_IN_CASES.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} whitespace-nowrap`}>{r.name}</td>
+                  <td class={`${td} text-zinc-500 sm:whitespace-nowrap`}>{r.context}</td>
+                  <td class={td}>{r.line}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${para} mt-6`}>
+        Любое число собирается из слов ниже. Проще всего с 40, 90 и 100: у них одна форма на все
+        косвенные падежи («{declined("40", 1)}», «{declined("90", 1)}», «{declined("100", 1)}»).
+        Труднее всего с творительным: «{declined("50", 4)}», «{declined("500", 4)}», «{
+          declined("800", 4)
+        }». «Восьмью» и «восемью» — варианты одной формы, у тысячи их тоже два: «тысячей» и «тысячью»
+        (<a
+          href="https://gramota.ru/biblioteka/spravochniki/pismovnik/kak-pravilno-upotreblyat-chislitelnye"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">«Письмовник» Грамоты.ру</a
+        >). Поле проверки читает все четыре.
+      </p>
+      <PhoneFold summary="Таблица склонения 20 числительных">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Склонение числительных">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={theadCls}>
+                <th class={th}>Число</th>
+                {CASES.map((c) => <th class={th}>{c.short}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {
+                DECLENSION.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} ${num}`}>{r.digits}</td>
+                    {r.forms.map((f) => (
+                      <td class={td}>{f}</td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="poryadkovye">
+      <h2 class={h2}>Порядковые числительные прописью</h2>
+      <p class={para}>
+        В составном порядковом меняется только последнее слово: 2026 — «две тысячи двадцать шестой».
+        Если число кончается тысячами или миллионами, всё перед ними пишется слитно: 25 000 —
+        «двадцатипятитысячный». Своё число можно получить в режиме «Без валюты».
+      </p>
+      <PhoneFold summary="Таблица: 1–20 и круглые числа">
+        <div class="grid gap-x-6 gap-y-4 sm:grid-cols-3">
+          {
+            ordinalChart.map((block) => (
+              <table class="w-full text-sm border-collapse self-start">
+                <thead class="sr-only">
+                  <tr>
+                    <th>Число</th>
+                    <th>Порядковое</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.map((r) => (
+                    <tr class={rowCls}>
+                      <td class={`py-1 pr-3 w-24 ${num}`}>{r.digits}</td>
+                      <td class="py-1">{r.words}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))
+          }
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="nds">
+      <h2 class={h2}>Сумма прописью с НДС {VAT_RATE}%</h2>
+      <p class={para}>
+        С 1 января 2026 года основная ставка — 22% (<a
+          href="https://www.nalog.gov.ru/rn77/taxation/taxes/nds/"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">пункт 3 статьи 164 НК РФ</a
+        >). Из суммы с налогом НДС выделяют как {VAT_RATE}/122 и округляют до копейки. Если
+        {VAT_EXAMPLE.figure} ₽ — цена с налогом, в договоре пишут: «{VAT_EXAMPLE.inside}». Если это
+        цена без налога, итог другой: «{VAT_EXAMPLE.onTop}».
+      </p>
+      <PhoneFold summary="Таблица: НДС в шести суммах">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="НДС прописью">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={theadCls}>
+                <th class={th}>Сумма с НДС</th>
+                <th class={th}>НДС</th>
+                <th class={th}>Налог прописью</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                VAT_ROWS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} ${num}`}>{r.gross}</td>
+                    <td class={`${td} ${num}`}>{r.tax}</td>
+                    <td class={td}>{r.line}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+      <p class={`${para} mt-4`}>
+        Сам налог с разбивкой по ставкам считает
+        <a href="/ru/math/sales-tax-calculator/" class={inlineLink}>калькулятор НДС</a>.
+      </p>
+    </section>
+
+    <section id="dokumenty">
+      <h2 class={h2}>Как записать сумму в платёжке и договоре</h2>
+      <p class={para}>
+        Поле 6 на бумажном бланке описано в приложении 1 к
+        <a
+          href="https://www.kontur-extern.ru/info/normativ/document/1/505390-polozhenie-tsb-rf-ot-29-06-2021-n-762-p"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">Положению Банка России № 762-П</a
+        >: с начала строки, с заглавной буквы, «рубль» и «копейка» без сокращений, копейки цифрами. В
+        поле 7 рубли отделяют от копеек знаком «-». У суммы в целых рублях копейки можно не писать,
+        тогда в поле 7 ставят «=».
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Примеры для документов">
+        <table role="table" class={STACKED.table}>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={theadCls}>
+              <th role="columnheader" class={th}>Сумма</th>
+              <th role="columnheader" class={th}>Поле 7</th>
+              <th role="columnheader" class={th}>Поле 6</th>
+              <th role="columnheader" class={th}>В договоре</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              DOC_EXAMPLES.map((e) => (
+                <tr role="row" class={`${rowCls} max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:py-3`}>
+                  <td role="cell" data-label="Сумма" class={`${stackTd} ${num}`}>
+                    {e.amount}
+                  </td>
+                  <td role="cell" data-label="Поле 7" class={`${stackTd} ${num}`}>
+                    {e.field7}
+                  </td>
+                  <td role="cell" data-label="Поле 6" class={`${stackTd} max-md:col-span-2`}>
+                    {e.field6}
+                  </td>
+                  <td role="cell" data-label="В договоре" class={`${stackTd} max-md:col-span-2`}>
+                    {e.contract}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${para} mt-4`}>
+        Закон не обязывает дублировать цену словами в договоре, счёте или акте: это обычай, который
+        защищает от приписанного нуля. Если слова и цифры всё же разошлись в векселе, то по
+        <a
+          href="https://legalacts.ru/doc/postanovlenie-tsik-sssr-i-snk-sssr-ot/"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">статье 6 Положения о переводном и простом векселе</a
+        > он действует на сумму прописью, а если сумма написана несколько раз и по-разному
+        — на меньшую. В споре о договоре аренды
+        <a
+          href="https://pravo.ru/story/244761/"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">кассация тоже выбрала слова</a
+        >, хотя прямой нормы для договоров нет. Сумму для английского контракта соберёт
+        <a href="/convert/number-to-words-converter/" class={inlineLink} hreflang="en"
+          >версия страницы на английском</a
+        >: там копейки пишут дробью 56/100.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl mt-3">
+        Если вы пишете программу, которая выставляет счета или готовит договоры, тот же движок можно
+        подключить из npm: это пакет
+        <a
+          href="https://www.npmjs.com/package/amount-in-words-ru"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">amount-in-words-ru</a
+        > (MIT, код на
+        <a
+          href="https://github.com/belun-app/amount-in-words-ru"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">GitHub</a
+        >).
+      </p>
+    </section>
+
+    <section id="valyuty">
+      <h2 class={h2}>Сумма прописью в тенге, белорусских рублях и других валютах</h2>
+      <p class={para}>
+        У каждой валюты свой образец. «Гривна» женского рода: две гривны. «Евро» и «тенге» не
+        склоняются: сто евро, двенадцать тенге. «Тиын» в казахстанских документах тоже оставляют без
+        изменений: 50 тиын. Узбекский «сум» и киргизский «сом» отличаются одной буквой, но это разные
+        валюты.
+      </p>
+      <PhoneFold summary="Таблица: формы десяти валют">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Склонение валют">
+          <table role="table" class={`${STACKED.table} max-w-3xl`}>
+            <thead role="rowgroup" class={STACKED.head}>
+              <tr role="row" class={theadCls}>
+                <th role="columnheader" class={th}>Валюта</th>
+                <th role="columnheader" class={th}>1</th>
+                <th role="columnheader" class={th}>2</th>
+                <th role="columnheader" class={th}>5</th>
+                <th role="columnheader" class={th}>Разменная, 5</th>
+              </tr>
+            </thead>
+            <tbody role="rowgroup" class={STACKED.body}>
+              {
+                CURRENCY_FORMS.map((c) => (
+                  <tr role="row" class={`${rowCls} max-md:grid max-md:grid-cols-2 max-md:gap-x-4 max-md:py-2`}>
+                    <td role="cell" class={`${td} ${STACKED.cell} max-md:col-span-2 max-md:font-medium text-zinc-500`}>
+                      {c.label}
+                    </td>
+                    <td role="cell" data-label="1" class={stackTd}>
+                      {c.forms[0]}
+                    </td>
+                    <td role="cell" data-label="2" class={stackTd}>
+                      {c.forms[1]}
+                    </td>
+                    <td role="cell" data-label="5" class={stackTd}>
+                      {c.forms[2]}
+                    </td>
+                    <td role="cell" data-label="Разменная, 5" class={`${stackTd} text-zinc-500`}>
+                      {c.minor}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+    <PhoneFoldScript />
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/number-to-words-converter/mount";
+  const el = document.getElementById("number-to-words-converter");
+  if (el) mount(el);
+</script>

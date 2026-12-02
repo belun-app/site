@@ -1,0 +1,215 @@
+---
+/**
+ * One reference table of the aspect-ratio-calculator pages (EN and RU); rows come from
+ * lib/aspect-tables.ts. Every table fits a 390 px phone without sideways scrolling; on a narrower
+ * screen it scrolls inside a box with a shadow on the edge that hides columns.
+ */
+import {
+  CROPS,
+  type Lang,
+  PADS,
+  PLATFORMS,
+  RESOLUTIONS,
+  SCREENS,
+  barsText,
+  decimalOf,
+  nameOf,
+  pct,
+  ratioOf,
+} from "../lib/aspect-tables";
+import AspectSizeButton from "./AspectSizeButton.astro";
+import TypingScroll from "./TypingScroll.astro";
+
+interface Props {
+  lang: Lang;
+  table: "resolutions" | "platforms" | "screens" | "crops" | "pads";
+}
+
+const { lang, table } = Astro.props;
+const L = (en: string, ru: string) => (lang === "ru" ? ru : en);
+const say = (text: string | Record<Lang, string>) => (typeof text === "string" ? text : text[lang]);
+
+const captions: Record<Props["table"], string> = {
+  resolutions: L("Aspect ratios of popular resolutions", "Соотношение сторон разрешений"),
+  platforms: L("Sizes for video, social media and print", "Размеры под видео, соцсети и слайды"),
+  screens: L("Bars of a 16:9 video on other screens", "Полосы у видео 16:9 на других экранах"),
+  crops: L("Pixels a crop removes", "Сколько пикселей съедает обрезка"),
+  pads: L("Bars around a frame kept whole", "Поля вокруг кадра целиком"),
+};
+
+const th = "py-2 pr-3 sm:pr-4 font-medium";
+const last = "py-2 font-medium";
+const td = "py-1.5 pr-3 sm:pr-4";
+const mono = `${td} font-mono whitespace-nowrap`;
+const row = "border-t border-zinc-200 dark:border-zinc-800 align-baseline";
+const headRow =
+  "text-left align-bottom text-xs sm:uppercase sm:tracking-wide text-zinc-500 dark:text-zinc-400";
+const muted = "text-zinc-600 dark:text-zinc-400";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<TypingScroll label={captions[table]}>
+  <table class="w-full text-sm max-sm:text-[13px] border-collapse" data-aspect-table={table}>
+    {
+      table === "resolutions" && (
+        <>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>{L("Resolution", "Разрешение")}</th>
+              <th class={th}>{L("Exact", "Точное")}</th>
+              <th class={th}>{L("Sold as", "Стандарт")}</th>
+              <th class={`${th} hidden sm:table-cell`}>{L("To one", "К единице")}</th>
+              <th class={last}>{L("Name and where", "Название и где")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {RESOLUTIONS.map((r) => (
+              <tr class={row}>
+                <td class={td}>
+                  <AspectSizeButton w={r.w} h={r.h} lang={lang} />
+                </td>
+                <td class={mono}>{ratioOf(r.w, r.h)}</td>
+                <td class={mono}>{nameOf(r.w, r.h, lang)}</td>
+                <td class={`${mono} hidden sm:table-cell`}>{decimalOf(r.w, r.h, lang)}</td>
+                <td class="py-1.5">
+                  {say(r.alias)}{" "}
+                  <span class={`block sm:inline ${muted}`}>
+                    <span class="hidden sm:inline">· </span>
+                    {say(r.where)}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      table === "platforms" && (
+        <>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>{L("Where", "Где")}</th>
+              <th class={th}>{L("Ratio", "Формат")}</th>
+              <th class={last}>{L("Pixels", "Пиксели")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PLATFORMS[lang].map((p) => (
+              <tr class={row}>
+                <td class={td}>
+                  {p.where}{" "}
+                  <span class={`block text-xs ${muted}`}>
+                    {p.note}
+                    {p.note && p.source ? " · " : ""}
+                    {p.source ? (
+                      <a href={p.source.url} class={link} target="_blank" rel="noopener">
+                        {p.source.name}
+                      </a>
+                    ) : (
+                      !p.note && L("customary size", "обычный размер")
+                    )}
+                  </span>
+                </td>
+                <td class={mono}>{ratioOf(p.w, p.h)}</td>
+                <td class="py-1.5">
+                  <AspectSizeButton w={p.w} h={p.h} lang={lang} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      table === "screens" && (
+        <>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>{L("Screen", "Экран")}</th>
+              <th class={th}>{L("Ratio", "Формат")}</th>
+              <th class={th}>{L("Video fills", "Видео займёт")}</th>
+              <th class={last}>{L("Bars", "Полосы")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {SCREENS.map((s) => (
+              <tr class={row}>
+                <td class={td}>
+                  <AspectSizeButton w={s.w} h={s.h} lang={lang} />
+                </td>
+                <td class={mono}>{nameOf(s.w, s.h, lang)}</td>
+                <td class={mono}>
+                  {s.pad.frameWidth}×{s.pad.frameHeight}
+                </td>
+                <td class="py-1.5">{barsText(s.pad, lang)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      table === "crops" && (
+        <>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>{L("Source → target", "Исходник → цель")}</th>
+              <th class={th}>{L("Left", "Остаётся")}</th>
+              <th class={last}>{L("Cut off", "Уходит")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CROPS.map((c) => (
+              <tr class={row}>
+                <td class={mono}>
+                  {c.w}×{c.h}
+                  <span class="hidden sm:inline"> ({ratioOf(c.w, c.h)})</span> → {c.rw}:{c.rh}
+                </td>
+                <td class={mono}>
+                  {c.crop.width}×{c.crop.height}
+                </td>
+                <td class="py-1.5">
+                  {c.crop.removed} px{" "}
+                  {c.crop.axis === "width" ? L("of width", "ширины") : L("of height", "высоты")},{" "}
+                  {pct(c.crop.lost, lang)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+    {
+      table === "pads" && (
+        <>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>{L("Source → canvas", "Исходник → полотно")}</th>
+              <th class={th}>{L("Frame inside", "Кадр внутри")}</th>
+              <th class={last}>{L("Bars", "Поля")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PADS.map((p) => (
+              <tr class={row}>
+                <td class={`${td} font-mono`}>
+                  <span class="whitespace-nowrap">
+                    {p.w}×{p.h}
+                  </span>{" "}
+                  <span class="whitespace-nowrap">
+                    → {p.cw}×{p.ch}
+                  </span>
+                </td>
+                <td class={mono}>
+                  {p.pad.frameWidth}×{p.pad.frameHeight}
+                </td>
+                <td class="py-1.5">{barsText(p.pad, lang)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </>
+      )
+    }
+  </table>
+</TypingScroll>

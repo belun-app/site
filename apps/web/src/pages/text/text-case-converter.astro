@@ -1,0 +1,177 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/text-case-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/text-case-converter" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="text-case-converter"
+  name="Text Case Converter"
+  heading="Text Case Converter — UPPER, lower, Title, camelCase & More"
+  title="Text Case Converter — Change Text Case Online | belun.app"
+  description="Convert text to UPPER CASE, lower case, Title Case, Sentence case, camelCase, PascalCase, snake_case, or kebab-case instantly."
+  intro="Paste any text and switch between eight common case styles in one click. Whether you need camelCase for code, Title Case for headings, or UPPER CASE for emphasis, the conversion happens instantly — no server involved."
+  faq={[
+    {
+      question: "Does the converter handle camelCase or PascalCase input?",
+      answer: "Yes. It splits on separators and on capital letters, so pasting 'UserAccountSettings' and clicking snake_case gives 'user_account_settings'. Runs of capitals are kept together as one word: 'parseHTTPResponse' becomes 'parse_http_response', not 'parse_h_t_t_p_response'.",
+    },
+    {
+      question: "Why does Title Case capitalise 'of' and 'the'?",
+      answer: "The converter capitalises the first letter of every word and lowercases the rest, with no style-guide exceptions. 'the lord of the rings' becomes 'The Lord Of The Rings' and 'NASA' becomes 'Nasa', so fix small words and acronyms by hand.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with and without spaces.",
+    },
+    {
+      slug: "grammar-checker",
+      category: "text",
+      name: "Grammar Checker",
+      description: "Check text for repeated words, a/an errors, and punctuation issues.",
+    },
+  ]}
+>
+  <div id="text-case-converter" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-case="upper"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >UPPER</button>
+      <button
+        data-case="lower"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >lower</button>
+      <button
+        data-case="title"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >Title</button>
+      <button
+        data-case="sentence"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >Sentence</button>
+      <button
+        data-case="camel"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >camelCase</button>
+      <button
+        data-case="pascal"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >PascalCase</button>
+      <button
+        data-case="snake"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >snake_case</button>
+      <button
+        data-case="kebab"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >kebab-case</button>
+    </div>
+
+    <textarea
+      data-input
+      rows="6"
+      placeholder="Paste or type your text here…"
+      aria-label="Input text"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+    ></textarea>
+
+    <div class="relative">
+      <textarea
+        data-output
+        rows="6"
+        readonly
+        aria-label="Converted text"
+        placeholder="Converted text will appear here…"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm focus:outline-none resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex justify-end">
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >Copy</button>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Case conventions by programming language</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Language</th>
+              <th class="py-2 pr-4 font-medium">Variables, functions</th>
+              <th class="py-2 pr-4 font-medium">Types, classes</th>
+              <th class="py-2 pr-4 font-medium">Constants</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Python (PEP 8)</td><td class="py-1.5 pr-4 font-mono">snake_case</td><td class="py-1.5 pr-4 font-mono">CapWords</td><td class="py-1.5 pr-4 font-mono">UPPER_SNAKE</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">JavaScript, TypeScript, Java, PHP (PSR-12)</td><td class="py-1.5 pr-4 font-mono">camelCase</td><td class="py-1.5 pr-4 font-mono">PascalCase</td><td class="py-1.5 pr-4 font-mono">UPPER_SNAKE</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">C#</td><td class="py-1.5 pr-4">camelCase locals, PascalCase methods</td><td class="py-1.5 pr-4 font-mono">PascalCase</td><td class="py-1.5 pr-4 font-mono">PascalCase</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Go</td><td class="py-1.5 pr-4">mixedCaps, or MixedCaps when exported</td><td class="py-1.5 pr-4 font-mono">MixedCaps</td><td class="py-1.5 pr-4 font-mono">MixedCaps</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Rust (RFC 430), Ruby</td><td class="py-1.5 pr-4 font-mono">snake_case</td><td class="py-1.5 pr-4 font-mono">UpperCamelCase</td><td class="py-1.5 pr-4 font-mono">UPPER_SNAKE</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Swift</td><td class="py-1.5 pr-4 font-mono">lowerCamelCase</td><td class="py-1.5 pr-4 font-mono">UpperCamelCase</td><td class="py-1.5 pr-4 font-mono">lowerCamelCase</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        In Go a capital first letter exports a name from its package, so renaming userID to UserID changes the program.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Where a case style is required, not chosen</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Context</th>
+              <th class="py-2 pr-4 font-medium">Style</th>
+              <th class="py-2 pr-4 font-medium">Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">URL slugs</td><td class="py-1.5 pr-4 font-mono">kebab-case</td><td class="py-1.5 pr-4">Google splits words at hyphens but joins them at underscores</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Environment variables</td><td class="py-1.5 pr-4 font-mono">UPPER_SNAKE</td><td class="py-1.5 pr-4">Portable POSIX names allow letters, digits and underscores only, so API-KEY is illegal</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">File names</td><td class="py-1.5 pr-4">lowercase kebab-case</td><td class="py-1.5 pr-4">Linux treats Header.css and header.css as two files; macOS and Windows do not</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">HTML data attributes</td><td class="py-1.5 pr-4 font-mono">kebab-case</td><td class="py-1.5 pr-4">The browser maps data-user-id to dataset.userId</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        The converter turns parseHTTPResponse into parseHttpResponse. C# guidelines agree: acronyms of three or more letters keep only their first capital, as in HtmlButton. PEP 8 and Effective Go keep acronyms whole (HTTPServerError, ServeHTTP); restore them by hand. Small caps is a font feature, not a case (font-variant-caps in CSS); copied out, the text is plain lowercase.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-case-converter/mount";
+  const el = document.getElementById("text-case-converter");
+  if (el) mount(el);
+</script>

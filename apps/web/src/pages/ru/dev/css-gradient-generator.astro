@@ -1,0 +1,183 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/css-gradient-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/css-gradient-generator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="css-gradient-generator"
+  name="Генератор CSS-градиентов"
+  heading="Генератор CSS-градиентов — код линейных и радиальных градиентов"
+  title="Генератор CSS-градиентов — готовый код для копирования | belun.app"
+  description="Создавайте линейные и радиальные CSS-градиенты визуально и копируйте код. Меняйте угол, добавляйте цветовые точки, смотрите превью."
+  intro="Визуальный конструктор CSS-градиентов. Выберите линейный или радиальный тип, задайте угол, добавьте нужное число цветовых точек и скопируйте готовое свойство background. Превью меняется, пока вы двигаете ползунки, — так можно подобрать градиент, не правя ни одного hex-кода вручную."
+  relatedTools={[
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Конвертер цветов",
+      description: "Конвертация цветов между форматами HEX, RGB, HSL и HSV.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "Минификатор CSS",
+      description: "Минификация и сжатие CSS-кода для уменьшения размера файла.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+  ]}
+>
+  <div id="css-gradient-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-5">
+    <div
+      data-preview
+      style="background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%);"
+      aria-label="Превью градиента"
+      class="h-48 sm:h-56 w-full rounded-2xl border border-zinc-200 dark:border-zinc-700"
+    >
+    </div>
+
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="w-14 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Тип</span
+        >
+        <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+          <button
+            data-type-btn="linear"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+            >Линейный</button
+          >
+          <button
+            data-type-btn="radial"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >Радиальный</button
+          >
+        </div>
+      </div>
+
+      <div data-angle-row class="flex flex-wrap items-center gap-3">
+        <span class="w-14 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Угол</span
+        >
+        <input
+          data-angle
+          type="range"
+          min="0"
+          max="360"
+          value="90"
+          aria-label="Угол градиента"
+          class="flex-1 min-w-40 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <div class="flex items-center gap-1.5">
+          <input
+            data-angle-num
+            type="number"
+            min="0"
+            max="360"
+            value="90"
+            aria-label="Угол градиента в градусах"
+            class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500">град</span>
+        </div>
+      </div>
+
+      <div data-shape-row class="hidden flex-wrap items-center gap-3">
+        <span class="w-14 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Форма</span
+        >
+        <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+          <button
+            data-shape-btn="circle"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+            >Круг</button
+          >
+          <button
+            data-shape-btn="ellipse"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >Эллипс</button
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Цветовые точки</span
+        >
+        <div class="flex gap-2">
+          <button
+            data-random
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >Случайно</button
+          >
+          <button
+            data-add-stop
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >+ Добавить точку</button
+          >
+        </div>
+      </div>
+      <div data-stops class="space-y-3"></div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%);</code
+      >
+      <button
+        data-copy
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Копировать</button
+      >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Направление градиента по умолчанию и ключевые слова</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Без угла линейный градиент идёт по направлению to bottom, то есть 180deg. Поэтому запись
+        linear-gradient(indigo, pink) тянется сверху вниз, а для перехода слева направо нужен 90deg.
+        Значение 270deg ведёт цвет справа налево. Ключевые слова вроде to bottom left нацелены
+        в реальный угол блока, поэтому на неквадратном элементе это не ровно 225deg.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Резкие полосы, радиальная форма и анимация</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Две точки на одной позиции убирают переход: linear-gradient(90deg, #6366f1 50%, #ec4899 50%)
+        делит блок пополам чёткой границей. Так рисуют двухцветные фоны и полосы без картинок.
+        Радиальный градиент без указанной формы становится эллипсом по пропорциям блока, для ровного
+        свечения нужно слово circle. Градиент относится к background-image, и обычный transition
+        между двумя градиентами не плавный, а мгновенный. Обходные пути: два слоя с меняющейся
+        прозрачностью или анимация background-position у растянутого градиента. Углы градиентной
+        карточки задаёт её border-radius, фон просто обрезается по ним.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/css-gradient-generator/mount";
+  const el = document.getElementById("css-gradient-generator");
+  if (el) mount(el);
+</script>

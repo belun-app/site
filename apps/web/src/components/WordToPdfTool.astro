@@ -1,0 +1,278 @@
+---
+/**
+ * The Word to PDF widget, one markup for EN and RU. Behaviour lives in
+ * tools/word-to-pdf-converter/mount.ts; every sentence it shows comes from here.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const t = ru
+  ? {
+      drop: "Перетащите файлы Word (.docx) сюда или",
+      choose: "Выберите файлы",
+      chooseAria: "Выбрать файлы Word",
+      several: "Можно несколько файлов сразу.",
+      clear: "Очистить",
+      zip: "Скачать все (ZIP)",
+      merge: "Один PDF из всех",
+      zipName: "pdf-iz-word.zip",
+      mergeName: "dokumenty.pdf",
+      download: "Скачать PDF",
+      show: "Показать",
+      remove: "Убрать",
+      up: "Выше",
+      reading: "Конвертируем…",
+      pages: "страница|страницы|страниц",
+      preview: "Предпросмотр PDF",
+      previewHint: "Так страницы выглядят в готовом файле.",
+      prev: "Предыдущая страница",
+      next: "Следующая страница",
+      pageOf: "Страница {n} из {total}",
+      fontsTitle: "Шрифты",
+      fontDoc: "В документе",
+      fontPdf: "В PDF",
+      matchEmbedded: "Тот же шрифт: вложен в .docx",
+      matchAdded: "Тот же шрифт: добавлен вами",
+      matchMetric: "{name}: буквы той же ширины, строки не сдвигаются",
+      matchSimilar: "{name}, ширина подогнана под оригинал ({pct} %)",
+      matchUnknown: "{name}: похожий, переносы строк могут измениться",
+      addFont: "Добавить шрифт (.ttf, .otf)",
+      addFontAria: "Добавить файлы шрифтов",
+      localFonts: "Взять шрифты с этого компьютера",
+      fontBad: "«{name}»: не шрифт или его лицензия запрещает вложение в PDF.",
+      fontAdded: "Добавлено: {name}",
+      localNone: "На этом компьютере нужных шрифтов не нашлось.",
+      localDenied: "Браузер не дал доступ к шрифтам. Добавьте файл шрифта вручную.",
+      contentTitle: "Что перенесено",
+      lostTitle: "Не перенесено или упрощено",
+      lostNone: "Потерь не найдено. Сверьте PDF с документом в предпросмотре.",
+      paragraphs: "абзац|абзаца|абзацев",
+      headings: "заголовок|заголовка|заголовков",
+      tables: "таблица|таблицы|таблиц",
+      images: "картинка|картинки|картинок",
+      lists: "список|списка|списков",
+      footnotes: "сноска|сноски|сносок",
+      links: "ссылка|ссылки|ссылок",
+      headers: "колонтитулы",
+      lostChart: "диаграмма пропущена|диаграммы пропущены|диаграмм пропущено",
+      lostSmartart: "схема SmartArt пропущена|схемы SmartArt пропущены|схем SmartArt пропущено",
+      lostShape: "фигура пропущена|фигуры пропущены|фигур пропущено",
+      lostEquation: "формула записана текстом|формулы записаны текстом|формул записано текстом",
+      lostOle:
+        "внедрённый объект пропущен|внедрённых объекта пропущено|внедрённых объектов пропущено",
+      lostWatermark:
+        "надпись-подложка пропущена|надписи-подложки пропущены|надписей-подложек пропущено",
+      lostPicture:
+        "картинка не открылась (EMF, WMF, TIFF)|картинки не открылись (EMF, WMF, TIFF)|картинок не открылось (EMF, WMF, TIFF)",
+      lostRtl:
+        "абзац справа налево: шрифт может отличаться|абзаца справа налево: шрифт может отличаться|абзацев справа налево: шрифт может отличаться",
+      errNotDocx: "«{name}»: это не документ Word. Нужен файл .docx.",
+      errOldDoc:
+        "«{name}» — старый формат .doc. Откройте его в Word, LibreOffice или Google Docs, сохраните как .docx и добавьте снова.",
+      errEncrypted:
+        "«{name}» защищён паролем. Снимите пароль в Word («Файл» → «Сведения» → «Защита документа») и добавьте снова.",
+      errOther: "«{name}» — таблица или презентация, а не документ Word.",
+      errEmpty: "«{name}»: файл пустой.",
+      errBlank: "«{name}»: в документе нет текста и картинок.",
+      errBroken: "«{name}»: файл повреждён или скачан не полностью.",
+      errTooBig: "«{name}»: файл слишком большой для конвертации в браузере.",
+      errFonts: "Не удалось загрузить шрифты. Проверьте интернет и попробуйте ещё раз.",
+      errBrowser:
+        "Браузер слишком старый для конвертации. Обновите его или откройте страницу в другом.",
+      errFailed: "«{name}»: не получилось конвертировать.",
+      doneStatus: "Готово: {name}",
+    }
+  : {
+      drop: "Drop Word files (.docx) here, or",
+      choose: "Choose files",
+      chooseAria: "Choose Word files",
+      several: "Several at once is fine.",
+      clear: "Clear",
+      zip: "Download all (ZIP)",
+      merge: "One PDF from all",
+      zipName: "word-to-pdf.zip",
+      mergeName: "documents.pdf",
+      download: "Download PDF",
+      show: "Show",
+      remove: "Remove",
+      up: "Move up",
+      reading: "Converting…",
+      pages: "page|pages",
+      preview: "PDF preview",
+      previewHint: "This is how the pages look in the finished file.",
+      prev: "Previous page",
+      next: "Next page",
+      pageOf: "Page {n} of {total}",
+      fontsTitle: "Fonts",
+      fontDoc: "In the document",
+      fontPdf: "In the PDF",
+      matchEmbedded: "Same font, embedded in the .docx",
+      matchAdded: "Same font, added by you",
+      matchMetric: "{name}: letters of the same width, lines stay put",
+      matchSimilar: "{name}, width fitted to the original ({pct}%)",
+      matchUnknown: "{name}: similar, line breaks may move",
+      addFont: "Add a font (.ttf, .otf)",
+      addFontAria: "Add font files",
+      localFonts: "Use fonts from this computer",
+      fontBad: "“{name}” is not a font, or its licence forbids embedding.",
+      fontAdded: "Added: {name}",
+      localNone: "None of the fonts this document needs are on this computer.",
+      localDenied: "The browser did not allow access to fonts. Add a font file instead.",
+      contentTitle: "Carried over",
+      lostTitle: "Left out or simplified",
+      lostNone: "No losses found. Compare the PDF with the document in the preview.",
+      paragraphs: "paragraph|paragraphs",
+      headings: "heading|headings",
+      tables: "table|tables",
+      images: "picture|pictures",
+      lists: "list|lists",
+      footnotes: "footnote|footnotes",
+      links: "link|links",
+      headers: "headers and footers",
+      lostChart: "chart left out|charts left out",
+      lostSmartart: "SmartArt diagram left out|SmartArt diagrams left out",
+      lostShape: "shape left out|shapes left out",
+      lostEquation: "equation written as text|equations written as text",
+      lostOle: "embedded object left out|embedded objects left out",
+      lostWatermark: "text watermark left out|text watermarks left out",
+      lostPicture:
+        "picture could not be read (EMF, WMF, TIFF)|pictures could not be read (EMF, WMF, TIFF)",
+      lostRtl:
+        "right-to-left paragraph: its font may differ|right-to-left paragraphs: their font may differ",
+      errNotDocx: "“{name}” is not a Word document. A .docx file is needed.",
+      errOldDoc:
+        "“{name}” is in the old .doc format. Open it in Word, LibreOffice or Google Docs, save it as .docx and add it again.",
+      errEncrypted:
+        "“{name}” is password-protected. Remove the password in Word (File → Info → Protect Document) and add it again.",
+      errOther: "“{name}” is a spreadsheet or a presentation, not a Word document.",
+      errEmpty: "“{name}” is empty.",
+      errBlank: "“{name}” has no text or pictures.",
+      errBroken: "“{name}” is damaged or was not downloaded completely.",
+      errTooBig: "“{name}” is too large to convert in a browser.",
+      errFonts: "The fonts could not be loaded. Check the connection and try again.",
+      errBrowser: "This browser is too old to convert. Update it or use another one.",
+      errFailed: "“{name}” could not be converted.",
+      doneStatus: "Done: {name}",
+    };
+
+const primary =
+  "inline-flex items-center justify-center min-h-11 sm:min-h-9 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors cursor-pointer";
+const secondary =
+  "inline-flex items-center justify-center min-h-11 sm:min-h-9 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed";
+const focusLabel =
+  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-600";
+---
+
+<div id="word-to-pdf-converter" class="space-y-5 scroll-mt-20" data-t={JSON.stringify(t)}>
+  <div
+    data-drop-zone
+    class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-6 sm:p-8 text-center transition-colors"
+  >
+    <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">{t.drop}</p>
+    <label class={`${primary} ${focusLabel}`}>
+      {t.choose}
+      <input
+        aria-label={t.chooseAria}
+        data-file-input
+        type="file"
+        multiple
+        accept=".docx,.docm,.dotx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        class="sr-only"
+      />
+    </label>
+    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-3">{t.several}</p>
+  </div>
+
+  <div data-status role="status" aria-live="polite" class="text-sm empty:hidden"></div>
+  <div role="alert" class="empty:hidden">
+    <ul data-errors class="space-y-1 text-sm text-red-700 dark:text-red-400 empty:hidden"></ul>
+  </div>
+  <ul data-files class="space-y-2 empty:hidden"></ul>
+
+  <div data-actions hidden class="flex flex-wrap items-center gap-3">
+    <button data-btn-merge hidden type="button" class={primary}>{t.merge}</button>
+    <button data-btn-zip hidden type="button" class={secondary}>{t.zip}</button>
+    <button data-btn-clear type="button" class={secondary}>{t.clear}</button>
+  </div>
+
+  <div data-details hidden class="grid gap-6 md:grid-cols-2">
+    <section aria-label={t.preview} class="min-w-0">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="text-sm font-semibold">{t.preview}</h2>
+        <div class="flex items-center gap-1">
+          <button
+            data-prev
+            type="button"
+            aria-label={t.prev}
+            class="inline-flex items-center justify-center size-11 sm:size-9 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40"
+            >←</button
+          >
+          <button
+            data-next
+            type="button"
+            aria-label={t.next}
+            class="inline-flex items-center justify-center size-11 sm:size-9 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-40"
+            >→</button
+          >
+        </div>
+      </div>
+      <canvas
+        data-preview
+        role="img"
+        aria-label={t.preview}
+        class="w-full h-auto rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white"
+      ></canvas>
+      <p data-page-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 tabular-nums"></p>
+    </section>
+
+    <div class="space-y-5 min-w-0">
+      <section>
+        <h2 class="text-sm font-semibold mb-2">{t.fontsTitle}</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs text-zinc-500">
+                <th scope="col" class="py-1 pr-3 font-medium">{t.fontDoc}</th>
+                <th scope="col" class="py-1 font-medium">{t.fontPdf}</th>
+              </tr>
+            </thead>
+            <tbody data-fonts></tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3">
+          <label class={`${secondary} ${focusLabel}`}>
+            {t.addFont}
+            <input
+              aria-label={t.addFontAria}
+              data-font-input
+              type="file"
+              multiple
+              accept=".ttf,.otf,.ttc,font/ttf,font/otf"
+              class="sr-only"
+            />
+          </label>
+          <button data-btn-local hidden type="button" class={secondary}>{t.localFonts}</button>
+        </div>
+        <p
+          data-font-status
+          role="status"
+          aria-live="polite"
+          class="text-xs text-zinc-500 dark:text-zinc-400 mt-2 empty:hidden"
+        >
+        </p>
+      </section>
+      <section>
+        <h2 class="text-sm font-semibold mb-1">{t.contentTitle}</h2>
+        <p data-carried class="text-sm text-zinc-600 dark:text-zinc-400"></p>
+      </section>
+      <section>
+        <h2 class="text-sm font-semibold mb-1">{t.lostTitle}</h2>
+        <ul data-lost class="text-sm text-zinc-600 dark:text-zinc-400 space-y-0.5"></ul>
+      </section>
+    </div>
+  </div>
+</div>

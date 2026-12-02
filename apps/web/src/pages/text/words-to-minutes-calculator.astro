@@ -1,0 +1,721 @@
+---
+import {
+  SILENT_READING_WPM,
+  clockOf,
+  parseScript,
+} from "@belun/tool-engines/text/words-to-minutes-calculator";
+import SpeechTimeTool from "../../components/SpeechTimeTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  PACES,
+  SELF_TEST_WORDS,
+  browserShare,
+  cueRows,
+  cutRows,
+  figureRows,
+  int,
+  leadMinutes,
+  leadWords,
+  limitRows,
+  minuteRows,
+  numbersSample,
+  offBy,
+  paceRows,
+  sampleRows,
+  selfTestRows,
+  speedRows,
+  storySample,
+  timeOf,
+  timeRows,
+  voiceRange,
+  voiceRows,
+  wordsIn,
+} from "../../lib/speech-tables";
+
+const th = "py-2 pr-4 font-medium";
+const thLast = "py-2 font-medium";
+const td = "py-1.5 pr-4";
+const row = "border-t border-zinc-200 dark:border-zinc-800";
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const link = "underline decoration-dotted hover:decoration-solid";
+const mono = "font-mono text-[0.95em]";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+
+const t1000 = timeOf(1000);
+const t500 = timeOf(500);
+const w3 = wordsIn(180);
+const w5 = wordsIn(300);
+const w10 = wordsIn(600);
+const faster = timeOf(1000).average.totalSeconds - timeOf(1000, 150).headline.totalSeconds;
+const slides10 = wordsIn(600 - 8 * 5).wordsAtAverage;
+const audiobook = paceRows.find((r) => r.where.startsWith("Audiobook"));
+const aloud = paceRows.find((r) => r.where.startsWith("Reading"));
+const jumps = [
+  ["words-to-time", "words to time"],
+  ["time-to-words", "minutes to words"],
+  ["figures", "figures in a script"],
+  ["tts", "text to speech"],
+  ["pace", "words per minute"],
+  ["formats", "time limits"],
+  ["pauses", "pauses"],
+  ["cutting", "over the limit"],
+];
+const sampleFigures = parseScript("We raised $48.6 million in 2026.");
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/words-to-minutes-calculator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/text/words-to-minutes-calculator" },
+  ]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="words-to-minutes-calculator"
+  name="Words to Minutes Calculator"
+  heading="Words to Minutes: Speech Time Calculator"
+  title="Words to Minutes Calculator: How Long Is My Speech?"
+  description="1,000 words is 7:09 at 140 wpm. Paste a script for its speaking time with pauses, slides and figures as said, or turn minutes into words."
+  intro="Type a word count and get the speaking time at 110, 140 and 180 words per minute, or at any pace from 50 to 400. Paste or open the script and the count gets closer to what you will say: directions and speaker names are left out, [pause] and [slide] take time, and $48.6 million counts as the six words it is out loud. Then you get the time of every section, a mark at every minute, what to cut to fit a limit, and a timer to rehearse with. The other mode turns minutes into words."
+  howTo={[
+    {
+      name: "Paste the script or type a word count",
+      text: "Paste the text, open a .docx, .txt, .md, .srt or .vtt file, or type the count if the script is not written yet. A note under the box says what was left out and what the figures added.",
+    },
+    {
+      name: "Set the pace and the extras",
+      text: "Tap Slow, Average or Fast, move the slider, or read the text aloud with the rehearsal timer and use your own pace. Add slides and spare time if there are any, and a time limit if you have one.",
+    },
+    {
+      name: "Read the time, or turn it round",
+      text: "The large figure is the whole talk; below it are three paces, the sections and the script with time marks to copy. Time → words answers the opposite question: how many words fill a slot.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How many minutes is 1,000 words?",
+      answer: `${t1000.average.clock} at an average 140 words per minute, ${t1000.slow.clock} at a slow 110 and ${t1000.fast.clock} at a fast 180. Reading the same text silently takes about ${t1000.silentReading.clock}. If the text is full of figures, paste it instead of typing the count: a number takes longer to say than one word.`,
+    },
+    {
+      question: "How long is a 500-word speech?",
+      answer: `${t500.average.clock} at 140 words per minute, with a range from ${t500.fast.clock} (180 wpm) to ${t500.slow.clock} (110 wpm). It does not fit a three-minute slot unless you speak at ${Math.ceil(500 / 3)} words per minute.`,
+    },
+    {
+      question: "How many words is a 3-minute speech?",
+      answer: `About ${int(w3.wordsAtAverage)} words at average pace: ${int(w3.wordsAtSlow)} if you speak slowly, ${int(w3.wordsAtFast)} if you speak fast. With a hard stop at 3:00, as in Three Minute Thesis, write for 2:45, which is ${int(wordsIn(165).wordsAtAverage)} words.`,
+    },
+    {
+      question: "How many words is a 5-minute speech?",
+      answer: `About ${int(w5.wordsAtAverage)} words at 140 words per minute, from ${int(w5.wordsAtSlow)} at 110 to ${int(w5.wordsAtFast)} at 180. That is ${(w5.wordsAtAverage / 250).toFixed(1)} double-spaced pages.`,
+    },
+    {
+      question: "How many words do I need for a 10-minute presentation with slides?",
+      answer: `${int(w10.wordsAtAverage)} words if you only talk. Eight slides at 5 seconds each take 40 seconds, which leaves ${int(slides10)}. Put the number of slides into Pauses, slides and spare time and switch to Time → words to get your own figure.`,
+    },
+    {
+      question: "Why did my speech run longer than the word count says?",
+      answer:
+        "Usually because of what is not a word: marked pauses, slide changes, applause, a demo. Ordinary breaths are already inside a words-per-minute figure, since it is words divided by the whole time. Figures are the other cause, because a number is one word on paper and several out loud. Mark the pauses in the script and leave the figures setting on, and both are counted.",
+    },
+    {
+      question: "Does it count stage directions, brackets and speaker names?",
+      answer:
+        "No. Text in [square brackets] and labels such as ANNA: or Speaker 1: at the start of a line are left out, and [pause 3s], [slide] or [applause] add their time. Text in (parentheses) is counted, because asides are usually read; there is a box to leave it out. A dash or an emoji on its own is never a word.",
+    },
+    {
+      question: "How many minutes is one page?",
+      answer: `A double-spaced page in 12-point type holds about 250 words, which is ${timeOf(250).average.clock} at 140 words per minute. A single-spaced page of 500 words is ${t500.average.clock}.`,
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences and reading time.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Text to Speech",
+      description: "Hear your script read aloud in the browser.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Laps and countdowns for a run-through on your feet.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Readability Checker",
+      description: "Flesch score and grade level for any text.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Voice Recorder",
+      description: "Record a rehearsal and listen back to the pauses.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    <strong>1,000 words is {t1000.average.minutes} minutes {t1000.average.seconds} seconds</strong> at
+    140 words per minute, and <strong>5 minutes is {int(w5.wordsAtAverage)} words</strong>.
+  </p>
+
+  <div slot="lead" class="max-w-2xl">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <caption class="text-left text-xs text-zinc-500 pb-1">
+          At 140 words per minute. Press a figure to open it in the calculator.
+        </caption>
+        <tbody>
+          <tr class={row}>
+            <th scope="row" class="py-1.5 pr-3 text-left text-xs font-medium text-zinc-500">Words</th>
+            {
+              leadWords.map((r) => (
+                <td class="py-1.5 pr-3">
+                  <a href={`#words=${r.words}`} class={`${link} tabular-nums`}>
+                    {int(r.words)}
+                  </a>
+                </td>
+              ))
+            }
+          </tr>
+          <tr>
+            <th scope="row" class="pb-1.5 pr-3 text-left text-xs font-medium text-zinc-500">Time</th>
+            {leadWords.map((r) => <td class="pb-1.5 pr-3 font-mono font-semibold">{r.clock}</td>)}
+          </tr>
+          <tr class={row}>
+            <th scope="row" class="py-1.5 pr-3 text-left text-xs font-medium text-zinc-500">
+              Minutes
+            </th>
+            {
+              leadMinutes.map((r) => (
+                <td class="py-1.5 pr-3">
+                  <a href={`#time=${r.minutes}:00`} class={`${link} tabular-nums`}>
+                    {r.minutes} min
+                  </a>
+                </td>
+              ))
+            }
+          </tr>
+          <tr>
+            <th scope="row" class="pb-1.5 pr-3 text-left text-xs font-medium text-zinc-500">Words</th>
+            {
+              leadMinutes.map((r) => (
+                <td class="pb-1.5 pr-3 font-mono font-semibold">{int(r.words)}</td>
+              ))
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <SpeechTimeTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section class="space-y-2 max-w-2xl">
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <span class={mono}>minutes = words ÷ words per minute</span>, and the other way
+        <span class={mono}>words = minutes × words per minute</span>. Everything below is that sum
+        at different paces, plus what the sum leaves out.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        {
+          jumps.map(([id, label], i) => (
+            <>
+              {i > 0 && " · "}
+              <a href={`#${id}`} class={link}>
+                {label}
+              </a>
+            </>
+          ))
+        }
+      </p>
+    </section>
+
+    <section id="words-to-time" class="scroll-mt-20">
+      <h2 class={h2}>Words to minutes: 50 to 10,000 words</h2>
+      <p class={`${prose} mb-4`}>
+        Find the count, read across. Slow is {PACES.slow} words per minute, average {PACES.average},
+        fast {PACES.fast}; silent reading is {SILENT_READING_WPM}. Press a count to open it in the calculator.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Words</th>
+              <th scope="col" class={th}>Average</th>
+              <th scope="col" class={th}>Slow</th>
+              <th scope="col" class={th}>Fast</th>
+              <th scope="col" class={th}>Read silently</th>
+              <th scope="col" class={thLast}>Pages</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              timeRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>
+                    <a href={`#words=${r.words}`} class={link}>
+                      {int(r.words)}
+                    </a>
+                  </td>
+                  <td class={`${td} font-semibold`}>{r.average}</td>
+                  <td class={td}>{r.slow}</td>
+                  <td class={td}>{r.fast}</td>
+                  <td class={td}>{r.silent}</td>
+                  <td class="py-1.5">{r.pages}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-zinc-500">Pages are double-spaced, 250 words each.</p>
+    </section>
+
+    <section id="time-to-words" class="scroll-mt-20">
+      <h2 class={h2}>Minutes to words: how many words fit a slot</h2>
+      <p class={`${prose} mb-4`}>
+        Write to the average column. A script longer than the fast column will not fit, whatever
+        you do with your pace.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Slot</th>
+              <th scope="col" class={th}>Slow ({PACES.slow} wpm)</th>
+              <th scope="col" class={th}>Average ({PACES.average} wpm)</th>
+              <th scope="col" class={th}>Fast ({PACES.fast} wpm)</th>
+              <th scope="col" class={thLast}>Pages</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              minuteRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>
+                    <a href={`#time=${r.link}`} class={link}>
+                      {r.label}
+                    </a>
+                  </td>
+                  <td class={td}>{int(r.slow)}</td>
+                  <td class={`${td} font-semibold`}>{int(r.average)}</td>
+                  <td class={td}>{int(r.fast)}</td>
+                  <td class="py-1.5">{r.pages}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="figures" class="scroll-mt-20">
+      <h2 class={h2}>Figures take longer to say than to write</h2>
+      <p class={`${prose} mb-4`}>
+        “We raised $48.6 million in 2026” is {sampleFigures.writtenWords} words on paper and {
+          sampleFigures.words
+        } out loud. A word counter never sees the difference, and a script with a table in it runs
+        over. This is how the calculator reads the common cases; under the text box it lists every
+        figure it found in yours.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Figures and how they are said">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Written</th>
+              <th scope="col" class={th}>Said</th>
+              <th scope="col" class={thLast}>Words</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              figureRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.raw}</td>
+                  <td class={td}>{r.said}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">
+                    {r.written} → {r.words}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        A four-digit number from 1100 to 2099 without a comma is read as a year, so write 1,500 with
+        the comma when you mean the quantity. Units, phone numbers, dates, web addresses and
+        initialisms are read too. The box for this setting is under “What counts as spoken”.
+      </p>
+    </section>
+
+    <section id="tts" class="scroll-mt-20">
+      <h2 class={h2}>Text to speech time: six voices, measured</h2>
+      <div class={`${prose} space-y-3 mb-4`}>
+        <p>
+          A synthetic voice does not have one words-per-minute rate. We rendered five texts with the
+          six English voices that come with Windows, at normal speed. The story ran at {
+            storySample.wpm
+          } words per minute, the update full of figures at {numbersSample.wpm}: the same voices, the same
+          setting. The plain word count fell short of the update by {
+            Math.round((1 - numbersSample.byWords / numbersSample.measured) * 100)
+          }%. What a voice keeps constant is the time per syllable and the stop at each comma and full
+          stop, and that is what the text-to-speech panel above works from.
+        </p>
+      </div>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Measured and estimated times">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Text</th>
+              <th scope="col" class={th}>Words, written → said</th>
+              <th scope="col" class={th}>Measured</th>
+              <th scope="col" class={th}>By word count</th>
+              <th scope="col" class={thLast}>By this page</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sampleRows.map((r) => (
+                <tr class={`${row} align-top`}>
+                  <td class={td}>{r.title}</td>
+                  <td class={`${td} font-mono`}>
+                    {r.written} → {r.said}
+                  </td>
+                  <td class={`${td} font-mono font-semibold`}>{clockOf(r.measured)}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>
+                    {clockOf(r.byWords)} ({offBy(r.byWords, r.measured)})
+                  </td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">
+                    {clockOf(r.byModel)} ({offBy(r.byModel, r.measured)})
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 mb-6 text-xs text-zinc-500 max-w-2xl">
+        Average of six voices. “By word count” uses the average pace of those voices over 157
+        passages from this site. The figures in the update are made up.
+      </p>
+      <h3 class="text-base font-semibold mb-2">The six voices at normal speed, words per minute</h3>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Voices at normal speed">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Voice</th>
+              <th scope="col" class={th}>Average</th>
+              <th scope="col" class={th}>Story</th>
+              <th scope="col" class={th}>Figures</th>
+              <th scope="col" class={thLast}>1,000 words take</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              voiceRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-sans whitespace-nowrap`}>
+                    {r.name} ({r.accent})
+                  </td>
+                  <td class={`${td} font-semibold`}>{r.wpm}</td>
+                  <td class={td}>{r.story}</td>
+                  <td class={td}>{r.figures}</td>
+                  <td class="py-1.5">{r.thousand}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3 class="text-base font-semibold mt-6 mb-2">What the speed setting really does</h3>
+      <p class={`${prose} mb-3`}>
+        In the Windows engine speed 2 halves the time. In a browser it does not. We timed the same
+        voices through speechSynthesis in Chromium 158 on Windows: speed 2 left {browserShare(2)} of the
+        time, 1.5 left {browserShare(1.5)}, and 1.25 changed nothing. Sixteen readings with two voices
+        and two texts gave the same shares within half a percent.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Speed settings">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Speed</th>
+              <th scope="col" class={th}>Time, Windows engine</th>
+              <th scope="col" class={th}>Time, browser</th>
+              <th scope="col" class={th}>1,000 words, engine</th>
+              <th scope="col" class={thLast}>1,000 words, browser</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              speedRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>{r.rate}</td>
+                  <td class={td}>{r.exact}</td>
+                  <td class={td}>{r.browser}</td>
+                  <td class={td}>{r.exactClock}</td>
+                  <td class="py-1.5">{r.browserClock}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        The last two columns are Zira. At speed 1 the browser and the engine agree: the toast took 46.7
+        seconds in both. Voice averages run from {voiceRange.low} to {voiceRange.high} words per minute,
+        so a runtime quoted without the name of the voice is worth little. Phones, Macs, other browsers
+        and online voices have rates of their own: time yours in the panel above, then listen to the
+        script in
+        <a href="/utility/text-to-speech/" class={link}>Text to Speech</a>.
+      </p>
+    </section>
+
+    <section id="pace" class="scroll-mt-20">
+      <h2 class={h2}>How many words per minute people speak</h2>
+      <p class={`${prose} mb-4`}>
+        Published figures, each with its source. The measured ones are words divided by the time
+        that passed, so ordinary breaths and hesitations are already in them.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Situation</th>
+              <th scope="col" class={th}>Words per minute</th>
+              <th scope="col" class={th}>1,000 words take</th>
+              <th scope="col" class={thLast}>Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              paceRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>{r.where}</td>
+                  <td class={`${td} font-mono font-semibold`}>{r.rate}</td>
+                  <td class={`${td} font-mono`}>{r.thousand}</td>
+                  <td class="py-1.5">
+                    <a href={r.href} class={link} rel="noopener">
+                      {r.source}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Plan a talk with a limit at 140. The TED figure is tempting, but TED talks are scripted and
+        rehearsed. If you read from the page you are closer to {aloud?.rate}, so a
+        script that fits when read at your desk can run over in front of people. For an audiobook use
+        {audiobook?.rate}: ACX divides the word count of the book by 9,300 to get its hours.
+      </p>
+      <h3 id="own-pace" class="text-base font-semibold mt-6 mb-2 scroll-mt-20">Your own pace from a stopwatch</h3>
+      <p class={`${prose} mb-3`}>
+        Read {SELF_TEST_WORDS} words of the real script aloud and look the time up. The rehearsal panel
+        does the same with your own text; the <a href="/utility/stopwatch-timer/" class={link}
+          >stopwatch</a
+        > is enough for a run-through on your feet.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>{SELF_TEST_WORDS} words took</th>
+              <th scope="col" class={th}>Your pace</th>
+              <th scope="col" class={thLast}>1,000 words take</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              selfTestRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>{r.clock}</td>
+                  <td class={`${td} font-semibold`}>{r.wpm} wpm</td>
+                  <td class="py-1.5">{r.thousand}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="formats" class="scroll-mt-20">
+      <h2 class={h2}>Official time limits in words</h2>
+      <p class={`${prose} mb-4`}>
+        These formats have a written rule about length. A toast or a eulogy has none; three to five
+        minutes, {int(w3.wordsAtAverage)} to {int(w5.wordsAtAverage)} words, suits most rooms. Where a
+        contestant can be disqualified, write for the lower half of the range.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Format</th>
+              <th scope="col" class={th}>Limit</th>
+              <th scope="col" class={th}>Rule</th>
+              <th scope="col" class={th}>Words at 140 wpm</th>
+              <th scope="col" class={thLast}>At the limit, 110–180 wpm</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limitRows.map((r) => (
+                <tr class={`${row} align-top`}>
+                  <td class={td}>
+                    {r.format}
+                    <a href={r.href} class={`${link} block text-xs text-zinc-500`} rel="noopener">
+                      {r.source}
+                    </a>
+                  </td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>
+                    <a href={`#time=${r.link}`} class={link}>
+                      {r.length}
+                    </a>
+                  </td>
+                  <td class={td}>{r.note}</td>
+                  <td class={`${td} font-mono font-semibold whitespace-nowrap`}>{r.words}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">{r.range}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="pauses" class="scroll-mt-20">
+      <h2 class={h2}>Pauses, slides and directions in a script</h2>
+      <p class={`${prose} mb-4`}>
+        Write them into the text and they take their time, or none. Seconds are the defaults and can
+        be changed under “Pauses, slides and spare time”.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Cues and directions">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>In the script</th>
+              <th scope="col" class={th}>What it is</th>
+              <th scope="col" class={th}>Seconds</th>
+              <th scope="col" class={thLast}>Words</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cueRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-mono`}>{r.raw}</td>
+                  <td class={td}>{r.what}</td>
+                  <td class={`${td} font-mono`}>{r.seconds || "—"}</td>
+                  <td class="py-1.5 font-mono">{r.words}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        There is no need to add ten percent for breathing: a words-per-minute rate is words divided by
+        the whole time, breaths included. Spare time is for what the script cannot know, such as a
+        late start or questions. In a subtitle file the time codes and numbers are left out, and the
+        note shows how long the subtitles run and at what pace.
+      </p>
+    </section>
+
+    <section id="cutting" class="scroll-mt-20">
+      <h2 class={h2}>Over the limit: what to cut</h2>
+      <p class={`${prose} mb-4`}>
+        Put the limit next to the word count and the calculator says how many words to take out or
+        what pace would do it. The rule of thumb, from the same sum:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th scope="col" class={th}>Over by</th>
+              <th scope="col" class={th}>Cut at {PACES.slow} wpm</th>
+              <th scope="col" class={th}>At {PACES.average}</th>
+              <th scope="col" class={thLast}>At {PACES.fast}</th>
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              cutRows.map((r) => (
+                <tr class={row}>
+                  <td class={td}>{r.over}</td>
+                  <td class={td}>{r.slow} words</td>
+                  <td class={`${td} font-semibold`}>{r.average} words</td>
+                  <td class="py-1.5">{r.fast} words</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class={`${prose} space-y-3 mt-4`}>
+        <p>
+          Speaking faster buys little. Going from 140 to 150 words per minute saves {faster} seconds on
+          1,000 words, and you have to hold that pace to the end. Take out a whole section instead: the
+          table of sections shows which one is the size of the gap.
+        </p>
+        <p>
+          Listeners cope with speed better than speakers do. In a <a
+            href="https://doi.org/10.1002/acp.3899"
+            class={link}
+            rel="noopener">2021 study</a
+          > lecture videos played at 1.5 and 2 times their speed cost students almost no comprehension;
+          scores fell beyond that.
+        </p>
+        <p>
+          To find padding, the <a href="/text/word-frequency-counter/" class={link}
+            >Word Frequency Counter</a
+          > shows the phrase you have used eleven times and the <a
+            href="/text/readability-checker/"
+            class={link}>Readability Checker</a
+          > the sentences too long for one breath.
+        </p>
+      </div>
+    </section>
+
+    <section id="method" class="scroll-mt-20">
+      <h2 class={h2}>Method and limits</h2>
+      <div class={`${prose} space-y-3`}>
+        <p>
+          A word is a run of characters between spaces with at least one letter or digit in it, the
+          same rule as the <a href="/text/word-counter/" class={link}>Word Counter</a>. Figures,
+          abbreviations and initialisms are then replaced by what is said, in American English, without
+          “and” inside numbers. A hyphenated word counts once, except for numbers such as twenty-six.
+        </p>
+        <p>
+          The voice model has three constants per voice: seconds per syllable, per comma and per full
+          stop. They were fitted on 79 passages rendered by Windows on 24 November 2026 and checked on 78
+          others, where the mean error is 3.7% against 8.4% for words per minute. Syllables come from
+          spelling; against the CMU Pronouncing Dictionary they are right for 98% of running words. The
+          numbers describe those six voices, and other engines will differ.
+        </p>
+        <p>
+          The estimate for people is only words divided by the pace you set. No formula knows your
+          pauses for effect or your nerves, so run it once aloud with the timer and trust that time
+          over this one. Counting of figures is for English; in other languages switch it off.
+        </p>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mountSpeechTime } from "../../tools/words-to-minutes-calculator/script";
+  const el = document.getElementById("words-to-minutes-calculator");
+  if (el) mountSpeechTime(el);
+</script>

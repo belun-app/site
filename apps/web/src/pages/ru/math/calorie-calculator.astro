@@ -1,0 +1,180 @@
+---
+import { KCAL_PER_KG, weeklyChangeKg } from "@belun/tool-engines/math/calorie-calculator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+/** «0,23» — изменение веса за неделю при суточном дефиците или профиците. */
+const perWeek = (kcal: number) =>
+  weeklyChangeKg(kcal).toLocaleString("ru-RU", { minimumFractionDigits: 2 });
+const kcalPerKg = KCAL_PER_KG.toLocaleString("ru-RU");
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/calorie-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/calorie-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="calorie-calculator"
+  name="Калькулятор калорий"
+  heading="Калькулятор калорий — суточная норма (TDEE и BMR)"
+  title="Калькулятор калорий — суточная норма (TDEE) | belun.app"
+  description="Бесплатный калькулятор калорий: рассчитайте BMR и суточную норму калорий (TDEE) по возрасту, полу, росту, весу и активности по формуле Миффлина-Сан Жеора."
+  intro="Укажите возраст, пол, рост, вес и уровень активности — и получите базовый обмен веществ (BMR) и суточный расход энергии (TDEE). Калькулятор использует формулу Миффлина-Сан Жеора и показывает целевые калории для похудения и набора веса. Всё считается в браузере — введённые данные никуда не отправляются."
+  faq={[
+    {
+      question: "По какой формуле считается BMR?",
+      answer: "По формуле Миффлина-Сан Жеора: BMR = 10 × вес (кг) + 6,25 × рост (см) − 5 × возраст, плюс 5 для мужчин или минус 161 для женщин. В обзоре Frankenfield и соавторов (J Am Diet Assoc, 2005) она чаще трёх других распространённых формул давала результат в пределах 10% от измеренного обмена.",
+    },
+    {
+      question: "Как калькулятор получает TDEE из BMR?",
+      answer: "Умножает BMR на постоянный коэффициент выбранной активности: 1,2 для сидячего образа жизни, 1,375 для лёгкой, 1,55 для средней, 1,725 для высокой и 1,9 для очень высокой. При BMR 1600 ккал поддержание веса выходит от 1920 до 3040 ккал.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "Калькулятор ИМТ",
+      description: "Расчёт индекса массы тела по росту и весу.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах и днях.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница в процентах.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер величин",
+      description: "Перевод единиц длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Калькулятор сна",
+      description: "Когда лечь и когда встать: расчёт по 90-минутным циклам сна.",
+    },
+  ]}
+>
+  <div id="calorie-calculator" class="space-y-6">
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Возраст</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-age
+            type="text" inputmode="decimal"
+            min="1"
+            max="130"
+            placeholder="30"
+            aria-label="Возраст в годах"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">лет</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Пол</label>
+        <select
+          data-sex
+          aria-label="Пол"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="male">Мужской</option>
+          <option value="female">Женский</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Рост</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-height
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="175"
+            aria-label="Рост в сантиметрах"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">см</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Вес</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-weight
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="70"
+            aria-label="Вес в килограммах"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">кг</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Уровень активности</label>
+        <select
+          data-activity
+          aria-label="Уровень активности"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="sedentary">Сидячий (почти без спорта)</option>
+          <option value="light">Лёгкая (спорт 1–3 дня в неделю)</option>
+          <option value="moderate" selected>Средняя (спорт 3–5 дней в неделю)</option>
+          <option value="active">Высокая (спорт 6–7 дней в неделю)</option>
+          <option value="very-active">Очень высокая (тяжёлые нагрузки ежедневно)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">BMR (калории в покое)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-bmr>0</span> ккал</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Поддержание веса (TDEE)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-tdee>0</span> ккал</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Медленное похудение (около −{perWeek(250)} кг/нед)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-mild-loss>0</span> ккал</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Похудение (около −{perWeek(500)} кг/нед)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-loss>0</span> ккал</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Медленный набор (около +{perWeek(250)} кг/нед)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-mild-gain>0</span> ккал</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Набор веса (около +{perWeek(500)} кг/нед)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-gain>0</span> ккал</div>
+      </div>
+    </div>
+    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      Цели — это суточная норма минус или плюс 250 и 500 ккал. Недельные цифры посчитаны из
+      {kcalPerKg} ккал на килограмм веса; через несколько недель вес обычно меняется медленнее.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/calorie-calculator/mount";
+  const el = document.getElementById("calorie-calculator");
+  if (el) mount(el);
+</script>

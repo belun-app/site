@@ -1,0 +1,161 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/json-to-yaml-converter"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/convert/json-to-yaml-converter" },
+  ]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="json-to-yaml-converter"
+  name="Конвертер JSON в YAML"
+  heading="Конвертер JSON в YAML"
+  title="Конвертер JSON в YAML | belun.app"
+  description="Конвертер JSON в YAML и обратно прямо в браузере. Валидация с номерами строк, копирование и скачивание результата."
+  intro="Вставьте JSON — и получите аккуратный, читаемый YAML. Или переключите направление и превратите YAML обратно в отформатированный JSON. Конвертер проверяет данные по мере ввода и показывает точную строку с ошибкой. Всё работает в браузере: ваши конфиги и данные API никуда не загружаются."
+  faq={[
+    {
+      question: "Какие возможности YAML поддерживаются при конвертации в JSON?",
+      answer: "Блочные маппинги и списки, вложенные структуры, потоковые коллекции вида [1, 2] и {a: 1}, строки в кавычках и без, блочные скаляры | и >, а также комментарии. Якоря, ссылки и пользовательские теги не поддерживаются: вместо догадок выводится ошибка с номером строки.",
+    },
+    {
+      question: "Остаются ли строки «yes» и «42» строками в YAML?",
+      answer: "Да. При конвертации в YAML строки, которые можно спутать с булевыми значениями, числами или null, например yes, on, 42 или 1.5, заключаются в кавычки и при обратном чтении остаются строками. Обратное направление следует правилам YAML 1.2, поэтому yes и no остаются строками.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON в браузере.",
+    },
+    {
+      slug: "json-to-csv-converter",
+      category: "convert",
+      name: "Конвертер JSON в CSV",
+      description: "Преобразование массивов JSON в CSV для импорта в таблицы.",
+    },
+    {
+      slug: "csv-to-json-converter",
+      category: "convert",
+      name: "Конвертер CSV в JSON",
+      description: "Преобразование CSV-текста или файла в чистый массив JSON.",
+    },
+    {
+      slug: "xml-formatter",
+      category: "dev",
+      name: "Форматировщик XML",
+      description: "Форматирование, валидация и красивый вывод XML-документов.",
+    },
+  ]}
+>
+  <div id="json-to-yaml-converter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-3 items-center">
+      <label for="direction" class="text-sm text-zinc-600 dark:text-zinc-400"> Направление </label>
+      <select
+        id="direction"
+        data-direction
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="json-to-yaml">JSON &rarr; YAML</option>
+        <option value="yaml-to-json">YAML &rarr; JSON</option>
+      </select>
+      <button
+        data-btn-swap
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        &#8646; Поменять
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label
+          for="converter-input"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          <span data-input-label data-json-label="JSON на входе" data-yaml-label="YAML на входе">
+            JSON на входе
+          </span>
+        </label>
+        <textarea
+          id="converter-input"
+          data-input
+          rows="16"
+          data-json-placeholder={'{\n  "name": "belun",\n  "features": ["fast", "private"],\n  "server": { "port": 8080 }\n}'}
+          data-yaml-placeholder={"name: belun\nfeatures:\n  - fast\n  - private\nserver:\n  port: 8080"}
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          for="converter-output"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          <span data-output-label data-json-label="JSON на выходе" data-yaml-label="YAML на выходе">
+            YAML на выходе
+          </span>
+        </label>
+        <textarea
+          id="converter-output"
+          data-output
+          rows="16"
+          readonly
+          placeholder="Результат конвертации появится здесь&hellip;"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div
+      data-error
+      role="alert"
+      class="hidden rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-2 text-sm text-red-700 dark:text-red-300"
+    >
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        data-copied-label="Скопировано!"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать результат
+      </button>
+      <button
+        data-btn-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Скачать
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-lines>0</span> строк &middot; <span data-chars>0</span> символов
+      </span>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/json-to-yaml-converter/mount";
+  const el = document.getElementById("json-to-yaml-converter");
+  if (el) mount(el);
+</script>

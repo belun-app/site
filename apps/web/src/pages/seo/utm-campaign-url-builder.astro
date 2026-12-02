@@ -1,0 +1,518 @@
+---
+import UtmBuilderTool from "../../components/UtmBuilderTool.astro";
+import UtmFold from "../../components/UtmFold.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  BROKEN_LINKS,
+  CAMPAIGN_TRAPS,
+  GA4_PAID_REGEX,
+  GA4_RULES,
+  GA4_SHOP_CAMPAIGN_REGEX,
+  GA4_SOURCE_COUNT,
+  GOOGLE_VALUETRACK,
+  MATRIX_SOURCES,
+  MEDIUM_CHANNELS,
+  RECIPES,
+  UNASSIGNED_MEDIUMS,
+  UTM_PARAMS,
+  adTemplates,
+  channelMatrix,
+  quickRows,
+} from "../../lib/utm-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono font-semibold tracking-wide";
+const jump =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap";
+
+const NEED_LABEL: Record<string, string> = {
+  required: "Required",
+  recommended: "Recommended",
+  optional: "Optional",
+};
+
+const TEMPLATES = adTemplates("en");
+const GOOGLE_QUERY = TEMPLATES.find((t) => t.preset.id === "google-ads")?.query ?? "";
+const META_QUERY = TEMPLATES.find((t) => t.preset.id === "meta-ads")?.query ?? "";
+const ADS_TEMPLATE = `{lpurl}?${GOOGLE_QUERY}`;
+
+const QUICK = quickRows("en", ["google-ads", "meta-ads", "newsletter", "qr-print"]);
+
+const EXAMPLE_URL =
+  "https://example.com/sale?utm_id=spring_2026_01&utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale";
+const ANSWER_CODE = "?utm_source=newsletter&utm_medium=email&utm_campaign=spring_sale";
+
+const loadBtn =
+  "min-h-11 px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/seo/utm-campaign-url-builder"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/seo/utm-campaign-url-builder" },
+  ]}
+  category="seo"
+  categoryLabel="SEO Tools"
+  slug="utm-campaign-url-builder"
+  name="UTM Campaign URL Builder"
+  heading="UTM Builder for Google Analytics 4"
+  title="Free UTM Builder & Code Generator for Google Analytics 4"
+  description="Build one UTM link or a whole list, repair a broken one and see its GA4 channel first. Templates for Google, Meta, TikTok and LinkedIn Ads."
+  intro="One link or a spreadsheet of links, for Google Analytics 4, Yandex Metrica, Matomo or any tool that reads utm_ tags. Existing query parameters stay exactly as they were, and ad-platform placeholders such as {campaignid} are left readable instead of being percent-encoded."
+  howTo={[
+    {
+      name: "Paste the page address",
+      text: "Enter the full address the campaign leads to, or {lpurl} for a Google Ads tracking template. Parameters already in the address are kept; old utm tags move into the form.",
+    },
+    {
+      name: "Choose a platform or type the tags",
+      text: "“Fill in for” sets source, medium and the platform's own placeholders. Source, medium and campaign are the three to set on every link. The line under the medium shows the GA4 channel.",
+    },
+    {
+      name: "Read the checks",
+      text: "Capitals, spaces, swapped fields, an email address in a tag, a medium GA4 does not know: each one is listed, most with a Fix button.",
+    },
+    {
+      name: "Copy what you need",
+      text: "Copy gives the whole link, Copy parameters the part an ad account wants. The same link can become a QR code, go to your saved list, or be shared as a filled form.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I make a UTM code for Google Analytics?",
+      answer: `Add three tags to the page address: where the link lives, the type of channel and a campaign name. For a newsletter that is ${ANSWER_CODE}. Type them into the form above and copy the link. Nothing has to be registered in GA4 first; the visits appear in Reports → Acquisition → Traffic acquisition under the values you typed.`,
+    },
+    {
+      question: "Which parameters are required?",
+      answer: "GA4 accepts a link with any one utm parameter, but Google says to always use utm_source, utm_medium and utm_campaign, because a missing one shows up as (not set). It also strongly recommends utm_id and utm_source_platform. utm_term and utm_content are optional.",
+    },
+    {
+      question: "Why does my tagged traffic show up as Unassigned in GA4?",
+      answer: `Almost always because utm_medium holds a value GA4 has no rule for. GA4 matches medium against a fixed list: ${GA4_PAID_REGEX} for paid, plus exact values such as email, social, display, affiliate and referral. Plausible-sounding values like ${UNASSIGNED_MEDIUMS.slice(0, 3).join(", ")} or newsletter match nothing, and the session falls through to Unassigned. The checks under the form name the value that would work.`,
+    },
+    {
+      question: "Why do I see {{campaign.name}} or {keyword} in my reports?",
+      answer: "Either the link was opened outside the ad, so nothing replaced the placeholder, or a URL builder turned the braces into %7B and %7D and the platform no longer recognised them. The form above keeps the braces as they are. Brackets also differ by platform: {campaignid} for Google, Microsoft and Pinterest, {{campaign.name}} for Meta, {{CAMPAIGN_NAME}} for LinkedIn, __CAMPAIGN_NAME__ for TikTok.",
+    },
+    {
+      question: "How do I tag Google Ads links?",
+      answer: `Put the tags into the Final URL suffix of the account or campaign, not into each ad: ${GOOGLE_QUERY}. Google replaces the placeholders at click time. There is no placeholder for the campaign name, only for its ID. Leave auto-tagging on as well: the gclid it adds is what links Ads and GA4, and UTM tags do not replace it.`,
+    },
+    {
+      question: "How do I add UTM parameters to Facebook ads?",
+      answer: `In Ads Manager, paste the parameters into the URL parameters field of the ad, without the question mark: ${META_QUERY}. Meta fills in the names. They are frozen at first publication, so a renamed campaign keeps its old name in reports, while the IDs stay exact.`,
+    },
+    {
+      question: "How do I create a UTM link for a Google Business Profile?",
+      answer: "Choose Google Business Profile (GMB) in the form: utm_source=google, utm_medium=organic, utm_campaign=gbp_listing on the website link of the profile. GA4 still counts those clicks as Organic Search, but you can tell them apart from ordinary search results. It is the one case where writing organic by hand makes sense.",
+    },
+    {
+      question: "How long can a UTM link be?",
+      answer: "GA4 accepts a page address of up to 1,000 characters, counted after encoding, so one Cyrillic letter costs six. Microsoft Ads takes final URLs of up to 2,048. The form warns above 1,000.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Meta Tag Generator",
+      description: "Generate SEO, Open Graph, and Twitter Card meta tags with a live preview.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "URL Slug Generator",
+      description: "Turn any title into a clean, SEO-friendly URL slug.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Percent-encode and decode URL strings.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "QR Code Generator",
+      description: "Generate QR codes from any URL or text in the browser.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    A UTM code is a page address plus three tags:
+    <span class="font-mono break-all">{ANSWER_CODE}</span>. Fill in the form and copy the link.
+  </p>
+
+  <div slot="lead">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <div class="relative overflow-x-auto" tabindex="0" role="region" aria-label="Tags by placement">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>Your link is in</th>
+              <th class={th}>source</th>
+              <th class={th}>medium</th>
+              <th class={th}>GA4 reports it as</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              QUICK.map((q) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>{q.where.en}</td>
+                  <td class={`${td} font-mono`}>{q.source}</td>
+                  <td class={`${td} font-mono`}>{q.medium}</td>
+                  <td class={td}>{q.channel}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <a href="#ad-templates" class={jump}>templates per ad platform ↓</a> ·
+        <a href="#utm-medium-channels" class={jump}>medium → GA4 channel ↓</a> ·
+        <a href="#broken-utm-links" class={jump}>broken links repaired ↓</a> ·
+        <a href="#utm-parameters" class={jump}>all nine parameters ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <UtmBuilderTool lang="en" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="ad-templates">
+      <h2 class="text-xl font-semibold mb-2">UTM templates for ad platforms</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Paste these as they are. The platform replaces each placeholder at click time, so one template
+        covers every ad in the account. The brackets differ, and a Google template does nothing in
+        Meta. “Load” puts a template into the form, where you can add a fixed campaign name.
+      </p>
+      <UtmFold summary={`Templates for ${TEMPLATES.length} ad platforms`} wide>
+        {
+          TEMPLATES.map((t) => (
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-4">
+                <h3 class="text-sm font-semibold">{t.preset.name.en}</h3>
+                <button type="button" data-load-preset={t.preset.id} class={loadBtn}>
+                  Load<span class="sr-only"> {t.preset.name.en}</span>
+                </button>
+              </div>
+              <div class="rounded-lg bg-zinc-50 dark:bg-zinc-900 p-3 text-sm font-mono break-all leading-relaxed">
+                {t.query}
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Field: {t.preset.paste?.en}. GA4 channel: {t.channel}. {t.preset.note?.en}{" "}
+                <a href={t.preset.docs} rel="noopener nofollow" target="_blank" class="underline underline-offset-2">
+                  {t.preset.official ? "Official reference" : "Source"}
+                </a>
+              </p>
+            </div>
+          ))
+        }
+      </UtmFold>
+    </section>
+
+    <section id="utm-parameters">
+      <h2 class="text-xl font-semibold mb-2">All nine GA4 campaign parameters</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The original set was five. GA4 reads nine: it calls
+        <span class={mono}>utm_id</span> and <span class={mono}>utm_source_platform</span> strongly
+        recommended, and accepts two more that the default reports do not show.
+      </p>
+      <UtmFold summary="The nine parameters" wide table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Parameter</th>
+              <th class={th}>Status</th>
+              <th class={th}>What it holds</th>
+              <th class={th}>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              UTM_PARAMS.map((p) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{p.name}</td>
+                  <td class={`${td} text-zinc-500 whitespace-nowrap`}>{NEED_LABEL[p.need]}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{p.holds.en}</td>
+                  <td class={`${td} font-mono text-zinc-500`}>{p.example}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        A fully tagged link with an ID looks like this:
+        <span class="font-mono break-all">{EXAMPLE_URL}</span>
+      </p>
+    </section>
+
+    <section id="utm-medium-channels">
+      <h2 class="text-xl font-semibold mb-2">Which utm_medium lands in which GA4 channel</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        GA4 does not read your medium as free text. It tests it against a fixed set of rules and
+        assigns a default channel group from the first one that matches. Paid channels are matched
+        with the regex <span class="font-mono">{GA4_PAID_REGEX}</span>, and utm_source then decides
+        which paid channel: a search engine gives Paid Search, a social network Paid Social, any
+        other source Paid Other. Everything else is an exact value. The rules are
+        case-insensitive. Sources are compared with Google's list of {GA4_SOURCE_COUNT} sites, and
+        the spelling counts: <span class={mono}>twitter</span> is on it,
+        <span class={mono}>x</span> is not, so a paid click tagged x is Paid Other.
+      </p>
+      <UtmFold summary="utm_medium values and their channels" wide table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>utm_medium</th>
+              <th class={th}>GA4 default channel</th>
+              <th class={th}>Condition</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              MEDIUM_CHANNELS.map((m) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{m.medium}</td>
+                  <td class={`${td} whitespace-nowrap`}>{m.channel.en}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{m.note.en}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+      <UtmFold summary="The same medium from different sources" wide table>
+        <table class="w-full text-sm border-collapse" data-channel-matrix>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>utm_medium</th>
+              {MATRIX_SOURCES.en.map((x) => <th class={th}>{x}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              channelMatrix("en").map((m) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{m.medium}</td>
+                  {m.cells.map((c) => (
+                    <td class={`${td} ${c === "Unassigned" ? "text-amber-700 dark:text-amber-400" : ""}`}>{c}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+      <div
+        class="mt-5 max-w-2xl rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 p-5"
+      >
+        <h3 class="text-sm font-semibold mb-1.5">Values that quietly become Unassigned</h3>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+          These all look like reasonable mediums and all match nothing, so GA4 cannot place the
+          session in any channel:
+          {
+            UNASSIGNED_MEDIUMS.map((v, i) => (
+              <Fragment>
+                <span class={mono}>{v}</span>
+                {i < UNASSIGNED_MEDIUMS.length - 1 ? ", " : "."}
+              </Fragment>
+            ))
+          }
+          Two traps stand out: <span class={mono}>affiliates</span> in the plural (the rule is
+          singular), and anything describing the <em>source</em> rather than the channel —
+          <span class={mono}>newsletter</span> is a source, its medium is
+          <span class={mono}>email</span>. Printed QR codes have no channel of their own; put the
+          medium at <span class={mono}>referral</span> and the surface in
+          <span class={mono}>utm_source</span>.
+        </p>
+      </div>
+    </section>
+
+    <section id="campaign-name-channel">
+      <h2 class="text-xl font-semibold mb-2">Campaign names that move a visit to another channel</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        GA4 tests <span class={mono}>utm_campaign</span> too, and earlier than most mediums. Any name
+        that matches <span class="font-mono break-all">{GA4_SHOP_CAMPAIGN_REGEX}</span> is Shopping
+        traffic, whatever the link was. Say <span class={mono}>store</span> or
+        <span class={mono}>sale</span> instead, unless you do want the Shopping channels.
+      </p>
+      <UtmFold summary="Campaign names and where they land" wide table>
+        <table class="w-full text-sm border-collapse" data-campaign-traps>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>utm_campaign</th>
+              <th class={th}>newsletter / email</th>
+              <th class={th}>google / cpc</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CAMPAIGN_TRAPS.map((c) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{c.campaign}</td>
+                  <td class={`${td} ${c.email === "Email" ? "" : "text-amber-700 dark:text-amber-400"}`}>{c.email}</td>
+                  <td class={`${td} ${c.cpc === "Paid Search" ? "" : "text-amber-700 dark:text-amber-400"}`}>{c.cpc}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+      <UtmFold summary={`All ${GA4_RULES.length} GA4 rules in the order they are tested`} table>
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                <th class={th}>#</th>
+                <th class={th}>Channel</th>
+                <th class={th}>Condition</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                GA4_RULES.map((rule, i) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} text-zinc-500 dark:text-zinc-400`}>{i + 1}</td>
+                    <td class={`${td} whitespace-nowrap`}>{rule.channel}</td>
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{rule.condition.en}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+      </UtmFold>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        The first match wins; with no match the visit is Unassigned. “Paid” means the medium matches
+        <span class="font-mono">{GA4_PAID_REGEX}</span>. Source:
+        <a href="https://support.google.com/analytics/answer/9756891" rel="noopener nofollow" target="_blank" class="underline underline-offset-2">Google's default channel group rules</a>
+        for manually tagged traffic and the list of sources linked there (PDF, February 2023), read
+        in November 2026. The form uses that list entry by entry.
+      </p>
+    </section>
+
+    <section id="broken-utm-links">
+      <h2 class="text-xl font-semibold mb-2">Broken UTM links and their repairs</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A link with a syntax slip often still opens, so nobody notices until the report is wrong.
+        “Check a link” above finds these; the repaired line is what it returns.
+      </p>
+      <UtmFold summary={`${BROKEN_LINKS.length} broken links, repaired`} wide>
+        {
+          BROKEN_LINKS.map((b) => (
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2 text-sm">
+              <div class="flex items-start justify-between gap-4">
+                <p class="text-zinc-700 dark:text-zinc-300 leading-relaxed">{b.why.en}</p>
+                <button type="button" data-load-check={b.url} class={`${loadBtn} flex-none`}>
+                  Check<span class="sr-only"> this link: {b.why.en}</span>
+                </button>
+              </div>
+              <p class="font-mono break-all text-red-700 dark:text-red-400">{b.url}</p>
+              <p class="font-mono break-all text-emerald-700 dark:text-emerald-400">{b.fixed}</p>
+            </div>
+          ))
+        }
+      </UtmFold>
+    </section>
+
+    <section id="utm-recipes">
+      <h2 class="text-xl font-semibold mb-2">Ready-made tags for every placement</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The pairs below are the ones that land where you expect in GA4. Use them as a house
+        convention so two people tagging the same channel never write it two ways.
+      </p>
+      <UtmFold summary="Tags by placement" wide table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Where the link lives</th>
+              <th class={th}>utm_source</th>
+              <th class={th}>utm_medium</th>
+              <th class={th}>GA4 channel</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RECIPES.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.where.en}</td>
+                  <td class={`${td} ${mono}`}>{r.source}</td>
+                  <td class={`${td} ${mono}`}>{r.medium}</td>
+                  <td class={`${td} text-zinc-500 whitespace-nowrap`}>{r.channel}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+    </section>
+
+    <section id="google-ads-tracking-template">
+      <h2 class="text-xl font-semibold mb-2">Google Ads: Final URL suffix or tracking template</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        UTM tags belong in the Final URL suffix. Google adds it to the end of the landing page
+        address, and with parallel tracking, the only method Google Ads still uses, the visitor goes
+        straight to that address while the tracking template runs in the background. A tracking
+        template is for a click tracker's own address. If your account already keeps its tags in one,
+        the same string looks like this, and <span class={mono}>{"{lpurl}"}</span> can be typed into
+        the Website URL field above:
+      </p>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 text-sm font-mono break-all leading-relaxed mb-4 max-w-2xl"
+      >
+        {ADS_TEMPLATE}
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A template set above ad level must contain <span class={mono}>{"{lpurl}"}</span>. Keep
+        auto-tagging on in both cases: the <span class={mono}>gclid</span> it appends is what joins
+        Ads and GA4.
+      </p>
+      <UtmFold summary="Google Ads placeholders" wide table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Placeholder</th>
+              <th class={th}>Replaced at click time with</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              GOOGLE_VALUETRACK.map((v) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{v.token}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{v.holds.en}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+    </section>
+
+    <section id="utm-naming">
+      <h2 class="text-xl font-semibold mb-2">UTM naming conventions that keep reports mergeable</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Reports compare UTM values as raw strings, and no setting merges old rows later. Once
+        <span class={mono}>Spring_Sale</span> and <span class={mono}>spring_sale</span> both exist,
+        they stay two campaigns for good. Choose a single word separator, underscore or hyphen, and
+        leave spaces out entirely, since each one becomes <span class={mono}>%20</span> in the
+        link. Paste last quarter's links into “Many links”: values that differ only in case or
+        separators are listed, and “Merge spellings” rewrites them to the most frequent one. For a
+        team, fill in source and medium once and send round the “Copy link to this form” address.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The same platform can carry two mediums: a Facebook ad is
+        <span class={mono}>paid_social</span>, an unpaid post there is
+        <span class={mono}>social</span>. Clicks from an email app without tags usually count as
+        direct traffic, looking just like a typed address. If tagged URLs ever get indexed, a
+        canonical tag on the landing page removes the duplicate versions from search.
+      </p>
+    </section>
+  </div>
+</ToolPage>

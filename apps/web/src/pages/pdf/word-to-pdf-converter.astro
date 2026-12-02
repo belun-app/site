@@ -1,0 +1,332 @@
+---
+import WordToPdfTool from "../../components/WordToPdfTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  decimal,
+  metricRows,
+  signedPercent,
+  supportRows,
+  widthRows,
+} from "../../lib/word-pdf-tables";
+
+const support = supportRows("en");
+const metricList = metricRows.map((r) => r.font).join(", ");
+const verdana = widthRows.find((r) => r.font === "Verdana");
+if (!verdana) throw new Error("word-to-pdf: font rows missing");
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const tr = "border-t border-zinc-200 dark:border-zinc-800";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/word-to-pdf-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/word-to-pdf-converter" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="word-to-pdf-converter"
+  name="Word to PDF Converter"
+  heading="Word to PDF Converter"
+  title="Convert Word to PDF Online Free, No Upload"
+  description="Convert Word (.docx) to PDF in your browser. Tables and pictures are kept, text stays selectable. Several files at once, no upload, no watermark."
+  intro="The converter reads a .docx with its styles, lists, tables, pictures, headers and footnotes, lays the pages out again and writes a PDF with real text and embedded fonts. Add several documents to get separate PDFs, a ZIP, or one merged file."
+  howTo={[
+    {
+      name: "Add your documents",
+      text: "Drop one or more .docx files or pick them with the button. Conversion starts at once, on the page itself.",
+    },
+    {
+      name: "Check pages and fonts",
+      text: "Leaf through the preview. Next to it you see which font became which and what was left out. You can add your own font as a .ttf or .otf file.",
+    },
+    {
+      name: "Download the PDF",
+      text: "Each file keeps its own name. For several documents there is a ZIP and a button for one PDF from all of them.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I convert Word to PDF without changing the fonts?",
+      answer: `If the document uses ${metricList}, lines stay where they are: the replacement letters have the same width. For other fonts, either embed them in Word (File → Options → Save → Embed fonts in the file), and the converter uses them from the .docx, or add the font file next to the preview.`,
+    },
+    {
+      question: "Are tables, pictures and headers kept?",
+      answer: "Yes: tables with merged cells and shading, JPEG, PNG and SVG pictures, headers and footers with page numbers, footnotes, lists, columns and a linked table of contents. Charts, SmartArt and drawn shapes are left out, and the report counts them.",
+    },
+    {
+      question: "Can I select and copy text in the PDF?",
+      answer: "Yes. Text is written as text, so it can be selected, copied and searched. Headings become PDF bookmarks.",
+    },
+    {
+      question: "Can I turn several Word files into one PDF?",
+      answer: "Add all of them and press “One PDF from all”. The arrow in a file's row moves it up. The ZIP button gives separate PDFs instead.",
+    },
+    {
+      question: "How do I save a Word document as PDF on a phone?",
+      answer: "In Word for Android tap the three dots, File, Print, and choose Save as PDF as the printer. On an iPhone tap the three dots, Export, PDF. Without the Word app, open this page in the phone's browser and add the .docx.",
+    },
+    {
+      question: "Does it open old .doc files?",
+      answer: "No, only .docx, .docm and .dotx. Open a .doc in Word, LibreOffice or Google Docs, save it as .docx and add that file.",
+    },
+    {
+      question: "Why does the PDF differ from Word?",
+      answer: "The pages are laid out by the converter, not by Word. The usual reasons are a font that is not in the file, text wrapped around an odd shape, or a chart. If it has to match exactly, use Save As → PDF in Word.",
+    },
+    {
+      question: "Is there a file size limit?",
+      answer: "One file can be up to 200 MB, and there is no limit on how many files you convert.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-to-word-converter",
+      category: "pdf",
+      name: "PDF to Word Converter",
+      description: "The other direction: a PDF into an editable .docx, tables and pictures included.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Compress PDF",
+      description: "Shrink a PDF by re-compressing its images.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine finished PDFs into one file.",
+    },
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "PDF Splitter",
+      description: "Split a PDF or extract page ranges.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Add a .docx and get a PDF with selectable text, tables and pictures. If you have Word itself,
+    File → Save As → PDF is the exact route.
+  </p>
+
+  <WordToPdfTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class={h2}>What is carried over from Word to PDF</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse" data-support>
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th scope="col" class={th}>Part of the document</th>
+              <th scope="col" class={th}>Kept</th>
+              <th scope="col" class={th}>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              support.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{r.name}</td>
+                  <td class={td}>{r.level}</td>
+                  <td class={td}>{r.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Why fonts change, and which ones do not</h2>
+      <p class={p}>
+        A .docx usually holds only the names of its fonts. A program that does not have them picks a
+        similar one, its letters are wider or narrower, and a four-line paragraph becomes five. For
+        four common fonts there are open twins with letters of the same width, so lines end on the
+        same words even though the letter shapes differ slightly.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse" data-metric>
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th scope="col" class={th}>Font in the document</th>
+              <th scope="col" class={th}>In the PDF</th>
+              <th scope="col" class={th}>Letter widths</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              metricRows.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{r.font}</td>
+                  <td class={td}>{r.substitute}</td>
+                  <td class={td}>the same</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={p}>
+        Other fonts get the closest of the four, stretched to the original's width. Without that fit,
+        text set in Verdana would come out {Math.abs(verdana.change)}% shorter in Arial. Measured from
+        the font files on a Russian sample in the regular style; English text differs by up to
+        four points.
+      </p>
+      <details class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+        <summary class="text-sm font-medium cursor-pointer"
+          >Text length after replacing {widthRows.length} fonts</summary
+        >
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-sm border-collapse tabular-nums" data-widths>
+            <thead>
+              <tr class="text-left text-xs text-zinc-500">
+                <th scope="col" class={th}>Font</th>
+                <th scope="col" class={th}>Replaced with</th>
+                <th scope="col" class={th}>Text length</th>
+                <th scope="col" class={th}>Line height, em</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                widthRows.map((r) => (
+                  <tr class={tr}>
+                    <td class={`${td} font-medium`}>{r.font}</td>
+                    <td class={td}>{r.compared}</td>
+                    <td class={td}>{signedPercent(r.change, "en")}</td>
+                    <td class={td}>{decimal(r.line, 2, "en")}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2 class={h2}>Five ways to turn Word into PDF</h2>
+      <p class={p}>
+        The most exact PDF comes from the program the document was made in, because it recalculates
+        nothing. A converter is for when you do not have it.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse" data-ways>
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th scope="col" class={th}>Way</th>
+              <th scope="col" class={th}>File leaves the device</th>
+              <th scope="col" class={th}>Layout</th>
+              <th scope="col" class={th}>You need</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>Word, Save As → PDF</td>
+              <td class={td}>No</td>
+              <td class={td}>Exact</td>
+              <td class={td}>Word installed</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>LibreOffice Writer, Export as PDF</td>
+              <td class={td}>No</td>
+              <td class={td}>Close, charts included</td>
+              <td class={td}>The program installed</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>This converter</td>
+              <td class={td}>No</td>
+              <td class={td}>Close, no charts or shapes</td>
+              <td class={td}>A browser</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>Google Docs, Download → PDF</td>
+              <td class={td}>Yes, to Google</td>
+              <td class={td}>Close</td>
+              <td class={td}>A Google account</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>An upload service</td>
+              <td class={td}>Yes</td>
+              <td class={td}>Usually exact</td>
+              <td class={td}>Internet; many set a limit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class={p}>
+        Word's save dialog offers Standard and Minimum size. The second compresses pictures harder;
+        a contract or a résumé looks the same either way.
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>How to check the finished PDF</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
+        <li>
+          Fonts: in Acrobat Reader open the document properties, tab Fonts. An embedded font is marked
+          “Embedded” or “Embedded Subset”. A file made here lists names like BelunSerif: that is Tinos
+          cut down to the letters the document uses.
+        </li>
+        <li>
+          Text: select a paragraph and paste it into a plain text editor. If the whole page gets
+          selected at once, you have a picture, not text.
+        </li>
+        <li>
+          Privacy: press F12, open the Network tab and add a document. The page downloads .ttf files
+          for the layout once; no request carries the document.
+        </li>
+        <li>
+          Pages: the page count in Word (bottom left) and in the PDF should agree. If it does not,
+          look for a replaced font in the list next to the preview.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class={h2}>How the PDF is built</h2>
+      <p class={p}>
+        A .docx is a ZIP of XML parts. The converter reads styles, numbering, sections, notes and
+        pictures from it, then breaks lines by the letter widths in the font file. Characters the
+        fonts lack (Chinese, Arabic, emoji) are drawn as pictures with invisible text over them, so
+        search still finds them. Arabic and Hebrew lines are put in order by the Unicode bidirectional
+        algorithm.
+      </p>
+      <p class={p}>
+        Sources: the file format is <a
+          class={link}
+          href="https://ecma-international.org/publications-and-standards/standards/ecma-376/"
+          rel="noopener">ECMA-376</a
+        >, the order of right-to-left text <a
+          class={link}
+          href="https://www.unicode.org/reports/tr9/"
+          rel="noopener">Unicode Annex #9</a
+        >, the phone steps are from <a
+          class={link}
+          href="https://support.microsoft.com/en-us/word/save-a-pdf-of-your-file-on-your-mobile-device"
+          rel="noopener">Microsoft support</a
+        >, font embedding from <a
+          class={link}
+          href="https://support.microsoft.com/en-US/Office/fonts/benefits-of-embedding-custom-fonts"
+          rel="noopener">its page on custom fonts</a
+        >. Tinos, Arimo, Carlito and Cousine are under the <a
+          class={link}
+          href="https://openfontlicense.org"
+          rel="noopener">SIL Open Font License</a
+        >.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/word-to-pdf-converter/mount";
+  const el = document.getElementById("word-to-pdf-converter");
+  if (el) mount(el);
+</script>

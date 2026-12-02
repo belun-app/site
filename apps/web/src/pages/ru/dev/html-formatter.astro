@@ -1,0 +1,119 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/html-formatter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/html-formatter" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="html-formatter"
+  name="Форматировщик HTML"
+  heading="Форматировщик и бьютифайер HTML онлайн"
+  title="Форматировщик HTML онлайн | belun.app"
+  description="Добавляйте отступы, делайте читаемым и минифицируйте HTML-разметку прямо в браузере. Приводит в порядок кашу из тегов."
+  intro="Вставьте минифицированный или запутанный HTML в поле ввода, затем нажмите «Форматировать», чтобы расставить отступы и разместить каждый элемент на своей строке, или «Минифицировать», чтобы убрать пробелы обратно. Инструмент понимает одиночные теги вроде <br> и <img>, не трогает содержимое <script>, <style> и <pre> и работает целиком в браузере."
+  faq={[
+    {
+      question: "Как работает форматировщик HTML?",
+      answer: "Он разбирает разметку на JavaScript, отслеживает вложенность через стек и размещает каждый элемент на своей строке с отступом. Одиночные теги вроде br, img и input обрабатываются без закрывающего тега, а для пунктов списка, строк таблицы и опций применяются правила неявного закрытия HTML.",
+    },
+    {
+      question: "Может ли он починить сломанный или незакрытый HTML?",
+      answer: "Нет. Разметку с пропущенными закрывающими тегами он всё равно отформатирует и покажет предупреждение о том, что выглядело не так. Но переписывать HTML, чтобы сделать его валидным, он не будет: это инструмент, чтобы читать и приводить в порядок, а не чинить.",
+    },
+    {
+      question: "Какие отступы использует форматировщик HTML?",
+      answer: "Два пробела на уровень вложенности, без настройки. Каждый потомок стоит на два пробела глубже родителя.",
+    },
+    {
+      question: "Почему теги b и span остаются на одной строке?",
+      answer: "Перенос строки между строчными элементами и текстом браузер показывает как пробел, поэтому форматировщик оставляет текст с тегами a, b, code, em, i, span или strong на одной строке. Отдельные строки получают только блочные элементы вроде div, p, ul и li.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-formatter",
+      category: "dev",
+      name: "Форматировщик XML",
+      description: "Форматирование, валидация и читаемый вид XML-документов.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "Минификатор CSS",
+      description: "Минификация и сжатие CSS для уменьшения размера файла.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON в браузере.",
+    },
+    {
+      slug: "html-entity-encoder",
+      category: "dev",
+      name: "HTML-сущности: кодирование и декодирование",
+      description: "Кодирование и декодирование спецсимволов HTML.",
+    },
+  ]}
+>
+  <div id="html-formatter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-format
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Форматировать
+      </button>
+      <button
+        data-btn-minify
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Минифицировать
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ml-auto"
+      >
+        Скопировать
+      </button>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="html-input-ru">Ввод</label>
+        <textarea
+          id="html-input-ru"
+          data-input
+          rows="18"
+          placeholder={"<ul><li>One</li><li>Two</li></ul>"}
+          aria-label="Ввод HTML"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <span class="text-xs font-medium text-zinc-500 select-none">Вывод</span>
+        <pre
+          data-output
+          aria-label="Отформатированный HTML"
+          aria-live="polite"
+          class="w-full min-h-72 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono whitespace-pre-wrap break-all overflow-auto leading-relaxed"
+        ></pre>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/html-formatter/mount";
+  const el = document.getElementById("html-formatter");
+  if (el) mount(el);
+</script>

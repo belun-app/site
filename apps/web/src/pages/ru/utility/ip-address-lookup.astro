@@ -1,0 +1,162 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/ip-address-lookup"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/ip-address-lookup" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="ip-address-lookup"
+  name="Поиск по IP-адресу"
+  heading="Поиск по IP-адресу: местоположение, провайдер и ASN любого IP"
+  title="Поиск по IP: где находится IP-адрес и чей он | belun.app"
+  description="Введите любой IPv4- или IPv6-адрес либо домен: страна, город, провайдер, ASN и часовой пояс. Где размещён сервер и какой сети принадлежит адрес из логов."
+  intro="Введите любой IPv4- или IPv6-адрес либо доменное имя, и вы увидите страну, город, провайдера, ASN и часовой пояс, к которым его привязывают базы геолокации. Так можно проверить, где размещён сервер, чей адрес попал в логи или где выходит VPN. Поиск начинается с вашего собственного адреса, поэтому первый результат виден сразу."
+  faq={[
+    {
+      question: "Насколько точна геолокация по IP?",
+      answer: "Это оценка, а не точка на карте. Город показан там, где база геолокации ipwho.is размещает блок адресов, часто у узла провайдера, а не у вашего дома. Точный адрес по IP не узнать никаким сервисом.",
+    },
+    {
+      question: "Почему мой IP показывает другой город?",
+      answer: "Через VPN, прокси или мобильный интернет адрес принадлежит шлюзу провайдера, а не вашему устройству. Поиск показывает, где зарегистрирован блок адресов этого шлюза, а это может быть другой город или другая страна.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Запросы A, AAAA, MX, TXT, CNAME и NS записей.",
+    },
+    {
+      slug: "random-password-generator",
+      category: "utility",
+      name: "Генератор паролей",
+      description: "Генерация надёжных случайных паролей в браузере.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "Генератор QR-кодов",
+      description: "Создание QR-кодов из любого URL или текста.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512.",
+    },
+  ]}
+>
+  <div id="ip-address-lookup" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-query
+        type="text"
+        placeholder="8.8.8.8, 2001:4860:4860::8888 или example.com"
+        aria-label="IP-адрес или домен"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <button
+        data-btn-lookup
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Найти
+      </button>
+      <button
+        data-btn-myip
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Мой IP
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden space-y-4">
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-5 py-4"
+      >
+        <div>
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-1">IP-адрес</div>
+          <div data-ip class="text-2xl font-bold font-mono break-all">—</div>
+        </div>
+        <button
+          data-btn-copy
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Копировать
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Тип</div>
+          <div data-type class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Страна</div>
+          <div data-country class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Регион</div>
+          <div data-region class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Город</div>
+          <div data-city class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Почтовый индекс</div>
+          <div data-postal class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Часовой пояс</div>
+          <div data-timezone class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Провайдер</div>
+          <div data-isp class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Организация</div>
+          <div data-org class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">ASN</div>
+          <div data-asn class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Координаты</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span data-coords class="text-sm font-medium font-mono break-all">—</span>
+            <a
+              data-map
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden text-xs text-zinc-500 underline hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              Открыть карту
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/ip-address-lookup/mount";
+  const el = document.getElementById("ip-address-lookup");
+  if (el) mount(el);
+</script>

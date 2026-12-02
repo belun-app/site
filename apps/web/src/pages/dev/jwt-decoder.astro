@@ -1,0 +1,164 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/jwt-decoder"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/jwt-decoder" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="jwt-decoder"
+  name="JWT Decoder"
+  heading="JWT Decoder — Decode & Inspect JSON Web Tokens Online"
+  title="JWT Decoder — Decode JSON Web Token Header & Payload | belun.app"
+  description="Decode and inspect any JSON Web Token in the browser. View the header, payload, signature, algorithm, and expiry."
+  intro="Paste a JSON Web Token to instantly read its decoded header and payload. The tool splits the token into its three parts, decodes the Base64URL segments, pretty-prints the JSON, and surfaces registered claims like exp and iat with readable dates. Everything runs in your browser — your token is never sent anywhere."
+  faq={[
+    {
+      question: "What does the exp claim mean?",
+      answer: "exp is the expiry time in seconds since 1 January 1970 (RFC 7519). The decoder shows it as a UTC date and compares it with your device clock for the Expired or Not expired badge, so a wrong system clock gives a wrong badge.",
+    },
+    {
+      question: "Can the JWT decoder read an encrypted JWE token?",
+      answer: "No. A JWE has five dot-separated parts and an encrypted payload. The decoder accepts only the three-part signed form and answers anything else with 'A JWT must have three parts separated by dots'.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Timestamp Converter",
+      description: "Convert Unix timestamps like exp to readable dates.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes.",
+    },
+  ]}
+>
+  <div id="jwt-decoder" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-6">
+    <div class="space-y-3">
+      <textarea
+        data-input
+        rows="5"
+        placeholder="Paste your JWT here, e.g. eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0...."
+        aria-label="JSON Web Token"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono break-all focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-sample
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+        >
+          Load sample token
+        </button>
+        <button
+          data-btn-clear
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+        >
+          Clear
+        </button>
+      </div>
+      <p data-error aria-live="polite" class="hidden text-sm text-red-600 dark:text-red-400"></p>
+    </div>
+
+    <div data-results class="hidden space-y-5">
+      <!-- Summary -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Algorithm <span data-alg class="font-mono">—</span>
+        </span>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Type <span data-typ class="font-mono">—</span>
+        </span>
+        <span data-expiry class="hidden"></span>
+      </div>
+
+      <!-- Header -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Header</span>
+          <button
+            data-copy-target="data-header"
+            type="button"
+            class="text-xs px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+        <pre
+          data-header
+          class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono text-zinc-900 dark:text-zinc-100"></pre>
+      </div>
+
+      <!-- Payload -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Payload</span>
+          <button
+            data-copy-target="data-payload"
+            type="button"
+            class="text-xs px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+        <pre
+          data-payload
+          class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono text-zinc-900 dark:text-zinc-100"></pre>
+      </div>
+
+      <!-- Registered claims -->
+      <div data-claims-wrap class="hidden space-y-1.5">
+        <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Registered claims</span>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+          <table class="w-full text-sm">
+            <tbody data-claims></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Signature -->
+      <div class="space-y-1.5">
+        <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Signature</span>
+        <code
+          data-signature
+          class="block break-all rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono text-zinc-900 dark:text-zinc-100"></code>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          The signature is shown but not verified — verification needs the signing key, which never
+          leaves your server. Decoding alone does not prove a token is authentic.
+        </p>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/jwt-decoder/mount";
+  const el = document.getElementById("jwt-decoder");
+  if (el) mount(el);
+</script>

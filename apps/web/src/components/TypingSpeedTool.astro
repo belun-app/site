@@ -1,0 +1,292 @@
+---
+/**
+ * The typing speed test, one markup for EN and RU. Behaviour lives in
+ * tools/typing-speed-test/mount.ts, the sentences it prints in lib/typing-labels.ts.
+ */
+import { TEST_DURATIONS } from "@belun/tool-engines/utility/typing-speed-test";
+import { DURATION_NAMES, TOOL_LABELS, type TypingLang } from "../lib/typing-labels";
+
+interface Props {
+  lang: TypingLang;
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const t = ru
+  ? {
+      noMistakes: "Ни одного слова с ошибкой — чистый заезд!",
+      typedAs: "набрано как",
+      skipped: "(пропущено)",
+      duration: "Длительность теста",
+      language: "Язык",
+      source: "Что печатать",
+      words: "Слова",
+      text: "Проза с запятыми",
+      custom: "Свой текст",
+      weak: "Слабые буквы",
+      restart: "Заново",
+      customLabel: "Свой текст для набора",
+      customHint: "Вставьте текст, который хотите печатать",
+      customGo: "Печатать этот текст",
+      hint: "Начните печатать здесь…",
+      inputLabel: "Наберите подсвеченное слово",
+      chart: "Скорость по отрезкам, зн/мин; внизу секунды, красным — число ошибок",
+      letters: "Слабые буквы",
+      drill: "Тренировать эти буквы",
+      breakdown: "Слова с ошибками",
+      rules: "Сколько это по правилам других тестов",
+      rule: "Правило",
+      copy: "Скопировать результат",
+      png: "Скачать PNG",
+      name: "Имя на картинке",
+      history: "Прошлые заезды",
+      clear: "Стереть историю и рекорды",
+    }
+  : {
+      noMistakes: "No mistyped words, a clean run!",
+      typedAs: "typed as",
+      skipped: "(skipped)",
+      duration: "Test duration",
+      language: "Language",
+      source: "What to type",
+      words: "Words",
+      text: "Prose with punctuation",
+      custom: "Your own text",
+      weak: "Weak letters",
+      restart: "Restart",
+      customLabel: "Your own text to type",
+      customHint: "Paste the text you want to type",
+      customGo: "Type this text",
+      hint: "Start typing here…",
+      inputLabel: "Type the highlighted word",
+      chart: "WPM by part of the run; seconds below, mistakes in red",
+      letters: "Weak letters",
+      drill: "Practise these letters",
+      breakdown: "Mistyped words",
+      rules: "The same run by other tests’ rules",
+      rule: "Rule",
+      copy: "Copy result",
+      png: "Download PNG",
+      name: "Name on the picture",
+      history: "Past runs",
+      clear: "Clear history and records",
+    };
+
+/** [short caption for a phone, caption, data attribute, start value] */
+type Live = [string, string, string, string];
+const liveCpm: Live = ru
+  ? ["Зн/мин", "Знаков в минуту", "data-live-cpm", "0"]
+  : ["CPM", "Characters/min", "data-live-cpm", "0"];
+const liveWpm: Live = ["WPM", "WPM", "data-live-wpm", "0"];
+const live: Live[] = [
+  ru
+    ? ["Сек", "Осталось, сек", "data-time-left", "60"]
+    : ["Time", "Time left, s", "data-time-left", "60"],
+  ...(ru ? [liveCpm, liveWpm] : [liveWpm, liveCpm]),
+  ru
+    ? ["Точность", "Точность", "data-live-accuracy", "—"]
+    : ["Accuracy", "Accuracy", "data-live-accuracy", "—"],
+];
+
+const result: Array<[string, string, string]> = ru
+  ? [
+      ["Знаков в минуту", "data-cpm", "0"],
+      ["WPM, чистый", "data-wpm", "0"],
+      ["WPM с ошибками", "data-raw-wpm", "0"],
+      ["Ударов в минуту", "data-strokes", "0"],
+      ["Точность", "data-accuracy", "—"],
+      ["Ровность темпа", "data-evenness", "—"],
+      ["Верных слов", "data-correct-words", "0"],
+      ["Слов с ошибками", "data-wrong-words", "0"],
+    ]
+  : [
+      ["Net WPM", "data-wpm", "0"],
+      ["Raw WPM", "data-raw-wpm", "0"],
+      ["Characters/min", "data-cpm", "0"],
+      ["Keystrokes/min", "data-strokes", "0"],
+      ["Accuracy", "data-accuracy", "—"],
+      ["Evenness", "data-evenness", "—"],
+      ["Correct words", "data-correct-words", "0"],
+      ["Wrong words", "data-wrong-words", "0"],
+    ];
+
+const field =
+  "w-full min-w-0 min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const primaryBtn =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const secondaryBtn =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const tile = "min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3";
+const caption = "text-xs text-zinc-500 dark:text-zinc-400";
+const big = "text-lg font-semibold tabular-nums";
+const th = "py-1 font-medium";
+---
+
+<div
+  id="typing-speed-test"
+  class="space-y-4"
+  data-no-mistakes-text={t.noMistakes}
+  data-typed-as-text={t.typedAs}
+  data-skipped-text={t.skipped}
+  data-labels={JSON.stringify(TOOL_LABELS[lang])}
+>
+  <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+    <select data-duration aria-label={t.duration} class={`${field} sm:w-auto`}>
+      {
+        TEST_DURATIONS.map((d) => (
+          <option value={String(d)} selected={d === 60}>
+            {DURATION_NAMES[lang][String(d)]}
+          </option>
+        ))
+      }
+    </select>
+    <select data-language aria-label={t.language} class={`${field} sm:w-auto`}>
+      {
+        ru ? (
+          <>
+            <option value="ru" selected>Русский</option>
+            <option value="en">Английский</option>
+          </>
+        ) : (
+          <>
+            <option value="en" selected>English</option>
+            <option value="ru">Russian</option>
+          </>
+        )
+      }
+    </select>
+    <select data-source aria-label={t.source} class={`${field} sm:w-auto`}>
+      <option value="words" selected>{t.words}</option>
+      <option value="text">{t.text}</option>
+      <option value="custom">{t.custom}</option>
+      <option value="weak" hidden disabled>{t.weak}</option>
+    </select>
+    <button data-btn-restart type="button" class={primaryBtn}>{t.restart}</button>
+  </div>
+
+  <div data-custom class="hidden space-y-2">
+    <textarea
+      data-custom-text
+      rows="4"
+      aria-label={t.customLabel}
+      placeholder={t.customHint}
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+    ></textarea>
+    <div class="flex flex-wrap items-center gap-3">
+      <button data-btn-custom type="button" class={secondaryBtn}>{t.customGo}</button>
+      <span data-custom-note class="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-4 gap-2 sm:gap-3">
+    {
+      live.map(([short, text, attr, start]) => (
+        <div class="min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 p-2 sm:p-3">
+          <div class={caption}>
+            <span class="sm:hidden">{short}</span>
+            <span class="hidden sm:inline">{text}</span>
+          </div>
+          <span {...{ [attr]: "" }} class={big}>{start}</span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div
+    data-words
+    class="max-h-32 sm:max-h-40 overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-3 sm:p-4 text-lg leading-relaxed font-mono select-none"
+  ></div>
+
+  <input
+    data-input
+    type="text"
+    placeholder={t.hint}
+    aria-label={t.inputLabel}
+    autocomplete="off"
+    autocapitalize="off"
+    autocorrect="off"
+    spellcheck="false"
+    class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-lg font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+  />
+  <p data-best class="text-sm text-zinc-600 dark:text-zinc-400 empty:hidden"></p>
+
+  <div data-result class="hidden space-y-3">
+    <div role="status" class="text-sm space-y-1">
+      <p data-verdict class="font-medium"></p>
+      <p data-record class="text-emerald-700 dark:text-emerald-400 empty:hidden"></p>
+    </div>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {
+        result.map(([text, attr, start]) => (
+          <div class={tile}>
+            <div class={caption}>{text}</div>
+            <span {...{ [attr]: "" }} class={big}>{start}</span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class={tile}>
+      <div class={caption}>{t.chart}</div>
+      <div data-chart role="img" class="mt-2 flex items-end gap-1"></div>
+      <p data-drift class="mt-2 text-sm text-zinc-600 dark:text-zinc-400 empty:hidden"></p>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class={tile}>
+        <div class={caption}>{t.letters}</div>
+        <ul data-letters class="mt-1 space-y-1 text-sm text-zinc-700 dark:text-zinc-200"></ul>
+        <p data-finger class="mt-1 text-sm text-zinc-600 dark:text-zinc-400 empty:hidden"></p>
+        <button data-btn-weak type="button" class={`hidden mt-2 ${secondaryBtn}`}>{t.drill}</button>
+      </div>
+      <div data-breakdown-wrap class={`hidden ${tile}`}>
+        <div class={caption}>{t.breakdown}</div>
+        <ul
+          data-breakdown
+          class="mt-1 space-y-1 text-sm text-zinc-700 dark:text-zinc-200 [overflow-wrap:anywhere]"
+        ></ul>
+      </div>
+    </div>
+
+    <details class={tile}>
+      <summary class="cursor-pointer text-sm font-medium">{t.rules}</summary>
+      <table class="mt-2 w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+            <th class={`${th} pr-3`}>{t.rule}</th>
+            <th class={`${th} pr-3 text-right`}>{ru ? "зн/мин" : "CPM"}</th>
+            <th class={`${th} text-right`}>WPM</th>
+          </tr>
+        </thead>
+        <tbody data-rules></tbody>
+      </table>
+    </details>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button data-btn-share type="button" class={secondaryBtn}>{t.copy}</button>
+      <button data-btn-card type="button" class={secondaryBtn}>{t.png}</button>
+      <input
+        data-card-name
+        type="text"
+        maxlength="60"
+        placeholder={t.name}
+        aria-label={t.name}
+        autocomplete="off"
+        class={`${field} sm:w-52`}
+      />
+    </div>
+  </div>
+
+  <details data-history-wrap class={`hidden ${tile}`}>
+    <summary class="cursor-pointer text-sm font-medium">{t.history}</summary>
+    <ul data-history class="mt-2 space-y-1 text-sm text-zinc-700 dark:text-zinc-200 tabular-nums"></ul>
+    <button data-btn-clear type="button" class={`mt-3 ${secondaryBtn}`}>{t.clear}</button>
+  </details>
+</div>
+
+<script>
+  import { mount } from "../tools/typing-speed-test/mount";
+  const el = document.getElementById("typing-speed-test");
+  if (el) mount(el);
+</script>

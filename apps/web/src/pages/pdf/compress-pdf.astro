@@ -1,0 +1,184 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/compress-pdf"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/compress-pdf" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="compress-pdf"
+  name="Compress PDF"
+  heading="Compress PDF Online"
+  title="Compress PDF Online | belun.app"
+  description="Compress a PDF by re-compressing its images with an adjustable quality slider, right in your browser."
+  intro="Make a heavy PDF small enough to email or upload. The tool finds the photos packed inside the file, re-encodes them at the quality you choose, and rewrites the document — all on a PDF engine that runs in your browser, so scans, reports, and portfolios never leave your machine."
+  faq={[
+    {
+      question: "Why didn't my PDF get smaller?",
+      answer: "Only JPEG photos inside the file are re-encoded. Images stored losslessly, as screenshots usually are, CMYK JPEGs, tiny thumbnails, text and vector drawings are left as they are. If nothing shrinks, you get your original file back unchanged, never a larger one.",
+    },
+    {
+      question: "Are bookmarks and form fields kept?",
+      answer: "The pages, their text, and their images are all preserved. Document-wide extras like bookmarks, the outline, and interactive form fields are not carried into the rebuilt file. If you need those, compress a copy and keep the original.",
+    },
+    {
+      question: "Can I compress a password-protected PDF?",
+      answer: "Not directly. Encrypted files are turned away with a clear message. Open the PDF in a reader, save an unprotected copy, then compress that.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "PDF Splitter",
+      description: "Split a PDF or extract page ranges, no upload.",
+    },
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "PDF Page Rotator",
+      description: "Rotate pages 90°, 180°, or 270°, no upload.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine several PDFs into one file, no upload.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Shrink JPEG, PNG, and WebP files in the browser.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Sign PDF",
+      description: "Drop a drawn or typed signature straight onto a PDF page.",
+    },
+  ]}
+>
+  <div id="compress-pdf" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Reading…"
+      data-compressing-text="Compressing…"
+      data-not-pdf-text="Please choose a PDF file."
+      data-pages-text="pages"
+      data-page-text="page"
+      data-images-text="images"
+      data-image-text="image"
+      data-no-images-text="No re-compressible photos found — the file will be cleaned up and rewritten."
+      data-done-text="Done"
+      data-download-text="Download PDF"
+      data-need-file-text="Add a PDF first."
+      data-smaller-text="smaller"
+      data-saved-text="saved"
+      data-optimized-text="Already well optimized — couldn't shrink it further."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop a PDF file here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files stay on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div data-controls class="hidden space-y-5 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="text-sm font-medium" for="compress-quality">Image quality</label>
+          <span data-quality-label class="text-sm text-zinc-500 dark:text-zinc-400">70%</span>
+        </div>
+        <input
+          id="compress-quality"
+          data-quality
+          type="range"
+          min="10"
+          max="95"
+          step="5"
+          value="70"
+          class="w-full accent-zinc-900 dark:accent-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Lower quality means a smaller file. Around 70% keeps scans readable.
+        </p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium mb-1" for="compress-max-dim">Maximum image size</label>
+        <select
+          id="compress-max-dim"
+          data-max-dim
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="0">Keep original resolution</option>
+          <option value="2400">High — up to 2400 px</option>
+          <option value="1600" selected>Screen — up to 1600 px</option>
+          <option value="1200">Ebook — up to 1200 px</option>
+          <option value="800">Small — up to 800 px</option>
+        </select>
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Large photos are scaled down to this longest side before re-encoding.
+        </p>
+      </div>
+
+      <p data-hint class="text-sm text-zinc-500 dark:text-zinc-400"></p>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-compress
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Compress PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/compress-pdf/mount";
+  const el = document.getElementById("compress-pdf");
+  if (el) mount(el);
+</script>

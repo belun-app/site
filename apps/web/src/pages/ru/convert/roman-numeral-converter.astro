@@ -1,0 +1,765 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  CENTURIES,
+  DECADES,
+  INVALID_FORMS,
+  MONTHS,
+  NUMERAL_LOOKUPS,
+  ONE_TO_100,
+  RECENT_YEARS,
+  ROUND_NUMBERS,
+  SUBTRACTIVE,
+  SYMBOLS,
+  VINCULUM,
+  inColumns,
+  romanDate,
+} from "../../../lib/roman-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono font-semibold tracking-wide";
+/** The wide charts: tighter on a phone, so eight columns fit 390 px. */
+const chart = "w-full text-xs sm:text-sm border-collapse";
+const chartHead =
+  "text-left text-xs sm:uppercase sm:tracking-wide text-zinc-600 dark:text-zinc-400";
+const cth = "py-2 pr-1.5 sm:pr-4 font-medium";
+const ctd = "py-1.5 pr-1.5 sm:pr-4";
+const cmono = "font-mono font-semibold sm:tracking-wide";
+/** A table that may be wider than the screen scrolls inside this box, by keyboard too. */
+const scroll =
+  "overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100";
+const summary =
+  "cursor-pointer min-h-11 flex items-center text-sm font-medium text-zinc-700 dark:text-zinc-300 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-600";
+
+const monthNames = [
+  "январь",
+  "февраль",
+  "март",
+  "апрель",
+  "май",
+  "июнь",
+  "июль",
+  "август",
+  "сентябрь",
+  "октябрь",
+  "ноябрь",
+  "декабрь",
+];
+
+const invalidReason: Record<string, string> = {
+  repeat: "Четыре одинаковые буквы подряд",
+  order: "V, L и D никогда не вычитаются",
+  skip: "I ставится только перед V и X, X — перед L и C, C — перед D и M",
+};
+
+const exampleDate = romanDate(9, 5, 1945);
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/roman-numeral-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/convert/roman-numeral-converter" }]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="roman-numeral-converter"
+  name="Конвертер римских цифр"
+  heading="Перевод римских цифр в арабские и обратно"
+  title="Перевод римских цифр в арабские и обратно онлайн | belun.app"
+  description="Переведите число в римские цифры и обратно, до 3 999 999 с чертой над тысячами. Целый список за раз, даты, таблицы: 1–100, годы до 2030, века и месяцы."
+  intro="Введите число, чтобы увидеть его римскую запись, или введите римские цифры, чтобы получить число, — поля синхронизируются на лету. Обычными буквами пишутся числа от 1 до 3999 (от I до MMMCMXCIX). Дальше черта над буквой умножает её на 1000, и конвертер доходит до 3 999 999: V̅ (5000) набирается как _V. Под результатом видны разбор по разрядам и число прописью. Чтобы перевести много чисел сразу, вставьте весь список в поле «Несколько чисел сразу». Ниже — полные таблицы: от 1 до 100, сотни и тысячи, годы до 2030, века, месяцы и даты. Всё считается прямо в браузере."
+  howTo={[
+    {
+      name: "Введите число или римскую запись",
+      text: "Введите целое число от 1 до 3 999 999 в поле числа или напишите римскую запись вроде MMXXIV в другом поле. Строчные буквы тоже подойдут. Букву с чертой наберите через подчёркивание: _X_I_I — это 12 000.",
+    },
+    {
+      name: "Прочитайте результат",
+      text: "Второе поле обновится сразу. Введите 2024 — получите MMXXIV; введите MCMLXXXIV — получите 1984.",
+    },
+    {
+      name: "Посмотрите разбор",
+      text: "Под полями видно, как собрана запись — например MM + XX + IV. Это удобно, чтобы учить нотацию или перепроверять её.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как написать число римскими цифрами?",
+      answer: "Разложите его на тысячи, сотни, десятки и единицы, переведите каждую часть отдельно и запишите слева направо. 1945 — это 1000 + 900 + 40 + 5 = M + CM + XL + V = MCMXLV. Конвертер показывает ровно такой разбор под результатом.",
+    },
+    {
+      question: "Почему на циферблате часов пишут IIII, а не IV?",
+      answer: "Так часовщики пишут уже несколько столетий. По правилам четвёрка — это IV, поэтому конвертер помечает IIII как ошибку и предлагает IV, но на циферблате IIII — традиция, а не опечатка.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Число прописью",
+      description: "Записать сумму или число словами для договоров и счетов.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Конвертер систем счисления",
+      description: "Перевод между двоичной, восьмеричной, десятичной и шестнадцатеричной.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Конвертация длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "morse-code-translator",
+      category: "convert",
+      name: "Переводчик азбуки Морзе",
+      description: "Перевод текста в азбуку Морзе и обратно, со звуком.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-5">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>Семь букв, читаются слева направо и складываются.</strong>
+        {
+          SYMBOLS.map((s, i) => (
+            <Fragment>
+              <span class={mono}>{s.roman}</span>&nbsp;={" "}
+              {s.arabic.toLocaleString("ru-RU")}
+              {i < SYMBOLS.length - 1 ? " · " : ". "}
+            </Fragment>
+          ))
+        }
+        Поэтому MMXXVI — это 1000 + 1000 + 10 + 10 + 5 + 1 = <strong>2026</strong>, а
+        <span class={mono}>MM</span> само по себе — <strong>2000</strong>.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Единственная тонкость: меньшая буква <em>перед</em> бо́льшей вычитается, и допустимы только
+        шесть пар —
+        {
+          SUBTRACTIVE.map((p, i) => (
+            <Fragment>
+              <span class={mono}>{p.roman}</span>&nbsp;={p.arabic}
+              {i < SUBTRACTIVE.length - 1 ? " · " : "."}
+            </Fragment>
+          ))
+        }
+        Из-за этого 4 — это IV, а не IIII, и 99 — это XCIX, а никогда не IC.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        От 1 до 3999 обычными буквами, до 3 999 999 с чертой (V̅ = 5000) · Нуля в системе нет ·
+        <a
+          href="#spisok"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          перевести список ↓
+        </a>
+        ·
+        <a
+          href="#tablica-1-100"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          таблица 1–100 ↓
+        </a>
+        ·
+        <a
+          href="#gody"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          годы ↓
+        </a>
+        ·
+        <a
+          href="#veka"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          века ↓
+        </a>
+        ·
+        <a
+          href="#rimskaya-data"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          даты ↓
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <div id="roman-numeral-converter" class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+      <div>
+        <label
+          for="rn-arabic"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Число (от 1 до 3 999 999)
+        </label>
+        <input
+          id="rn-arabic"
+          data-arabic
+          type="text"
+          inputmode="numeric"
+          value="2026"
+          placeholder="2026"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="hidden sm:flex items-center justify-center pb-2 text-lg text-zinc-400" aria-hidden="true">
+        ⇄
+      </div>
+      <div>
+        <label
+          for="rn-roman"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Римская запись
+        </label>
+        <input
+          id="rn-roman"
+          data-roman
+          type="text"
+          placeholder="MMXXVI"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="characters"
+          autocomplete="off"
+          aria-describedby="rn-roman-hint"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+    <p id="rn-roman-hint" class="-mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+      Больше 3999: перед буквой с чертой наберите подчёркивание — <span class="font-mono">_V</span>
+      для V̅ (5000), <span class="font-mono">_X_I_I</span> для X̅I̅I̅ (12 000).
+    </p>
+
+    <p
+      id="rn-error"
+      data-error
+      data-msg-suggest="Возможно, вы имели в виду %r (%n)?"
+      data-msg-not-integer="Введите целое число."
+      data-msg-below-one="Римские цифры начинаются с единицы — символа для нуля и отрицательных чисел нет."
+      data-msg-above-max="Римские цифры с чертой заканчиваются на 3 999 999."
+      data-msg-bad-letters="Используйте только латинские буквы M, D, C, L, X, V и I, а для тысяч — черту (_V или V̅)."
+      data-msg-bad-form="«%s» — недопустимая запись: проверьте порядок и повторы (например, IIII нужно писать как IV)."
+      class="hidden text-sm text-red-600 dark:text-red-400"
+      aria-live="polite"
+    >
+    </p>
+
+    <div data-breakdown-wrap class="hidden">
+      <span class="block text-sm text-zinc-500 mb-2">Как это раскладывается</span>
+      <div data-breakdown class="flex flex-wrap items-center gap-1.5 text-sm"></div>
+    </div>
+
+    <p data-words hidden class="text-sm text-zinc-700 dark:text-zinc-300">
+      <span class="text-zinc-500">Прописью:</span> <span data-words-value></span>
+    </p>
+    <p data-typed hidden class="text-xs text-zinc-500 dark:text-zinc-400">
+      Без клавиши для черты: <span data-typed-value class="font-mono"></span>
+    </p>
+
+    <div data-copy-wrap class="flex flex-wrap gap-2">
+      <button type="button" data-copy-roman class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Копировать</button>
+    </div>
+
+    <div
+      data-date-tool
+      data-order="dmy"
+      id="rimskaya-data"
+      class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2 scroll-mt-20"
+    >
+      <label for="rn-date" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Дата римскими цифрами
+      </label>
+      <p id="rn-date-hint" class="text-xs text-zinc-500 dark:text-zinc-400">Введите дату как ДД.ММ.ГГГГ (14.11.2026) или ГГГГ-ММ-ДД (2026-11-14), либо римскую дату (XIV.XI.MMXXVI), чтобы получить её цифрами.</p>
+      <div class="grid gap-2 grid-cols-[minmax(0,1fr)_auto]">
+        <input
+          id="rn-date"
+          data-date-input
+          type="text"
+          value="14.11.2026"
+          placeholder="14.11.2026"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="rn-date-hint"
+          class="w-full min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <select
+          data-date-sep
+          aria-label="Разделитель"
+          class="min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+            <option value=".">XIV.XI</option>
+            <option value="·">XIV·XI</option>
+            <option value="/">XIV/XI</option>
+            <option value="-">XIV-XI</option>
+            <option value="space">XIV XI</option>
+        </select>
+      </div>
+      <output
+        data-date-output
+        for="rn-date"
+        aria-live="polite"
+        class="block min-h-8 font-mono text-lg font-semibold tracking-wide [overflow-wrap:anywhere]"
+      ></output>
+      <p
+        data-date-error
+        hidden
+        class="text-sm text-red-600 dark:text-red-400"
+        data-msg-bad-date="Введите дату как 14.11.2026 или XIV.XI.MMXXVI: две или три части, все цифрами или все римскими, год до 3999."
+        data-msg-bad-day="Такого дня в этом месяце нет."
+        data-msg-bad-month="Месяц должен быть от 1 до 12 (сначала день, потом месяц: 14.11.2026)."
+      ></p>
+      <button type="button" data-copy-date class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Копировать дату</button>
+    </div>
+
+    <div
+      data-list-tool
+      id="spisok"
+      class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2 scroll-mt-20"
+    >
+      <label for="rn-list" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Несколько чисел сразу
+      </label>
+      <p id="rn-list-hint" class="text-xs text-zinc-500 dark:text-zinc-400">Вставьте числа, римские записи или и то и другое через пробел, запятую или с новой строки. Числа здесь пишите без пробела между разрядами: 1500, а не 1 500.</p>
+      <textarea
+        id="rn-list"
+        data-list-input
+        rows="3"
+        placeholder="xxiv, iv, xi&#10;5 20 2025"
+        spellcheck="false"
+        autocomplete="off"
+        aria-describedby="rn-list-hint"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="overflow-x-auto">
+        <table data-list-table hidden class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Введено</th>
+              <th class={th}>Результат</th>
+            </tr>
+          </thead>
+          <tbody data-list-rows></tbody>
+        </table>
+      </div>
+      <p data-list-note hidden class="text-xs text-zinc-500 dark:text-zinc-400">
+        Показаны только первые 500 элементов.
+      </p>
+      <button type="button" data-copy-list hidden class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Копировать результаты</button>
+    </div>
+
+    <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+      <span class="block text-sm font-medium mb-2 text-zinc-700 dark:text-zinc-300">
+        Значения символов
+      </span>
+      <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+        {
+          SYMBOLS.map((s) => (
+            <div class="rounded-lg border border-zinc-200 dark:border-zinc-800 px-2 py-2 text-center">
+              <span class="block font-mono font-semibold text-base">{s.roman}</span>
+              <span class="block text-xs text-zinc-500">{s.arabic.toLocaleString("ru-RU")}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="tablica-1-100">
+      <h2 class="text-xl font-semibold mb-2">Таблица римских цифр от 1 до 100</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Читайте по колонкам сверху вниз.
+      </p>
+      <div class={scroll} role="region" tabindex="0" aria-label="Таблица римских цифр от 1 до 100">
+        <table class={chart}>
+          <thead>
+            <tr class={chartHead}>
+              {
+                [0, 1, 2, 3].map(() => (
+                  <Fragment>
+                    <th class={cth}>№</th>
+                    <th class={cth}>Римские</th>
+                  </Fragment>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              inColumns(ONE_TO_100, 4).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((cell) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{cell?.arabic}</td>
+                      <td class={`${ctd} ${cmono}`}>{cell?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sotni">
+      <h2 class="text-xl font-semibold mb-2">Сотни и тысячи</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Выше сотни вычитающие пары становятся длинными: 400 — это CD, а 900 — CM. Именно здесь чаще
+        всего ошибаются, когда пишут от руки.
+      </p>
+      <table class="w-full max-w-lg text-sm border-collapse">
+        <thead>
+          <tr class={chartHead}>
+            {
+              [0, 1].map(() => (
+                <Fragment>
+                  <th class={cth}>Число</th>
+                  <th class={cth}>Римскими</th>
+                </Fragment>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            inColumns(ROUND_NUMBERS, 2).map((cells) => (
+              <tr class={rowCls}>
+                {cells.map((r) => (
+                  <Fragment>
+                    <td class={`${ctd} text-zinc-500`}>{r?.arabic.toLocaleString("ru-RU")}</td>
+                    <td class={`${ctd} ${mono}`}>{r?.roman}</td>
+                  </Fragment>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section id="gody">
+      <h2 class="text-xl font-semibold mb-2">Годы римскими цифрами</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Римскими цифрами пишут год на зданиях и памятниках, на монетах и в титрах фильмов.
+      </p>
+
+      <h3 class="text-sm font-semibold mb-3 text-zinc-700 dark:text-zinc-300">2000–2030</h3>
+      <div class={`${scroll} mb-4`} role="region" tabindex="0" aria-label="Годы 2000–2030 римскими цифрами">
+        <table class={chart}>
+          <thead>
+            <tr class={chartHead}>
+              {
+                [0, 1, 2].map(() => (
+                  <Fragment>
+                    <th class={cth}>Год</th>
+                    <th class={cth}>Римскими</th>
+                  </Fragment>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              inColumns(RECENT_YEARS, 3).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((cell) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{cell?.arabic}</td>
+                      <td class={`${ctd} ${cmono}`}>{cell?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <details>
+        <summary class={summary}>Десятилетия XX века</summary>
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <tbody>
+            {
+              inColumns(DECADES, 2).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((r) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{r?.arabic}</td>
+                      <td class={`${ctd} ${mono}`}>{r?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section id="veka">
+      <h2 class="text-xl font-semibold mb-2">Века римскими цифрами</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В русском языке римские цифры чаще всего встречаются именно так — в номере века. Номер века
+        на единицу больше первых двух цифр года: 1945-й — это XX век, 2026-й — XXI. Счёт идёт с
+        первого года, а не с нулевого, поэтому XX век — это 1901–2000, и 1900 год относится ещё к
+        XIX веку.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Век</th>
+              <th class={th}>Римскими</th>
+              <th class={th}>Годы</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CENTURIES.map((c) => (
+                <tr class={rowCls}>
+                  <td class={`${td} text-zinc-500`}>{c.arabic}-й</td>
+                  <td class={`${td} ${mono}`}>{c.roman}</td>
+                  <td class={td}>{c.years}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="data">
+      <h2 class="text-xl font-semibold mb-2">Дата римскими цифрами</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Дата — это три числа: день, номер месяца и год переводятся по отдельности и соединяются
+        разделителем. 9 мая 1945 года — это
+        <span class={mono}>{exampleDate.day}</span> ·
+        <span class={mono}>{exampleDate.month}</span> ·
+        <span class={mono}>{exampleDate.year}</span>, обычно пишут
+        <span class={mono}>{exampleDate.dotted}</span>. Разделитель обязателен: слитная запись
+        <span class="font-mono">IXVMCMXLV</span> не читается обратно — ничто не показывает, где
+        кончается день и начинается месяц. Точка, средняя точка и косая черта одинаково
+        традиционны.
+      </p>
+      <details>
+        <summary class={summary}>Месяцы</summary>
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <tbody>
+            {
+              inColumns(MONTHS, 2).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((r) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{r && monthNames[r.arabic - 1]}</td>
+                      <td class={`${ctd} ${mono}`}>{r?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </details>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Дни идут от <span class={mono}>I</span> до <span class={mono}>XXXI</span> — возьмите их
+        прямо из <a
+          href="#tablica-1-100"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >таблицы выше</a
+        >.
+      </p>
+    </section>
+
+    <section id="chto-znachit">
+      <h2 class="text-xl font-semibold mb-2">Как прочитать римское число</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Разбейте запись на тысячи, сотни, десятки и единицы и сложите части. Меньшая буква перед
+        большей вычитается: MCMXC — это 1000 + (1000 − 100) + (100 − 10) = 1990.
+      </p>
+      <div class={scroll} role="region" tabindex="0" aria-label="Разбор римских чисел по частям">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Римская запись</th>
+              <th class={th}>Число</th>
+              <th class={th}>Разбор</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NUMERAL_LOOKUPS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{r.roman}</td>
+                  <td class={td}>{r.arabic.toLocaleString("ru-RU")}</td>
+                  <td class={`${td} font-mono text-zinc-500`}>{r.breakdown}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="klaviatura">
+      <h2 class="text-xl font-semibold mb-2">Как набрать римские цифры в Word и Excel</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Отдельной раскладки не существует: римские цифры — это обычные заглавные латинские буквы
+        <span class={mono}>I V X L C D M</span>. Переключитесь на английскую раскладку и наберите
+        их. Если число длинное, удобнее, чтобы его посчитала сама программа.
+      </p>
+      <div class={scroll} role="region" tabindex="0" aria-label="Римские цифры в Word и Excel">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Где</th>
+              <th class={th}>Что сделать</th>
+              <th class={th}>Результат</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={rowCls}>
+              <td class={td}>Word</td>
+              <td class={td}>
+                Ctrl+F9, внутри поля написать <span class="font-mono">= 2026 \* ROMAN</span>, затем
+                F9
+              </td>
+              <td class={`${td} ${mono}`}>MMXXVI</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Word, строчными</td>
+              <td class={td}>
+                то же поле, но <span class="font-mono">\* roman</span> в нижнем регистре
+              </td>
+              <td class={`${td} font-mono`}>mmxxvi</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Excel, русская версия</td>
+              <td class={td}><span class="font-mono">=РИМСКОЕ(2026)</span></td>
+              <td class={`${td} ${mono}`}>MMXXVI</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Excel, английская версия</td>
+              <td class={td}><span class="font-mono">=ROMAN(2026)</span></td>
+              <td class={`${td} ${mono}`}>MMXXVI</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Отдельные знаки Юникода (Ⅰ Ⅱ Ⅲ Ⅳ, U+2160 и далее) выглядят аккуратнее, но поиск по латинским буквам их не находит, и есть они не
+        во всех шрифтах. Конвертер читает и их, и кириллические Х, С, М, І, которыми часто набирают
+        века («ХХ век»).
+      </p>
+    </section>
+
+    <section id="bolshe-3999">
+      <h2 class="text-xl font-semibold mb-2">Числа больше 3999</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Буквы дороже M не существует, поэтому 4000 потребовало бы четыре M подряд. Классический
+        выход — <em>винкулум</em>: черта над буквой умножает её на 1000. Тысячи записывают обычным
+        римским числом и ставят над ним черту, остаток пишут как всегда. 12 500 — это двенадцать
+        тысяч (XII с чертой: X̅I̅I̅) и D. Клавиши для черты нет, поэтому перед каждой буквой с чертой
+        наберите подчёркивание. Под чертой тоже не больше трёх M, поэтому наибольшее число —
+        3 999 999.
+      </p>
+      <details>
+        <summary class={summary}>Таблица: от 4000 до 3 999 999</summary>
+        <div class={scroll} role="region" tabindex="0" aria-label="Числа больше 3999">
+          <table class="w-full max-w-xl text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+                <th class={th}>Число</th>
+                <th class={th}>Римская запись</th>
+                <th class={th}>Как набрать</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                VINCULUM.map((v) => (
+                  <tr class={rowCls}>
+                    <td class={td}>{v.arabic.toLocaleString("ru-RU")}</td>
+                    <td class={`${td} ${mono} text-base [overflow-wrap:anywhere]`}>{v.roman}</td>
+                    <td class={`${td} font-mono text-zinc-500 [overflow-wrap:anywhere]`}>{v.typed}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Две привычки расходятся от источника к источнику. Иногда цифру тысяч после черты пишут
+        обычными M (X̅MMM для 13 000), и конвертер такую запись читает, а отвечает полной формой
+        X̅I̅I̅I̅. В средневековых и современных надписях черту часто пропускали и писали MMMM для
+        4000; конвертер помечает такую запись и предлагает I̅V̅.
+      </p>
+    </section>
+
+    <section id="oshibki">
+      <h2 class="text-xl font-semibold mb-2">Записи, которые конвертер отклоняет</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Запись может быть понятной и всё равно неправильной. Вот те, что встречаются чаще всего: что
+        имели в виду и как надо.
+      </p>
+      <details>
+        <summary class={summary}>Семь ошибок и правильная запись</summary>
+        <div class={scroll} role="region" tabindex="0" aria-label="Записи, которые конвертер отклоняет">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+                <th class={th}>Написано</th>
+                <th class={th}>Имелось в виду</th>
+                <th class={th}>Правильно</th>
+                <th class={th}>Почему ошибка</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                INVALID_FORMS.map((f) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} ${mono} text-zinc-500 line-through`}>{f.input}</td>
+                    <td class={td}>{f.meant}</td>
+                    <td class={`${td} ${mono}`}>{f.correct}</td>
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>
+                      {invalidReason[f.reason]}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Если нужно записать число словами, а не цифрами, подойдёт
+        <a
+          href="/ru/convert/number-to-words-converter/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >число прописью</a
+        >, а для двоичной, восьмеричной и шестнадцатеричной систем —
+        <a
+          href="/ru/dev/number-base-converter/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >конвертер систем счисления</a
+        >.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/roman-numeral-converter/mount";
+  const el = document.getElementById("roman-numeral-converter");
+  if (el) mount(el);
+</script>

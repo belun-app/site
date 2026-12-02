@@ -1,0 +1,60 @@
+---
+/** A reference table of the typing-speed-test pages: short headers and fewer columns on a phone. */
+import TypingScroll from "./TypingScroll.astro";
+
+export interface TypingColumn {
+  text: string;
+  /** Header on a phone */
+  short?: string;
+  /** false: the column is left out on a phone */
+  phone?: boolean;
+  class?: string;
+}
+
+interface Props {
+  /** Goes into `data-{name}-table` */
+  name: string;
+  label: string;
+  columns: TypingColumn[];
+  rows: Array<Array<string | number>>;
+}
+
+const { name, label, columns, rows } = Astro.props;
+const hide = (c: TypingColumn) => (c.phone === false ? "max-sm:hidden" : "");
+---
+
+<TypingScroll label={label}>
+  <table class="w-full max-w-4xl text-sm border-collapse" {...{ [`data-${name}-table`]: "" }}>
+    <thead>
+      <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+        {
+          columns.map((c) => (
+            <th class:list={["py-2 pr-2 sm:pr-4 font-medium align-bottom", hide(c)]}>
+              {c.short ? (
+                <>
+                  <span class="sm:hidden">{c.short}</span>
+                  <span class="hidden sm:inline">{c.text}</span>
+                </>
+              ) : (
+                c.text
+              )}
+            </th>
+          ))
+        }
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((row) => (
+          <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+            {row.map((cell, i) => (
+              <td class:list={["py-1.5 pr-2 sm:pr-4 tabular-nums", hide(columns[i]), columns[i].class]}>
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</TypingScroll>

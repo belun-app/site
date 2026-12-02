@@ -1,0 +1,204 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/svg-to-png-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/svg-to-png-converter" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="svg-to-png-converter"
+  name="SVG to PNG Converter"
+  heading="SVG to PNG Converter"
+  title="SVG to PNG Converter — Convert SVG to PNG Free | belun.app"
+  description="Convert SVG vector files to PNG images right in your browser. Pick a scale or exact width for a crisp, high-resolution PNG."
+  intro="Drop or paste an SVG and get a clean PNG in one click. Choose a 1× to 4× scale or set an exact pixel width for a sharp, high-resolution export — handy for icons, logos, and social images. The whole conversion runs locally in your browser, so your file never leaves your device."
+  faq={[
+    {
+      question: "What size does the PNG come out by default?",
+      answer: "The tool reads the SVG's width, height, and viewBox to find its natural size, then exports at that size at 1×. If the SVG has no explicit size, it falls back to the SVG default of 300 × 150 pixels.",
+    },
+    {
+      question: "How do I get a high-resolution PNG?",
+      answer: "Pick 2×, 3× or 4×, or type an exact width: the SVG is redrawn at that size, so a 512 px icon at 4× becomes a sharp 2048 px PNG. Each side of the output is capped at 8000 pixels.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+    {
+      slug: "favicon-generator",
+      category: "dev",
+      name: "Favicon Generator",
+      description: "Turn a logo into every favicon size, from 16×16 to 512×512.",
+    },
+    {
+      slug: "html-to-markdown",
+      category: "convert",
+      name: "HTML to Markdown",
+      description: "Convert HTML markup to clean Markdown text instantly.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text or binary data to Base64 and back.",
+    },
+  ]}
+>
+  <div id="svg-to-png-converter" class="space-y-5">
+    <!-- Input -->
+    <div data-input-section class="space-y-4">
+      <div
+        data-dropzone
+        class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+      >
+        <input aria-label="Choose a file" type="file" data-file-input accept=".svg,image/svg+xml" class="sr-only" />
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="36"
+          height="36"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="text-zinc-400"
+          aria-hidden="true"
+        >
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+          <path d="M14 2v6h6"></path>
+          <path d="m10 12-2 3 2 3"></path>
+          <path d="m14 12 2 3-2 3"></path>
+        </svg>
+        <div>
+          <p class="text-sm text-zinc-700 dark:text-zinc-300">
+            Drop an SVG here or <span
+              class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+              >click to choose</span
+            >
+          </p>
+          <p class="mt-1 text-xs text-zinc-400">.svg files · rendered locally</p>
+        </div>
+      </div>
+
+      <div class="relative">
+        <textarea
+          data-paste
+          rows="4"
+          spellcheck="false"
+          placeholder="…or paste SVG markup here, e.g. <svg xmlns=&quot;http://www.w3.org/2000/svg&quot; …>"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden space-y-5">
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-2.5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0 text-zinc-400"
+          aria-hidden="true"
+        >
+          <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
+          <path d="M14 2v6h6"></path>
+        </svg>
+        <span data-filename class="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300"></span>
+        <button
+          data-reset
+          type="button"
+          class="shrink-0 text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Start over
+        </button>
+      </div>
+
+      <!-- Preview -->
+      <div class="space-y-2">
+        <p class="text-xs font-medium uppercase tracking-wide text-zinc-400">PNG preview</p>
+        <div
+          class="relative flex items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-700 p-4 min-h-40"
+          style="background-image: conic-gradient(#e5e7eb 25%, #f8fafc 0 50%, #e5e7eb 0 75%, #f8fafc 0); background-size: 16px 16px;"
+        >
+          <img
+            data-preview
+            alt="Rendered PNG preview"
+            class="max-h-72 max-w-full object-contain"
+          />
+          <div
+            data-rendering
+            class="hidden absolute inset-0 flex items-center justify-center rounded-lg bg-white/75 dark:bg-zinc-900/75"
+          >
+            <span class="text-sm text-zinc-500">Rendering…</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-400">
+          <span data-source-size></span>
+          <span data-output-size></span>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1">Scale</span>
+          <button data-scale="1" type="button">1×</button>
+          <button data-scale="2" type="button">2×</button>
+          <button data-scale="3" type="button">3×</button>
+          <button data-scale="4" type="button">4×</button>
+          <span class="ml-3 text-sm text-zinc-500">or width</span>
+          <input
+            type="number"
+            data-custom-width
+            min="1"
+            max="8000"
+            placeholder="px"
+            aria-label="Custom output width in pixels"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1"
+            >Background</span
+          >
+          <button data-bg="transparent" type="button">Transparent</button>
+          <button data-bg="white" type="button">White</button>
+        </div>
+      </div>
+
+      <!-- Download -->
+      <div data-download-area class="hidden">
+        <a
+          data-download-link
+          class="inline-block px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors cursor-pointer"
+        >
+          Download PNG
+        </a>
+      </div>
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/svg-to-png-converter/mount";
+  const el = document.getElementById("svg-to-png-converter");
+  if (el) mount(el);
+</script>

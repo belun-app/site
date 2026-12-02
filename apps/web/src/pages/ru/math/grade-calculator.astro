@@ -1,0 +1,1233 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import {
+  GRADE_SCALES,
+  type GradeScaleId,
+  annualBands,
+  annualMark,
+  calculateGrade,
+  nextMark,
+  quarterMark,
+  requiredFinal,
+} from "@belun/tool-engines/math/grade-calculator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  bandRange,
+  lengths,
+  markRanges,
+  missTable,
+  percentBands,
+  scoreOf,
+  scoreRows,
+} from "../../../lib/grade-tables";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const smallButton =
+  "px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const note = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const bodyRow = "border-t border-zinc-200 dark:border-zinc-800";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+// Cell padding through the table, so hundreds of cells carry no classes of their own.
+const denseTable =
+  "w-full text-sm tabular-nums [&_td]:py-1 [&_td]:pr-3 [&_th]:py-1.5 [&_th]:pr-3 [&_th]:font-medium [&_tbody_tr]:border-t [&_tr]:border-zinc-200 dark:[&_tr]:border-zinc-800";
+const panel = "rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-2";
+
+// Every number in the tables, answers and examples comes from the engine, so the page
+// and the calculator can never disagree.
+const ru = (v: number) => formatNumber(v, "ru", { maxDecimals: 2 });
+const pct = (v: number) => `${ru(v)}%`;
+const KZ: GradeScaleId = "kz-sor-soch";
+const FIVE: GradeScaleId = "five-point";
+const BOTH = [KZ, FIVE] as const;
+
+/** "13 из 20" on both scales: percent and the two marks. */
+const score = (correct: number, total: number) => ({
+  pct: pct(scoreOf(correct, total).percent),
+  kz: scoreOf(correct, total, KZ).letter,
+  five: scoreOf(correct, total, FIVE).letter,
+});
+const s13 = score(13, 20);
+const s16 = score(16, 20);
+const s19 = score(19, 30);
+const s7of10 = score(7, 10);
+const s8of10 = score(8, 10);
+const next13 = nextMark({ total: 20, wrong: 7, bands: GRADE_SCALES[FIVE] });
+
+/** Lowest whole score for a mark. */
+const need = (total: number, letter: string, scale: GradeScaleId) =>
+  markRanges(total, scale).find((r) => r.letter === letter)?.from ?? null;
+const cell = (v: number | null) => (v === null ? "—" : ru(v));
+
+const bands = percentBands([...BOTH, "five-point-90"]);
+const bandLabel = (from: number, to: number) => (from === 0 ? `0–${to}%` : `${from}–${to}%`);
+
+const leadMaxima = [10, 15, 20, 25, 30, 40, 50].map((max) => ({
+  max,
+  five: need(max, "5", FIVE),
+  fourKz: need(max, "4", KZ),
+  four: need(max, "4", FIVE),
+  threeKz: need(max, "3", KZ),
+  three: need(max, "3", FIVE),
+}));
+
+// "X из Y — какая оценка": every score of the maximums people ask about.
+// Only the first is open: 14 open tables made the page 16 phone screens long.
+const scoreCards = [20, 25, 30, 10, 12, 13, 14, 15, 16, 17, 18, 24, 40, 50].map((total, i) => ({
+  total,
+  open: i === 0,
+  ...scoreRows(total, BOTH),
+}));
+
+const rangeTotals = [...lengths(5, 30), 35, 40, 45, 50, 60, 100];
+const rangeCell = (r: { from: number | null; to: number | null } | undefined) =>
+  !r || r.from === null ? "—" : r.from === r.to ? ru(r.from) : `${ru(r.from)}–${ru(r.to ?? 0)}`;
+const rangeTables = [
+  { scale: KZ, title: "СОР и СОЧ, Казахстан: 85 / 65 / 40" },
+  { scale: FIVE, title: "Школьная шкала: 85 / 70 / 50" },
+].map((t) => ({
+  ...t,
+  rows: rangeTotals.map((total) => ({ total, ranges: markRanges(total, t.scale) })),
+}));
+
+const missTotals = [...lengths(5, 15), 20, 25, 30, 40, 50];
+const missFive = missTable(missTotals, FIVE);
+const missKz = missTable(missTotals, KZ);
+const miss = (total: number, letter: string, scale: GradeScaleId) =>
+  missTable([total], scale)[0]?.maxWrong[letter] ?? null;
+
+// Order No. 125, appendix 4 (exams) and point 2-9 (grades 2–4): the same 85/65/40 scale.
+const otherMaxima = [
+  { label: "Промежуточная работа, 2 класс", max: 12 },
+  { label: "Промежуточная работа, 3 класс", max: 14 },
+  { label: "Промежуточная работа, 4 класс", max: 16 },
+  { label: "Экзамен 9 и 11 класса, максимум 30", max: 30 },
+  { label: "Экзамен 9 и 11 класса, максимум 40", max: 40 },
+  { label: "Экзамен 9 и 11 класса, максимум 50", max: 50 },
+  { label: "Экзамен 9 и 11 класса, максимум 60", max: 60 },
+].map((row) => ({ ...row, ranges: markRanges(row.max, KZ) }));
+
+// The quarter example: the same values the panel opens with.
+const sample = {
+  formative: [9, 8, 10, 9],
+  works: [
+    { score: 13, max: 20 },
+    { score: 15, max: 20 },
+  ],
+  finalMax: 25,
+  final: 20,
+};
+const sampleText = { formative: "9 8 10 9", works: "13/20, 15/20" };
+const quarter = quarterMark({
+  scheme: "5-11",
+  formative: sample.formative,
+  works: sample.works,
+  final: { score: sample.final, max: sample.finalMax },
+});
+const quarterNeed = requiredFinal({
+  formative: sample.formative,
+  works: sample.works,
+  finalMax: sample.finalMax,
+});
+const needFor = (letter: string) => quarterNeed.find((r) => r.letter === letter)?.minScore ?? 0;
+
+// The annual mark (point 30): the panel opens with 4 and 5 for the first two quarters.
+const annualSample = [4, 5];
+const year4455 = annualMark([4, 4, 5, 5]);
+const yearBands = annualBands();
+
+const scaleCompare = ["5 / A", "4 / B", "3 / C", "2 / D", "F"].map((mark, i) => ({
+  mark,
+  five: bandRange(FIVE, i, "ниже"),
+  kz: bandRange(KZ, i, "ниже"),
+  ten: bandRange("standard", i, "ниже"),
+  seven: bandRange("seven-point", i, "ниже"),
+}));
+
+const letterOf = (correct: number, total: number, scale: GradeScaleId) =>
+  scoreOf(correct, total, scale).letter;
+const curved = calculateGrade({ total: 20, wrong: 5, curve: 5, bands: GRADE_SCALES[FIVE] });
+const round845 = {
+  exact: calculateGrade({ total: 13, wrong: 2, bands: GRADE_SCALES[FIVE] }),
+  whole: calculateGrade({ total: 13, wrong: 2, decimals: 0, bands: GRADE_SCALES[FIVE] }),
+};
+const examples = [
+  {
+    setup: "СОР на 20 баллов, набрано 13",
+    math: `13 ÷ 20 = ${s13.pct}`,
+    result: `${s13.kz} по шкале СОР/СОЧ, ${s13.five} по школьной 85/70/50`,
+  },
+  {
+    setup: "10 вопросов, 3 ошибки",
+    math: `7 ÷ 10 = ${s7of10.pct}`,
+    result: `${s7of10.five} по обеим шкалам, четвёртая ошибка даёт ${letterOf(6, 10, FIVE)}`,
+  },
+  {
+    setup: "13 вопросов, 2 ошибки",
+    math: `11 ÷ 13 = ${pct(round845.exact.percent)}`,
+    result: `${round845.exact.letter}, а при округлении до целых процентов — ${round845.whole.letter}`,
+  },
+  {
+    setup: "50 баллов, потеряно 7,5",
+    math: `42,5 ÷ 50 = ${pct(scoreOf(42.5, 50).percent)}`,
+    result: `${letterOf(42.5, 50, FIVE)}: половинки баллов считаются так же`,
+  },
+  {
+    setup: "20 вопросов, 5 ошибок, надбавка +5",
+    math: `${pct(curved.rawPercent)} + 5 = ${pct(curved.percent)}`,
+    result: `${curved.letter}: надбавка прибавляется до выбора оценки`,
+  },
+];
+
+const faq = [
+  {
+    question: "13 из 20 — какая оценка?",
+    answer: `13 из 20 — это ${s13.pct}. По казахстанской шкале СОР и СОЧ (5 от 85%, 4 от 65%, 3 от 40%) выходит «${s13.kz}», по школьной шкале 85/70/50 «${s13.five}»: до «${next13?.letter}» не хватает ${next13?.missing} балла, нужно ${next13?.needed}. Для сравнения, 16 из 20 (${s16.pct}) дают «${s16.kz}» по обеим шкалам, а 19 из 30 (${s19.pct}) — «${s19.kz}» по обеим.`,
+  },
+  {
+    question: "Со скольки процентов начинается пятёрка?",
+    answer:
+      "За СОР и СОЧ в Казахстане — с 85%, четвёрка с 65%, тройка с 40%. В России границу ставит школа: в положениях встречаются и 85%, и 90%, а четвёрка и тройка в обеих шкалах идут с 70% и 50%. Другие границы впишите в «Свою шкалу».",
+  },
+  {
+    question: "3 ошибки из 10 — какая оценка?",
+    answer: `Семь верных из десяти — это ${s7of10.pct}, «${s7of10.five}» и по шкале 85/70/50, и по шкале СОР/СОЧ. Две ошибки из 10 дают ${s8of10.pct}, тоже «${s8of10.five}»: на «5» в тесте из 10 вопросов можно ошибиться только ${miss(10, "5", FIVE)} раз. В тесте из 20 вопросов запас на пятёрку составляет ${miss(20, "5", FIVE)} ошибки, из 40 — ${miss(40, "5", FIVE)}.`,
+  },
+  {
+    question: "Сколько баллов нужно на 5 за СОЧ?",
+    answer: `Если смотреть на саму работу — не меньше 85% максимума: ${need(20, "5", KZ)} из 20, ${need(25, "5", KZ)} из 25, ${need(30, "5", KZ)} из 30, ${need(40, "5", KZ)} из 40. Для пятёрки за четверть ответ зависит ещё от ФО и СОР. При ФО ${pct(quarter.formativePercent ?? 0)} и СОР ${pct(quarter.worksPercent ?? 0)} за СОЧ на ${sample.finalMax} баллов нужно ${needFor("5")}, а для четвёрки хватит ${needFor("4")}. Свои числа впишите в блок «Оценка за четверть».`,
+  },
+  {
+    question: "Какая годовая, если за четверти 4, 4, 5 и 5?",
+    answer: `«${year4455.mark}», если половину округлять вверх: (4 + 4 + 5 + 5) ÷ 4 = ${ru(year4455.mean ?? 0)}; правила про ровно половину молчат.`,
+  },
+  {
+    question: "Есть ли СОР и СОЧ во 2–4 классах в 2026/27 году?",
+    answer:
+      "Нет. Приказ № 257-НҚ от 16 сентября 2026 года распространил новые правила на 2–4 классы с 1 сентября: вместо СОР и СОЧ проводят промежуточное оценивание с максимумом 12 баллов во 2 классе, 14 в 3 классе и 16 в 4 классе. Четверть считают пополам: 50% ФО и 50% промежуточные работы. Шкала перевода процентов в отметку прежняя: 85, 65 и 40. Первый класс не оценивают.",
+  },
+  {
+    question: "Есть ли в России единая шкала перевода процентов в оценку?",
+    answer:
+      "Обязательной для всех школ процентной шкалы мы не нашли: формы и порядок текущего контроля устанавливает школа (пункт 10 части 3 статьи 28 закона № 273-ФЗ), а в сообщениях о единых критериях Минпросвещения, разосланных в сентябре 2026 года, процентных границ нет. В школьных положениях встречаются 85/70/50, 90/70/50 и другие варианты. Решает положение об оценивании вашей школы, оно обычно лежит на её сайте. Для границ, которых нет в списке, выберите «Своя шкала» и впишите нижний процент для 5, 4 и 3.",
+  },
+  {
+    question: "84,5% — это 4 или 5?",
+    answer: `Зависит от округления. Без округления 84,5% меньше 85% и остаётся четвёркой, при округлении до целых становится 85% и пятёркой. Пример с целыми баллами: 11 из 13 — это ${pct(round845.exact.percent)}, «${round845.exact.letter}» или «${round845.whole.letter}». Правила Казахстана задают шкалу целыми процентами и про дробный процент ничего не говорят. В списке «Округление» выберите вариант своей школы; о спорных случаях калькулятор предупреждает под результатом.`,
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/grade-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/grade-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="grade-calculator"
+  name="Калькулятор оценок"
+  heading="Калькулятор оценок: баллы и проценты в отметку"
+  title="Калькулятор оценок СОР и СОЧ: баллы, четверть и год"
+  description={`13 из 20 — это ${s13.pct} и «${s13.kz}» за СОР или СОЧ. Впишите баллы и узнайте отметку, оценку за четверть, сколько нужно за СОЧ на 5 и годовую.`}
+  intro="Впишите результат так, как он стоит на работе: «13 из 20», «3 ошибки из 10», «65%». Калькулятор покажет процент, отметку по выбранной шкале и рядом по остальным, сколько баллов не хватило до следующей отметки и таблицу на каждое число ошибок. Блоки под результатом считают четвертную, сколько нужно за СОЧ и годовую."
+  howTo={[
+    {
+      name: "Впишите результат",
+      text: "Напишите его одной строкой: 13/20, «13 баллов из 20», «из 10 вопросов 3 ошибки» или 65%. Можно заполнить поля отдельно: максимум, ошибки или правильные ответы.",
+    },
+    {
+      name: "Выберите шкалу",
+      text: "Школьные шкалы 85/70/50 и 90/70/50, шкала СОР/СОЧ Казахстана, американские шкалы, зачёт или своя шкала с нижним процентом для 5, 4 и 3. Округление поставьте такое, как в вашем журнале.",
+    },
+    {
+      name: "Посмотрите отметку и таблицу",
+      text: "Под результатом видно, сколько баллов не хватило до следующей отметки. Таблица ниже переключается на половинки баллов и копируется в Excel или Google Таблицы.",
+    },
+  ]}
+  faq={faq}
+  relatedTools={[
+    {
+      slug: "gpa-calculator",
+      category: "math",
+      name: "Калькулятор GPA",
+      description: "Средний балл по буквенным оценкам и кредитам курсов.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница в процентах.",
+    },
+    {
+      slug: "statistics-calculator",
+      category: "math",
+      name: "Статистический калькулятор",
+      description: "Среднее, медиана, мода, размах и стандартное отклонение.",
+    },
+    {
+      slug: "fraction-calculator",
+      category: "math",
+      name: "Калькулятор дробей",
+      description: "Сложение, вычитание, умножение и деление дробей с сокращением.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-base text-zinc-700 dark:text-zinc-300">
+    <strong>13 из 20 — это {s13.pct}:</strong> «{s13.kz}» по шкале СОР/СОЧ и «{s13.five}» по школьной 85/70/50.
+  </p>
+
+  <p
+    slot="lead"
+    class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed max-w-2xl"
+  >
+    <strong>Процент = баллы ÷ максимум × 100.</strong> За СОР и СОЧ в Казахстане «5» от 85%, «4» от
+    65%, «3» от 40%. Четверть: 25% ФО, 25% СОР, 50% СОЧ; год — среднее четвертных.
+  </p>
+
+  <div
+    id="grade-calculator"
+    class="space-y-6"
+    data-default-scale="five-point"
+    data-label-pass="Сдано"
+    data-label-fail="Не сдано"
+    data-label-of="из"
+    data-label-any="любое"
+    data-label-chart-note="Показано строк: {n}."
+    data-label-quick-format="Напишите как 13/20, 13 из 20, 3 ошибки из 10 или 65%."
+    data-label-quick-range="Набрано больше максимума."
+    data-label-quick-wrong-range="Ошибок больше, чем вопросов."
+    data-label-quick-zero="Максимум должен быть больше нуля."
+    data-label-bad-total="Число вопросов или баллов должно быть больше нуля."
+    data-label-bad-wrong="Ошибок может быть от 0 до {total}. Посчитано ближайшее возможное число."
+    data-label-bad-right="Правильных может быть от 0 до {total}. Посчитано ближайшее возможное число."
+    data-label-custom-empty="У «{letter}» нет процента."
+    data-label-custom-range="Процент для «{letter}» должен быть больше 0 и не больше 100."
+    data-label-custom-order="«{letter}» должна быть ниже «{above}» ({min}%)."
+    data-label-custom-left-out="Не учитываются: {letters}."
+    data-letter-pass="Зачёт"
+    data-letter-fail="Незачёт"
+    data-copied-label="Скопировано"
+    data-copy-failed-label="Не удалось скопировать"
+  >
+    <!-- Результат одной строкой -->
+    <div class="space-y-1 max-w-md">
+      <label class={labelClass} for="gc-quick">Результат одной строкой</label>
+      <input
+        id="gc-quick"
+        data-quick
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="13 из 20, 3 ошибки из 10 или 65%"
+        class={`w-full ${inputClass}`}
+        aria-describedby="gc-quick-note"
+      />
+      <p
+        id="gc-quick-note"
+        data-quick-note
+        aria-live="polite"
+        class="hidden text-xs text-rose-700 dark:text-rose-400"
+      >
+      </p>
+    </div>
+
+    <!-- Ввод -->
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-total">Вопросов / баллов</label>
+        <input
+          id="gc-total"
+          data-total
+          type="text"
+          inputmode="decimal"
+          min="1"
+          value="20"
+          class={`w-36 ${inputClass}`}
+          aria-describedby="gc-field-note"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-wrong">Ошибок</label>
+        <input
+          id="gc-wrong"
+          data-wrong
+          type="text"
+          inputmode="decimal"
+          min="0"
+          value="3"
+          class={`w-32 ${inputClass}`}
+          aria-describedby="gc-field-note"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-right">Правильных</label>
+        <input
+          id="gc-right"
+          data-right
+          type="text"
+          inputmode="decimal"
+          min="0"
+          class={`w-32 ${inputClass}`}
+          aria-describedby="gc-field-note"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-curve">Надбавка (+ п.п.)</label>
+        <input
+          id="gc-curve"
+          data-curve
+          type="text"
+          inputmode="text"
+          placeholder="0"
+          class={`w-28 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-scale">Шкала оценивания</label>
+        <select id="gc-scale" data-scale class={selectClass}>
+          <option value="five-point" selected>Школьная 85/70/50 (5 от 85%)</option>
+          <option value="five-point-90">Школьная 90/70/50 (5 от 90%)</option>
+          <option value="kz-sor-soch">СОР/СОЧ, Казахстан (85/65/40)</option>
+          <option value="custom">Своя шкала…</option>
+          <option value="standard">США: A от 90% (шаг 10%)</option>
+          <option value="seven-point">США: A от 93%</option>
+          <option value="plus-minus">США: с плюсами и минусами</option>
+          <option value="pass-fail">Зачёт / незачёт (60%)</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-decimals">Округление</label>
+        <select id="gc-decimals" data-decimals class={selectClass}>
+          <option value="0">До целых</option>
+          <option value="1">До 0,1%</option>
+          <option value="2" selected>До 0,01%</option>
+        </select>
+      </div>
+      <button
+        type="button"
+        data-reset
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >Сбросить</button
+      >
+    </div>
+    <p
+      id="gc-field-note"
+      data-field-note
+      aria-live="polite"
+      class="hidden text-xs text-rose-700 dark:text-rose-400"
+    >
+    </p>
+
+    <!-- Своя шкала -->
+    <fieldset
+      data-custom
+      data-custom-lowest="2"
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 pb-4 pt-2"
+    >
+      <legend class="px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Нижний процент для каждой отметки (меньше «3» — это «2»)
+      </legend>
+      <div class="flex flex-wrap gap-4">
+        {
+          [
+            ["5", 90],
+            ["4", 70],
+            ["3", 50],
+          ].map(([letter, min]) => (
+            <div class="space-y-1">
+              <label class={labelClass} for={`gc-custom-${letter}`}>
+                «{letter}» от, %
+              </label>
+              <input
+                id={`gc-custom-${letter}`}
+                data-custom-min={letter}
+                type="text"
+                inputmode="decimal"
+                value={String(min)}
+                class={`w-20 ${inputClass}`}
+                aria-describedby="gc-custom-note"
+              />
+            </div>
+          ))
+        }
+      </div>
+      <p
+        id="gc-custom-note"
+        data-custom-note
+        aria-live="polite"
+        class="hidden mt-2 text-xs text-rose-700 dark:text-rose-400"
+      >
+      </p>
+    </fieldset>
+
+    <!-- Результат -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-live="polite" aria-atomic="true">
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Процент</div>
+        <div data-percent class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Отметка</div>
+        <div data-letter class="text-3xl font-bold text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Правильных ответов
+        </div>
+        <div data-score class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <div class="flex flex-wrap items-center gap-3">
+        <span data-status class="hidden"></span>
+        <span data-raw-row class="hidden text-xs text-zinc-500 dark:text-zinc-400">
+          Без надбавки: <span data-raw-percent class="tabular-nums font-medium">—</span>
+        </span>
+      </div>
+      <p
+        data-next="До «{mark}» не хватает: {missing} (нужно {needed} из {total})."
+        class="hidden tabular-nums"
+      >
+      </p>
+      <p
+        data-also="По другим шкалам:"
+        data-also-scales="kz-sor-soch=СОР/СОЧ|five-point=85/70/50|five-point-90=90/70/50|standard=США"
+        class="hidden"
+      >
+      </p>
+      <p
+        data-round-note="Если журнал округляет до целых процентов, отметка будет «{mark}»."
+        class="hidden text-amber-800 dark:text-amber-300"
+      >
+      </p>
+    </div>
+
+    <!-- Оценка за четверть -->
+    <details
+      id="quarter"
+      data-quarter
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700"
+      data-q-text-works-5-11="СОР: баллы из максимума"
+      data-q-text-works-2-4="Промежуточные работы: баллы из максимума"
+      data-q-text-name-formative="ФО"
+      data-q-text-name-works="СОР"
+      data-q-text-name-intermediate="промежуточные работы"
+      data-q-text-name-final="СОЧ"
+      data-q-text-part="{name} {percent}% → {adds}"
+      data-q-text-bad-marks="За ФО ставят от 1 до 10. Проверьте: {bad}."
+      data-q-text-bad-works="Напишите работы как 13/20, 15/20. Проверьте: {bad}."
+      data-q-text-works-over="Набрано больше максимума: {bad}."
+      data-q-text-works-zero="Максимум работы должен быть больше нуля: {bad}."
+      data-q-text-final-over="За СОЧ набрано больше максимума: {score} из {max}."
+      data-q-text-final-zero="Максимум СОЧ должен быть больше нуля."
+      data-q-text-final-score="Баллы за СОЧ — число от нуля до максимума."
+      data-q-text-final-no-max="Впишите максимум СОЧ."
+      data-q-text-missing="Чтобы посчитать итог, заполните: {parts}."
+      data-q-text-rounded="Если журнал округляет до целых процентов, отметка будет «{mark}»."
+      data-q-text-points="от {points} из {max}"
+      data-q-text-already="хватит любого балла"
+      data-q-text-unreachable="не хватит даже максимума"
+    >
+      <summary
+        class="cursor-pointer px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+      >
+        Оценка за четверть: ФО, СОР и СОЧ (Казахстан)
+      </summary>
+      <div class="space-y-4 px-4 pb-4">
+        <div class="flex flex-wrap items-end gap-4">
+          <div class="space-y-1">
+            <label class={labelClass} for="gq-scheme">Класс</label>
+            <select id="gq-scheme" data-q-scheme class={selectClass}>
+              <option value="5-11" selected>5–11 класс</option>
+              <option value="2-4">2–4 класс</option>
+            </select>
+          </div>
+          <div class="space-y-1 min-w-0">
+            <label class={labelClass} for="gq-formative">ФО: баллы за уроки, от 1 до 10</label>
+            <input
+              id="gq-formative"
+              data-q-formative
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value={sampleText.formative}
+              placeholder="9 8 10 9"
+              class={`w-56 max-w-full ${inputClass}`}
+              aria-describedby="gq-note"
+            />
+          </div>
+          <div class="space-y-1 min-w-0">
+            <label class={labelClass} for="gq-works" data-q-works-label>
+              СОР: баллы из максимума
+            </label>
+            <input
+              id="gq-works"
+              data-q-works
+              data-q-sample={sampleText.works}
+              data-q-sample-young="12/14, 11/14"
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value={sampleText.works}
+              placeholder="13/20, 15/20"
+              class={`w-56 max-w-full ${inputClass}`}
+              aria-describedby="gq-note"
+            />
+          </div>
+          <div class="space-y-1" data-q-final-box>
+            <label class={labelClass} for="gq-final">СОЧ: набрано</label>
+            <input
+              id="gq-final"
+              data-q-final
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value={String(sample.final)}
+              class={`w-28 ${inputClass}`}
+              aria-describedby="gq-note"
+            />
+          </div>
+          <div class="space-y-1" data-q-final-box>
+            <label class={labelClass} for="gq-final-max">СОЧ: максимум</label>
+            <input
+              id="gq-final-max"
+              data-q-final-max
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value={String(sample.finalMax)}
+              class={`w-28 ${inputClass}`}
+              aria-describedby="gq-note"
+            />
+          </div>
+          <button type="button" data-q-clear class={`${smallButton} min-h-11`}>Очистить</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 max-w-md" aria-live="polite" aria-atomic="true">
+          <div class={cardClass}>
+            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Процент за четверть
+            </div>
+            <div
+              data-q-percent
+              class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+            >
+              —
+            </div>
+          </div>
+          <div class={cardClass}>
+            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Оценка за четверть
+            </div>
+            <div data-q-letter class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">—</div>
+          </div>
+        </div>
+        <p data-q-parts class="text-sm tabular-nums text-zinc-600 dark:text-zinc-400"></p>
+        <p
+          id="gq-note"
+          data-q-note
+          aria-live="polite"
+          class="hidden text-sm text-amber-800 dark:text-amber-300"
+        >
+        </p>
+
+        <div data-q-need-box class="hidden space-y-2">
+          <h3 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+            Сколько нужно за СОЧ
+          </h3>
+          <table class="w-full max-w-md text-sm">
+            <thead>
+              <tr class={headRow}>
+                <th class={th}>Оценка за четверть</th>
+                <th class="py-2 font-medium">Баллы за СОЧ</th>
+              </tr>
+            </thead>
+            <tbody data-q-need></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- Годовая оценка -->
+    <details
+      id="annual"
+      data-annual
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700"
+      data-a-text-and=" и "
+      data-a-text-need-sum="в сумме от {sum}, например {marks}"
+      data-a-text-need-one="от «{mark}»"
+      data-a-text-any="при любых оценках"
+      data-a-text-unreachable="уже не получится"
+      data-a-text-half="Среднее ровно {mean}: правила велят округлять до ближайшего целого, а ровно половину школьное округление ведёт вверх, к «{mark}»."
+    >
+      <summary
+        class="cursor-pointer px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+      >
+        Годовая оценка по четвертным
+      </summary>
+      <div class="space-y-4 px-4 pb-4">
+        <div class="flex flex-wrap items-end gap-4">
+          {
+            [1, 2, 3, 4].map((q) => (
+              <div class="space-y-1">
+                <label class={labelClass} for={`ga-q${q}`}>
+                  {q} четверть
+                </label>
+                <select id={`ga-q${q}`} data-a-quarter class={`w-24 ${selectClass}`}>
+                  <option value="" selected={annualSample[q - 1] === undefined}>
+                    —
+                  </option>
+                  {[5, 4, 3, 2].map((m) => (
+                    <option value={String(m)} selected={annualSample[q - 1] === m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))
+          }
+          <button type="button" data-a-clear class={`${smallButton} min-h-11`}>Очистить</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 max-w-md" aria-live="polite" aria-atomic="true">
+          <div class={cardClass}>
+            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Средняя четвертных
+            </div>
+            <div data-a-mean class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+              —
+            </div>
+          </div>
+          <div class={cardClass}>
+            <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              Годовая оценка
+            </div>
+            <div data-a-mark class="text-2xl font-bold text-zinc-900 dark:text-zinc-100">—</div>
+          </div>
+        </div>
+        <p
+          data-a-note
+          aria-live="polite"
+          class="hidden text-sm text-amber-800 dark:text-amber-300"
+        >
+        </p>
+
+        <div data-a-need-box class="hidden space-y-2">
+          <h3 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+            Что нужно в оставшихся четвертях
+          </h3>
+          <table class="w-full max-w-md text-sm">
+            <thead>
+              <tr class={headRow}>
+                <th scope="col" class={th}>Годовая</th>
+                <th scope="col" class="py-2 font-medium">Четвертные</th>
+              </tr>
+            </thead>
+            <tbody data-a-need></tbody>
+          </table>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">
+            Минимум везде приходится ровно на половину (4,5, 3,5, 2,5). Правила говорят только
+            «округлять к ближайшему целому»; калькулятор ведёт половину вверх, в школе могут решить
+            иначе.
+          </p>
+        </div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">Во 2–4 классах годовую «2» не ставят (п. 2-19).</p>
+      </div>
+    </details>
+
+    <!-- Пороги -->
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        Что нужно для каждой отметки в этом тесте
+      </h2>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-2">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Отметка</th>
+              <th class={th}>Процент</th>
+              <th class={th}>Нужно верных</th>
+              <th class={th}>Можно ошибиться</th>
+            </tr>
+          </thead>
+          <tbody data-thresholds></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Полная таблица -->
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+          Полная таблица оценок
+        </h2>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1">
+            <label class={labelClass} for="gc-step">Строки таблицы</label>
+            <select id="gc-step" data-step class={selectClass}>
+              <option value="1" selected>Целые баллы</option>
+              <option value="0.5">Половинки баллов</option>
+            </select>
+          </div>
+          <button type="button" data-copy-chart class={smallButton}>
+            <span data-copy-label>Скопировать</span>
+          </button>
+        </div>
+      </div>
+      <div
+        class="max-h-80 overflow-auto print:max-h-none print:overflow-visible rounded-xl border border-zinc-200 dark:border-zinc-700"
+        tabindex="0"
+        aria-label="Полная таблица оценок"
+      >
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-white dark:bg-zinc-900">
+            <tr class={headRow}>
+              <th class="py-2 pr-4 pl-3 font-medium">Ошибок</th>
+              <th class={th}>Верных</th>
+              <th class={th}>Процент</th>
+              <th class={th}>Отметка</th>
+            </tr>
+          </thead>
+          <tbody data-chart class="[&>tr>td:first-child]:pl-3"></tbody>
+        </table>
+      </div>
+      <p data-chart-note class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
+    </div>
+
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class={h2}>Таблицы «X из Y»: какая оценка за каждый балл</h2>
+      <p class={`${note} mb-4`}>
+        Первый столбец отметок — шкала СОР/СОЧ (85/65/40), второй — школьная 85/70/50. Звёздочка: при
+        округлении до целых процентов отметка станет на единицу выше.
+      </p>
+      <div class="grid gap-3 lg:grid-cols-[1fr_2fr] items-start">
+        {
+          [scoreCards.slice(0, 1), scoreCards.slice(1)].map((group) => (
+            <div class={group.length > 1 ? "grid grid-cols-2 gap-3 items-start" : "min-w-0"}>
+              {group.map((card) => (
+                <details open={card.open} class={`${panel} min-w-0 max-sm:open:col-span-2`} data-score-card={card.total}>
+                  <summary class="cursor-pointer py-1 text-sm font-semibold">
+                    Из {card.total} баллов
+                  </summary>
+                  <table class={`${denseTable} whitespace-nowrap`}>
+                    <thead>
+                      <tr class={headRow}>
+                        <th>Баллы</th>
+                        <th>%</th>
+                        <th>СОР/СОЧ</th>
+                        <th>85/70/50</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {card.rows.map((r) => (
+                        <tr>
+                          <td>
+                            {r.correct} из {card.total}
+                          </td>
+                          <td>{ru(r.percent)}</td>
+                          {r.marks.map((m) => (
+                            <td>{m.up ? `${m.letter}*` : m.letter}</td>
+                          ))}
+                        </tr>
+                      ))}
+                      <tr>
+                        <td>0–{card.restTo}</td>
+                        <td>до {ru(scoreOf(card.restTo, card.total).percent)}</td>
+                        <td>2</td>
+                        <td>2</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </details>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Сколько баллов на 5, 4 и 3 при любом максимуме</h2>
+      <p class={`${note} mb-4`}>
+        Полные таблицы — для работ от 5 до 30 баллов и круглых максимумов до 100. Целые баллы, без
+        надбавки и без округления процента. «Школа» — шкала 85/70/50. Прочерк — целого балла с такой
+        отметкой нет.
+      </p>
+      <div class="grid gap-3 md:grid-cols-[2fr_3fr] items-start mb-3">
+        <div class={`${panel} overflow-x-auto`}>
+          <table class={denseTable} data-percent-bands>
+            <thead>
+              <tr class={headRow}>
+                <th>Процент</th>
+                <th>СОР/СОЧ</th>
+                <th>85/70/50</th>
+                <th>90/70/50</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                bands.map((b) => (
+                  <tr>
+                    <td class="font-medium">{bandLabel(b.from, b.to)}</td>
+                    <td>{b.letters[0]}</td>
+                    <td>{b.letters[1]}</td>
+                    <td>{b.letters[2]}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class={`${panel} overflow-x-auto`}>
+          <table class={denseTable} data-lead-maxima>
+            <thead>
+              <tr class={headRow}>
+                <th>Баллов</th>
+                <th>«5» от 85%</th>
+                <th>«4» от: СОР / школа</th>
+                <th>«3» от: СОР / школа</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                leadMaxima.map((row) => (
+                  <tr>
+                    <td class="font-medium">{row.max}</td>
+                    <td>{cell(row.five)}</td>
+                    <td>
+                      {cell(row.fourKz)} / {cell(row.four)}
+                    </td>
+                    <td>
+                      {cell(row.threeKz)} / {cell(row.three)}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="space-y-3">
+        {
+          rangeTables.map((t) => (
+            <details class={panel}>
+              <summary class="cursor-pointer py-1 text-sm font-semibold">{t.title}</summary>
+              <div class="overflow-x-auto">
+                <table class={denseTable} data-range={t.scale}>
+                  <thead>
+                    <tr class={headRow}>
+                      <th>Максимум</th>
+                      <th>«5»</th>
+                      <th>«4»</th>
+                      <th>«3»</th>
+                      <th>«2»</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t.rows.map((row) => (
+                      <tr>
+                        <td class="font-medium">{row.total}</td>
+                        {row.ranges.map((r) => (
+                          <td>{rangeCell(r)}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Сколько ошибок можно сделать на 5, 4 и 3</h2>
+      <p class={`${note} mb-4`}>
+        Каждый вопрос стоит один балл, «школа» — шкала 85/70/50. В тесте из 10 вопросов {
+          miss(10, "5", FIVE)
+        } ошибка — ещё «5», а 3 ошибки — это {s7of10.pct} и «{s7of10.five}».
+      </p>
+      <details class={`${panel} max-w-2xl`}>
+        <summary class="cursor-pointer py-1 text-sm font-semibold">
+          Таблица для тестов от 5 до 50 вопросов
+        </summary>
+        <div class="overflow-x-auto">
+          <table class={denseTable} data-miss>
+            <thead>
+              <tr class={headRow}>
+                <th>Вопросов</th>
+                <th>На «5»</th>
+                <th>На «4»: СОР / школа</th>
+                <th>На «3»: СОР / школа</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                missTotals.map((total, i) => (
+                  <tr>
+                    <td class="font-medium">{total}</td>
+                    <td>{cell(missFive[i]?.maxWrong["5"] ?? null)}</td>
+                    <td>
+                      {cell(missKz[i]?.maxWrong["4"] ?? null)} /{" "}
+                      {cell(missFive[i]?.maxWrong["4"] ?? null)}
+                    </td>
+                    <td>
+                      {cell(missKz[i]?.maxWrong["3"] ?? null)} /{" "}
+                      {cell(missFive[i]?.maxWrong["3"] ?? null)}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2 class={h2}>Казахстан: 2–4 классы и экзамены</h2>
+      <p class={`${note} mb-4`}>
+        С 1 сентября 2026 года во 2–4 классах вместо СОР и СОЧ проводят промежуточное оценивание:
+        максимум 12, 14 и 16 баллов. Экзаменационная шкала 9 и 11 классов задана в баллах
+        (приложение 4 к Типовым правилам) и совпадает с 85/65/40.
+      </p>
+      <div class="overflow-x-auto">
+        <table class={denseTable} data-kz-other>
+          <thead>
+            <tr class={headRow}>
+              <th>Работа</th>
+              <th>«5»</th>
+              <th>«4»</th>
+              <th>«3»</th>
+              <th>«2»</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              otherMaxima.map((row) => (
+                <tr>
+                  <td class="font-medium">{row.label}</td>
+                  {row.ranges.map((r) => (
+                    <td class="whitespace-nowrap">{rangeCell(r)}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Как считаются оценки за четверть и за год</h2>
+      <ul class={`${note} space-y-2 list-disc pl-5`}>
+        <li>
+          5–11 классы: 25% × ФО + 25% × СОР + 50% × СОЧ. Пример: ФО 9, 8, 10, 9 = {
+            pct(quarter.formativePercent ?? 0)
+          }, СОР 13/20 и 15/20 = {pct(quarter.worksPercent ?? 0)}, СОЧ 20/25 = {
+            pct(quarter.finalPercent ?? 0)
+          }. Итог {ru(quarter.contribution.formative ?? 0)} + {ru(quarter.contribution.works ?? 0)} + {
+            ru(quarter.contribution.final ?? 0)
+          } = {pct(quarter.percent ?? 0)}, «{quarter.letter}». Для «5» за СОЧ понадобилось бы {
+            needFor("5")
+          } из {sample.finalMax}.
+        </li>
+        <li>
+          2–4 классы: половина процента за ФО плюс половина процента за промежуточные работы.
+        </li>
+        <li>
+          Процент за ФО — сумма баллов, делённая на 10 × число уроков с баллами. Если вы знаете
+          только средний балл, впишите его одним числом: 8,5.
+        </li>
+        <li>
+          Несколько работ складываются по баллам: сумма набранного к сумме максимумов. Так записана
+          формула для 2–4 классов; для СОР в 5–11 классах приказ способ не уточняет, и электронный
+          журнал может дать расхождение в доли процента.
+        </li>
+        <li>
+          Без СОР или СОЧ оценку за четверть не ставят: ученик «временно не аттестован». Поэтому
+          пустая часть здесь не считается нулём.
+        </li>
+        <li>
+          Предметы с одним уроком в неделю калькулятор не считает: там ставят оценку за полугодие по
+          ФО и СОР, а их доли в правилах не названы.
+        </li>
+        <li data-annual-bands>
+          Годовая — среднее четвертных, округлённое до целого. Сумма четырёх: {
+            yearBands.map((b) => `${b.fromSum}–${b.toSum}: «${b.mark}»`).join(", ")
+          }; ровно половину калькулятор округляет вверх. Во 2–4 классах годовую «2» не ставят (п. 2-19).
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class={h2}>Четыре шкалы рядом</h2>
+      <p class={`${note} mb-4`}>
+        65% — это «4» за СОР в Казахстане и «3» по школьной 85/70/50, а 86% — твёрдая пятёрка в школе и
+        всего лишь B в американском колледже. Числа в таблице — целые проценты.
+      </p>
+      <div class="overflow-x-auto">
+        <table class={denseTable}>
+          <thead>
+            <tr class={headRow}>
+              <th>Отметка</th>
+              <th>Школьная 85/70/50</th>
+              <th>СОР/СОЧ</th>
+              <th>США, шаг 10%</th>
+              <th>США, A от 93%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              scaleCompare.map((row) => (
+                <tr class="whitespace-nowrap">
+                  <td class="font-semibold">{row.mark}</td>
+                  <td>{row.five}</td>
+                  <td>{row.kz}</td>
+                  <td>{row.ten}</td>
+                  <td>{row.seven}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Разобранные примеры</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Работа</th>
+              <th class={th}>Расчёт</th>
+              <th class="py-2 font-medium">Результат</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              examples.map((row) => (
+                <tr class={`${bodyRow} align-top`}>
+                  <td class={`${td} font-medium sm:whitespace-nowrap`}>{row.setup}</td>
+                  <td class={`${td} tabular-nums sm:whitespace-nowrap`}>{row.math}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.result}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Почему калькуляторы расходятся в ответе</h2>
+      <p class={`${note} mb-3`}>
+        За одну и ту же работу один калькулятор ставит четвёрку, другой пятёрку. Причины три, и все
+        настраиваются выше.
+      </p>
+      <ul class={`${note} space-y-2 list-disc pl-5`}>
+        <li>
+          Шкала. Одни сайты считают «5» с 85%, другие с 90%, а для казахстанских СОР нужна своя: 85 /
+          65 / 40.
+        </li>
+        <li>
+          Округление. 11 из 13 — это {pct(round845.exact.percent)}: «{round845.exact.letter}» без
+          округления и «{round845.whole.letter}», если округлить до целых.
+        </li>
+        <li>
+          Надбавка. Здесь она прибавляется до выбора отметки. Если журнал прибавляет её к средней за
+          период, отметка за отдельную работу будет другой.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class={h2}>Откуда взяты шкалы</h2>
+      <ul class={`${note} space-y-2 list-disc pl-5`}>
+        <li>
+          Казахстан: <a
+            class={link}
+            href="https://adilet.zan.kz/rus/docs/V080005191_"
+            rel="noopener"
+            target="_blank">приказ № 125 от 18 марта 2008 года</a
+          >, Типовые правила текущего контроля успеваемости с изменениями от 16 и 17 сентября 2026
+          года (№ 257-НҚ и № 263-НҚ). Шкала — приложение 1, экзамены — приложение 4, четверть —
+          пункт 28 для 5–11 классов и пункты 2-9, 2-14, 2-15 для 2–4 классов, полугодие — пункты 11
+          и 28, годовая — пункты 30 и 2-19.
+        </li>
+        <li>
+          Россия: <a
+            class={link}
+            href="https://www.consultant.ru/document/cons_doc_LAW_140174/552097cad5942f36c9484dbde7ebf92db1f783f3/"
+            rel="noopener"
+            target="_blank">пункт 10 части 3 статьи 28 закона № 273-ФЗ</a
+          > оставляет порядок текущего контроля школе. Шкала 85/70/50 записана, например, в <a
+            class={link}
+            href="https://school-petrovo.gosuslugi.ru/netcat_files/30/50/norm_ocen_vpr_ooo.pdf"
+            rel="noopener"
+            target="_blank">критериях Петровской СОШ</a
+          > (письменные работы по математике в 5–7 классах, у 8–9 классов там «5» от 90%), шкала
+          90/70/50 — в <a
+            class={link}
+            href="https://school601.rprim.gov.spb.ru/upload/medialibrary/368/7ruge13iismb00ph184nauxg3wl22pcq.pdf"
+            rel="noopener"
+            target="_blank">положении школы № 601 Санкт-Петербурга</a
+          > (тесты по математике и информатике). В сентябре 2026 года Минпросвещения <a
+            class={link}
+            href="https://mel.fm/novosti/4739605-minprosveshcheniya-razrabotalo-edinyye-kriterii-otsenki-shkolnykh-rabot"
+            rel="noopener"
+            target="_blank">разослало регионам единые критерии</a
+          >; в сообщениях о них процентных границ нет.
+        </li>
+        <li>
+          Приказ № 125 сверен на adilet.zan.kz 1 декабря 2026 года, закон — 24 ноября, положения
+          школ — 25 ноября.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/grade-calculator/mount";
+  import { mountAnnual } from "../../../tools/grade-calculator/annual";
+  import { mountQuarter } from "../../../tools/grade-calculator/quarter";
+  const el = document.getElementById("grade-calculator");
+  if (el) mount(el);
+  const quarter = el?.querySelector<HTMLElement>("[data-quarter]");
+  if (quarter) mountQuarter(quarter);
+  const annual = el?.querySelector<HTMLElement>("[data-annual]");
+  if (annual) mountAnnual(annual);
+
+  // Links to #quarter and #annual open the closed panel they point at.
+  const openPanel = (hash: string) => {
+    const target = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  };
+  openPanel(location.hash);
+  addEventListener("hashchange", () => openPanel(location.hash));
+  document.addEventListener("click", (event) => {
+    const a = (event.target as Element | null)?.closest?.('a[href^="#"]');
+    if (a) openPanel(a.getAttribute("href") ?? "");
+  });
+</script>

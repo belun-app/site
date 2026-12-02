@@ -1,0 +1,180 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/url-encoder"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/url-encoder" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="url-encoder"
+  name="URL-кодировщик / декодировщик"
+  heading="URL-кодировщик и декодировщик онлайн"
+  title="URL-кодировщик онлайн | belun.app"
+  description="Кодируйте или декодируйте URL-компоненты мгновенно прямо в браузере. Процентное кодирование строк запроса и специальных символов."
+  intro="Вставьте URL или любую строку в поле ввода, затем нажмите «Кодировать» для преобразования специальных символов в процентное кодирование (%20, %2F и т.д.) или «Декодировать» для обратного преобразования. Всё происходит локально — данные не отправляются на сервер."
+  faq={[
+    {
+      question: "Поддерживаются ли Unicode и эмодзи?",
+      answer: "Да. Инструмент поддерживает полное кодирование UTF-8, включая эмодзи, кириллицу, китайские, арабские и любые другие символы Unicode.",
+    },
+    {
+      question: "Чем отличаются encodeURI и encodeURIComponent?",
+      answer: "Функция encodeURI кодирует полный URL и сохраняет символы /, ?, # и &. Функция encodeURIComponent, которую использует этот инструмент, кодирует отдельное значение и эти символы тоже, поэтому она подходит для значений параметров запроса.",
+    },
+    {
+      question: "Почему плюс в адресе не превращается в пробел?",
+      answer: "Декодер использует decodeURIComponent, а она превращает в пробел только %20 и оставляет + как есть. Формы на сайтах пишут пробел плюсом, поэтому перед декодированием такой строки замените + на %20. При кодировании пробел всегда записывается как %20.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов и времени чтения.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "Генератор UTM-меток",
+      description: "Разметка ссылок UTM-метками для Яндекс Метрики и Google Analytics 4.",
+    },
+  ]}
+>
+  <div id="url-encoder" class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-encode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Кодировать
+      </button>
+      <button
+        data-btn-decode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Декодировать
+      </button>
+      <button
+        data-btn-swap
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ml-auto"
+      >
+        ⇅ Поменять местами
+      </button>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="url-input-ru">Ввод</label>
+        <textarea
+          id="url-input-ru"
+          data-input
+          rows="10"
+          placeholder="https://example.com/search?q=привет мир&lang=ru"
+          aria-label="Текст для кодирования или декодирования"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="url-output-ru">Вывод</label>
+        <textarea
+          id="url-output-ru"
+          data-output
+          rows="10"
+          readonly
+          aria-label="Результат кодирования или декодирования"
+          aria-live="polite"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none leading-relaxed"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Как выглядят символы после процентного кодирования</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Каждый байт записывается знаком % и двумя шестнадцатеричными цифрами. Символ, который в UTF-8
+        занимает несколько байтов, превращается в цепочку таких групп.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Символ</th>
+              <th class="py-2 pr-4 font-medium">Код</th>
+              <th class="py-2 pr-4 font-medium">Байтов</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">пробел</td>
+              <td class="py-1.5 pr-4 font-mono">%20</td>
+              <td class="py-1.5 pr-4">1</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">&amp;</td>
+              <td class="py-1.5 pr-4 font-mono">%26</td>
+              <td class="py-1.5 pr-4">1</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">=</td>
+              <td class="py-1.5 pr-4 font-mono">%3D</td>
+              <td class="py-1.5 pr-4">1</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">/</td>
+              <td class="py-1.5 pr-4 font-mono">%2F</td>
+              <td class="py-1.5 pr-4">1</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">а (кириллица, U+0430)</td>
+              <td class="py-1.5 pr-4 font-mono">%D0%B0</td>
+              <td class="py-1.5 pr-4">2</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">😀 (U+1F600)</td>
+              <td class="py-1.5 pr-4 font-mono">%F0%9F%98%80</td>
+              <td class="py-1.5 pr-4">4</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Кодировать нужно значения параметров, имена файлов в пути вроде «отчёт 2026.pdf» и
+        динамические вставки в букмарклетах. Адрес, переданный параметром редиректа, кодируется
+        целиком: <code>?redirect=https%3A%2F%2Fexample.com%2Fpath</code>. Без этого парсер примет его
+        знаки ? и &amp; за разделители внешнего адреса. Каркас самого URL трогать нельзя: схема
+        <code>https://</code>, разделители ?, &amp;, =, слэши между сегментами и # должны остаться
+        как есть, иначе ссылка сломается. Метод <code>encodeURI</code> годится только для уже
+        собранного полного адреса.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/url-encoder/mount";
+  const el = document.getElementById("url-encoder");
+  if (el) mount(el);
+</script>

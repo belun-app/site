@@ -1,0 +1,190 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/age-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/age-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="age-calculator"
+  name="Калькулятор возраста"
+  heading="Калькулятор возраста — точный возраст в годах, месяцах и днях"
+  title="Калькулятор возраста онлайн — точный расчёт по дате рождения | belun.app"
+  description="Калькулятор возраста: точный возраст в годах, месяцах и днях, число прожитых дней, дней до дня рождения и день недели рождения."
+  intro="Введите дату рождения, чтобы узнать точный возраст в годах, месяцах и днях. Можно задать произвольную дату отсчёта, чтобы рассчитать возраст на любой момент времени. Калькулятор также показывает общее количество прожитых дней, сколько дней осталось до следующего дня рождения и день недели, в который вы родились. Все вычисления выполняются в браузере — данные никуда не передаются."
+  faq={[
+    {
+      question: "Как считается число прожитых дней?",
+      answer: "Это число календарных дней от даты рождения до даты отсчёта без самого дня рождения: родившийся 1 января 2 января прожил 1 день. Все 29 февраля между ними учтены.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Вычислите процент от числа, изменение и разность в процентах.",
+    },
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "Калькулятор ИМТ",
+      description: "Рассчитайте индекс массы тела по росту и весу.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Конвертация единиц длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Калькулятор сна",
+      description: "Когда лечь и когда встать: расчёт по 90-минутным циклам сна.",
+    },
+  ]}
+>
+  <div id="age-calculator" class="space-y-5">
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label
+          for="age-birthdate"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+        >Дата рождения</label>
+        <input
+          id="age-birthdate"
+          data-birthdate
+          type="date"
+          aria-label="Дата рождения"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1">
+        <label
+          for="age-as-of"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+        >Возраст на дату</label>
+        <input
+          id="age-as-of"
+          data-as-of
+          type="date"
+          aria-label="Рассчитать возраст на дату"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div data-result class="hidden space-y-4">
+      <!-- Main age display -->
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class="flex flex-wrap gap-6">
+          <div class="text-center min-w-16">
+            <div
+              data-years
+              class="text-5xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+            >0</div>
+            <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">лет</div>
+          </div>
+          <div class="text-center min-w-16">
+            <div
+              data-months
+              class="text-5xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+            >0</div>
+            <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">месяцев</div>
+          </div>
+          <div class="text-center min-w-16">
+            <div
+              data-days
+              class="text-5xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+            >0</div>
+            <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">дней</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extra stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+        >
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Всего дней прожито</div>
+          <div
+            data-total-days
+            class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100"
+          >0</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+        >
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">До следующего ДР</div>
+          <div
+            data-next-birthday
+            class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100"
+          ></div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+        >
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Родились в</div>
+          <div
+            data-weekday
+            class="text-xl font-semibold text-zinc-900 dark:text-zinc-100"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Сколько дней прожито к 30, 35 и 40 годам</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Обычный год длится 365 суток, так что итог зависит от числа високосных дней, попавших в отрезок жизни. За любые 40 лет подряд (в пределах 1901–2099 годов) 29 февраля встречается ровно десять раз.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Возраст</th>
+              <th class="py-2 pr-4 font-medium">Високосных дней</th>
+              <th class="py-2 pr-4 font-medium">Прожито дней</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">30 лет</td>
+              <td class="py-1.5 pr-4">7–8</td>
+              <td class="py-1.5 pr-4">10 957–10 958</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">35 лет</td>
+              <td class="py-1.5 pr-4">8–9</td>
+              <td class="py-1.5 pr-4">12 783–12 784</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">40 лет</td>
+              <td class="py-1.5 pr-4">10</td>
+              <td class="py-1.5 pr-4">14 610</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Когда засчитывается полный год</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Очередной год добавляется только в сам день рождения. Родившийся 15 мая 1990 года 14 мая 2026-го ещё считается 35-летним, а 36 ему исполняется назавтра. У тех, кто появился на свет 29 февраля, за четыре года выходит три дня рождения 28 февраля и один настоящий.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Часовой пояс на результат не влияет: сравниваются календарные даты, а не точное время. Дату вводите так, как она записана в свидетельстве о рождении, даже если сейчас живёте в другом поясе.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/age-calculator/mount";
+  const el = document.getElementById("age-calculator");
+  if (el) mount(el);
+</script>

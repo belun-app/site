@@ -1,0 +1,247 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  unsupported:
+    "Этот браузер не умеет захватывать экран. Откройте страницу в свежем Chrome, Edge, Firefox или Opera на компьютере.",
+  idle: "Выберите настройки, нажмите «Начать запись» и укажите экран, окно или вкладку.",
+  waiting: "Ждём, пока вы выберете, чем поделиться…",
+  cancelled: "Вы отменили выбор источника. Нажмите «Начать запись», чтобы попробовать снова.",
+  blocked: "Захват экрана заблокирован. Разрешите его в настройках сайта и повторите попытку.",
+  failed: "Не удалось начать захват. Попробуйте другой источник и обновите браузер.",
+  micBlocked: "Запись идёт без микрофона — доступ к нему заблокирован.",
+  recording: "Идёт запись…",
+  paused: "Пауза — нажмите «Продолжить», запись продолжится в тот же файл.",
+  ready: "Запись готова. Просмотрите её ниже и скачайте файл.",
+  ended: "Источник перестал транслироваться, запись сохранена.",
+  pause: "Пауза",
+  resume: "Продолжить",
+  source: "Экран",
+  perMinute: "в минуту",
+};
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/media/screen-recorder"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/media/screen-recorder" }]}
+  category="media"
+  categoryLabel="Медиаинструменты"
+  slug="screen-recorder"
+  name="Запись экрана"
+  heading="Запись экрана онлайн"
+  title="Запись экрана онлайн бесплатно, без программ | belun.app"
+  description="Запись экрана онлайн: экран, окно или вкладка со звуком микрофона и системы, скачивание WebM. Без установки, водяных знаков и ограничения по времени."
+  intro="Записывайте весь экран, отдельное окно программы или одну вкладку браузера — вместе с голосом из микрофона и звуком, который играет на странице. Есть живой предпросмотр, таймер и пауза, так что один дубль можно собрать за несколько подходов. После остановки видео открывается в плеере прямо на странице и скачивается файлом WebM: запись никуда не отправляется, поэтому нет ни водяных знаков, ни очереди, ни лимита длительности."
+  faq={[
+    {
+      question: "Можно записать системный звук или аудио из видеозвонка?",
+      answer: "Частично. В Chrome и Edge общий доступ к вкладке передаёт её звук, а при захвате всего экрана системный звук пишется только в Windows и ChromeOS; в macOS и Linux доступен лишь звук вкладки. Firefox и Safari звук экрана не отдают, остаётся микрофон. Галочки звука ставьте до старта: они читаются один раз.",
+    },
+    {
+      question: "Почему нельзя скачать MP4?",
+      answer: "Запись сначала запрашивает у браузера WebM и берёт MP4, только если WebM недоступен. Chrome, Edge и Firefox пишут WebM, поэтому в них файл получается WebM с видео VP9 или VP8 и звуком Opus. Конвертации после записи нет.",
+    },
+    {
+      question: "Пауза разрезает файл на части?",
+      answer: "Нет. Пауза и продолжение управляют одной и той же записью MediaRecorder, поэтому пропущенный кусок просто отсутствует, а файл остаётся один. Таймер считает только записанное время, и именно его вы потом увидите в характеристиках.",
+    },
+    {
+      question: "Можно одновременно писать веб-камеру в углу экрана?",
+      answer: "Нет. Запись захватывает один экран, окно или вкладку и не накладывает камеру. Чтобы лицо попало в кадр, откройте предпросмотр камеры, например в проверке веб-камеры, в небольшом окне и записывайте весь экран.",
+    },
+    {
+      question: "Работает ли запись экрана на телефоне или планшете?",
+      answer: "На Android нет: в Chrome для Android веб-страницам захват экрана недоступен. По данным MDN, Safari на iOS поддерживает его только с версии 27, поэтому на старых iPhone и iPad пользуйтесь записью из пункта управления. На компьютере запись работает в Chrome, Edge, Firefox и Safari.",
+    },
+    {
+      question: "Почему запись экрана получилась размытой?",
+      answer: "Чаще всего захват уменьшается до высоты пресета: в 1080p от 4K-экрана остаётся лишь четверть пикселей. Выберите 1440p или делитесь отдельным окном или вкладкой не выше пресета.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Метроном онлайн",
+      description: "Клик с тап-темпом, размерами и акцентом на любой доле.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Диктофон онлайн",
+      description: "Запись с микрофона с осциллограммой и скачиванием в WebM или WAV.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Проверка веб-камеры",
+      description: "Предпросмотр камеры, разрешение и частота кадров перед записью.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Индикатор громкости и перегрузки, чтобы голос было слышно.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "Какое у меня разрешение экрана",
+      description: "Точный размер экрана в пикселях и масштабирование системы.",
+    },
+    {
+      slug: "youtube-thumbnail-downloader",
+      category: "media",
+      name: "Скачать обложку видео с YouTube",
+      description: "Превью любого видео и Shorts в полном размере 1280x720.",
+    },
+  ]}
+>
+  <div id="screen-recorder" class="space-y-5" data-labels={JSON.stringify(labels)}>
+    <div
+      data-options
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-5 py-5 transition-opacity"
+    >
+      <div class="flex flex-wrap items-end gap-5">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs uppercase tracking-wide text-zinc-400">Качество</span>
+          <select
+            data-quality
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="high">1440p · 30 к/с</option>
+            <option value="balanced" selected>1080p · 30 к/с</option>
+            <option value="small">720p · 15 к/с</option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-2 text-sm">
+          <label class="flex items-center gap-2">
+            <input
+              data-mic
+              type="checkbox"
+              class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span>Микрофон</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <input
+              data-system-audio
+              type="checkbox"
+              checked
+              class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span>Звук вкладки или системы</span>
+          </label>
+        </div>
+
+        <div class="text-xs text-zinc-400">
+          Примерный размер: <span data-estimate class="text-zinc-500">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-5 py-6"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <div class="text-4xl font-semibold tabular-nums" data-timer>0:00</div>
+        <div class="text-xs uppercase tracking-wide text-zinc-400">
+          Источник: <span data-source class="normal-case text-zinc-500">—</span>
+        </div>
+      </div>
+
+      <div data-preview-wrap class="hidden mt-4">
+        <video
+          data-preview
+          muted
+          playsinline
+          aria-label="Живой предпросмотр записываемого экрана"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-black"
+        ></video>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-btn-start
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Начать запись
+      </button>
+      <button
+        data-btn-pause
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Пауза
+      </button>
+      <button
+        data-btn-stop
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Стоп
+      </button>
+      <button
+        data-btn-reset
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500"></p>
+
+    <div data-result class="hidden space-y-4">
+      <video
+        data-playback
+        controls
+        playsinline
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-black"
+      ></video>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Длительность</div>
+          <div class="text-lg font-semibold"><span data-stat-duration>0:00</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Размер</div>
+          <div class="text-lg font-semibold"><span data-stat-size>0 B</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Разрешение</div>
+          <div class="text-lg font-semibold"><span data-stat-resolution>—</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Формат</div>
+          <div class="text-lg font-semibold"><span data-stat-format>—</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Битрейт</div>
+          <div class="text-lg font-semibold"><span data-stat-bitrate>0 Mbps</span></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-download
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Скачать видео
+        </button>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/screen-recorder/mount";
+  const el = document.getElementById("screen-recorder");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,220 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/reorder-pdf-pages"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/reorder-pdf-pages" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="reorder-pdf-pages"
+  name="Reorder PDF Pages"
+  heading="Reorder PDF Pages"
+  title="Reorder PDF Pages Online | belun.app"
+  description="Rearrange PDF pages by dragging thumbnails or typing the order. Reverse a scan, interleave duplex halves, download. No upload, no signup, no page limit."
+  intro="Drop in a PDF, drag its page thumbnails into the order you want, and download the result. The pages are rendered and rewritten by a PDF engine written from scratch and running in your browser, so there is no upload, no account, no watermark, and no cap on how many pages you rearrange."
+  faq={[
+    {
+      question: "Is there a page limit?",
+      answer: "No. Thumbnails are drawn for the first 60 pages to keep the grid responsive; past that the cards are numbered instead, and reordering works the same through the order box.",
+    },
+    {
+      question: "How do I fix a duplex scan of fronts then backs?",
+      answer: "Use Interleave halves. A single-sided feeder gives pages 1-10 as fronts and 11-20 as backs, and the preset turns that into 1, 11, 2, 12 and so on. If you flipped the whole stack instead of each sheet, the backs come out reversed: use Interleave, backs reversed.",
+    },
+    {
+      question: "Can I delete a page while reordering?",
+      answer: "Yes. Click the ✕ on a thumbnail and it drops out of the output; a note under the grid lists the pages you left out so nothing disappears silently. The tool keeps at least one page, because a PDF with no pages is not a valid document.",
+    },
+    {
+      question: "Are bookmarks, links, and form fields preserved?",
+      answer: "Content drawn on the page, including link rectangles, survives. Document-level structures, the bookmark tree, form field ordering and tagged reading order, are dropped, because each stores a page reference that no longer points where it used to. Reorder first, then add bookmarks in a desktop editor if you need them.",
+    },
+    {
+      question: "What about password-protected PDFs?",
+      answer: "Encrypted files are rejected with a clear message rather than being mangled. Open the PDF in a reader, save an unprotected copy, and reorder that one.",
+    },
+    {
+      question: "Why does a thumbnail look slightly different from my PDF reader?",
+      answer: "The thumbnails come from an in-house rasteriser that draws paths and images faithfully but swaps embedded fonts for a similar system font. Glyphs are placed from the font's own width table, so line breaks and columns land right, but an unusual typeface may look like a close cousin. The saved PDF keeps the original pages untouched.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "delete-pages-from-pdf",
+      category: "pdf",
+      name: "Delete Pages from PDF",
+      description: "Remove pages instead of moving them, no upload.",
+    },
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "PDF Splitter",
+      description: "Split a PDF or extract the page ranges you need.",
+    },
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "PDF Page Rotator",
+      description: "Rotate pages 90°, 180°, or 270° without re-rendering.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine several PDFs into one, then reorder the result.",
+    },
+    {
+      slug: "add-page-numbers-to-pdf",
+      category: "pdf",
+      name: "Add Page Numbers to PDF",
+      description: "Number the pages once they are in the right order.",
+    },
+  ]}
+>
+  <div id="reorder-pdf-pages" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Reading…"
+      data-thumbs-text="Drawing page previews…"
+      data-working-text="Writing the new PDF…"
+      data-not-pdf-text="Please choose a PDF file."
+      data-pages-text="pages"
+      data-page-text="page"
+      data-need-file-text="Add a PDF first."
+      data-failed-text="Could not rewrite this PDF."
+      data-done-text="Saved"
+      data-page-title-text="Page"
+      data-move-left-text="Move earlier"
+      data-move-right-text="Move later"
+      data-remove-text="Leave out of the output"
+      data-unchanged-text="Original order · {total} pages"
+      data-changed-text="New order · {count} pages"
+      data-omitted-text="left out: {pages}"
+      data-duplicated-text="repeated: {pages}"
+      data-no-thumb-text="no preview"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop a PDF file here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files stay on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div
+      data-controls
+      class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 mr-1">Presets:</span>
+        <button
+          data-preset="reverse"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Reverse
+        </button>
+        <button
+          data-preset="interleave"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Interleave halves
+        </button>
+        <button
+          data-preset="interleave-reversed"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Interleave, backs reversed
+        </button>
+        <button
+          data-preset="original"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Original order
+        </button>
+      </div>
+
+      <div>
+        <p class="text-sm font-semibold mb-2">Drag a page onto the slot where it belongs</p>
+        <div
+          data-page-grid
+          class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2 max-h-[28rem] overflow-y-auto"
+        >
+        </div>
+        <p data-preview class="text-sm font-medium mt-3 tabular-nums"></p>
+      </div>
+
+      <div>
+        <label class="block text-sm mb-1" for="pdf-page-order">Page order</label>
+        <input
+          id="pdf-page-order"
+          data-order-input
+          type="text"
+          placeholder="3, 1, 2"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Page numbers in output order. Ranges run both ways: 4-6, 1-3 swaps the halves, 12-1
+          reverses the file.
+        </p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-save
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Save PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/reorder-pdf-pages/mount";
+  const el = document.getElementById("reorder-pdf-pages");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,181 @@
+---
+import { KCAL_PER_KG, weeklyChangeKg } from "@belun/tool-engines/math/calorie-calculator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+/** "0.23" — the weekly change a daily deficit or surplus gives at KCAL_PER_KG. */
+const perWeek = (kcal: number) =>
+  weeklyChangeKg(kcal).toLocaleString("en-US", { minimumFractionDigits: 2 });
+const kcalPerKg = KCAL_PER_KG.toLocaleString("en-US");
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/calorie-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/calorie-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="calorie-calculator"
+  name="Calorie Calculator"
+  heading="Calorie Calculator — Daily Calorie Needs (TDEE & BMR)"
+  title="Calorie Calculator — Daily Calorie Needs (TDEE) | belun.app"
+  description="Free calorie calculator: find your BMR and daily calorie needs (TDEE) from age, sex, height, weight, and activity level using the Mifflin-St Jeor equation."
+  intro="Enter your age, sex, height, weight, and activity level to see your basal metabolic rate (BMR) and total daily energy expenditure (TDEE). The calculator uses the Mifflin-St Jeor equation and also shows calorie targets for losing or gaining weight. Everything runs in your browser — nothing you type is sent anywhere."
+  faq={[
+    {
+      question: "Which formula does the calorie calculator use?",
+      answer: "Mifflin-St Jeor: BMR = 10 × kg + 6.25 × cm − 5 × age, plus 5 for men or minus 161 for women. A review by Frankenfield and colleagues (J Am Diet Assoc, 2005) found it the most likely of four common equations to land within 10% of measured resting metabolic rate.",
+    },
+    {
+      question: "How does the calculator get TDEE from BMR?",
+      answer: "It multiplies BMR by a fixed factor for the activity level you pick: 1.2 Sedentary, 1.375 Light, 1.55 Moderate, 1.725 Active, 1.9 Very active. A BMR of 1600 kcal gives a maintenance figure from 1920 to 3040 kcal.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "BMI Calculator",
+      description: "Calculate Body Mass Index from height and weight.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Calculate exact age in years, months, and days.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Sleep Calculator",
+      description: "Best bedtimes or wake-up times based on 90-minute sleep cycles.",
+    },
+  ]}
+>
+  <div id="calorie-calculator" class="space-y-6">
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Age</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-age
+            type="text" inputmode="decimal"
+            min="1"
+            max="130"
+            placeholder="30"
+            aria-label="Age in years"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">years</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Sex</label>
+        <select
+          data-sex
+          aria-label="Sex"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Height</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-height
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="175"
+            aria-label="Height in centimetres"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">cm</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Weight</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-weight
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="70"
+            aria-label="Weight in kilograms"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">kg</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Activity level</label>
+        <select
+          data-activity
+          aria-label="Activity level"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="sedentary">Sedentary (little or no exercise)</option>
+          <option value="light">Light (exercise 1–3 days/week)</option>
+          <option value="moderate" selected>Moderate (exercise 3–5 days/week)</option>
+          <option value="active">Active (exercise 6–7 days/week)</option>
+          <option value="very-active">Very active (hard exercise daily)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">BMR (calories at rest)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-bmr>0</span> kcal</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Maintenance (TDEE)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-tdee>0</span> kcal</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Mild weight loss (about −{perWeek(250)} kg/week)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-mild-loss>0</span> kcal</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Weight loss (about −{perWeek(500)} kg/week)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-loss>0</span> kcal</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Mild weight gain (about +{perWeek(250)} kg/week)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-mild-gain>0</span> kcal</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Weight gain (about +{perWeek(500)} kg/week)</div>
+        <div class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"><span data-gain>0</span> kcal</div>
+      </div>
+    </div>
+    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      The four targets are maintenance minus or plus 250 and 500 kcal a day. The weekly figures
+      assume {kcalPerKg} kcal per kilogram of body weight; after the first few weeks the change is
+      usually slower.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/calorie-calculator/mount";
+  const el = document.getElementById("calorie-calculator");
+  if (el) mount(el);
+</script>

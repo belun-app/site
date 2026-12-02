@@ -1,0 +1,371 @@
+---
+import {
+  FANCY_TEXT_DECORATIONS,
+  FANCY_TEXT_FLOURISHES,
+  FANCY_TEXT_STYLES,
+  MAX_INPUT_LENGTH,
+  styleText,
+} from "@belun/tool-engines/text/fancy-text-generator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+/** Rendered at build time so the gallery is real text in the HTML, not a client-side promise. */
+const PLACEHOLDER = "belun";
+
+const GROUP_LABELS: Record<string, string> = {
+  math: "Bold, italic, script and gothic",
+  enclosed: "Circled, squared and bracketed",
+  special: "Small caps, wide, flipped",
+};
+
+const groups = ["math", "enclosed", "special"].map((group) => ({
+  id: group,
+  label: GROUP_LABELS[group],
+  styles: FANCY_TEXT_STYLES.filter((style) => style.group === group).map((style) => ({
+    ...style,
+    sample: styleText(PLACEHOLDER, style.id).text,
+  })),
+}));
+
+const alphabet = ["bold", "italic", "script", "fraktur", "double-struck", "small-caps"].map(
+  (id) => ({
+    name: FANCY_TEXT_STYLES.find((style) => style.id === id)?.name ?? id,
+    upper: styleText("ABCDEFGHIJKLMNOPQRSTUVWXYZ", id).text,
+    lower: styleText("abcdefghijklmnopqrstuvwxyz", id).text,
+    digits: styleText("0123456789", id).text,
+  }),
+);
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/fancy-text-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/fancy-text-generator" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="fancy-text-generator"
+  name="Fancy Text Generator"
+  heading="Fancy Text Generator — 23 Unicode Font Styles"
+  title="Fancy Text Generator — Copy and Paste Fonts | belun.app"
+  description="Turn plain text into 𝐛𝐨𝐥𝐝, 𝓈𝒸𝓇𝒾𝓅𝓉, ⓒⓘⓡⓒⓛⓔⓓ and small caps with one-click copy for Instagram, TikTok and Discord."
+  intro="Type once and get twenty-three Unicode variants of the same words, each with its own copy button. These are not fonts — they are real Unicode characters that keep their shape wherever you paste them, which is why a bold bio survives the trip into Instagram, TikTok, Discord or a Twitch panel. Everything is generated in your own browser, so nothing you type is uploaded."
+  faq={[
+    {
+      question: "Are these real fonts?",
+      answer: "No, and that is why they survive pasting. A font changes how a character is drawn; these styles change the character itself. 𝐀 is not a capital A in a bold font but U+1D400, MATHEMATICAL BOLD CAPITAL A, a separate Unicode character, so the boldness stays in a bio field that strips all formatting.",
+    },
+    {
+      question: "Why does Instagram or TikTok show boxes instead of letters?",
+      answer: "A box means the device showing the text has no glyph for that code point in any installed font. It is a rendering gap on that device, not a broken copy. The Mathematical Alphanumeric Symbols are the safest choice; the squared and circled sets are the ones to test on older phones before you put them in a bio.",
+    },
+    {
+      question: "Why do some letters not change?",
+      answer: "Two reasons, both in Unicode itself. The squared and negative-circled alphabets exist in capitals only, so lowercase is folded up to match. And some letters are missing entirely: there is no subscript b, d, q or w and no superscript q. A letter a style cannot draw is left as it was and listed under the row.",
+    },
+    {
+      question: "Does it work with Cyrillic, Greek or Arabic?",
+      answer: "Not for the letter styles. The Mathematical Alphanumeric Symbols cover Latin, plus Greek and digits for some styles; there is no bold Cyrillic, no circled Arabic, no script Hebrew. Russian text comes back unchanged and the tool says so. The combining decorations (strikethrough, underline, overline) and the flourishes work on any script.",
+    },
+    {
+      question: "How does fancy text affect a character limit?",
+      answer: "It can double the count. Most styled letters sit outside the Basic Multilingual Plane, so each one takes two UTF-16 units instead of one, and a form that counts UTF-16 units will call a 90-character bio 180. A strikethrough adds a combining character after every letter, so a struck 30-character line costs 60. Each row shows its code point count.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, and more.",
+    },
+    {
+      slug: "text-to-ascii-art-generator",
+      category: "text",
+      name: "Text to ASCII Art Generator",
+      description: "Turn text into a big ASCII art banner in seven fonts.",
+    },
+    {
+      slug: "emoji-picker",
+      category: "utility",
+      name: "Emoji Picker",
+      description: "Search and copy emoji by name or category.",
+    },
+    {
+      slug: "text-repeater",
+      category: "text",
+      name: "Text Repeater",
+      description: "Repeat a word, sentence, or emoji X times.",
+    },
+    {
+      slug: "text-reverser",
+      category: "text",
+      name: "Text Reverser",
+      description: "Flip text backwards by character, word, or line.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters against Twitter, SMS and bio limits.",
+    },
+  ]}
+>
+  <div id="fancy-text-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="space-y-1">
+      <label for="ft-input" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Your text
+      </label>
+      <textarea
+        id="ft-input"
+        data-input
+        rows="2"
+        maxlength={MAX_INPUT_LENGTH}
+        placeholder={PLACEHOLDER}
+        aria-label="Text to convert into fancy fonts"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-4 items-end">
+      <div class="space-y-1">
+        <label
+          for="ft-decoration"
+          class="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          Decoration
+        </label>
+        <select
+          id="ft-decoration"
+          data-decoration
+          aria-label="Combining decoration"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          {
+            FANCY_TEXT_DECORATIONS.map((decoration) => (
+              <option value={decoration.id}>{decoration.name}</option>
+            ))
+          }
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label for="ft-flourish" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Flourish
+        </label>
+        <select
+          id="ft-flourish"
+          data-flourish
+          aria-label="Decorative wrapper"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          {
+            FANCY_TEXT_FLOURISHES.map((flourish) => (
+              <option value={flourish.id}>{flourish.name}</option>
+            ))
+          }
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label for="ft-filter" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Filter styles
+        </label>
+        <input
+          id="ft-filter"
+          data-filter
+          type="search"
+          placeholder="bold, script…"
+          aria-label="Filter styles by name"
+          class="w-40 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div
+      data-notice
+      data-truncated-msg={`Only the first ${MAX_INPUT_LENGTH} characters were styled.`}
+      data-unsupported-msg="Unicode has no styled form for: {chars} — those characters are left exactly as typed."
+      aria-live="polite"
+      class="hidden rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 text-sm text-amber-800 dark:text-amber-200"
+    >
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Styles</div>
+        <div class="text-lg font-semibold"><span data-stat-styles>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Characters in</div>
+        <div class="text-lg font-semibold"><span data-stat-input>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Unsupported</div>
+        <div class="text-lg font-semibold"><span data-stat-unsupported>0</span></div>
+      </div>
+    </div>
+
+    <div data-results data-copied-label="Copied!" class="space-y-5">
+      {
+        groups.map((group) => (
+          <div class="space-y-2">
+            <div class="text-xs font-medium text-zinc-600 dark:text-zinc-400">{group.label}</div>
+            <div class="space-y-2">
+              {group.styles.map((style) => (
+                <div
+                  data-style={style.id}
+                  class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 flex flex-wrap items-center gap-x-4 gap-y-2"
+                >
+                  <div class="w-40 shrink-0">
+                    <div class="text-sm font-medium">{style.name}</div>
+                    <div class="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {style.hasLowercase ? "Aa" : "A only"} · {style.hasDigits ? "0-9" : "no 0-9"}
+                    </div>
+                  </div>
+                  <div class="flex-1 min-w-[12rem]">
+                    <div data-sample class="text-lg break-words leading-snug">
+                      {style.sample}
+                    </div>
+                    <div
+                      data-warning
+                      data-template="No glyph for {chars}"
+                      class="hidden text-[11px] text-amber-700 dark:text-amber-400 mt-0.5"
+                    />
+                  </div>
+                  <div class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums w-10 text-right">
+                    <span data-count>0</span>
+                  </div>
+                  <button
+                    data-copy
+                    type="button"
+                    class="px-4 py-1.5 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+                  >
+                    Copy
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="alphabets">
+      <h2 class="text-xl font-semibold mb-2">The alphabets, letter by letter</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Six of the styles written out in full, so you can see which letters a style actually has
+        before you build a bio around it. Note the italic <em>h</em>, the script <em>B</em>,
+        <em>E</em> and <em>o</em>, and the outline <em>C</em> and <em>H</em>: those glyphs come from
+        elsewhere in Unicode, not from the block their neighbours live in.
+      </p>
+      <div class="space-y-4">
+        {
+          alphabet.map((style) => (
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-1">
+              <h3 class="text-sm font-semibold">{style.name}</h3>
+              <p class="text-lg break-words leading-snug">{style.upper}</p>
+              <p class="text-lg break-words leading-snug">{style.lower}</p>
+              <p class="text-lg break-words leading-snug">{style.digits}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="where-it-works">
+      <h2 class="text-xl font-semibold mb-2">Where each platform accepts it</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The pattern is consistent once you see it: platforms allow styled characters in fields meant
+        for humans and block them in fields meant for machines. A handle is an identifier and gets
+        validated; a display name is decoration and does not.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-700 text-left">
+              <th class="py-2 pr-4 font-medium">Platform</th>
+              <th class="py-2 pr-4 font-medium">Works</th>
+              <th class="py-2 font-medium">Rejected</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-400">
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="py-2 pr-4 text-zinc-900 dark:text-zinc-100">Instagram</td>
+              <td class="py-2 pr-4">Name field, bio, captions, comments</td>
+              <td class="py-2">@username, hashtags</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="py-2 pr-4 text-zinc-900 dark:text-zinc-100">TikTok</td>
+              <td class="py-2 pr-4">Nickname, bio, video captions</td>
+              <td class="py-2">@handle</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="py-2 pr-4 text-zinc-900 dark:text-zinc-100">Discord</td>
+              <td class="py-2 pr-4">Display name, server nickname, messages, channel topics</td>
+              <td class="py-2">Account username</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="py-2 pr-4 text-zinc-900 dark:text-zinc-100">Twitter / X</td>
+              <td class="py-2 pr-4">Display name, bio, posts</td>
+              <td class="py-2">@handle</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="py-2 pr-4 text-zinc-900 dark:text-zinc-100">YouTube</td>
+              <td class="py-2 pr-4">Channel name, video titles, descriptions</td>
+              <td class="py-2">Custom @handle</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="py-2 pr-4 text-zinc-900 dark:text-zinc-100">Telegram</td>
+              <td class="py-2 pr-4">First and last name, bio, messages, channel titles</td>
+              <td class="py-2">Public @username</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4 text-zinc-900 dark:text-zinc-100">Steam</td>
+              <td class="py-2 pr-4">Profile name, real name, summary</td>
+              <td class="py-2">Custom URL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="when-not-to">
+      <h2 class="text-xl font-semibold mb-2">Three places to keep it out of</h2>
+      <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Anything you want found.</strong> Search
+          does not fold 𝐛𝐨𝐥𝐝 back to "bold". A styled product name in a YouTube title or a page
+          heading is a keyword you have spent and cannot spend again.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Anything longer than a line.</strong> A
+          screen reader spells out styled text character by character, and sighted readers slow down
+          too. One decorated line in a bio reads as design; a decorated paragraph reads as noise.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Anything a machine parses.</strong> Email
+          subject lines hit spam filters that score unusual code points, CSV exports mangle them,
+          and old databases still stored as UCS-2 truncate the surrogate pair and corrupt the row.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/fancy-text-generator/mount";
+  const el = document.getElementById("fancy-text-generator");
+  if (el) mount(el);
+</script>

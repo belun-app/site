@@ -1,0 +1,339 @@
+---
+import ScreenJumpList from "../../../components/ScreenJumpList.astro";
+import ScreenResolutionTool from "../../../components/ScreenResolutionTool.astro";
+import ScreenTables from "../../../components/ScreenTables.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { DESKTOP_ROWS, MOBILE_ROWS, shareOf } from "../../../lib/screen-tables";
+
+const ruPct = (x: number) => `${x.toFixed(1).replace(".", ",")} %`;
+const desktop = (key: string) => ruPct(shareOf(DESKTOP_ROWS, key));
+const mobile = (key: string) => ruPct(shareOf(MOBILE_ROWS, key));
+
+const h2 = "text-xl font-semibold mb-2";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const details = "rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3";
+const summary = "cursor-pointer font-medium text-sm min-h-6";
+const steps =
+  "mt-3 list-decimal pl-5 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl";
+const code =
+  "font-mono text-xs rounded bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 [overflow-wrap:anywhere]";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/what-is-my-screen-resolution/"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/utility/what-is-my-screen-resolution/" },
+  ]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="what-is-my-screen-resolution"
+  name="Какое у меня разрешение экрана"
+  heading="Какое у меня разрешение экрана"
+  title="Какое у меня разрешение экрана: узнать онлайн сразу"
+  description="Разрешение экрана в реальных пикселях без учёта масштаба: Full HD, 2K или 4K, соотношение сторон, частота, диагональ в дюймах, PPI и размер окна."
+  intro="Проверка показывает и то, что экран сообщает браузеру, и то, чего не сообщает. Из браузера: разрешение, размер окна, доступная область, плотность пикселей, соотношение сторон, глубина и охват цвета, HDR, сенсор. Измеряется здесь: частота обновления, масштаб системы, разрешение без масштаба страницы и диагональ в дюймах по банковской карте. Перетащите окно на другой монитор, поверните телефон или потяните край окна — числа обновятся."
+  howTo={[
+    {
+      name: "Прочитайте разрешение",
+      text: "Крупное число — разрешение в реальных пикселях с названием, например 1920 × 1080, Full HD (1080p). Под ним размер, с которым работают сайты, если система увеличивает картинку.",
+    },
+    {
+      name: "Узнайте диагональ и PPI",
+      text: "Введите диагональ или приложите к экрану банковскую карту и двигайте ползунок, пока рисунок не совпадёт с ней по ширине. Получите дюймы, сантиметры и число пикселей на дюйм.",
+    },
+    {
+      name: "Проверьте родное разрешение и другие мониторы",
+      text: "Выберите разрешение из характеристик монитора — станет видно, работает ли экран в полную силу. В Chrome и Edge кнопка «Показать все мониторы» выведет каждый подключённый экран.",
+    },
+    {
+      name: "Скопируйте значения",
+      text: "«Копировать» кладёт в буфер обмена разрешение (1920x1080). «Копировать всё» добавляет остальные значения, браузер и дату — готовый блок для обращения в поддержку.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как узнать разрешение экрана в Windows 10 и 11?",
+      answer:
+        "Щёлкните правой кнопкой по рабочему столу, выберите «Параметры экрана» и найдите строку «Разрешение экрана». Вариант с пометкой «рекомендуется» — родное разрешение монитора. Крупное число на этой странице должно с ним совпасть.",
+    },
+    {
+      question: "Почему разрешение отличается от того, что в настройках Windows?",
+      answer:
+        "Крупное число совпадает с настройками, отличаются CSS-пиксели под ним: браузер делит разрешение на масштаб. Монитор 1920 × 1080 при 125 % виден сайтам как 1536 × 864, а 4K при 150 % — как 2560 × 1440.",
+    },
+    {
+      question: "Как узнать, монитор 2K или 4K?",
+      answer:
+        "Посмотрите на четыре плашки под результатом. 4K означает не меньше 3840 × 2160 реальных пикселей, 2K (QHD, 1440p) — 2560 × 1440, Full HD — 1920 × 1080. Если монитор 4K, а отметки нет, он работает не в родном разрешении: проверьте кабель, переходник и настройки экрана.",
+    },
+    {
+      question: "Как узнать размер экрана в дюймах?",
+      answer:
+        "Браузер его не видит. Диагональ есть в названии модели, а если названия нет, измерьте её картой: любая банковская карта — 85,6 × 53,98 мм. Когда рисунок на экране совпал с картой, диагональ считается по числу пикселей.",
+    },
+    {
+      question: "Как узнать разрешение экрана телефона?",
+      answer:
+        "Откройте эту страницу на телефоне. Крупное число — реальные пиксели матрицы, под ним размер в CSS-пикселях, по которому верстаются сайты: у iPhone с DPR 3 это 1170 × 2532 и 390 × 844.",
+    },
+    {
+      question: "Почему iPhone показывает 414 × 896?",
+      answer:
+        "Либо это iPhone XR, 11, XS Max или 11 Pro Max, либо вкладка приватная. С включённой защитой от отслеживания Safari сообщает один из четырёх постоянных размеров, и всем iPhone шире 390 точек достаётся 414 × 896. В вертикальном положении страница находит настоящий размер по ширине вёрстки.",
+    },
+    {
+      question: "Меняет ли масштаб страницы разрешение?",
+      answer:
+        "Экран не меняется, меняется то, что сообщает браузер. Chrome и Edge умножают DPR на масштаб страницы, и обычные проверки показывают монитор 1920 × 1080 при 150 % как 2880 × 1620. Здесь масштаб определяется по размеру окна и на результат не влияет.",
+    },
+    {
+      question: "Какое разрешение экрана самое распространённое?",
+      answer: `На компьютерах 1920 × 1080: ${desktop("1920 × 1080")} просмотров. Второе место, 1536 × 864 с ${desktop("1536 × 864")}, — тот же Full HD при масштабе 125 %. На телефонах впереди 414 × 896 (${mobile("414 × 896")}) и 360 × 800 (${mobile("360 × 800")}). Данные StatCounter по миру за октябрь 2026 года.`,
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Калькулятор соотношения сторон",
+      description: "Подберите размеры при масштабировании прямоугольника.",
+    },
+    {
+      slug: "dead-pixel-test",
+      category: "system",
+      name: "Тест на битые пиксели",
+      description: "Заливки на весь экран, на которых видны битые и застрявшие пиксели.",
+    },
+    {
+      slug: "what-is-my-user-agent",
+      category: "utility",
+      name: "Какой у меня User Agent",
+      description: "Посмотрите user-agent браузера и расшифруйте его: браузер, ОС и устройство.",
+    },
+    {
+      slug: "px-to-rem-converter",
+      category: "dev",
+      name: "Конвертер PX в REM",
+      description: "Переводите px, rem и em с живой таблицей значений.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Проверка веб-камеры",
+      description: "Какое разрешение и FPS даёт камера, перебор всех её режимов.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-zinc-700 dark:text-zinc-300 leading-relaxed">
+    Крупное число — разрешение вашего экрана в реальных пикселях, то же, что в настройках и в
+    характеристиках монитора. Меньшее — то, что видят сайты после масштабирования.
+  </p>
+
+  <ScreenResolutionTool lang="ru" />
+  <ScreenJumpList lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="steps" class="scroll-mt-20">
+      <h2 class={h2}>Как узнать разрешение экрана на любом устройстве</h2>
+      <p class={p}>
+        Открыты шаги для вашей системы. Число будет то же, что вверху страницы; они пригодятся, если
+        программа или поддержка спрашивает, что стоит в настройках.
+      </p>
+      <div class="space-y-2">
+        <details class={details} data-os="windows" open>
+          <summary class={summary}>Windows 11 и 10</summary>
+          <ol class={steps}>
+            <li>Правой кнопкой по рабочему столу, «Параметры экрана».</li>
+            <li>
+              «Разрешение экрана» — текущее. Строка с пометкой «рекомендуется» — родное разрешение.
+            </li>
+            <li>
+              «Масштаб» там же объясняет, почему браузер видит меньше пикселей: 125 % делит обе
+              стороны на 1,25.
+            </li>
+            <li>
+              «Расширенные параметры дисплея» показывают частоту и два режима: рабочего стола и
+              активного сигнала. Если они разные, картинку растягивает видеокарта.
+            </li>
+            <li>
+              В PowerShell: <code class={code}
+                >Get-CimInstance Win32_VideoController | Select CurrentHorizontalResolution, CurrentVerticalResolution</code
+              >
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="macos">
+          <summary class={summary}>Mac</summary>
+          <ol class={steps}>
+            <li>Меню Apple, «Системные настройки», «Дисплеи».</li>
+            <li>Варианты там — масштабированные размеры, а не пиксели матрицы.</li>
+            <li>
+              Встроенную матрицу показывает команда <code class={code}
+                >system_profiler SPDisplaysDataType</code
+              > в Терминале: у MacBook Air 13 это 2560 × 1664, хотя по умолчанию он рисует 2940 × 1912
+              (1470 × 956 для браузера).
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="iphone ipad">
+          <summary class={summary}>iPhone и iPad</summary>
+          <ol class={steps}>
+            <li>
+              Настройки разрешения в iOS нет. Модель написана в «Настройки» → «Основные» → «Об этом
+              устройстве», её размер есть в таблице ниже.
+            </li>
+            <li>
+              Если в настройке «Масштаб» выбран крупный вариант, телефон сообщает размер меньше
+              табличного. Она в разделе «Оформление» (iOS 27) или «Экран и яркость» (раньше).
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="android">
+          <summary class={summary}>Android</summary>
+          <ol class={steps}>
+            <li>
+              «Настройки» → «Дисплей» → «Разрешение экрана» на Samsung и других телефонах, где его
+              можно менять.
+            </li>
+            <li>
+              На остальных откройте эту страницу: 412 × 915, умноженные на DPR и поправленные на
+              округление, дают матрицу, чаще всего 1080 × 2400.
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="linux chromeos">
+          <summary class={summary}>Linux и Chromebook</summary>
+          <ol class={steps}>
+            <li>GNOME и KDE: «Настройки», «Дисплеи». Chromebook: «Настройки», «Устройство».</li>
+            <li>
+              X11: <code class={code}>xrandr | grep '*'</code>. KDE на Wayland: <code class={code}
+                >kscreen-doctor -o</code
+              >.
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="monitor">
+          <summary class={summary}>Меню самого монитора</summary>
+          <ol class={steps}>
+            <li>
+              Откройте меню кнопками на корпусе и найдите «Информация»: там сигнал, который приходит
+              на монитор, например 1920 × 1080, 60 Гц.
+            </li>
+            <li>
+              Если он меньше характеристик, дело в кабеле, переходнике или док-станции: HDMI 1.4
+              передаёт 4K не быстрее 30 Гц, а многие док-станции молча переходят на 1080p.
+            </li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section id="names" class="scroll-mt-20">
+      <h2 class={h2}>Таблица разрешений экрана: названия, стороны, мегапиксели</h2>
+      <p class={p}>
+        Если у вас стандартный размер, его строка отмечена. Буква p считает строки пикселей: 1080p —
+        это 1080 строк при любой ширине.
+      </p>
+      <ScreenTables lang="ru" table="names" />
+    </section>
+
+    <section id="scaling" class="scroll-mt-20">
+      <h2 class={h2}>Что масштаб Windows делает с разрешением</h2>
+      <p class={p}>
+        В столбцах масштаб из параметров экрана. Одни и те же 1280 × 720 в отчёте — это и ноутбук
+        Full HD при 150 %, и монитор QHD при 200 %. Размеры округляются до целых, поэтому 4K при
+        175 % превращается в 2194 × 1234, а обратное умножение даёт 3839,5 × 2159,5. Инструмент ищет
+        матрицу в пределах этого округления.
+      </p>
+      <ScreenTables lang="ru" table="scales" />
+    </section>
+
+    <section id="ppi" class="scroll-mt-20">
+      <h2 class={h2}>Размер экрана и PPI по диагонали</h2>
+      <p class={p}>
+        Плотность — диагональ в пикселях, делённая на диагональ в дюймах. Вторая строка в ячейке —
+        расстояние, с которого один пиксель занимает шестидесятую долю градуса, предел зрения 1,0:
+        дальше сетка не видна.
+      </p>
+      <ScreenTables lang="ru" table="ppi" />
+    </section>
+
+    <section id="iphone" class="scroll-mt-20">
+      <h2 class={h2}>Разрешения экранов iPhone и iPad</h2>
+      <p class={p}>
+        Браузер сообщает точки, умноженные на DPR они дают пиксели. Последний столбец — что Safari
+        17 и новее сообщает с включённой защитой от отслеживания, то есть в приватной вкладке. Он
+        вычислен по правилу из исходного кода WebKit; iPhone 8, 8 Plus и X остались на iOS 16 и
+        всегда сообщают свой размер.
+      </p>
+      <ScreenTables lang="ru" table="iphone" />
+      <h3 id="ipad" class="text-base font-semibold mt-6 mb-2 scroll-mt-20">iPad</h3>
+      <ScreenTables lang="ru" table="ipad" />
+      <p class="text-xs text-zinc-500 mt-3 max-w-2xl leading-relaxed">
+        Источники: <a
+          class="underline underline-offset-2"
+          href="https://www.ios-resolution.com/"
+          rel="nofollow noopener">ios-resolution.com</a
+        > (18 сентября 2026), <a
+          class="underline underline-offset-2"
+          href="https://useyourloaf.com/blog/iphone-17-screen-sizes/"
+          rel="nofollow noopener">useyourloaf.com</a
+        >, характеристики <a
+          class="underline underline-offset-2"
+          href="https://www.apple.com/iphone-duo/specs/"
+          rel="nofollow noopener">Apple</a
+        >. Размеры приватных вкладок: <a
+          class="underline underline-offset-2"
+          href="https://github.com/WebKit/WebKit/blob/main/Source/WebKit/WebProcess/WebPage/ios/WebPageIOS.mm"
+          rel="nofollow noopener">исходный код WebKit</a
+        >, 24 ноября 2026.
+      </p>
+    </section>
+
+    <section id="popular" class="scroll-mt-20">
+      <h2 class={h2}>Самые популярные разрешения в 2026 году</h2>
+      <p class={p}>
+        StatCounter считает размер, который сообщает браузер, поэтому одна матрица попадает в
+        несколько строк. Full HD занимает сразу два первых места: {desktop("1920 × 1080")} при
+        масштабе 100 % и {desktop("1536 × 864")} при 125 %. Доля 800 × 600 ({desktop("800 × 600")})
+        вряд ли старые мониторы: это окно по умолчанию у браузеров без интерфейса, которыми
+        пользуются боты.
+      </p>
+      <ScreenTables lang="ru" table="desktop" />
+      <h3 class="text-base font-semibold mt-6 mb-2">Телефоны</h3>
+      <ScreenTables lang="ru" table="mobile" />
+      <p class="text-xs text-zinc-500 mt-3 max-w-2xl leading-relaxed">
+        Доли: <a
+          class="underline underline-offset-2"
+          href="https://gs.statcounter.com/screen-resolution-stats/desktop/worldwide"
+          rel="nofollow noopener">StatCounter Global Stats</a
+        >, весь мир, октябрь 2026. Последний столбец вычислен из размера и распространённых масштабов.
+      </p>
+    </section>
+
+    <section id="limits" class="scroll-mt-20">
+      <h2 class={h2}>Чего браузер не видит</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+        <li>
+          Родное разрешение матрицы. Монитор 4K, на который пришёл сигнал 1080p, сообщает 1080p.
+        </li>
+        <li>
+          Настоящий экран в Tor Browser, Firefox с resistFingerprinting и приватных окнах Safari на
+          Mac: вместо него браузер отдаёт размер окна. Если они совпали, страница предупредит.
+        </li>
+        <li>Второй монитор в режиме повтора: оба считаются одним экраном.</li>
+        <li>
+          Частоту выше той, с которой рисует браузер: энергосбережение ограничивает её до 60 Гц, и
+          измерение может показать меньше, чем умеет монитор.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/what-is-my-screen-resolution/mount";
+  const el = document.getElementById("what-is-my-screen-resolution");
+  if (el) mount(el);
+</script>

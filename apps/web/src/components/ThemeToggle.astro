@@ -1,0 +1,68 @@
+---
+interface Props {
+  /** Extra classes (e.g. positioning) merged onto the button */
+  class?: string;
+  /** Accessible label / tooltip — pass the localized string */
+  label?: string;
+}
+
+const { class: className = "", label = "Toggle light / dark theme" } = Astro.props;
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  aria-label={label}
+  title={label}
+  class:list={[
+    "inline-flex items-center justify-center w-11 h-11 sm:w-8 sm:h-8 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 transition-colors",
+    className,
+  ]}
+>
+  <!-- Moon — shown in light mode (click switches to dark) -->
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="w-4 h-4 block dark:hidden"
+    aria-hidden="true"
+  >
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+  </svg>
+  <!-- Sun — shown in dark mode (click switches to light) -->
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    class="w-4 h-4 hidden dark:block"
+    aria-hidden="true"
+  >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path
+      d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+    ></path>
+  </svg>
+</button>
+
+<script>
+  const KEY = "theme";
+  for (const btn of document.querySelectorAll("[data-theme-toggle]")) {
+    btn.addEventListener("click", () => {
+      const dark = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", dark);
+      try {
+        localStorage.setItem(KEY, dark ? "dark" : "light");
+      } catch {
+        /* ignore persistence failure */
+      }
+    });
+  }
+</script>

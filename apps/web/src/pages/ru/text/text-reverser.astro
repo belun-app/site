@@ -1,0 +1,567 @@
+---
+import TextReverserTool from "../../../components/TextReverserTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  EACH_WORD_OPTIONS,
+  EACH_WORD_SAMPLE,
+  FLIP_EN,
+  FLIP_RU,
+  FLIP_SIGNS,
+  FLIP_WORDS,
+  MIRROR_ALPHABET,
+  MIRROR_LATIN,
+  MIRROR_NONE,
+  MIRROR_SIGNS,
+  MIRROR_SYMMETRIC,
+  MIRROR_TOTAL,
+  MIRROR_TWINS,
+  MIRROR_WORDS,
+  MODES,
+  ROUND_TRIPS,
+  SAMPLE,
+  WORDS,
+  backwards,
+  flip,
+  mirror,
+} from "../../../lib/reverser-tables";
+
+const link =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors";
+// On the narrowest phones a long word may break instead of widening the table.
+const refTable = "w-full max-w-3xl text-sm border-collapse max-[359px]:[overflow-wrap:anywhere]";
+const th = "py-2 pr-4 font-medium align-top";
+const td = "py-1.5 pr-4 align-top";
+const muted = "text-zinc-600 dark:text-zinc-400";
+const text = `text-sm ${muted} leading-relaxed max-w-2xl`;
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const bodyRow = "border-t border-zinc-200 dark:border-zinc-800";
+const glyphs =
+  "inline-flex items-center justify-center min-h-11 min-w-11 px-1 rounded-lg text-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const foldTitle =
+  "cursor-pointer min-h-11 flex items-center gap-2 text-sm font-semibold before:content-['▸'] group-open:before:content-['▾'] [&::-webkit-details-marker]:hidden";
+const card = "rounded-xl border border-zinc-200 dark:border-zinc-800 px-2 py-1.5 text-center";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/text-reverser"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/text-reverser" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="text-reverser"
+  name="Отзеркалить текст"
+  heading="Отзеркалить текст: зеркально, задом наперёд, вверх ногами"
+  title="Отзеркалить текст онлайн, слова задом наперёд | belun.app"
+  description={`Отзеркалить текст или слово: Привет → ${mirror("Привет")}. Задом наперёд, вверх ногами, точное отражение в PNG и печать в миллиметрах.`}
+  intro="Введите слово или текст, и он сразу отразится. Зеркальные буквы, обратный порядок и буквы вверх ногами получаются обычными символами: их можно вставить в ник, статус или сообщение. Под полем есть точное отражение картинкой, где перевёрнута каждая буква, с заданной высотой в миллиметрах: для футболки, штампа, стекла и печати."
+  howTo={[
+    {
+      name: "Введите слово или вставьте текст",
+      text: "Результат обновляется по мере набора. Кнопка «Открыть файл» читает .txt, в том числе в старой кодировке Windows-1251.",
+    },
+    {
+      name: "Выберите режим",
+      text: "«Зеркально» включено сразу, ещё четыре режима показаны на этой странице на строке «Привет, мир!». «Строки наоборот» ставит последнюю строку первой, «Расшифровать» возвращает обычный текст.",
+    },
+    {
+      name: "Скопируйте символы или скачайте картинку",
+      text: "«Копировать» берёт результат как текст. Если нужно точное отражение всех букв, задайте в нижнем блоке шрифт и высоту буквы и нажмите «Скачать PNG», «Скачать SVG» или «Печать».",
+    },
+  ]}
+  faq={[
+    {
+      question: "Что значит «отзеркалить текст»?",
+      answer: `Отразить его слева направо, как в зеркале: «Привет» превращается в «${mirror("Привет")}». Иногда так называют и обратный порядок букв, «${backwards("Привет")}»: для него есть режим «Задом наперёд». Третье значение — точное отражение для печати, оно делается картинкой в нижнем блоке инструмента.`,
+    },
+    {
+      question: "Почему одни буквы отразились, а другие нет?",
+      answer: `Режим «Зеркально» подставляет символ Unicode, похожий на отражённую букву. Из ${MIRROR_TOTAL} русских букв, строчных и заглавных, такой двойник нашёлся у ${MIRROR_TWINS}, ещё ${MIRROR_SYMMETRIC} симметричны и в замене не нуждаются. Без двойника остались ${MIRROR_NONE.join(", ")}. Картинка отражает и их.`,
+    },
+    {
+      question: "Как отзеркалить один символ, например стрелку или букву?",
+      answer:
+        "Вставьте символ в поле или нажмите на него в таблице на этой странице: он скопируется. Стрелки, скобки и кавычки меняются на парные: → на ←, ( на ), « на ». У «?» есть отдельный зеркальный знак ⸮, у цифры 3 — Ɛ. Цифры 0 и 8 симметричны, у остальных зеркальных двойников нет.",
+    },
+    {
+      question: "Нужно ли отражать текст для печати на футболке?",
+      answer:
+        "Для термотрансферной бумаги под светлую ткань обычно да: лист кладут изображением вниз, и оно переворачивается. Бумагу для тёмной ткани чаще кладут изображением вверх, тогда отражать не нужно. Точный ответ есть в инструкции к бумаге. Отразите один раз: либо здесь, либо в настройках принтера («Зеркальная печать»), иначе два отражения отменят друг друга.",
+    },
+    {
+      question: "Как написать текст задом наперёд?",
+      answer: `Нажмите «Задом наперёд»: «${SAMPLE}» превращается в «${backwards(SAMPLE)}», знаки и пробелы идут вместе с буквами. Галочка «Каждую строку отдельно» оставляет строки на своих местах, без неё последняя строка станет первой.`,
+    },
+    {
+      question: "Как сделать текст вверх ногами?",
+      answer: `Нажмите «Вверх ногами». Каждая буква заменяется похожим символом, повёрнутым на 180°, и порядок символов становится обратным, поэтому строка читается, если перевернуть телефон: «Привет» → «${flip("Привет")}». Заглавные, цифры и знаки препинания переворачиваются тоже.`,
+    },
+    {
+      question: "Можно ли вернуть перевёрнутый текст обратно?",
+      answer:
+        "Да, режимом «Расшифровать». Он читает кириллицу, хотя часть символов у неё общая с латиницей. Неразличимы пары с общим символом: ъ возвращается как ь, а из текста вверх ногами щ возвращается как ш; такие слова перечислены под результатом. Заглавные Б, Ч и Я в начале слова становятся строчными. Текст задом наперёд восстанавливается без потерь.",
+    },
+    {
+      question: "Что будет с эмодзи, флагами и ударениями?",
+      answer:
+        "Они останутся целыми. Текст делится на символы так, как их видит читатель, поэтому у 👍🏽 не отваливается оттенок кожи, флаг 🇧🇬 не превращается в 🇬🇧, а ударение не переезжает на соседнюю букву: «моло́ко» → «око́лом».",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "fancy-text-generator",
+      category: "text",
+      name: "Красивый шрифт",
+      description: "Жирные, рукописные и другие стили букв Unicode для ника и постов.",
+    },
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Отразить изображение",
+      description: "Отзеркалить готовую картинку или фото и повернуть на любой угол.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Сортировка строк",
+      description: "Отсортировать строки по алфавиту или длине, убрать повторы.",
+    },
+    {
+      slug: "morse-code-translator",
+      category: "convert",
+      name: "Азбука Морзе",
+      description: "Ещё один способ зашифровать записку: точки и тире, со звуком.",
+    },
+    {
+      slug: "text-repeater",
+      category: "text",
+      name: "Повторитель текста",
+      description: "Размножьте строку нужное количество раз с любым разделителем.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      Отзеркаленное «Привет» — это «<strong class="font-medium">{mirror("Привет")}</strong>», а
+      задом наперёд «<strong class="font-medium">{backwards("Привет")}</strong>». Введите своё слово
+      в поле. Строка «{SAMPLE}» в разных режимах (нажмите на режим, чтобы включить):
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <tbody>
+          {
+            MODES.slice(0, 5).map((m) => (
+              <tr class="block sm:table-row border-t border-zinc-200 dark:border-zinc-800 first:border-t-0 py-1.5 sm:py-0">
+                <td class="block sm:table-cell sm:py-1.5 sm:pr-4 font-medium sm:whitespace-nowrap">
+                  <a href="#text-reverser" data-set-mode={m.id} class={link}>
+                    {m.label}
+                  </a>
+                </td>
+                <td class={`block sm:table-cell sm:py-1.5 sm:pr-4 ${muted}`}>{m.what}</td>
+                <td class="block sm:table-cell sm:py-1.5 text-base sm:whitespace-nowrap">{m.out}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+      Нужно точное отражение для футболки, штампа или стекла? Под полем есть <a
+        href="#text-reverser-picture"
+        class={link}>картинка</a
+      >: PNG, SVG и печать в миллиметрах.
+    </p>
+  </div>
+
+  <TextReverserTool lang="ru" modes={MODES} />
+
+  <div slot="reference" class="space-y-10">
+    <section id="zerkalnyj-alfavit">
+      <h2 class="text-xl font-semibold mb-2">Зеркальные буквы: весь русский алфавит</h2>
+      <p class={`${text} mb-4`}>
+        Сверху буква, снизу её отражение. Нажмите на отражение, чтобы скопировать его. Из {
+          MIRROR_TOTAL
+        } букв зеркальный двойник есть у {MIRROR_TWINS}, {MIRROR_SYMMETRIC} симметричны (стоит знак
+        «=»), у {MIRROR_NONE.join(", ")} двойника нет. Л и Д симметричны в прямых шрифтах и почти симметричны
+        в остальных.
+      </p>
+      <div
+        class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 gap-1.5 sm:gap-2"
+        data-glyph-table
+      >
+        {
+          MIRROR_ALPHABET.map(({ upper, lower }) => (
+            <div class={`${card} max-sm:py-0.5`}>
+              <div class={`text-sm ${muted}`}>
+                {upper.from} {lower.from}
+              </div>
+              <div class="flex justify-center">
+                {[upper, lower].map((l) =>
+                  l.kind === "twin" ? (
+                    <button
+                      type="button"
+                      class={glyphs}
+                      data-copy-glyph={l.to}
+                      aria-label={`Скопировать отражение буквы ${l.from}`}
+                    >
+                      {l.to}
+                    </button>
+                  ) : (
+                    <span class="inline-flex items-center justify-center min-h-11 min-w-11 text-zinc-500 dark:text-zinc-400">
+                      {l.kind === "symmetric" ? "=" : "нет"}
+                    </span>
+                  ),
+                )}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>Латинские буквы, которые меняются в зеркале</summary>
+        <div class="flex flex-wrap gap-2">
+          {
+            MIRROR_LATIN.map((l) => (
+              <div class={card}>
+                <div class={`text-sm ${muted}`}>{l.from}</div>
+                <button
+                  type="button"
+                  class={glyphs}
+                  data-copy-glyph={l.to}
+                  aria-label={`Скопировать отражение буквы ${l.from}`}
+                >
+                  {l.to}
+                </button>
+              </div>
+            ))
+          }
+        </div>
+      </details>
+    </section>
+
+    <section id="zerkalnye-simvoly">
+      <h2 class="text-xl font-semibold mb-2">Отзеркалить символ: стрелки, скобки, знаки</h2>
+      <p class={`${text} mb-4`}>
+        Эти знаки инструмент тоже отражает, поэтому «Вход →» превращается в «{mirror("Вход →")}», а
+        кавычки и скобки остаются открытыми в нужную сторону.
+      </p>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>Знаки и их отражения</summary>
+        <div class="flex flex-wrap gap-2">
+          {
+            MIRROR_SIGNS.map((s) => (
+              <div class={card}>
+                <div class={`text-sm ${muted}`}>{s.from}</div>
+                <button
+                  type="button"
+                  class={glyphs}
+                  data-copy-glyph={s.to}
+                  aria-label={`Скопировать отражение символа ${s.from}`}
+                >
+                  {s.to}
+                </button>
+              </div>
+            ))
+          }
+        </div>
+      </details>
+    </section>
+
+    <section id="slova">
+      <h2 class="text-xl font-semibold mb-2">Готовые слова: зеркально, наоборот, вверх ногами</h2>
+      <div class="overflow-x-auto">
+        <table class={refTable}>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Слово</th>
+              <th class={th}>Зеркально</th>
+              <th class={th}>Задом наперёд</th>
+              <th class="py-2 font-medium align-top">Вверх ногами</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              WORDS.map((w) => (
+                <tr class={bodyRow}>
+                  <td class={td}>{w.word}</td>
+                  <td class={`${td} text-base`}>{w.mirror}</td>
+                  <td class={`${td} text-base`}>{w.backwards}</td>
+                  <td class="py-1.5 align-top text-base">{w.flip}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-4`}>
+        Есть слова, которые в зеркале не меняются: они состоят из симметричных букв и читаются
+        одинаково в обе стороны. Это {MIRROR_WORDS.join(", ")}. А {FLIP_WORDS.join(", ")} не меняется,
+        даже если перевернуть лист вверх ногами.
+      </p>
+    </section>
+
+    <section id="nastoyashchee-zerkalo">
+      <h2 class="text-xl font-semibold mb-2">Зеркальный текст для печати: где и как отразить</h2>
+      <p class={`${text} mb-4`}>
+        Для печати символы Unicode не годятся: буква щ так и останется щ. Нужна картинка, в которой
+        отражена вся надпись. Блок «Точное отражение картинкой» под полем ввода делает её сразу:
+        высота буквы задаётся в миллиметрах, PNG получается в 300 точек на дюйм с прозрачным фоном, и
+        размер записан в файл, поэтому Word вставит картинку в нужном масштабе. SVG подходит для
+        плоттера и векторного редактора: шрифт в нём не переведён в кривые, открывайте его на том же
+        устройстве или переведите текст в контуры.
+      </p>
+      <div class="overflow-x-auto">
+        <table class={refTable}>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Задача</th>
+              <th class={th}>Отражать?</th>
+              <th class="py-2 font-medium align-top">Почему</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={bodyRow}>
+              <td class={td}>Термотрансфер на светлую ткань</td>
+              <td class={td}>Да, слева направо</td>
+              <td class={`py-1.5 ${muted}`}>
+                Лист прижимают изображением к ткани. Сверьтесь с инструкцией к бумаге
+              </td>
+            </tr>
+            <tr class={bodyRow}>
+              <td class={td}>Термотрансфер на тёмную ткань</td>
+              <td class={td}>Обычно нет</td>
+              <td class={`py-1.5 ${muted}`}>Плёнку снимают с подложки и кладут лицом вверх</td>
+            </tr>
+            <tr class={bodyRow}>
+              <td class={td}>Штамп, линогравюра, тиснение</td>
+              <td class={td}>Да, слева направо</td>
+              <td class={`py-1.5 ${muted}`}>Оттиск получается зеркальным к форме</td>
+            </tr>
+            <tr class={bodyRow}>
+              <td class={td}>Наклейка изнутри стекла</td>
+              <td class={td}>Да, слева направо</td>
+              <td class={`py-1.5 ${muted}`}>С улицы её читают с обратной стороны</td>
+            </tr>
+            <tr class={bodyRow}>
+              <td class={td}>Табличка «домиком», карточка на столе</td>
+              <td class={td}>Нет, повернуть на 180°</td>
+              <td class={`py-1.5 ${muted}`}>
+                После сгиба вторая сторона окажется вверх ногами. Выберите «на 180°»
+              </td>
+            </tr>
+            <tr class={bodyRow}>
+              <td class={td}>Надпись, которую видно в отражении воды</td>
+              <td class={td}>Да, сверху вниз</td>
+              <td class={`py-1.5 ${muted}`}>Вода меняет местами верх и низ, а не лево и право</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>В других программах</summary>
+        <div class="overflow-x-auto">
+          <table class={refTable}>
+            <thead>
+              <tr class={headRow}>
+                <th class={th}>Где</th>
+                <th class="py-2 font-medium align-top">Что сделать</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class={bodyRow}>
+                <td class={`${td} whitespace-nowrap`}>Word</td>
+                <td class={`py-1.5 ${muted}`}>
+                  Текстовое поле → Формат фигуры → Текстовые эффекты → Трёхмерный поворот → по оси X
+                  180°
+                </td>
+              </tr>
+              <tr class={bodyRow}>
+                <td class={`${td} whitespace-nowrap`}>Photoshop, GIMP</td>
+                <td class={`py-1.5 ${muted}`}>
+                  Слой с текстом → Трансформирование → Отразить по горизонтали
+                </td>
+              </tr>
+              <tr class={bodyRow}>
+                <td class={`${td} whitespace-nowrap`}>Сайт, CSS</td>
+                <td class={`py-1.5 ${muted}`}>
+                  <code>transform: scaleX(-1)</code> отражает слева направо, <code>scaleY(-1)</code> — сверху
+                  вниз
+                </td>
+              </tr>
+              <tr class={bodyRow}>
+                <td class={`${td} whitespace-nowrap`}>Принтер</td>
+                <td class={`py-1.5 ${muted}`}>
+                  Свойства печати → «Зеркальная печать» / Mirror Image. Макет тогда не отражайте
+                </td>
+              </tr>
+              <tr class={bodyRow}>
+                <td class={`${td} whitespace-nowrap`}>Готовая картинка</td>
+                <td class={`py-1.5 ${muted}`}>
+                  <a href="/ru/image/rotate-flip-image/" class={link}>Отразить изображение</a> → «по горизонтали»
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Что Word не печатает зеркально сам и предлагает надпись с поворотом или настройку принтера,
+        сказано в <a
+          href="https://support.microsoft.com/ru-ru/office/print-a-mirror-image-0e7e34d7-ad7e-44ff-8dd6-b7b62c8e1502"
+          rel="noopener"
+          class={link}>справке Microsoft</a
+        >.
+      </p>
+    </section>
+
+    <section id="alfavit">
+      <h2 class="text-xl font-semibold mb-2">Алфавит вверх ногами</h2>
+      <p class={`${text} mb-4`}>
+        Режим «Вверх ногами» заменяет букву символом, который похож на неё после поворота на 180°.
+        Буквы ж, х, ф, и, н, о при повороте не меняются. Для ы и ю одного символа нет, поэтому
+        собирается пара: ы → {flip("ы")}, ю → {flip("ю")}. У й и ё точки и дужка переезжают под букву.
+      </p>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>Русские буквы</summary>
+        <div class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 gap-2">
+          {
+            FLIP_RU.map((l) => (
+              <div class={card}>
+                <div class={`text-sm ${muted}`}>
+                  {l.upper} {l.lower}
+                </div>
+                <div class="text-lg">
+                  {l.upperTo} {l.lowerTo}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </details>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>Латиница</summary>
+        <div class="grid grid-cols-4 sm:grid-cols-8 md:grid-cols-9 gap-2">
+          {
+            FLIP_EN.map((l) => (
+              <div class={card}>
+                <div class={`text-sm ${muted}`}>
+                  {l.upper} {l.lower}
+                </div>
+                <div class="text-lg">
+                  {l.upperTo} {l.lowerTo}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </details>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>Перевёрнутые цифры и знаки</summary>
+        <div class="flex flex-wrap gap-2">
+          {
+            FLIP_SIGNS.map((s) => (
+              <div class={card}>
+                <div class={`text-sm ${muted}`}>{s.from}</div>
+                <button
+                  type="button"
+                  class={glyphs}
+                  data-copy-glyph={s.to}
+                  aria-label={`Скопировать перевёрнутый символ ${s.from}`}
+                >
+                  {s.to}
+                </button>
+              </div>
+            ))
+          }
+        </div>
+      </details>
+    </section>
+
+    <section id="rasshifrovat">
+      <h2 class="text-xl font-semibold mb-2">Что возвращает режим «Расшифровать»</h2>
+      <p class={`${text} mb-4`}>
+        Вид текста он определяет сам, по характерным символам. Последние две строки показывают
+        предел: у разных букв бывает один и тот же символ. Такие слова инструмент назовёт под
+        результатом.
+      </p>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>Пять примеров</summary>
+        <div class="overflow-x-auto">
+          <table class={refTable}>
+            <thead>
+              <tr class={headRow}>
+                <th class={th}>Как записано</th>
+                <th class={th}>Исходный текст</th>
+                <th class={th}>Запись</th>
+                <th class="py-2 font-medium align-top">Расшифровано</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                ROUND_TRIPS.map((r) => (
+                  <tr class={bodyRow}>
+                    <td class={td}>{r.mode}</td>
+                    <td class={td}>{r.source}</td>
+                    <td class={`${td} text-base`}>{r.encoded}</td>
+                    <td class="py-1.5 align-top">
+                      {r.decoded}
+                      <span class={muted}>{r.exact ? "(точно)" : "(не все буквы)"}</span>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="kazhdoe-slovo">
+      <h2 class="text-xl font-semibold mb-2">Слова наоборот с настройками: для квестов и чтения</h2>
+      <p class={`${text} mb-4`}>
+        В режиме «Каждое слово» можно перевернуть не всё. Ниже варианты для фразы «{
+          EACH_WORD_SAMPLE
+        }».
+      </p>
+      <details class="group mt-4" data-open-wide>
+        <summary class={foldTitle}>Четыре варианта</summary>
+        <div class="overflow-x-auto">
+          <table class={refTable}>
+            <tbody>
+              {
+                EACH_WORD_OPTIONS.map((o) => (
+                  <tr class={bodyRow}>
+                    <td class={`${td} sm:whitespace-nowrap`}>{o.label}</td>
+                    <td class="py-1.5 align-top text-base">{o.out}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class={`${text} mt-4`}>
+        Для первой головоломки возьмите каждое второе слово: смысл фразы угадывается, а перевёрнутые
+        слова приходится читать. Вариант «случайные слова» каждый раз выбирает около половины, кнопка
+        «Другие слова» пересдаёт. Чтобы спрятать сообщение всерьёз, нужен <a
+          href="/ru/dev/text-encryption/"
+          class={link}>шифр с паролем</a
+        >: перевёрнутый текст читает любой.
+      </p>
+    </section>
+
+    <section id="metod">
+      <h2 class="text-xl font-semibold mb-2">Как подобраны буквы</h2>
+      <p class={text}>
+        Отражённую картинку каждой буквы сравнили со всеми символами латиницы, кириллицы, греческого,
+        МФА, канадского слогового письма и ещё десятка блоков Unicode в шрифтах Arial, Segoe UI и Times
+        New Roman. Из похожих выбраны те, что есть в обычных шрифтах. Поэтому Б отражается в Ƌ, Ь в Ԁ, Ц в Ꙡ, Ю в Ꙕ, а не
+        остаётся собой. Для строчных «и» и «я» взяты малые заглавные ɴ и ʀ: символы ᴎ и ʁ, которые часто
+        ставят на их место, — это сама буква «и» и «я», перевёрнутая вверх ногами. Все таблицы на
+        странице собраны тем же кодом, что работает в инструменте.
+      </p>
+    </section>
+  </div>
+</ToolPage>

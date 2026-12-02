@@ -1,0 +1,1406 @@
+---
+import { pluralForm } from "@belun/tool-engines/_plural";
+import {
+  DENSE_PAGE_CHARACTERS,
+  type ExamSkip,
+  Hunspell,
+  PAGE_CHARACTERS,
+  type VolumeUnit,
+  convertVolume,
+  countExamWords,
+  countWords,
+  dictionaryStems,
+  minutesFor,
+  readingNorms,
+  uniqueWords,
+} from "@belun/tool-engines/text/word-counter";
+import ruAff from "../../../../public/dict/ru.aff.txt?raw";
+import ruDic from "../../../../public/dict/ru.dic.txt?raw";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { corpusStats } from "../../../lib/corpus-stats";
+
+const th = "py-2 pr-2 sm:pr-4 font-medium";
+const td = "py-1.5 pr-2 sm:pr-4";
+const num = `${td} font-mono whitespace-nowrap`;
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const text = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const bodyRow = "border-t border-zinc-200 dark:border-zinc-800";
+const button =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 disabled:opacity-50 transition-colors";
+const field =
+  "min-h-11 max-w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const presetClass =
+  "min-h-11 px-3 py-1.5 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 aria-pressed:border-zinc-900 dark:aria-pressed:border-zinc-100 aria-pressed:font-semibold transition-colors";
+
+/**
+ * Все пересчёты «знаки ↔ слова ↔ предложения» и нормы уникальных слов измерены на русских
+ * страницах самого сайта тем же движком, который работает в поле.
+ */
+const corpus = corpusStats("ru");
+const english = corpusStats("en");
+const ratios = {
+  perWord: corpus.perWordWithSpaces,
+  perWordNoSpaces: corpus.perWordNoSpaces,
+  perSentence: corpus.perSentence,
+};
+
+/** Пробел-разделитель разрядов: 1800, но 40 000. */
+const group = (n: number) => {
+  const s = String(Math.round(n));
+  return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, " ") : s;
+};
+
+/** Русская запятая в десятичной дроби. */
+const dec = (n: number, digits = 2) => n.toFixed(digits).replace(".", ",");
+const dec1 = (n: number) => dec(n, 1).replace(/,0$/, "");
+
+/** Точность, которой заслуживает оценка; то же правило в converter.ts. */
+const soft = (n: number) => {
+  if (n < 1) return dec(n).replace(/0$/, "");
+  if (n < 10) return dec1(n);
+  const step = n < 100 ? 1 : n < 1000 ? 5 : n < 10000 ? 10 : 100;
+  return group(Math.round(n / step) * step);
+};
+
+/** Оценка «от и до» по 10-му и 90-му процентилю страниц корпуса. */
+const range = (n: number, band: [number, number]) => `${soft(n / band[1])}–${soft(n / band[0])}`;
+
+/** Предложения — целыми числами. */
+const whole = (n: number) => (n < 10 ? String(Math.round(n)) : soft(n));
+const sentences = (n: number) => (n < 1 ? "<1" : `≈${whole(n)}`);
+const sentenceRange = (n: number) => {
+  const [lo, hi] = [whole(n / corpus.bandSentence[1]), whole(n / corpus.bandSentence[0])];
+  return lo === hi ? lo : `${lo}–${hi}`;
+};
+
+const volume = (value: number, unit: VolumeUnit) => {
+  const v = convertVolume(value, unit, ratios);
+  if (!v) throw new Error(`word-counter page: volume ${value} ${unit}`);
+  return v;
+};
+
+const leadChars = [500, 1000, 1500, 2000, 3000, 4000, 5000];
+/** На телефоне одной колонки нет, чтобы таблица встала в экран. */
+const leadCell = (n: number) => [
+  "py-1 pr-2 sm:pr-3 last:pr-0",
+  n === 3000 && "hidden sm:table-cell",
+];
+
+/** Сколько слов в N знаках: строки по запросам, с которыми приходят на эту страницу. */
+const charsToWords = [
+  100, 150, 200, 250, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 1800, 2000, 2500, 3000, 4000,
+  5000, 6000, 8000, 10000, 20000, 40000,
+];
+
+/** Строки длинных таблиц, которые видны сразу; остальные — по флажку. */
+const charsShown = new Set([100, 200, 300, 500, 1000, 1500, 2000, 3000, 5000, 10000]);
+const wordsShown = new Set([100, 150, 200, 250, 300, 500, 1000, 1500, 2000, 5000]);
+const EXAM_SHOWN = 8;
+const more = "hidden group-has-[:checked]/rows:table-row print:table-row";
+const check = "inline-flex items-center gap-2 min-h-11";
+
+/** Обратный пересчёт: слова в знаки, страницы, предложения и минуты. */
+const wordsToAll = [
+  50, 80, 100, 120, 150, 200, 250, 300, 350, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000, 2500,
+  3000, 3500, 4000, 5000, 6000, 10000,
+];
+
+/** Страницы: до одной — сотые, дальше десятые, чтобы 150 слов не стали «0 страниц». */
+const pagesOf = (n: number) => (n < 1 ? dec(n) : dec1(n));
+
+/** Пример перевода, с которым отдаётся страница. */
+const sample = volume(1500, "characters");
+
+/**
+ * Примеры разбора считаются настоящим движком на этапе сборки, поэтому таблица не может
+ * разойтись со счётчиком.
+ */
+const tokenExamples: { text: string; note: string }[] = [
+  { text: "из-за", note: "дефис внутри слова не разделяет: это одно слово" },
+  { text: "кто-то что-то", note: "два слова, а не четыре" },
+  { text: "1200", note: "число без пробелов — одно слово" },
+  { text: "1 200", note: "разделитель разрядов — пробел, поэтому два слова" },
+  { text: "и т. д.", note: "сокращение с пробелом внутри — три «слова»" },
+  { text: "ivan@example.com", note: "адрес не разбивается: одно слово" },
+  { text: "Привет!!!", note: "знаки препинания не создают лишних слов" },
+  { text: "— Да, — сказал он.", note: "одиночное тире считается словом, как в Word" },
+];
+
+const sentenceExamples: { text: string; n: number; note: string }[] = [
+  { text: "Он пришёл. Она ушла.", n: 2, note: "точка в конце — граница предложения" },
+  { text: "Что?! Ничего...", n: 2, note: "группа знаков подряд — одна граница" },
+  { text: "Пакет весит 3.5 кг.", n: 1, note: "точка между цифрами фразу не разрывает" },
+  { text: "Роман написал А. С. Пушкин.", n: 1, note: "точки в инициалах не в счёт" },
+  { text: "Мы взяли хлеб и т. д. на завтра.", n: 1, note: "сокращение внутри фразы" },
+  { text: "Мы взяли хлеб и т. д. Потом ушли.", n: 2, note: "после сокращения заглавная буква" },
+  { text: "Родился в г. Москве в 1990 г. и жил там.", n: 1, note: "город и год" },
+  { text: "Ну… ладно.", n: 1, note: "после многоточия строчная буква" },
+  { text: "«Куда?» — спросил он.", n: 1, note: "прямая речь со словами автора" },
+  { text: "Сайт belun.app открыт.", n: 1, note: "точка внутри адреса" },
+];
+for (const e of sentenceExamples) {
+  const got = countWords(e.text).sentences;
+  if (got !== e.n) throw new Error(`word-counter page: «${e.text}» → ${got}, expected ${e.n}`);
+}
+
+const stat = (value: string) => countWords(value);
+
+/** Примеры ФИПИ (ЕГЭ и ОГЭ 2026): сборка падает, если счётчик считает их иначе. */
+const examExamples: { text: string; n: number; note: string }[] = [
+  { text: "для того чтобы", n: 3, note: "составной союз считается по словам" },
+  { text: "всё-таки", n: 1, note: "дефис — одно слово" },
+  { text: "всё же", n: 2, note: "раздельно — два слова" },
+  { text: "А.С. Пушкин", n: 1, note: "инициалы с фамилией — одно слово" },
+  { text: "Александр Сергеевич Пушкин", n: 3, note: "полное имя считается целиком" },
+  { text: "Белогорская крепость", n: 2, note: "в названии считается каждое слово" },
+  { text: "«Война и мир»", n: 3, note: "служебные слова тоже в счёте" },
+  { text: "22 года", n: 1, note: "цифры не считаются" },
+  { text: "двадцать два года", n: 3, note: "число словами считается" },
+  { text: "писатель-фантаст", n: 1, note: "дефис — одно слово" },
+  { text: "чёрно белый", n: 2, note: "ошибка: считается так, как написано" },
+  { text: "влесу", n: 1, note: "ошибка: считается так, как написано" },
+  { text: "смотрите на обороте", n: 0, note: "служебная надпись" },
+];
+for (const e of examExamples) {
+  const got = countExamWords(e.text).words;
+  if (got !== e.n) throw new Error(`word-counter page: exam «${e.text}» → ${got}, expected ${e.n}`);
+}
+
+const FIPI_EGE = "https://doc.fipi.ru/navigator-podgotovki/navigator-ege/MR_rus_yaz_ege_2026.pdf";
+const FIPI_OGE =
+  "https://doc.fipi.ru/oge/dlya-predmetnyh-komissiy-subektov-rf/2026/mr_oge_russkiy_yazyk_2026.pdf";
+const FINAL_ESSAY =
+  "https://www.pnp.ru/social/vypusknikam-rekomendovali-pisat-itogovoe-sochinenie-obemom-ot-350-slov.html";
+
+const examMinimums: { work: string; words: number; below: string; source: string; name: string }[] =
+  [
+    {
+      work: "ЕГЭ по русскому, сочинение",
+      words: 150,
+      below: "0 баллов по всем десяти критериям; скидки для 100–149 слов с 2026 года нет",
+      source: FIPI_EGE,
+      name: "ФИПИ, ЕГЭ 2026",
+    },
+    {
+      work: "ОГЭ по русскому, сжатое изложение",
+      words: 70,
+      below: "0 баллов за изложение",
+      source: FIPI_OGE,
+      name: "ФИПИ, ОГЭ 2026",
+    },
+    {
+      work: "ОГЭ по русскому, сочинение",
+      words: 70,
+      below: "0 баллов за сочинение",
+      source: FIPI_OGE,
+      name: "ФИПИ, ОГЭ 2026",
+    },
+    {
+      work: "Итоговое сочинение, 11 класс",
+      words: 250,
+      below: "рекомендуют писать от 350 слов",
+      source: FINAL_ESSAY,
+      name: "«Парламентская газета», 10.11.2026",
+    },
+  ];
+
+/** Подписи для строки «Не вошли» под счётом по правилам ЕГЭ. */
+const skipLabels: Record<ExamSkip, string> = {
+  number: "числа",
+  initials: "инициалы",
+  abbreviation: "сокращения",
+  sign: "тире и знаки",
+  service: "служебные надписи",
+};
+
+/** Пример про уникальные слова: и без словаря, и со сведением форм к словарному слову. */
+const uniqueText =
+  "Старый дом стоял у реки. В доме жил старик, и река шумела под окнами дома. " +
+  "Старик любил реку, а река любила тишину.";
+const stems = dictionaryStems(new Hunspell(ruAff, ruDic));
+const uniquePlain = uniqueWords(uniqueText);
+const uniqueMerged = uniqueWords(uniqueText, { stems });
+const mergedRows = uniqueMerged.words.filter((w) => w.forms.length > 1);
+
+/** Единицы объёма, в которых в России считают и оплачивают текст. */
+const units: { unit: string; size: string; basis: string; where: string }[] = [
+  {
+    unit: "1000 знаков без пробелов",
+    size: "1000",
+    basis: "без пробелов",
+    where: "биржи копирайтинга, оплата за текст",
+  },
+  {
+    unit: "Переводческая (условно-стандартная) страница",
+    size: group(PAGE_CHARACTERS),
+    basis: "с пробелами",
+    where: "бюро переводов; исторически 30 строк по 60 знаков на машинке",
+  },
+  {
+    unit: "Страница А4 по вузовским требованиям",
+    size: `≈${group(PAGE_CHARACTERS)}`,
+    basis: "с пробелами",
+    where: "Times New Roman 14 pt, интервал 1,5: рефераты, курсовые, дипломы",
+  },
+  {
+    unit: "Авторский лист",
+    size: "40 000",
+    basis: "с пробелами",
+    where: `издательства, гонорар автора; 1 а. л. ≈ ${group(40000 / PAGE_CHARACTERS)} переводческие страницы`,
+  },
+  {
+    unit: "Учётно-издательский лист",
+    size: "40 000",
+    basis: "с пробелами",
+    where: "то же по размеру, но считает весь текст издания: оглавление, аннотации, колонтитулы",
+  },
+];
+
+const span = (lo: number, hi: number) => (lo === hi ? group(lo) : `${group(lo)}–${group(hi)}`);
+const wordSpan = (lo: number, hi: number) =>
+  lo === hi
+    ? `≈${soft(lo / ratios.perWord)}`
+    : `${soft(lo / ratios.perWord)}–${soft(hi / ratios.perWord)}`;
+
+/** Сколько знаков влезает на страницу А4 при разном оформлении; слова считаются из знаков. */
+const pageFormats: { format: string; chars: [number, number] }[] = [
+  { format: "Times New Roman 14 pt, интервал 1,5 (вузовский стандарт)", chars: [1700, 1900] },
+  { format: "Times New Roman 14 pt, интервал 1", chars: [2800, 3200] },
+  { format: "Times New Roman 12 pt, интервал 1", chars: [3500, 4000] },
+  { format: "Arial 12 pt, интервал 1,5", chars: [1900, 2200] },
+  { format: "Машинописная страница (30 строк × 60 знаков)", chars: [1800, 1800] },
+];
+
+/** Типовой объём работ и постов: ориентиры, а не нормативы. Слова считаются из знаков. */
+const volumes: { kind: string; chars: [number, number]; hard?: boolean }[] = [
+  { kind: "Пост в X (Twitter)", chars: [280, 280], hard: true },
+  { kind: "Description для поисковика", chars: [150, 160] },
+  { kind: "Сообщение в Telegram", chars: [4096, 4096], hard: true },
+  { kind: "Карточка товара", chars: [1500, 3000] },
+  { kind: "SEO-статья в блог", chars: [6000, 12000] },
+  { kind: "Реферат (10–15 страниц)", chars: [10 * PAGE_CHARACTERS, 15 * PAGE_CHARACTERS] },
+  { kind: "Курсовая (25–35 страниц)", chars: [25 * PAGE_CHARACTERS, 35 * PAGE_CHARACTERS] },
+  { kind: "Диплом (60–80 страниц)", chars: [60 * PAGE_CHARACTERS, 80 * PAGE_CHARACTERS] },
+];
+
+/** Нормы чтения и речи из движка, те же, что у калькулятора «Слова в минуты». */
+const { readingWpm, speakingWpm } = readingNorms("ru");
+
+const speeds: { mode: string; wpm: string; note: string }[] = [
+  {
+    mode: "Чтение про себя",
+    wpm: "252–287",
+    note: `студенты Петербурга и Москвы, энциклопедические тексты (MECO, 2022 и 2025); счётчик берёт ${readingWpm}`,
+  },
+  {
+    mode: "Речь, доклад, начитка",
+    wpm: "99–143",
+    note: `пять аудиокниг LibriVox, радиорепортаж — 121; счётчик берёт ${speakingWpm}`,
+  },
+  { mode: "Чтение вслух на скорость", wpm: "184", note: "абзацы под секундомер (IReST, 2012)" },
+];
+
+/** На экзамене это минимум («150+»), поэтому лишние слова не считаются перебором. */
+const presets: { label: string; value: string; unit: string }[] = [
+  { label: "ЕГЭ: от 150 слов", value: "150+", unit: "exam" },
+  { label: "ОГЭ: от 70 слов", value: "70+", unit: "exam" },
+  { label: "Итоговое: от 250 слов", value: "250+", unit: "exam" },
+  { label: "1000 без пробелов", value: "1000", unit: "noSpaces" },
+  { label: "3000 без пробелов", value: "3000", unit: "noSpaces" },
+  { label: "1800 с пробелами", value: "1800", unit: "characters" },
+];
+
+const unique100 = corpus.unique100;
+const words = (n: number) => `${n} ${pluralForm(n, "слово|слова|слов", "ru")}`;
+const spacesShare = Math.round((1 - ratios.perWordNoSpaces / ratios.perWord) * 100);
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/word-counter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/word-counter" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="word-counter"
+  name="Счётчик слов"
+  heading="Счётчик слов онлайн: посчитать количество слов в тексте"
+  title="Счётчик слов онлайн: подсчёт слов и уникальных слов"
+  description={`Посчитать слова, уникальные слова и предложения в тексте или файле Word. 1000 символов ≈ ${soft(1000 / ratios.perWord)} слов, счёт по правилам ЕГЭ.`}
+  intro="Счётчик считает слова, предложения, абзацы, строки и слоги, показывает список уникальных слов с числом повторов и переводит объём в страницы, тысячи знаков и авторские листы. Отдельная строка считает слова так, как их считают эксперты ЕГЭ и ОГЭ."
+  howTo={[
+    {
+      name: "Вставьте текст или откройте файл",
+      text: "Вставьте текст в поле, нажмите «Открыть файл» или перетащите на поле .docx или .txt. Счёт идёт сразу, кнопку нажимать не нужно.",
+    },
+    {
+      name: "Посмотрите нужную цифру",
+      text: "Под полем слова, символы с пробелами и без, предложения, абзацы и время чтения. Если выделить часть текста, появится счёт по ней.",
+    },
+    {
+      name: "Раскройте список уникальных слов или предложений",
+      text: "В списке слов видно, сколько раз встретилось каждое; формы одного слова можно объединить, список скопировать или скачать. В списке предложений нажатие выделяет фразу в тексте.",
+    },
+    {
+      name: "Задайте цель по объёму",
+      text: "Впишите число в поле «Цель» и выберите, в чём считать, или нажмите готовый вариант, например «ЕГЭ: от 150 слов». Полоса покажет, сколько осталось.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как посчитать количество слов в тексте онлайн?",
+      answer:
+        "Вставьте текст в поле или откройте файл .docx или .txt: число в плитке «Слова» появится сразу. Текст делится по пробелам, переносам строк и табуляциям, поэтому «из-за» — одно слово, а «1 200» — два.",
+    },
+    {
+      question: "1000 символов — это сколько слов?",
+      answer: `Около ${soft(1000 / ratios.perWord)} слов, если символы считаются с пробелами, и около ${soft(1000 / ratios.perWordNoSpaces)}, если без пробелов. Разброс по текстам — ${range(1000, corpus.bandWithSpaces)} слов с пробелами. Средняя длина измерена на ${corpus.files} русских страницах этого сайта: ${dec(ratios.perWord)} знака с пробелами на слово.`,
+    },
+    {
+      question: "4000 символов — это сколько слов и страниц?",
+      answer: `Примерно ${soft(volume(4000, "characters").words)} слов и ${dec1(volume(4000, "characters").pages)} страницы по 1800 знаков, то есть чуть больше двух страниц А4 шрифтом 14 pt с интервалом 1,5. Шрифтом 12 pt с одинарным интервалом это одна страница.`,
+    },
+    {
+      question: "Сколько знаков в 1000 словах?",
+      answer: `Около ${soft(1000 * ratios.perWord)} знаков с пробелами и ${soft(1000 * ratios.perWordNoSpaces)} без пробелов, это ${dec1(volume(1000, "words").pages)} страницы по 1800 знаков. В английском тексте та же тысяча слов короче: около ${soft(1000 * english.perWordWithSpaces)} знаков с пробелами.`,
+    },
+    {
+      question: "Сколько предложений в 100 словах?",
+      answer: `Обычно ${sentenceRange(100)} предложений: на русских страницах этого сайта предложение в среднем из ${dec(corpus.perSentence, 1)} слова. В диалогах предложения короче, в деловом и научном тексте длиннее.`,
+    },
+    {
+      question: "Как посчитать уникальные слова в тексте?",
+      answer:
+        "Вставьте текст и раскройте «Список уникальных слов»: там число разных слов, их доля, слова, которые встретились один раз, и таблица повторов. По умолчанию «дом» и «дома» — разные слова. Флажок «Объединять формы» сводит их к одному слову по словарю. Список копируется или скачивается в CSV.",
+    },
+    {
+      question: "Знаки с пробелами или без: что считать?",
+      answer: `«С пробелами» означает весь текст вместе с пробелами и переносами строк, «без пробелов» означает только буквы, цифры и знаки препинания. Разница около ${spacesShare}%. Бюро переводов и издательства считают с пробелами (1800 и 40 000 знаков), биржи копирайтинга — без пробелов (1000 знаков). Уточняйте единицу в задании.`,
+    },
+    {
+      question: "Как считаются слоги?",
+      answer:
+        "В русском слове слогов столько, сколько гласных. Для латиницы счётчик считает группы гласных и отбрасывает немую «e» на конце; это приближение, и на словах вроде «cafe» оно ошибается.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Проверка орфографии",
+      description: "Опечатки, тся/ться, запятые и лишние пробелы в тексте.",
+    },
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Слова в минуты",
+      description: "Время речи при медленном, среднем и быстром темпе.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов с пробелами и без.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Частотный анализ текста",
+      description: "Частотность слов, водность и тошнота.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Проверка читабельности",
+      description: "Оценка сложности текста по формулам.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра",
+      description: "ВЕРХНИЙ, нижний, Заглавный регистр и другие.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Убрать двойные и концевые пробелы и невидимые юникодные символы.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Вставьте текст в поле, и число слов появится сразу. Текста ещё нет: <strong
+      >1000 символов ≈ {soft(1000 / ratios.perWord)} слов</strong
+    >, <a href="#znaki-slova" class={link}>остальные объёмы в таблице</a>.
+  </p>
+
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-3"
+  >
+    <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Сколько слов в символах">
+      <table class="w-full text-sm border-collapse">
+        <caption class="sr-only">Сколько слов и страниц в заданном количестве символов с пробелами</caption>
+        <tbody>
+          <tr>
+            <th scope="row" class="py-1 pr-2 sm:pr-3 text-left font-medium">Символов</th>
+            {leadChars.map((n) => <td class:list={[leadCell(n), "tabular-nums font-medium"]}>{group(n)}</td>)}
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-2 sm:pr-3 text-left font-medium">Слов</th>
+            {
+              leadChars.map((n) => (
+                <td class:list={[leadCell(n), "tabular-nums"]}>≈{soft(volume(n, "characters").words)}</td>
+              ))
+            }
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-2 sm:pr-3 text-left font-medium">Страниц</th>
+            {
+              leadChars.map((n) => (
+                <td class:list={[leadCell(n), "tabular-nums"]}>{pagesOf(volume(n, "characters").pages)}</td>
+              ))
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      Оценка по {corpus.files} русским страницам этого сайта: {dec(ratios.perWord)} символа с пробелами
+      и {dec(ratios.perWordNoSpaces)} без пробелов на слово. Другой объём: <a href="#perevod" class={link}>калькулятор</a>. Ниже:
+      <a href="#unikalnye" class={link}>уникальные слова</a> ·
+      <a href="#ege" class={link}>счёт слов на ЕГЭ</a> ·
+      <a href="#predlozheniya" class={link}>предложения</a> ·
+      <a href="#stranicy" class={link}>страницы</a>
+    </p>
+  </div>
+
+  <div
+    id="word-counter"
+    class="space-y-4"
+    data-locale="ru"
+    data-forms-words="слово|слова|слов"
+    data-forms-chars="знак|знака|знаков"
+    data-target-left="Ещё {count} до цели"
+    data-target-over="Перебор: {count}"
+    data-target-done="Цель достигнута"
+    data-target-min="Ещё {count} до минимума"
+    data-target-within="В пределах, осталось {count}"
+    data-target-past="Минимум набран, сверх него {count}"
+    data-copied-label="Статистика скопирована"
+    data-copy-failed-label="Не удалось скопировать. Выделите цифры и нажмите Ctrl+C"
+  >
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Вставьте или введите текст здесь…"
+      aria-label="Текстовое поле для подсчёта слов"
+      class="w-full h-56 sm:h-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <p data-summary aria-live="polite" class="w-full sm:w-auto sm:mr-auto text-sm font-medium tabular-nums text-zinc-700 dark:text-zinc-300">
+        0 слов · 0 знаков
+      </p>
+      <button type="button" data-open-file class={button}>Открыть файл</button>
+      <input type="file" data-file-input hidden accept=".docx,.txt,.md,.csv,.srt,text/plain" aria-label="Файл .docx или .txt" />
+      <button type="button" data-clear class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Очистить</button>
+      <button type="button" data-copy-stats class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"><span data-copy-label>Копировать статистику</span></button>
+    </div>
+    <p data-selection hidden data-template="Выделено: {words} · {chars} · {noSpaces} без пробелов" class="text-sm tabular-nums text-zinc-700 dark:text-zinc-300"></p>
+    <div
+      data-file-status
+      hidden
+      class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-700 dark:text-zinc-300"
+      data-opened-word="Открыт файл «{name}». Абзацев: {paragraphs}. Колонтитулы в счёт не вошли."
+      data-opened-notes="Открыт файл «{name}». Абзацев: {paragraphs}. Сноски в счёт не вошли, слов в них: {notes}."
+      data-opened-text="Открыт файл «{name}»."
+      data-big="Файл «{name}» больше 30 МБ."
+      data-format="Файл «{name}» не открыть. Подойдут .docx и текстовые файлы; .doc, .odt и .rtf сохраните как .docx, из PDF скопируйте текст."
+      data-broken="Файл «{name}» не читается. Откройте его в Word, сохраните как .docx и попробуйте ещё раз."
+      data-empty="В файле «{name}» нет текста."
+    >
+      <p data-file-message aria-live="polite" class="min-w-0 break-words"></p>
+      <button type="button" data-file-notes hidden class="min-h-11 underline underline-offset-2">Добавить сноски в текст</button>
+      <button type="button" data-file-undo hidden class="min-h-11 underline underline-offset-2">Вернуть прежний текст</button>
+    </div>
+    <p data-unspaced hidden class="text-sm text-zinc-700 dark:text-zinc-300">
+      В китайском, японском и тайском письме между словами нет пробелов, поэтому число слов и время
+      чтения для такого текста не подходят. Смотрите на знаки.
+    </p>
+    <p data-restored hidden class="text-xs text-zinc-500 dark:text-zinc-400">Черновик восстановлен из этого браузера. Кнопка «Очистить» удалит его.</p>
+
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3" role="region" aria-label="Статистика текста">
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-words class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Слова</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-characters class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">С пробелами</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-chars-no-spaces class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Без пробелов</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-sentences class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Предложения</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-paragraphs class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Абзацы</span>
+      </div>
+      <div data-stat class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2">
+        <span data-stat-value data-reading-time class="text-2xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 text-center leading-tight">Мин. чтения</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
+      <div class="flex flex-wrap items-end gap-2">
+        <div class="flex flex-col gap-1">
+          <label for="wc-target" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Цель</label>
+          <input
+            id="wc-target"
+            data-target-input
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            placeholder="например, 3000"
+            class="w-28 min-h-11 tabular-nums rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="flex flex-col gap-1 min-w-0">
+          <label for="wc-target-unit" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Считать в</label>
+          <select id="wc-target-unit" data-target-unit class="min-h-11 max-w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+            <option value="words">словах</option>
+            <option value="characters">знаках с пробелами</option>
+            <option value="noSpaces">знаках без пробелов</option>
+            <option value="exam">словах по правилам ЕГЭ и ОГЭ</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Частые объёмы">
+        {
+          presets.map((p) => (
+            <button
+              type="button"
+              data-target-preset
+              data-value={p.value}
+              data-unit={p.unit}
+              aria-pressed="false"
+              class={presetClass}
+            >
+              {p.label}
+            </button>
+          ))
+        }
+      </div>
+      <div data-target-progress hidden>
+        <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+          <span data-target-bar class="block h-full w-0 bg-zinc-900 dark:bg-zinc-100"></span>
+        </div>
+        <p data-target-status aria-live="polite" class="mt-2 text-sm font-medium tabular-nums"></p>
+      </div>
+      <p data-target-error hidden aria-live="polite" class="text-sm text-red-600 dark:text-red-400">
+        Введите число, например 3000, «150+» (не меньше) или «250-350» (от и до).
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">В единицах объёма</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div data-stat class="flex items-baseline gap-2">
+          <span data-stat-value data-k-chars class="text-xl font-bold tabular-nums">0,00</span>
+          <span data-stat-label class="text-zinc-500 dark:text-zinc-400">× 1000 знаков без пробелов</span>
+        </div>
+        <div data-stat class="flex items-baseline gap-2">
+          <span data-stat-value data-pages-1800 class="text-xl font-bold tabular-nums">0,00</span>
+          <span data-stat-label class="text-zinc-500 dark:text-zinc-400">страниц по 1800 знаков</span>
+        </div>
+        <div data-stat class="flex items-baseline gap-2">
+          <span data-stat-value data-author-sheets class="text-xl font-bold tabular-nums">0,00</span>
+          <span data-stat-label class="text-zinc-500 dark:text-zinc-400">авторских листов</span>
+        </div>
+      </div>
+      <div data-stat class="mt-3 flex items-baseline gap-2 text-sm">
+        <span data-stat-value data-exam-words class="text-xl font-bold tabular-nums">0</span>
+        <span data-stat-label class="text-zinc-500 dark:text-zinc-400">слов по правилам ЕГЭ и ОГЭ</span>
+      </div>
+      <p
+        data-exam-note
+        data-skipped="Не вошли: {list}."
+        data-none="Вошли все слова."
+        data-empty="Без чисел, сокращений, инициалов при фамилии и отдельных тире."
+        data-number={skipLabels.number}
+        data-initials={skipLabels.initials}
+        data-abbreviation={skipLabels.abbreviation}
+        data-sign={skipLabels.sign}
+        data-service={skipLabels.service}
+        class="mt-1 text-xs text-zinc-500 dark:text-zinc-400 break-words"
+      >
+        Без чисел, сокращений, инициалов при фамилии и отдельных тире.
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Подробная статистика</p>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 text-sm">
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Уникальные слова</dt>
+          <dd data-stat-value data-unique-words class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Строки</dt>
+          <dd data-stat-value data-lines class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Буквы</dt>
+          <dd data-stat-value data-letters class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Слоги</dt>
+          <dd data-stat-value data-syllables class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Кириллица</dt>
+          <dd data-stat-value data-cyrillic class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Латиница</dt>
+          <dd data-stat-value data-latin class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Цифры</dt>
+          <dd data-stat-value data-digits class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Пробелы</dt>
+          <dd data-stat-value data-spaces class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Знаки препинания</dt>
+          <dd data-stat-value data-punctuation class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Средняя длина слова</dt>
+          <dd data-stat-value data-avg-word-length class="font-semibold tabular-nums">0,00</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Слов в предложении</dt>
+          <dd data-stat-value data-avg-sentence-words class="font-semibold tabular-nums">0,00</dd>
+        </div>
+        <div data-stat>
+          <dt data-stat-label class="text-xs text-zinc-500 dark:text-zinc-400">Мин. вслух</dt>
+          <dd data-stat-value data-speaking-time class="font-semibold tabular-nums">0</dd>
+        </div>
+      </dl>
+    </div>
+
+    <details
+      data-unique
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+      data-forms-unique="разное слово|разных слова|разных слов"
+      data-forms-of="слова|слов|слов"
+      data-summary="{unique} из {total}, это {share} %. Один раз встретилось: {once}."
+      data-per100="На 100 слов подряд приходится {n} разных."
+      data-short="Для оценки разнообразия нужно хотя бы 100 слов."
+      data-empty="Вставьте текст, и здесь появится список."
+      data-loading="Загружается словарь, около 0,6 МБ…"
+      data-failed="Словарь не загрузился. Проверьте соединение и включите флажок ещё раз."
+      data-more="Показать ещё {n}"
+      data-csv-header="Слово|Раз|Доля, %|Формы в тексте"
+      data-csv-name="unikalnye-slova.csv"
+      data-copied-label="Список скопирован"
+      data-copy-failed-label="Не удалось скопировать"
+    >
+      <summary class="cursor-pointer text-sm font-medium min-h-11 flex items-center gap-2">
+        Список уникальных слов: <span data-unique-words class="tabular-nums">0</span>
+      </summary>
+      <div class="mt-3 space-y-3">
+        <p data-unique-summary aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <label class="inline-flex items-center gap-2 min-h-11"><input type="checkbox" data-unique-merge class="size-4" /> Объединять формы («дом», «дома»)</label>
+          <label class="inline-flex items-center gap-2 min-h-11"><input type="checkbox" data-unique-stop class="size-4" /> Без предлогов и союзов</label>
+          <label class="inline-flex items-center gap-2 min-h-11"><input type="checkbox" data-unique-numbers class="size-4" /> Без чисел</label>
+          <label class="inline-flex items-center gap-2 min-h-11"><input type="checkbox" data-unique-once class="size-4" /> Только встретившиеся один раз</label>
+        </div>
+        <p data-unique-status aria-live="polite" class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="wc-unique-order" class="sr-only">Порядок слов</label>
+          <select id="wc-unique-order" data-unique-order class={field}>
+            <option value="count">сначала частые</option>
+            <option value="alphabet">по алфавиту</option>
+            <option value="length">сначала длинные</option>
+            <option value="text">как в тексте</option>
+          </select>
+          <button type="button" data-unique-copy disabled class={button}>Копировать список</button>
+          <button type="button" data-unique-csv disabled class={button}>Скачать CSV</button>
+        </div>
+        <div data-unique-table hidden class="max-h-96 overflow-auto" tabindex="0" role="group" aria-label="Уникальные слова">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={headRow}>
+                <th class="py-2 pr-3 font-medium">Слово</th>
+                <th class="py-2 pr-3 font-medium">Раз</th>
+                <th class="py-2 pr-3 font-medium">Доля</th>
+              </tr>
+            </thead>
+            <tbody data-unique-rows></tbody>
+          </table>
+        </div>
+        <button type="button" data-unique-more hidden class={button}></button>
+      </div>
+    </details>
+
+    <details
+      data-sentence-list
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+      data-forms="предложение|предложения|предложений"
+      data-forms-words="слово|слова|слов"
+      data-summary="{n}, в среднем {avg}. Самое короткое: {min}, самое длинное: {max}."
+      data-empty="Вставьте текст, и здесь появится список."
+      data-more="Показать ещё {n}"
+    >
+      <summary class="cursor-pointer text-sm font-medium min-h-11 flex items-center gap-2">
+        Список предложений: <span data-sentences class="tabular-nums">0</span>
+      </summary>
+      <div class="mt-3 space-y-3">
+        <p data-sentences-summary aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <label for="wc-sentences-order" class="sr-only">Порядок предложений</label>
+        <select id="wc-sentences-order" data-sentences-order class={field}>
+          <option value="text">как в тексте</option>
+          <option value="long">сначала длинные</option>
+          <option value="short">сначала короткие</option>
+        </select>
+        <div data-sentences-table hidden class="max-h-96 overflow-auto" tabindex="0" role="group" aria-label="Предложения текста">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={headRow}>
+                <th class="py-2 pr-3 font-medium">№</th>
+                <th class="py-2 pr-3 font-medium">Слов</th>
+                <th class="py-2 pr-3 font-medium">Предложение (нажмите, чтобы выделить в тексте)</th>
+              </tr>
+            </thead>
+            <tbody data-sentences-rows></tbody>
+          </table>
+        </div>
+        <button type="button" data-sentences-more hidden class={button}></button>
+      </div>
+    </details>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="znaki-slova" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Сколько слов в 1000, 1500, 2000, 4000 символах</h2>
+      <p class={`${text} mb-4`}>
+        Слова разной длины, поэтому точного пересчёта нет. Таблица построена на измерении: {
+          corpus.files
+        } русских страниц этого сайта ({group(corpus.words)} слов) прошли через тот же код, что работает
+        в поле. Вышло {dec(ratios.perWord)} символа с пробелами и {dec(ratios.perWordNoSpaces)} без
+        пробелов на слово, {dec(corpus.perSentence, 1)} слова на предложение. В скобках разброс: в нём
+        лежат 80% страниц.
+      </p>
+      <div
+        id="perevod"
+        class="scroll-mt-20 max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-3 mb-6"
+        data-volume
+        data-per-word={ratios.perWord}
+        data-per-word-no-spaces={ratios.perWordNoSpaces}
+        data-per-sentence={ratios.perSentence}
+      >
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="flex flex-col gap-1">
+            <label for="wc-volume" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">Свой объём</label>
+            <input
+              id="wc-volume"
+              data-volume-input
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value="1500"
+              placeholder="1500 символов"
+              aria-describedby="wc-volume-error"
+              class={`${field} w-36 tabular-nums`}
+            />
+          </div>
+          <div class="flex flex-col gap-1 min-w-0">
+            <label for="wc-volume-unit" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">В чём дан</label>
+            <select id="wc-volume-unit" data-volume-unit class={field}>
+              <option value="characters">символов с пробелами</option>
+              <option value="noSpaces">символов без пробелов</option>
+              <option value="words">слов</option>
+              <option value="pages">страниц по 1800</option>
+              <option value="sentences">предложений</option>
+            </select>
+          </div>
+        </div>
+        <p id="wc-volume-error" data-volume-error hidden aria-live="polite" class="text-sm text-red-600 dark:text-red-400">
+          Введите число больше нуля, например 1500 или «3 тыс. знаков без пробелов».
+        </p>
+        <dl data-volume-results aria-live="polite" class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2 text-sm">
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Слов</dt>
+            <dd data-volume-out="words" class="font-semibold tabular-nums">≈ {soft(sample.words)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Символов с пробелами</dt>
+            <dd data-volume-out="characters" class="font-semibold tabular-nums">{group(sample.characters)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Символов без пробелов</dt>
+            <dd data-volume-out="noSpaces" class="font-semibold tabular-nums">≈ {soft(sample.noSpaces)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Предложений</dt>
+            <dd data-volume-out="sentences" class="font-semibold tabular-nums">≈ {soft(sample.sentences)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Страниц по 1800 (А4, 14 pt, 1,5)</dt>
+            <dd data-volume-out="pages" class="font-semibold tabular-nums">≈ {soft(sample.pages)}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-zinc-500 dark:text-zinc-400">Страниц А4, 12 pt, интервал 1</dt>
+            <dd data-volume-out="densePages" class="font-semibold tabular-nums">≈ {soft(sample.densePages)}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="group/rows">
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Символы в слова">
+        <table class="w-full text-sm border-collapse">
+          <caption class="sr-only">Сколько слов, предложений и страниц в заданном количестве символов</caption>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Символов</th>
+              <th class={th}>Слов, если с пробелами</th>
+              <th class={th}>Слов, если без пробелов</th>
+              <th class={`${th} hidden sm:table-cell`}>Предложений</th>
+              <th class="py-2 font-medium">Страниц по 1800</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              charsToWords.map((chars) => (
+                <tr class:list={[bodyRow, !charsShown.has(chars) && more]}>
+                  <td class={`${num} font-medium`}>{group(chars)}</td>
+                  <td class={num}>
+                    ≈{soft(chars / ratios.perWord)}
+                    <span class="block sm:inline text-zinc-500 dark:text-zinc-400">
+                      ({range(chars, corpus.bandWithSpaces)})
+                    </span>
+                  </td>
+                  <td class={num}>≈{soft(chars / ratios.perWordNoSpaces)}</td>
+                  <td class={`${num} hidden sm:table-cell`}>{sentences(volume(chars, "characters").sentences)}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">
+                    {pagesOf(volume(chars, "characters").pages)}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        <label class={`${check} text-sm mt-2`}>
+          <input type="checkbox" data-all-rows class="size-4" />
+          Показать все строки: {charsToWords.length}
+        </label>
+      </div>
+      <p class={`${text} mt-4`}>
+        В диалогах слова короче среднего, и в ту же тысячу символов их помещается больше; в
+        юридическом и техническом тексте меньше. Английский текст короче русского: {
+          dec(english.perWordWithSpaces)
+        } символа с пробелами на слово, то есть около {soft(1000 / english.perWordWithSpaces)} слов в
+        1000 символов.
+      </p>
+    </section>
+
+    <section id="slova-stranicy" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Сколько страниц, предложений и знаков в 100, 500, 1000 словах</h2>
+      <p class={`${text} mb-4`}>
+        Страница «14 pt, 1,5» — обычное требование к рефератам и курсовым, около {
+          group(PAGE_CHARACTERS)
+        } знаков с пробелами. Страница «12 pt, 1» — сплошной текст одинарным интервалом, около {
+          group(DENSE_PAGE_CHARACTERS)
+        } знаков. Минуты вслух — при {speakingWpm} словах в минуту.
+      </p>
+      <div class="group/rows">
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Слова в страницы">
+        <table class="w-full text-sm border-collapse">
+          <caption class="sr-only">Сколько знаков, страниц и предложений в заданном количестве слов</caption>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Слов</th>
+              <th class={th}>Знаков с пробелами</th>
+              <th class={th}>Без пробелов</th>
+              <th class={th}>Страниц, 14 pt, 1,5</th>
+              <th class={th}>Страниц, 12 pt, 1</th>
+              <th class={th}>Предложений</th>
+              <th class="py-2 font-medium">Минут вслух</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              wordsToAll.map((n) => {
+                const v = volume(n, "words");
+                return (
+                  <tr class:list={[bodyRow, !wordsShown.has(n) && more]}>
+                    <td class={`${num} font-medium`}>{group(n)}</td>
+                    <td class={num}>≈{soft(v.characters)}</td>
+                    <td class={num}>≈{soft(v.noSpaces)}</td>
+                    <td class={num}>{pagesOf(v.pages)}</td>
+                    <td class={num}>{pagesOf(v.densePages)}</td>
+                    <td class={num}>{sentenceRange(n)}</td>
+                    <td class="py-1.5 font-mono whitespace-nowrap">
+                      {minutesFor(n, speakingWpm)}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+        <label class={`${check} text-sm mt-2`}>
+          <input type="checkbox" data-all-rows class="size-4" />
+          Показать все строки: {wordsToAll.length}
+        </label>
+      </div>
+    </section>
+
+    <section id="unikalnye" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Подсчёт уникальных слов в тексте</h2>
+      <p class={`${text} mb-3`}>
+        Уникальные слова — это разные слова текста, каждое считается один раз. Регистр и знаки по
+        краям не важны: «Дом», «дом» и «ДОМ!» — одно слово. Формы по умолчанию различаются, а с
+        флажком «Объединять формы» сводятся к словарному слову. Возьмём пример:
+      </p>
+      <p class="text-sm leading-relaxed max-w-2xl border-l-2 border-zinc-300 dark:border-zinc-700 pl-4 mb-3">
+        {uniqueText}
+      </p>
+      <p class={`${text} mb-4`}>
+        Всего {words(uniquePlain.total)}. Разных словоформ {uniquePlain.words.length}, а если объединить
+        формы, разных слов {uniqueMerged.words.length}. Вот что объединилось:
+      </p>
+      <div class="overflow-x-auto mb-6" tabindex="0" role="group" aria-label="Объединённые формы">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Слово</th>
+              <th class={th}>Формы в тексте</th>
+              <th class="py-2 font-medium">Раз</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              mergedRows.map((w) => (
+                <tr class={bodyRow}>
+                  <td class={`${td} font-medium`}>{w.word}</td>
+                  <td class={td}>{w.forms.join(", ")}</td>
+                  <td class="py-1.5 tabular-nums">{w.count}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3 class="text-base font-semibold mb-2">Сколько уникальных слов должно быть</h3>
+      <p class={`${text} mb-4`}>
+        Доля уникальных слов падает с длиной текста сама собой: «и», «в», «на» повторяются, а новые
+        слова кончаются. Поэтому сравнивать можно только тексты одной длины. Таблица показывает,
+        сколько разных словоформ в начале русских страниц этого сайта.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Уникальные слова по длине текста">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <caption class="sr-only">Число уникальных слов в тексте заданной длины</caption>
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Слов в тексте</th>
+              <th class={th}>Уникальных обычно</th>
+              <th class={th}>Доля</th>
+              <th class={th}>От и до (80% страниц)</th>
+              <th class="py-2 font-medium">Страниц</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              corpus.unique.filter((u) => u.pages >= 20).map((u) => (
+                <tr class={bodyRow}>
+                  <td class={`${num} font-medium`}>{group(u.words)}</td>
+                  <td class={num}>{group(u.median)}</td>
+                  <td class={num}>{Math.round((u.median / u.words) * 100)}%</td>
+                  <td class={num}>
+                    {group(u.low)}–{group(u.high)}
+                  </td>
+                  <td class="py-1.5 font-mono">{u.pages}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-4`}>
+        Для текстов разной длины есть другая цифра: сколько разных слов приходится в среднем на
+        каждые 100 слов подряд (скользящее TTR, Covington и McFall, 2010). На страницах сайта это
+        {Math.round(unique100.low)}–{Math.round(unique100.high)}, обычно {
+          Math.round(unique100.median)
+        }. Заметно меньше — слова повторяются, намного больше — перечень или список. Словарь не знает
+        связи «человек — люди» и «год — лет» и не сводит глаголы разного вида («писать», «написать»).
+      </p>
+      <p class={`${text} mt-3`}>
+        Водность, тошнота и доля отдельных слов считаются в <a
+          href="/ru/text/word-frequency-counter/"
+          class={link}>частотном анализе текста</a
+        >.
+      </p>
+    </section>
+
+    <section id="ege" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Как считают слова в сочинении ЕГЭ и ОГЭ</h2>
+      <p class={`${text} mb-4`}>
+        Word считает словом всё, что стоит между пробелами, и число тоже. Эксперты считают иначе,
+        поэтому на проверке слов бывает меньше, чем в Word. Строка «По правилам ЕГЭ и ОГЭ»
+        под счётчиком следует методическим материалам ФИПИ; примеры ниже взяты оттуда, а числа
+        посчитаны тем же кодом.
+      </p>
+      <div class="group/rows">
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Счёт слов на экзамене">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Написано</th>
+              <th class={th}>В Word</th>
+              <th class={th}>На экзамене</th>
+              <th class="py-2 font-medium">Правило</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              examExamples.map((e, i) => (
+                <tr class:list={[bodyRow, i >= EXAM_SHOWN && more]}>
+                  <td class={td}>{e.text}</td>
+                  <td class={num}>{stat(e.text).words}</td>
+                  <td class={`${num} font-semibold`}>{countExamWords(e.text).words}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        <label class={`${check} text-sm mt-2`}>
+          <input type="checkbox" data-all-rows class="size-4" />
+          Показать все строки: {examExamples.length}
+        </label>
+      </div>
+      <h3 class="text-base font-semibold mt-6 mb-2">Минимальный объём</h3>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Минимальный объём работ">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Работа</th>
+              <th class={th}>Не меньше слов</th>
+              <th class={th}>Что ещё</th>
+              <th class="py-2 font-medium">Источник</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              examMinimums.map((m) => (
+                <tr class={bodyRow}>
+                  <td class={td}>{m.work}</td>
+                  <td class={`${num} font-semibold`}>{m.words}</td>
+                  <td class={td}>{m.below}</td>
+                  <td class="py-1.5">
+                    <a href={m.source} rel="noopener" class={link}>
+                      {m.name}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-4`}>
+        Чего счётчик не видит: зачёркнутых слов и доли чужого текста. На ЕГЭ, если цитаты занимают
+        половину сочинения или больше, их целиком исключают из счёта. «5-й» и «2-я» в примерах ФИПИ
+        нет, счётчик считает их словом. Если до порога не хватает пяти–десяти слов, лучше дописать.
+      </p>
+    </section>
+
+    <section id="predlozheniya" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Как считаются предложения</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Границей считается точка, вопросительный или восклицательный знак и многоточие; несколько
+        знаков подряд — одна граница. Точки в сокращениях, инициалах, числах, адресах и номерах
+        списка фразу не разрывают. Сокращение перед заглавной буквой считается концом предложения,
+        а вот «г. Москва» — нет.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Как считаются предложения">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Текст</th>
+              <th class={th}>Предложений</th>
+              <th class="py-2 font-medium">Комментарий</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sentenceExamples.map((e) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-mono`}>{e.text}</td>
+                  <td class={`${td} font-mono font-semibold`}>{stat(e.text).sentences}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Ошибиться счётчик может там, где без смысла не решить: «Съел витамин С. Потом ушёл» похоже
+        на инициал, а заголовок без точки склеивается со следующей фразой. Раскройте «Список
+        предложений» под полем: нажатие на строку выделяет её в тексте, самые длинные ставятся
+        первыми.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Абзацем считается блок текста, отделённый пустой строкой; строкой — любая непустая строка.
+        Поэтому список из семи пунктов без пустых строк между ними — это один абзац и семь строк.
+      </p>
+    </section>
+
+    <section id="edinicy" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Единицы объёма текста: страница, 1000 знаков, авторский лист</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Все эти единицы считают <em>знаки</em>, а не слова: биржи копирайтинга без пробелов, бюро
+        переводов и издательства с пробелами. Колонка «считается» говорит, какую цифру брать из
+        счётчика.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Единицы объёма">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Единица</th>
+              <th class={th}>Знаков</th>
+              <th class={th}>Считается</th>
+              <th class="py-2 font-medium">Где применяется</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              units.map((u) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium`}>{u.unit}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{u.size}</td>
+                  <td class={`${td} whitespace-nowrap`}>{u.basis}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{u.where}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        <strong>Печатный лист</strong> часто путают с авторским, но он измеряет бумагу: один оттиск
+        60×90 см, который после фальцовки даёт 16 страниц. Перевести авторские листы в печатные без
+        готового макета нельзя, всё решают шрифт, поля и картинки.
+      </p>
+    </section>
+
+    <section id="stranicy" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Сколько знаков и слов в одной странице А4</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Один и тот же текст занимает вдвое больше листов при кегле 14 и интервале 1,5, чем при 12 и
+        одинарном, поэтому вместе с числом страниц нужны шрифт и интервал. Знаки в таблице — для
+        полей по умолчанию и сплошного текста, слова посчитаны по той же средней длине, что выше.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Знаки и слова на странице">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Оформление</th>
+              <th class={th}>Знаков с пробелами</th>
+              <th class="py-2 font-medium">Слов</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              pageFormats.map((p) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>{p.format}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{span(...p.chars)}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">{wordSpan(...p.chars)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="obem" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Типовой объём: от твита до диплома</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Ориентиры, чтобы проверить себя, пока текст пишется. Лимиты платформ помечены: длиннее
+        они не примут. Остальное — обычай.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Типовой объём">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Что пишем</th>
+              <th class={th}>Знаков</th>
+              <th class="py-2 font-medium">Слов</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              volumes.map((v) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>{v.kind}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{span(...v.chars)}{v.hard ? " (лимит)" : ""}</td>
+                  <td class="py-1.5 font-mono whitespace-nowrap">{wordSpan(...v.chars)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="kak-schitaem" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Как счётчик делит текст на слова</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Словом считается любая группа символов между пробелами, переносами строк и табуляциями.
+        Результаты в таблице посчитаны тем же кодом, что работает в поле.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Примеры счёта слов">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Текст</th>
+              <th class={th}>Слов</th>
+              <th class="py-2 font-medium">Почему так</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tokenExamples.map((e) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-mono`}>{e.text}</td>
+                  <td class={`${td} font-mono font-semibold`}>{stat(e.text).words}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="word" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Почему Word и Google Docs показывают другое число</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Правило у всех одно: слово — то, что между пробелами. Расходятся тексты, которые в счётчик
+        попали.
+      </p>
+      <ul class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 max-w-2xl list-disc pl-5">
+        <li>
+          <strong>Сноски, колонтитулы и надписи.</strong> Word не включает их в счёт, пока в окне
+          «Статистика» не стоит галочка «Учитывать надписи и сноски». Если вы копируете текст в
+          браузер целиком, они попадают в подсчёт, и цифра растёт.
+        </li>
+        <li>
+          <strong>Скрытый текст и содержимое таблиц.</strong> При копировании из Word таблица
+          превращается в набор строк, и ячейки начинают считаться как отдельные слова.
+        </li>
+        <li>
+          <strong>Что вообще считать словом.</strong> Word и мы одинаково делим текст по пробелам,
+          но неразрывный пробел внутри «1 200» Word иногда сохраняет как один токен, а при
+          копировании он становится обычным пробелом — и число слов увеличивается на единицу.
+        </li>
+      </ul>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        На обычной статье расхождение измеряется долями процента. Если оно больше пары процентов,
+        почти наверняка в текст попало или потерялось содержимое таблиц и сносок.
+      </p>
+    </section>
+
+    <section id="skorost" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Скорость чтения и речи</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Плитка «Мин. чтения» считает по {readingWpm} слова в минуту, строка «Мин. вслух» — по
+        {speakingWpm}. Те же нормы использует калькулятор
+        <a
+          href="/ru/text/words-to-minutes-calculator/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >«Слова в минуты»</a
+        >, где можно выбрать медленный и быстрый темп. Там же источники всех этих цифр.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="group" aria-label="Скорость чтения">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Режим</th>
+              <th class={th}>Слов в минуту</th>
+              <th class="py-2 font-medium">Примечание</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              speeds.map((s) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>{s.mode}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{s.wpm}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{s.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dalshe" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Что делать дальше с текстом</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Водность, тошноту и частые слова покажет
+        <a
+          href="/ru/text/word-frequency-counter/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >частотный анализ текста</a
+        >, опечатки и запятые —
+        <a
+          href="/ru/text/spell-checker/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >проверка орфографии</a
+        >. Для плотности конкретных ключевых фраз есть
+        <a
+          href="/ru/seo/keyword-density-checker/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >проверка плотности ключевых слов</a
+        >, а сложность формулировок оценит
+        <a
+          href="/ru/text/readability-checker/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >проверка читабельности</a
+        >. Когда важны только знаки и нужен лимит для поля ввода, удобнее
+        <a
+          href="/ru/text/character-counter/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >счётчик символов</a
+        >.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount, mountConverter } from "../../../tools/word-counter/mount";
+  const el = document.getElementById("word-counter");
+  if (el) mount(el);
+  const volume = document.querySelector<HTMLElement>("[data-volume]");
+  if (volume) mountConverter(volume);
+</script>

@@ -1,0 +1,1073 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  AUDIT_RU,
+  DEPTH_ROWS,
+  type ErrorAfter,
+  HREFLANG_INPUT,
+  HREFLANG_RU,
+  MINIMAL_RU,
+  SECTION_FILES,
+  SECTION_INDEX,
+  SECTION_LIST,
+  SIZE_ROWS,
+  URL_EXAMPLES,
+  YANDEX_ERROR_ROWS,
+  YANDEX_SERVER_ERRORS,
+} from "../../../lib/sitemap-ru";
+import {
+  SITEMAP_ELEMENTS,
+  SITEMAP_LIMITS,
+  type Support,
+  URL_LIST_SOURCES,
+} from "../../../lib/sitemap-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono";
+// On a phone a row of the tag and limit tables is a card: the columns do not fit side by side.
+const cardRow = "max-sm:grid max-sm:gap-x-3 max-sm:py-2";
+const cardCell = "max-sm:py-0.5 max-sm:pr-0 break-words min-w-0";
+const cardWide = `${cardCell} max-sm:col-span-full`;
+const cardLabel = "block text-xs sm:hidden";
+const jump =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const code =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed";
+const text = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const btn =
+  "min-h-11 sm:min-h-9 px-4 py-1.5 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:pointer-events-none";
+const panel = "rounded-xl border border-zinc-200 dark:border-zinc-700";
+const summary = "cursor-pointer px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300";
+const labelCls = "block text-xs font-semibold uppercase tracking-wide text-zinc-500";
+const inputCls =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const hint = "text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed";
+const check = "flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300 min-h-8";
+
+const SUPPORT_LABEL: Record<Support, string> = {
+  required: "обязательный",
+  read: "учитывает",
+  ignored: "игнорирует",
+  unsupported: "пропускает",
+};
+
+const AFTER_LABEL: Record<ErrorAfter, string> = {
+  fixed: "исправлено",
+  warned: "предупредит",
+  refused: "не соберёт",
+  absent: "в своём индексе не бывает",
+  no: "зависит от места файла",
+};
+
+const num = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+const size = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${num.format(bytes / 1024)} КБ` : `${num.format(bytes / 1024 / 1024)} МБ`;
+
+const ISSUE_LABELS = {
+  empty: "Вставьте адреса по одному в строке, чтобы собрать карту сайта.",
+  "invalid-url":
+    "Строк, которые не удалось прочитать как адрес: {count}. Они пропущены, первая из них — «{value}». Если вы вставили короткие пути, укажите базовый адрес.",
+  duplicate:
+    "Удалено дублей: {count}. Первый из них — {value}. Каждый канонический адрес должен встречаться в карте ровно один раз.",
+  "mixed-host":
+    "В списке адреса с разных доменов ({count}): {value}. Карта сайта может перечислять только адреса того домена, на котором она лежит, — иначе нужна перекрёстная проверка в Search Console.",
+  insecure:
+    "Адресов на http://: {count}. Если сайт редиректит на https, включите замену ниже или укажите https-версию, чтобы робот не тратил обход на редирект.",
+  "bad-lastmod":
+    "«{value}» — не дата по стандарту W3C. Используйте YYYY-MM-DD или полную метку времени вида 2026-09-20T14:30:00+03:00. Элемент пропущен.",
+  "future-lastmod":
+    "Дата в будущем: «{value}» (всего таких дат: {count}). lastmod — это день последней правки, поэтому элемент пропущен.",
+  "bad-priority":
+    "«{value}» — не приоритет от 0.0 до 1.0 (таких строк: {count}). Элемент пропущен.",
+  "bad-field":
+    "«{value}» — не дата, не частота, не приоритет, не картинка и не языковая версия (таких полей: {count}). Поле пропущено. Частота бывает always, hourly, daily, weekly, monthly, yearly и never.",
+  "several-urls":
+    "Строк, где было несколько адресов: {count}, первая — «{value}». Каждый адрес стал отдельной строкой. Перед картинкой пишите image=https://…, перед языковой версией — de=https://…",
+  "over-limit":
+    "В одну карту помещается не больше 50 000 адресов, поэтому список разбит на файлы ({count}) плюс индекс. Отправлять в поиск нужно индекс — он ссылается на остальные.",
+  "over-size":
+    "Одна карта может весить не больше 50 МБ без сжатия, поэтому список разбит на файлы ({count}) плюс индекс. Отправлять в поиск нужно индекс — он ссылается на остальные.",
+  "too-long":
+    "Адресов длиной 2048 символов и больше: {count}. Они пропущены, первый из них — {value} Поисковики такие записи не принимают.",
+  "long-path":
+    "Адресов с путём длиннее 1024 символов: {count}. Яндекс их не примет, Google примет. Первый из них — {value}",
+  excluded: "Убрано по маскам: {count}. Первый адрес — {value}",
+  "robots-blocked": "Закрыто в robots.txt и поэтому убрано: {count}. Первый адрес — {value}",
+  "robots-partial":
+    "В robots.txt закрыто только для одного из поисковиков, Google или Яндекса: {count}. Адреса оставлены, первый — {value}",
+  tracking: "Метки убраны из адресов: {count}.",
+  "bad-locales":
+    "«{value}» — не список языков. Укажите хотя бы два: код и начало адреса, например ru=/, en=/en/",
+  "no-counterpart":
+    "Без версии на другом языке: {count}, первый адрес — {value}. Для них hreflang не записан.",
+  "hreflang-yandex":
+    "Адресов с hreflang: {count}. Google читает его из карты, Яндекс — только из head самих страниц.",
+  "too-many-images":
+    "Страниц, у которых больше 1000 картинок: {count}, первая — {value}. Google читает 1000, остальные не записаны.",
+  "bad-hreflang":
+    "«{value}» — не код языка, который понимает Google, поэтому версия не записана. Примеры: ru, en-GB, x-default.",
+  "hreflang-completed":
+    "Адресов, которым не хватало hreflang на другие версии или на самих себя: {count}. Ссылки дописаны.",
+  hosted:
+    "Адреса с платформы, которая уже отдаёт свою карту: {value}. Загрузить файл в корень сайта там нельзя, отправьте в поиск готовый адрес.",
+};
+
+const SOURCE_LABELS = {
+  urlForms: "адрес|адреса|адресов",
+  read: "{name}: {count}.",
+  index:
+    "{name} — это индекс: страниц в нём нет, только ссылки на файлы карт. Скачайте их и откройте здесь все сразу — списки сложатся.",
+  robots: "{name} вставлен в фильтр «Убрать лишние адреса».",
+  skipped: "Пропущено: {list}.",
+  skips: {
+    status: "ответ не 200",
+    noindex: "закрыто от индекса",
+    canonical: "каноникал ведёт на другую страницу",
+    files: "картинки, скрипты и другие файлы",
+    external: "ссылки на другие сайты",
+    service: "служебные страницы",
+  },
+  droppedDates:
+    "Почти у всех страниц одна дата — {date}. Похоже на день сборки или выгрузки, поэтому lastmod не записан.",
+  carried: "Перенесено в новый файл: картинки — {images}, ссылки hreflang — {alternates}.",
+  noBase: "Укажите базовый адрес сайта: в списке только пути.",
+  clean: "Ошибок в файле нет.",
+  found: "В файле {counts}:",
+  errorForms: "вид ошибок|вида ошибок|видов ошибок",
+  warningForms: "вид предупреждений|вида предупреждений|видов предупреждений",
+  rebuilt:
+    "Новый файл без этих проблем собран ниже. Что исправить нельзя, отмечено под настройками.",
+  line: "строка {n}",
+  lines: "строки {n}",
+  times: "всего {n}",
+  nothing: "{name}: адресов не нашлось.",
+  unreadable: "{name}: файл не удалось прочитать. Подойдут XML, CSV, TXT и HTML.",
+  tooBig: "{name}: файл больше 120 МБ.",
+  reading: "Читаем файлы…",
+  pasted: "Вставленный текст",
+  folder: "Папка {name}",
+  htmlTitle: "Карта сайта",
+  htmlRoot: "Страницы",
+  issues: AUDIT_RU,
+};
+
+const ROBOTS_LINE = "Sitemap: https://example.ru/sitemap.xml";
+
+const SOURCES = [
+  [
+    "Яндекс: использование файла Sitemap",
+    "https://yandex.ru/support/webmaster/ru/controlling-robot/sitemap",
+  ],
+  [
+    "Яндекс: ошибки обработки Sitemap",
+    "https://yandex.ru/support/webmaster/ru/error-dictionary/sitemap",
+  ],
+  [
+    "Google: как создать файл Sitemap",
+    "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap?hl=ru",
+  ],
+  [
+    "Google: изображения в Sitemap",
+    "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps?hl=ru",
+  ],
+  [
+    "Google: локализованные версии страниц",
+    "https://developers.google.com/search/docs/specialty/international/localized-versions?hl=ru",
+  ],
+  ["Протокол sitemaps.org", "https://www.sitemaps.org/ru/protocol.html"],
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/seo/xml-sitemap-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/seo/xml-sitemap-generator" }]}
+  category="seo"
+  categoryLabel="SEO-инструменты"
+  slug="xml-sitemap-generator"
+  name="Генератор XML-карты сайта"
+  heading="Генератор sitemap.xml — создать карту сайта онлайн"
+  title="Генератор sitemap.xml онлайн — создать и проверить карту"
+  description="Создайте sitemap.xml бесплатно: из списка URL, CSV, HTML или папки сайта. Старый файл проверим по ошибкам Вебмастера и исправим. Без лимита в 500 страниц."
+  intro="Генератор собирает sitemap.xml из того, что у вас уже есть: списка адресов, выгрузки краулера, HTML-страницы, папки статического сайта или старой карты. Старую карту он сначала проверяет и называет каждую ошибку так же, как Яндекс Вебмастер, с номером строки. На выходе XML, .gz, TXT и HTML-карта, а список длиннее 50 000 адресов делится на файлы с индексом."
+  howTo={[
+    {
+      name: "Соберите адреса",
+      text: "Вставьте список по одному в строке или откройте файл: старый sitemap.xml, CSV, TXT, HTML, папку сайта. Если списка нет, скопируйте скрипт обхода и выполните его в консоли своего сайта. Для коротких путей вида /price укажите базовый адрес.",
+    },
+    {
+      name: "Уберите лишнее",
+      text: "Вставьте robots.txt, чтобы закрытые адреса не попали в карту, добавьте маски вроде /tag/ и ?sort=, отметьте удаление рекламных меток. Дата, частота и приоритет задаются сразу для всех или дописываются в строке через запятую: /blog/post, 2026-09-20, weekly, 0.8.",
+    },
+    {
+      name: "Скачайте и отправьте в поиск",
+      text: "Прочитайте предупреждения, нажмите «Скачать» и положите sitemap.xml в корень сайта. Добавьте в robots.txt строку Sitemap, которая показана под файлом, и отправьте адрес карты в Яндекс Вебмастере и Search Console.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как создать sitemap.xml, если списка страниц нет?",
+      answer: "Сначала откройте вашсайт.ru/sitemap.xml: CMS и конструкторы обычно отдают карту сами. Если файла нет, разверните «Списка нет: обойти свой сайт». Консольный скрипт пройдёт по внутренним ссылкам и скачает CSV, который открывается здесь кнопкой «Открыть файл». Программа для компьютера с Node.js не ограничена числом страниц и сама пишет sitemap.xml. Для статического сайта проще указать папку со сборкой.",
+    },
+    {
+      question: "Как проверить sitemap.xml на ошибки?",
+      answer: "Откройте файл кнопкой «Открыть файл» или вставьте его текст в поле. Проверка найдёт битую разметку, голые амперсанды, неверный корневой тег, повторные и пустые теги, адреса без протокола, даты не по стандарту и превышение лимитов, у каждой ошибки покажет строку и название из Вебмастера. Исправленный файл соберётся сразу. Коды ответа страниц и доступность самой карты отсюда не видны: это проверяет инструмент «Анализ файлов Sitemap» в Вебмастере.",
+    },
+    {
+      question: "Влияют ли changefreq и priority на что-нибудь?",
+      answer: "Для Google нет: в документации сказано, что оба значения игнорируются. Bing в июле 2025 года написал то же самое. Яндекс держит оба элемента в списке поддерживаемых. Вреда от них нет, поэтому здесь они необязательные.",
+    },
+    {
+      question: "В каком формате указывать lastmod?",
+      answer: "W3C Datetime: YYYY-MM-DD или полная метка времени вроде 2026-09-20T14:30:00+03:00. Дату 20.09.2026 поисковики не примут, но генератор сам переведёт её в 2026-09-20. Google пользуется lastmod, только пока он похож на правду. Если у всех страниц стоит одна и та же дата сборки, лучше не указывать её вовсе: при чтении папки и CSV генератор такие даты отбрасывает.",
+    },
+    {
+      question: "Что делать, если адресов больше 50 000?",
+      answer: "В одну карту помещается не более 50 000 адресов или 50 МБ без сжатия — что наступит раньше. Если вставить больше, инструмент разложит список по файлам sitemap-1.xml, sitemap-2.xml и так далее, а в sitemap.xml соберёт индекс со ссылками на них. Загружать нужно все файлы, отправлять в поиск — только индекс. Все файлы можно забрать одним ZIP-архивом.",
+    },
+    {
+      question: "Почему карта не проходит проверку?",
+      answer: "Первый подозреваемый — неэкранированный амперсанд. Адрес /search?q=shoes&sort=price внутри loc обязан выглядеть как /search?q=shoes&amp;sort=price, иначе XML считается битым и файл отклоняется целиком. Второй — пустая строка или вывод скрипта перед объявлением <?xml. Метка BOM ошибкой не считается. Откройте файл здесь, и проверка назовёт строку.",
+    },
+    {
+      question: "Подойдёт ли вместо XML обычный текстовый список адресов?",
+      answer: "Да. И Google, и Яндекс принимают TXT: один адрес в строке, кодировка UTF-8, до 50 000 строк. Такой файл скачивается кнопкой TXT. Теряется только lastmod и остальные данные о странице, поэтому Яндекс рекомендует XML. Фиды RSS и Atom через Sitemap принимает Google, а Яндекс — нет.",
+    },
+    {
+      question: "Как добавить карту сайта в Яндекс Вебмастер и Search Console?",
+      answer: "В Вебмастере: Индексирование → Файлы Sitemap → полный адрес файла → «Добавить». В Search Console: Индексирование → Файлы Sitemap → «Добавление файла Sitemap». Отправить адрес достаточно один раз, дальше поисковик перечитывает файл сам. Адрес google.com/ping Google отключил в 2023 году, вызовы из скриптов больше ничего не делают.",
+    },
+    {
+      question: "Помогает ли карта сайта в ранжировании?",
+      answer: "Нет, она помогает обнаружению. Карта сообщает роботам, какие адреса существуют, поэтому новые и глубокие страницы находятся быстрее. Выше в выдаче они от этого не станут, а небольшой сайт с нормальной перелинковкой обходится и без неё.",
+    },
+    {
+      question: "Можно ли отдавать карту в сжатом виде .xml.gz?",
+      answer: "Да, gzip распаковывают оба поисковика, готовый файл скачивается кнопкой .xml.gz. Предел в 50 МБ считается по распакованному файлу, поэтому карту на 60 МБ сжатие не спасёт — её нужно разбивать.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "robots-txt-generator",
+      category: "seo",
+      name: "Генератор robots.txt",
+      description: "Соберите robots.txt с правилами Allow/Disallow и блокировкой ИИ-краулеров.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Генератор мета-тегов",
+      description: "Генерация SEO, Open Graph и Twitter Card мета-тегов с предпросмотром.",
+    },
+    {
+      slug: "serp-snippet-preview",
+      category: "seo",
+      name: "Предпросмотр сниппета",
+      description: "Как страница выглядит в выдаче: ширина в пикселях и обрезка текста.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "Генератор URL-слагов",
+      description: "Превратите любой заголовок в аккуратный URL с транслитерацией.",
+    },
+    {
+      slug: "xml-formatter",
+      category: "dev",
+      name: "Форматирование XML",
+      description: "Отступы, проверка и минификация XML; ошибка со строкой и столбцом.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-4">
+    <div
+      class="max-w-3xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Чтобы создать карту сайта, соберите адреса страниц, превратите их в
+        <span class={mono}>sitemap.xml</span>, положите файл в корень сайта, допишите в robots.txt
+        строку <span class={mono}>{ROBOTS_LINE}</span> и один раз отправьте адрес в Яндекс Вебмастере
+        и Search Console. С чего начать, зависит от того, что у вас есть:
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse text-zinc-700 dark:text-zinc-300">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Что есть</th>
+              <th class={th}>Что сделать</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={rowCls}>
+              <td class={td}>Список или колонка адресов</td>
+              <td class={td}>вставить в поле</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Старый sitemap.xml с ошибками</td>
+              <td class={td}>
+                открыть файл: проверим по <a href="#sitemap-errors" class={link}>ошибкам Вебмастера</a> и
+                соберём новый
+              </td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>CSV из краулера</td>
+              <td class={td}>открыть: редиректы, 404, noindex и чужой canonical отсеются</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Статический сайт</td>
+              <td class={td}>«Папка сайта»: адреса, даты и noindex прочитаем из файлов</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Сайт на CMS</td>
+              <td class={td}>
+                проверить, <a href="#url-list-sources" class={link}>где платформа уже держит карту</a>
+              </td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Только сам сайт</td>
+              <td class={td}>программа обхода без лимита страниц или скрипт для консоли браузера</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="text-sm text-zinc-700 dark:text-zinc-300">
+        <summary class="cursor-pointer py-1 font-medium">Как выглядит готовый sitemap.xml</summary>
+        <pre tabindex="0" aria-label="Пример sitemap.xml" class={`${code} mt-2`}><code>{MINIMAL_RU}</code></pre>
+      </details>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <a href="#sitemap-errors" class={jump}>ошибки Вебмастера ↓</a> ·
+        <a href="#url-list-sources" class={jump}>где взять список адресов ↓</a> ·
+        <a href="#sitemap-elements" class={jump}>что читают Google и Яндекс ↓</a> ·
+        <a href="#sitemap-limits" class={jump}>лимиты и разбивка ↓</a> ·
+        <a href="#url-writing" class={jump}>как пишутся адреса ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="xml-sitemap-generator"
+    data-copied-label="Скопировано!"
+    data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    data-undo-label="Вернуть как было"
+    class="space-y-6"
+    data-labels='{"copied":"Скопировано!","url":"адрес","urls":"адресов","urlForms":"адрес|адреса|адресов","skipped":"пропущено","kb":"КБ","mb":"МБ"}'
+    data-issue-labels={JSON.stringify(ISSUE_LABELS)}
+    data-source-labels={JSON.stringify(SOURCE_LABELS)}
+  >
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="space-y-1.5 sm:col-span-2">
+        <label
+          for="xsg-base"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Базовый адрес (необязательно, подставляется к путям)
+        </label>
+        <input
+          data-base
+          id="xsg-base"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="https://example.com"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="xsg-changefreq"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Частота изменений
+        </label>
+        <select
+          data-changefreq
+          id="xsg-changefreq"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="" selected>Не добавлять элемент</option>
+          <option value="always">always</option>
+          <option value="hourly">hourly</option>
+          <option value="daily">daily</option>
+          <option value="weekly">weekly</option>
+          <option value="monthly">monthly</option>
+          <option value="yearly">yearly</option>
+          <option value="never">never</option>
+        </select>
+      </div>
+    </div>
+
+    <div data-drop class="space-y-1.5 rounded-xl ring-zinc-400">
+      <label
+        for="xsg-urls"
+        class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+      >
+        Адреса — по одному в строке, можно дописать <span class="font-mono normal-case">, дата, changefreq, priority, картинка</span>
+      </label>
+      <textarea
+        data-urls
+        id="xsg-urls"
+        rows="10"
+        spellcheck="false"
+        placeholder="https://example.com/&#10;/pricing&#10;/blog/how-we-ship, 2026-09-14, monthly, 0.6"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >https://example.com/
+https://example.com/pricing
+https://example.com/blog/
+https://example.com/blog/how-we-ship, 2026-09-14, monthly, 0.6
+https://example.com/search?q=shoes&sort=price
+https://example.com/contact</textarea>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button data-pick-files type="button" class={btn}>Открыть файл</button>
+        <button data-pick-folder type="button" class={btn}>Папка сайта</button>
+        <button data-clear type="button" class={btn}>Очистить</button>
+      </div>
+      <input
+        data-files
+        type="file"
+        multiple
+        accept=".xml,.gz,.csv,.tsv,.txt,.html,.htm,text/xml,application/xml,text/csv,text/plain,text/html"
+        class="hidden"
+        tabindex="-1"
+        aria-label="Файлы со списком адресов"
+      />
+      <input
+        data-folder
+        type="file"
+        webkitdirectory
+        multiple
+        class="hidden"
+        tabindex="-1"
+        aria-label="Папка статического сайта"
+      />
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        Подойдут старый sitemap.xml или .xml.gz, CSV из краулера, TXT, HTML страницы
+        со ссылками и папка статического сайта. Файл можно перетащить на поле, а код и таблицу —
+        просто вставить.
+      </p>
+    </div>
+
+    <div
+      data-report
+      role="status"
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 break-words"
+    >
+    </div>
+    <div data-folder-options class="hidden text-sm text-zinc-700 dark:text-zinc-300">
+      <div class="flex flex-wrap gap-x-6">
+        <label class={check} for="xsg-drop-ext">
+          <input data-drop-ext id="xsg-drop-ext" type="checkbox" class="mt-0.5 h-4 w-4 flex-none" />
+          <span>На сайте адреса без .html в конце</span>
+        </label>
+        <label class={check} for="xsg-folder-images">
+          <input
+            data-folder-images
+            id="xsg-folder-images"
+            type="checkbox"
+            class="mt-0.5 h-4 w-4 flex-none"
+          />
+          <span>Добавить картинки страниц (нужен базовый адрес)</span>
+        </label>
+      </div>
+    </div>
+
+    <details data-crawl class={panel}>
+      <summary class={summary}>Списка нет: обойти свой сайт</summary>
+      <div class="space-y-4 px-4 pb-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <p>
+          Эта страница прочитать ваш сайт не может: браузер блокирует такие запросы (CORS). Вкладка
+          самого сайта и программа на вашем компьютере — могут. Выберите одно из двух:
+        </p>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1.5">
+            <label for="xsg-crawl-pause" class={labelCls}>Пауза, мс</label>
+            <input
+              data-crawl-pause
+              id="xsg-crawl-pause"
+              type="text"
+              inputmode="numeric"
+              value="200"
+              class={`${inputCls} max-w-32`}
+            />
+          </div>
+          <label class={check} for="xsg-crawl-images">
+            <input
+              data-crawl-images
+              id="xsg-crawl-images"
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 flex-none"
+            />
+            <span>Собирать картинки для Google Картинок</span>
+          </label>
+        </div>
+
+        <h3 class="font-semibold">1. Программа для компьютера, без лимита страниц</h3>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1.5">
+            <label for="xsg-crawler-max" class={labelCls}>Страниц, не больше; 0 — без лимита</label>
+            <input
+              data-crawler-max
+              id="xsg-crawler-max"
+              type="text"
+              inputmode="numeric"
+              value="0"
+              class={`${inputCls} max-w-40`}
+            />
+          </div>
+          <button data-crawler-save type="button" class={btn}>Скачать sitemap-crawler.mjs</button>
+        </div>
+        <p>
+          Нужен <a href="https://nodejs.org/" rel="noopener" target="_blank" class={link}>Node.js</a> 18
+          или новее. Откройте терминал в папке с файлом и выполните:
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <code data-crawler-command class="font-mono text-xs break-all"></code>
+          <button data-crawler-command-copy type="button" class="min-h-11 sm:min-h-8 text-xs underline underline-offset-2">
+            Скопировать команду
+          </button>
+        </div>
+        <p class={hint}>
+          Программа соблюдает robots.txt (правила для Googlebot или общие) и отсеивает редиректы,
+          ошибки, noindex и неканонические страницы. Она пишет sitemap.xml поверх старого файла в той
+          же папке, делит список длиннее 50 000 адресов, а всё увиденное складывает в
+          crawl-report.csv. Маски из фильтра ниже попадут в неё. Ctrl+C останавливает обход и
+          записывает найденное.
+        </p>
+
+        <h3 class="font-semibold">2. Скрипт для консоли, ничего не нужно ставить</h3>
+        <ol class="list-decimal pl-5 space-y-1">
+          <li>Скопируйте скрипт.</li>
+          <li>
+            Откройте главную страницу своего сайта, нажмите F12, перейдите на вкладку «Консоль»,
+            вставьте скрипт и нажмите Enter. Chrome перед первой вставкой просит набрать
+            <span class="font-mono">allow pasting</span>.
+          </li>
+          <li>
+            Скачается файл <span class="font-mono">urls-домен.csv</span>. Откройте его кнопкой
+            «Открыть файл» выше: редиректы, ошибки, noindex и неканонические адреса отсеются сами.
+          </li>
+        </ol>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1.5">
+            <label for="xsg-crawl-max" class={labelCls}>Страниц, не больше</label>
+            <input
+              data-crawl-max
+              id="xsg-crawl-max"
+              type="text"
+              inputmode="numeric"
+              value="500"
+              class={`${inputCls} max-w-40`}
+            />
+          </div>
+          <button data-crawl-copy type="button" class={btn}>Скопировать скрипт</button>
+        </div>
+        <pre
+          tabindex="0"
+          aria-label="Текст скрипта"
+          class={`${code} max-h-64`}><code data-crawl-code></code></pre>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+          Оба ходят только по ссылкам вашего домена, запрашивают страницы без cookies, то есть видят
+          их как гость, и ничего никуда не отправляют. Ссылки, которые рисует JavaScript после
+          загрузки, не увидит ни тот, ни другой. Консольный скрипт не читает robots.txt: вставьте его
+          в фильтр ниже. Чужой код в консоль вставлять опасно, поэтому текст показан целиком.
+        </p>
+      </div>
+    </details>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="space-y-1.5">
+        <label
+          for="xsg-lastmod-mode"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Дата изменения
+        </label>
+        <select
+          data-lastmod-mode
+          id="xsg-lastmod-mode"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none" selected>Не добавлять элемент</option>
+          <option value="today">Сегодня</option>
+          <option value="fixed">Выбрать дату</option>
+        </select>
+      </div>
+      <div data-lastmod-field class="hidden space-y-1.5">
+        <label
+          for="xsg-lastmod-value"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Дата
+        </label>
+        <input
+          data-lastmod-value
+          id="xsg-lastmod-value"
+          type="date"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="xsg-priority-mode"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Приоритет
+        </label>
+        <select
+          data-priority-mode
+          id="xsg-priority-mode"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none" selected>Не добавлять элемент</option>
+          <option value="auto">По глубине пути</option>
+          <option value="fixed">Одинаковый для всех</option>
+        </select>
+      </div>
+      <div data-priority-field class="hidden space-y-1.5">
+        <label
+          for="xsg-priority-value"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Значение (0.0–1.0)
+        </label>
+        <input
+          data-priority-value
+          id="xsg-priority-value"
+          type="text"
+          inputmode="decimal"
+          value="0,5"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <details data-clean class={panel}>
+      <summary class={summary}>Убрать лишние адреса: маски, robots.txt, метки</summary>
+      <div class="grid gap-4 px-4 pb-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="xsg-exclude" class={labelCls}>Не включать адреса по маске</label>
+          <textarea
+            data-exclude
+            id="xsg-exclude"
+            rows="5"
+            spellcheck="false"
+            placeholder="/tag/&#10;?sort=&#10;*.pdf$"
+            class={`${inputCls} font-mono`}></textarea>
+          <p class={hint}>
+            По одной в строке. * — любые символы, $ — конец адреса. Маска без / в начале ищется в
+            любом месте.
+          </p>
+        </div>
+        <div class="space-y-1.5">
+          <label for="xsg-robots" class={labelCls}>Ваш robots.txt</label>
+          <textarea
+            data-robots
+            id="xsg-robots"
+            rows="5"
+            spellcheck="false"
+            placeholder="User-agent: *&#10;Disallow: /cart"
+            class={`${inputCls} font-mono`}></textarea>
+          <p class={hint}>
+            Адреса, закрытые и от Google, и от Яндекса, в карту не попадут. Закрытые от одного из
+            двух останутся с предупреждением.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <label class={check} for="xsg-strip">
+            <input data-strip-tracking id="xsg-strip" type="checkbox" class="mt-0.5 h-4 w-4 flex-none" />
+            <span>Убрать метки: utm_*, yclid, gclid, ysclid, fbclid, номера сессий</span>
+          </label>
+          <label class={check} for="xsg-https">
+            <input data-force-https id="xsg-https" type="checkbox" class="mt-0.5 h-4 w-4 flex-none" />
+            <span>Заменить http на https</span>
+          </label>
+        </div>
+        <div class="space-y-1.5">
+          <label for="xsg-slash" class={labelCls}>Слэш в конце адреса</label>
+          <select data-slash id="xsg-slash" class={inputCls}>
+            <option value="keep" selected>Оставить как есть</option>
+            <option value="add">Добавить везде</option>
+            <option value="remove">Убрать везде</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <details data-more class={panel}>
+      <summary class={summary}>Несколько файлов и языковые версии</summary>
+      <div class="grid gap-4 px-4 pb-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="xsg-split" class={labelCls}>Разбивка</label>
+          <select data-split id="xsg-split" class={inputCls}>
+            <option value="limit" selected>Только по лимиту 50 000 / 50 МБ</option>
+            <option value="section">По разделам сайта</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="xsg-file-name" class={labelCls}>Имя файла</label>
+          <input
+            data-file-name
+            id="xsg-file-name"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="sitemap.xml"
+            class={`${inputCls} font-mono`}
+          />
+        </div>
+        <div class="space-y-1.5 sm:col-span-2">
+          <label for="xsg-locales" class={labelCls}>Языки для hreflang</label>
+          <input
+            data-locales
+            id="xsg-locales"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={HREFLANG_INPUT}
+            class={`${inputCls} font-mono`}
+          />
+          <p class={hint}>
+            Код языка и начало адреса его страниц, можно и поддомен: en=https://en.example.ru/.
+            Страницы с одинаковым продолжением адреса свяжутся между собой.
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <div data-issues class="hidden space-y-2"></div>
+
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Ваш sitemap.xml — <span data-stats class="font-mono normal-case tracking-normal"></span>
+        </div>
+        <div class="flex gap-2">
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Копировать
+          </button>
+          <a
+            data-download
+            href="#"
+            download="sitemap.xml"
+            class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Скачать
+          </a>
+        </div>
+      </div>
+      <pre
+        tabindex="0"
+        aria-label="Готовый файл"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed max-h-[32rem]"><code data-output></code></pre>
+      <p data-truncated class="hidden text-xs text-zinc-500">
+        Предпросмотр обрывается на 400-й строке. В скачанном файле есть все адреса.
+      </p>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="text-xs text-zinc-500">Другие форматы:</span>
+        <button data-format data-gzip type="button" class={btn}>.xml.gz</button>
+        <button data-format data-txt type="button" class={btn}>TXT</button>
+        <button data-format data-html type="button" class={btn}>HTML-карта</button>
+        <button data-zip type="button" class={`${btn} hidden`}>Все файлы в ZIP</button>
+      </div>
+      <div data-extra-files class="hidden flex-wrap gap-2 pt-1"></div>
+      <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <span>Строка для robots.txt:</span>
+        <code data-robots-line class="font-mono break-all text-zinc-700 dark:text-zinc-300"></code>
+        <button data-robots-line-copy type="button" class="min-h-11 sm:min-h-8 underline underline-offset-2">
+          Скопировать строку
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="sitemap-errors">
+      <h2 class="text-xl font-semibold mb-2">Ошибки Sitemap в Яндекс Вебмастере: что находит проверка</h2>
+      <p class={`${text} mb-4`}>
+        В справочнике Яндекса 29 ошибок и 13 предупреждений. Ниже основные из тех, что относятся к
+        тексту файла. Для каждой взят испорченный пример, прогнан через проверку и заново собран
+        генератором: последний столбец — итог этого прогона. Исключение — строка про 50 МБ, её
+        результат взят из теста движка.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Как называет Вебмастер</th>
+              <th class={th}>Причина</th>
+              <th class={th}>В новом файле</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              YANDEX_ERROR_ROWS.map((e) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    «{e.label}»
+                    {e.shown && (
+                      <span class={`${mono} block text-xs text-zinc-500 dark:text-zinc-400 break-all`}>
+                        {e.shown}
+                      </span>
+                    )}
+                  </td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{e.cause}</td>
+                  <td class={`${td} text-zinc-500 dark:text-zinc-400`}>
+                    {AFTER_LABEL[e.after]}
+                    {!e.found && " (проверка не видит)"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-4`}>
+        Ещё девять ошибок — про ответ сервера, и ни один генератор их не исправит:
+        {YANDEX_SERVER_ERRORS.map((e) => `«${e}»`).join(", ")}. Здесь нужно открыть адрес карты в
+        браузере и убедиться, что он отвечает кодом 200 без редиректа и не закрыт в robots.txt.
+      </p>
+      <p class={`${text} mt-3`}>
+        Сверх справочника проверка отмечает повторы адресов, якоря после #, http вместо https,
+        разные домены в одной карте, даты в будущем и одну дату на весь сайт.
+      </p>
+    </section>
+
+    <section id="url-list-sources">
+      <h2 class="text-xl font-semibold mb-2">Где взять список адресов вашего сайта</h2>
+      <p class={`${text} mb-4`}>
+        Начните с того, что откройте <span class={mono}>вашсайт.ru/sitemap.xml</span>: если файл
+        отдаётся, карта у вас уже есть и её остаётся проверить. Если нет — вот откуда берётся
+        список.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Платформа или ситуация</th>
+              <th class={th}>Что открыть</th>
+              <th class={th}>Подробности</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              URL_LIST_SOURCES.map((s) => (
+                <tr class={rowCls}>
+                  <td class={td}>{s.platform}</td>
+                  <td class={`${td} ${mono} text-zinc-600 dark:text-zinc-400`}>{s.where}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{s.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5`}>
+        Собирать карту отдельно от CMS стоит в трёх случаях: платформа складывает в неё мусор —
+        пагинацию, адреса с параметрами, страницы с <span class={mono}>noindex</span> и редиректы;
+        нужна карта только для части сайта; или сайт статический. В остальных случаях встроенная
+        карта лучше хотя бы потому, что обновляется сама.
+      </p>
+    </section>
+
+    <section id="sitemap-elements">
+      <h2 class="text-xl font-semibold mb-2">Какие элементы читают Google и Яндекс</h2>
+      <p class={`${text} mb-4`}>
+        Яндекс в документации называет четыре элемента, остальные его робот при обработке
+        игнорирует. Google два из этих четырёх не учитывает, зато понимает расширения для языков,
+        картинок, видео и новостей.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table role="table" class="w-full text-sm border-collapse max-sm:block">
+          <thead class="max-sm:sr-only">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Элемент</th>
+              <th class={th}>Google</th>
+              <th class={th}>Яндекс</th>
+              <th class={th}>Что делает</th>
+            </tr>
+          </thead>
+          <tbody class="max-sm:block">
+            {
+              SITEMAP_ELEMENTS.map((e) => (
+                <tr role="row" class={`${rowCls} ${cardRow} max-sm:grid-cols-2`}>
+                  <td role="cell" class={`${td} ${mono} sm:whitespace-nowrap ${cardWide}`}>{e.tag}</td>
+                  <td role="cell" class={`${td} ${cardCell} text-zinc-500 sm:whitespace-nowrap`}>
+                    <span class={cardLabel}>Google</span>
+                    {SUPPORT_LABEL[e.google]}
+                  </td>
+                  <td role="cell" class={`${td} ${cardCell} text-zinc-500 sm:whitespace-nowrap`}>
+                    <span class={cardLabel}>Яндекс</span>
+                    {SUPPORT_LABEL[e.yandex]}
+                  </td>
+                  <td role="cell" class={`${td} ${cardWide} text-zinc-600 dark:text-zinc-400`}>{e.note.ru}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5 mb-3`}>
+        Языковые версии удобно объявить прямо в карте: тогда достаточно поправить один файл. Для
+        двух адресов и строки <span class={mono}>{HREFLANG_INPUT}</span> в поле «Языки для hreflang»
+        генератор пишет так:
+      </p>
+      <pre tabindex="0" aria-label="Пример hreflang в карте сайта" class={code}><code>{HREFLANG_RU}</code></pre>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Картинку для Google допишите в строке после адреса страницы полным адресом через запятую или
+        возьмите из папки сайта и обхода. Расширения для видео и новостей генератор не пишет.
+      </p>
+    </section>
+
+    <section id="sitemap-limits">
+      <h2 class="text-xl font-semibold mb-2">Лимиты, форматы и разбивка на файлы</h2>
+      <p class={`${text} mb-4`}>
+        Числа взяты из протокола sitemaps.org и документации обоих поисковиков.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table role="table" class="w-full text-sm border-collapse max-sm:block">
+          <thead class="max-sm:sr-only">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Что</th>
+              <th class={th}>Предел</th>
+              <th class={th}>Чем это грозит</th>
+            </tr>
+          </thead>
+          <tbody class="max-sm:block">
+            {
+              SITEMAP_LIMITS.map((l) => (
+                <tr role="row" class={`${rowCls} ${cardRow} max-sm:grid-cols-2`}>
+                  <td role="cell" class={`${td} ${cardCell}`}>{l.what.ru}</td>
+                  <td role="cell" class={`${td} ${cardCell} ${mono} sm:whitespace-nowrap`}>{l.value.ru}</td>
+                  <td role="cell" class={`${td} ${cardWide} text-zinc-600 dark:text-zinc-400`}>{l.note.ru}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5 mb-3`}>
+        На практике первым срабатывает лимит по числу адресов. Вот сколько весит карта с датой у
+        каждой страницы и адресами вида
+        <span class={`${mono} break-all`}>https://example.ru/catalog/category-7/item-120/</span>:
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse max-w-md">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Адресов</th>
+              <th class={th}>Файлов</th>
+              <th class={th}>Общий размер</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{num.format(r.n)}</td>
+                  <td class={`${td} ${mono}`}>{r.files === 1 ? "1" : `${r.files - 1} + индекс`}</td>
+                  <td class={`${td} ${mono}`}>{size(r.bytes)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-6 mb-3`}>
+        Разбивать карту полезно и раньше лимита: в Search Console отчёт об индексировании
+        фильтруется по отдельной карте, и сразу видно, какой раздел проиндексирован хуже. Список из
+        {SECTION_LIST.length} адресов с настройкой «По разделам сайта» превращается в
+        {SECTION_FILES.map((f) => `${f.name} (${f.urls})`).join(", ")} и такой индекс:
+      </p>
+      <pre tabindex="0" aria-label="Пример индекса карт сайта" class={code}><code>{SECTION_INDEX}</code></pre>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Раздел — первая папка адреса. Папки с одной страницей и страницы из корня попадают в общий
+        файл pages. Загружать на сервер нужно все файлы, отправлять — только индекс.
+      </p>
+    </section>
+
+    <section id="url-writing">
+      <h2 class="text-xl font-semibold mb-2">Как адреса записываются в файл</h2>
+      <p class={`${text} mb-4`}>
+        Кириллица кодируется, домен .рф переводится в punycode, амперсанд экранируется. Правый
+        столбец — то, что генератор пишет внутрь <span class={mono}>loc</span>.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse min-w-[36rem]">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Что в списке</th>
+              <th class={th}>Адрес</th>
+              <th class={th}>В файле</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              URL_EXAMPLES.map((e) => (
+                <tr class={rowCls}>
+                  <td class={td}>{e.what}</td>
+                  <td class={`${td} ${mono} text-xs break-all`}>{e.from}</td>
+                  <td class={`${td} ${mono} text-xs break-all`}>{e.to}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-6 mb-3`}>
+        Приоритет «По глубине пути» считается по числу папок в адресе. Google это число
+        игнорирует, Яндекс учитывает при обходе.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Адрес</th>
+              <th class={th}>Папок</th>
+              <th class={th}>Приоритет</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DEPTH_ROWS.map((d) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono} text-xs break-all`}>{d.url}</td>
+                  <td class={`${td} ${mono}`}>{d.depth}</td>
+                  <td class={`${td} ${mono}`}>{d.priority}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sitemap-sources">
+      <h2 class="text-xl font-semibold mb-2">Источники</h2>
+      <ul class={`${text} list-disc pl-5 space-y-1`}>
+        {
+          SOURCES.map(([name, url]) => (
+            <li>
+              <a href={url} rel="noopener" target="_blank" class={link}>
+                {name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class={`${text} mt-3`}>Документация Яндекса и Google сверена 24 ноября 2026 года.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/xml-sitemap-generator/mount";
+  const el = document.getElementById("xml-sitemap-generator");
+  if (el) mount(el);
+</script>

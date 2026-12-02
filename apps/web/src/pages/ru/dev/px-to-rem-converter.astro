@@ -1,0 +1,144 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/px-to-rem-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/px-to-rem-converter" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="px-to-rem-converter"
+  name="Конвертер PX в REM"
+  heading="Конвертер PX в REM — пересчёт CSS-единиц онлайн"
+  title="Конвертер PX в REM — калькулятор CSS-единиц | belun.app"
+  description="Мгновенный пересчёт px в rem и em с настраиваемым корневым размером шрифта. Таблица частых значений."
+  intro="Введите значение в px, rem или em — и получите эквивалент сразу во всех трёх единицах с учётом корневого размера шрифта, который вы задаёте сами. Ниже — живая таблица rem-эквивалентов для типичных пиксельных размеров: удобно при переводе макета с фиксированных пикселей на масштабируемые единицы."
+  faq={[
+    {
+      question: "Как перевести px в rem?",
+      answer: "Разделите значение в пикселях на корневой размер шрифта. При стандартной базе 16px: 24px ÷ 16 = 1.5rem. Инструмент делает это автоматически для любой базы.",
+    },
+    {
+      question: "Чем rem отличается от em?",
+      answer: "rem считается от размера шрифта корневого элемента (html), поэтому 1.5rem одинаков по всей странице. em считается от размера шрифта текущего элемента и накапливается при вложенности. Конвертер предполагает, что размер элемента равен корневому — если элемент наследует другой размер, фактический em будет отличаться.",
+    },
+    {
+      question: "Какие rem-значения у классов Tailwind?",
+      answer: "Шкала отступов Tailwind построена на rem при базе 16px: p-4 — это 1rem (16px), text-sm — 0.875rem (14px), а шаг шкалы равен 0.25rem (4px). В таблице ходовые размеры от 1px до 128px, остальные значения введите в поле.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-border-radius-generator",
+      category: "dev",
+      name: "Генератор border-radius",
+      description: "Визуальный конструктор скруглённых углов с превью.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Конвертер цветов",
+      description: "Преобразование цветов между HEX, RGB, HSL и HSV.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Визуальный конструктор линейных и радиальных градиентов.",
+    },
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Калькулятор соотношения сторон",
+      description: "Подбор размеров при масштабировании прямоугольника.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "Какое у меня разрешение экрана",
+      description: "Ширина окна, DPR и активный брейкпоинт Tailwind и Bootstrap прямо сейчас.",
+    },
+  ]}
+>
+  <div id="px-to-rem-converter" class="space-y-6">
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-40">
+        <label for="ptr-value" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Значение
+        </label>
+        <input
+          id="ptr-value"
+          data-value
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          value="16"
+          placeholder="16"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div>
+        <label for="ptr-unit" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Единица
+        </label>
+        <select
+          id="ptr-unit"
+          data-unit
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="px">px</option>
+          <option value="rem">rem</option>
+          <option value="em">em</option>
+        </select>
+      </div>
+      <div>
+        <label for="ptr-root" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Корневой шрифт (px)
+        </label>
+        <input
+          id="ptr-root"
+          data-root
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="16"
+          class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Пиксели</div>
+        <span data-out-px class="text-2xl font-semibold font-mono">16px</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">REM</div>
+        <span data-out-rem class="text-2xl font-semibold font-mono">1rem</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">EM</div>
+        <span data-out-em class="text-2xl font-semibold font-mono">1em</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+      <table class="w-full text-sm text-left">
+        <thead>
+          <tr class="bg-zinc-50 dark:bg-zinc-800/50 text-xs text-zinc-500 dark:text-zinc-400">
+            <th scope="col" class="px-4 py-2 font-medium">Пиксели</th>
+            <th scope="col" class="px-4 py-2 font-medium">REM</th>
+          </tr>
+        </thead>
+        <tbody data-table></tbody>
+      </table>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/px-to-rem-converter/mount";
+  const el = document.getElementById("px-to-rem-converter");
+  if (el) mount(el);
+</script>

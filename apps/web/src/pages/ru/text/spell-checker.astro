@@ -1,0 +1,323 @@
+---
+import { pluralForm } from "@belun/tool-engines/_plural";
+import SpellCheckerTool from "../../../components/SpellCheckerTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  type RuleExample,
+  commaExamples,
+  enRows,
+  modernWords,
+  ruMistakes,
+  typographyExamples,
+  unseen,
+  usageExamples,
+} from "../../../lib/spell-tables";
+
+// Every correction on this page is what the tool itself offers, computed at build time from
+// the same dictionary and rules (lib/spell-tables.ts); the build fails if a row stops matching.
+const pick = (list: RuleExample[], wrong: string) => {
+  const found = list.find((e) => e.wrong.startsWith(wrong));
+  if (!found) throw new Error(`spell-checker (ru): no example «${wrong}»`);
+  return found;
+};
+const firstMistake = ruMistakes[4].rows[0];
+const leadRows = [
+  { kind: "Опечатки и ошибки в словах", wrong: firstMistake.wrong, right: firstMistake.right },
+  { kind: "Тся и ться", ...pick(usageExamples, "Нужно учится") },
+  { kind: "Слитно, раздельно, дефис", ...pick(usageExamples, "Матч отменили") },
+  { kind: "Предлоги и падежи", ...pick(usageExamples, "Ответим в") },
+  { kind: "Часть запятых", ...pick(commaExamples, "Она звонила") },
+  { kind: "Пробелы, повторы, чужие буквы", ...pick(typographyExamples, "Мы пошли") },
+];
+const mistakeCount = ruMistakes.reduce((n, g) => n + g.rows.length, 0);
+const mistakesTitle = pluralForm(
+  mistakeCount,
+  "частая орфографическая ошибка|частые орфографические ошибки|частых орфографических ошибок",
+  "ru",
+);
+
+const note = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const table = "w-full text-sm border-collapse";
+const head = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const th = "py-2 pr-4 font-medium";
+const row = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const td = "py-1.5 pr-4";
+const link = "underline underline-offset-2";
+const ruleTables = [
+  {
+    title: "Тся/ться, слитно и раздельно, предлоги",
+    text: "Обычная словарная проверка эти места пропускает: каждое слово по отдельности написано верно. Инструмент смотрит на соседние слова и отмечает только случаи, где второе прочтение почти невозможно. Например, «в течении часа» он исправит, а «в течении реки» не тронет.",
+    rows: usageExamples,
+  },
+  {
+    title: "Какие запятые проверяются",
+    text: "Ставим запятую перед «а», «но», «зато», перед «чтобы», «если», «хотя», «потому что», «который», после «сказал», «думаю», «знаю» перед «что» и после вводных слов в начале фразы. Вторую запятую, закрывающую придаточное в середине предложения, нужно поставить самому.",
+    rows: commaExamples,
+  },
+  {
+    title: "Пробелы, знаки и буквы из другого алфавита",
+    text: "Последняя строка — латинская «c» в русском слове. На глаз её не отличить, но поиск по тексту такое слово не найдёт. Обычно она появляется из-за забытой раскладки или после копирования.",
+    rows: typographyExamples,
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/spell-checker"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/spell-checker" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="spell-checker"
+  name="Проверка орфографии"
+  heading="Проверка орфографии онлайн"
+  title="Проверка орфографии онлайн и исправление ошибок"
+  description="Вставьте текст: найдём опечатки, тся/ться, «в течении», пропущенные запятые и лишние пробелы. Исправление одной кнопкой, без регистрации."
+  intro="Проверка идёт по словарю Hunspell на 146 тысяч русских основ, дополненному новыми словами, и по правилам, которые смотрят на соседние слова. Английские слова в том же тексте сверяются с английским словарём. Словарь загружается в браузер один раз, и текст остаётся на вашем устройстве."
+  howTo={[
+    {
+      name: "Вставьте текст или откройте файл",
+      text: "Подойдёт русский, английский или смешанный текст. Файл .txt открывается и в кодировке UTF-8, и в старой Windows-1251. При первой проверке браузер загружает словарь, обычно это секунда-другая.",
+    },
+    {
+      name: "Нажмите «Проверить орфографию»",
+      text: "Или Ctrl+Enter. Ошибки подсветятся цветом по видам: слова, грамматика, запятые, пробелы и знаки. Ненужный вид можно выключить. После первой проверки результат обновляется сам, пока вы правите текст.",
+    },
+    {
+      name: "Исправьте по одной или все сразу",
+      text: "Нажмите на вариант в списке, и он встанет в текст. Кнопка «Исправить всё» правит очевидные случаи, «Отменить» возвращает прежний текст. Готовое скопируйте.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Проверяет ли инструмент пунктуацию?",
+      answer: "Частично. Он находит пропущенные запятые перед союзами «а», «но», «зато», перед придаточными с «чтобы», «если», «потому что», «который» и после вводных слов вроде «к сожалению» в начале фразы. Запятые при причастных и деепричастных оборотах, однородных членах и обращениях программа не проверяет, их нужно перечитать самому.",
+    },
+    {
+      question: "Почему правильное слово отмечено как ошибка?",
+      answer: "Его нет в словаре: так бывает с терминами, сленгом, свежими заимствованиями и редкими фамилиями в начале предложения. Нажмите «В словарь», и слово перестанет отмечаться и в этом тексте, и в следующих. Аббревиатуры вроде ГОСТ и незнакомые имена в середине предложения не отмечаются, кроме похожих на опечатку: «Маскве» инструмент заметит, «Зеленский» пропустит.",
+    },
+    {
+      question: "Можно ли исправить все ошибки сразу?",
+      answer: "Да, кнопкой «Исправить всё»: она правит слова, у которых вариант очевиден, вроде «здраствуйте» или «пришол». Где подходит несколько слов («учица» — это «учиться» или «учится»), выбор остаётся за вами. Если замена не понравилась, нажмите «Отменить».",
+    },
+    {
+      question: "Различает ли проверка «е» и «ё»?",
+      answer: "Нет, и это сделано намеренно: «еще» и «ещё», «елка» и «ёлка» считаются правильными, как в обычном письме. Среди вариантов исправления предлагается написание с «ё».",
+    },
+    {
+      question: "Как проверить английский текст?",
+      answer: "Вставьте его в то же поле: английские слова сверяются со словарём SCOWL (en_US), поэтому британские colour и organise будут отмечены. Грамматику английского проверяет отдельный инструмент из раздела «Похожие инструменты».",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "grammar-checker",
+      category: "text",
+      name: "Проверка английской грамматики",
+      description: "Артикли, повторы слов и стиль в английском тексте.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Проверка читаемости",
+      description: "Насколько легко читается текст и какие фразы слишком длинные.",
+    },
+    {
+      slug: "ai-text-cleaner",
+      category: "text",
+      name: "Очистка текста после ИИ",
+      description: "Убрать тире, кривые кавычки и невидимые символы.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, знаки, страницы и время чтения.",
+    },
+  ]}
+>
+  <p slot="lead" class="max-w-3xl text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+    Вставьте текст и нажмите <strong>«Проверить орфографию»</strong>. Инструмент найдёт опечатки, ошибки
+    в тся/ться, слитном и раздельном написании, предлогах, часть пропущенных запятых и лишние пробелы.
+  </p>
+
+  <SpellCheckerTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что проверяется</h2>
+      <table class={table} data-lead-table>
+        <thead class="sr-only">
+          <tr><th>Что проверяется</th><th>Было</th><th>Стало</th></tr>
+        </thead>
+        <tbody>
+          {
+            leadRows.map((r) => (
+              <tr class={row}>
+                <th scope="row" class="py-1.5 pr-4 text-left font-medium">
+                  {r.kind}
+                </th>
+                <td class={`${td} text-red-700 dark:text-red-300`}>{r.wrong}</td>
+                <td class={`${td} text-emerald-800 dark:text-emerald-300`}>{r.right}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+    {
+      ruleTables.map((t) => (
+        <section>
+          <h2 class="text-xl font-semibold mb-2">{t.title}</h2>
+          <p class={`${note} mb-4`}>{t.text}</p>
+          <div class="overflow-x-auto">
+            <table class={table} data-rule-table>
+              <thead>
+                <tr class={head}>
+                  <th class={th}>С ошибкой</th>
+                  <th class={th}>Исправление инструмента</th>
+                  <th class={th}>Почему</th>
+                </tr>
+              </thead>
+              <tbody>
+                {t.rows.map((r) => (
+                  <tr class={row}>
+                    <td class={td} style="white-space: pre-wrap">
+                      {r.wrong}
+                    </td>
+                    <td class={`${td} font-medium`}>{r.right}</td>
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{r.why}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))
+    }
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">{mistakeCount} {mistakesTitle}</h2>
+      <p class={`${note} mb-4`}>
+        Справа — первый вариант, который предложит инструмент. Ошибки сгруппированы по причине: если
+        узнали свою, проверьте и остальные слова группы.
+      </p>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {
+          ruMistakes.map((g) => (
+            <div>
+              <h3 class="text-sm font-semibold mb-1">{g.kind}</h3>
+              <table class={table} data-mistakes>
+                <tbody>
+                  {g.rows.map((r) => (
+                    <tr class={row}>
+                      <td class={`${td} w-1/2 text-red-700 dark:text-red-300`}>{r.wrong}</td>
+                      <td class={`${td} font-medium`}>{r.right}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Чего проверка не заметит</h2>
+      <p class={`${note} mb-4`}>
+        Эти предложения проходят без единой отметки. Если текст важный, перечитайте его ради таких мест
+        вслух и через час после написания.
+      </p>
+      <div class="overflow-x-auto">
+        <table class={table} data-unseen>
+          <thead>
+            <tr class={head}>
+              <th class={th}>Предложение</th>
+              <th class={th}>В чём ошибка</th>
+              <th class={th}>Нужно</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              unseen.map((u) => (
+                <tr class={row}>
+                  <td class={td}>{u.text}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{u.why}</td>
+                  <td class={td}>{u.right}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Словарь, правила и источники</h2>
+      <div class="space-y-3">
+        <p class={note}>
+          Русский словарь — Hunspell ru_RU Александра Лебедева, тот же, что в LibreOffice. Он знает
+          146 тысяч основ со всеми падежами и временами, но новых слов в нём нет. Мы дополнили его ими
+          во всех формах: {modernWords.join(", ")} и другие. Спорные написания сверены с{" "}
+          <a class={link} href="https://orfo.ruslang.ru/" rel="noopener">«Академосом»</a>, словарём
+          Института русского языка РАН: в нём «кешбэк» и «хештег», поэтому «кэшбэк» и «хэштег» инструмент
+          предложит исправить.
+        </p>
+        <p class={note}>
+          Правила запятых и дефисов следуют своду{" "}
+          <a
+            class={link}
+            href="https://gramota.ru/biblioteka/spravochniki/pravila-russkoy-orfografii-i-punktuatsii"
+            rel="noopener">«Правила русской орфографии и пунктуации»</a
+          > под редакцией В. В. Лопатина. Коротко они изложены в параграфах о{" "}
+          <a class={link} href="https://therules.ru/hyphen-prepositions/" rel="noopener"
+            >дефисе в «кто-нибудь» и «кое-что»</a
+          >, <a class={link} href="https://therules.ru/comma-1/" rel="noopener">запятой перед «а» и «но»</a> и{" "}
+          <a class={link} href="https://therules.ru/comma-2/" rel="noopener">запятой перед придаточным</a>.
+        </p>
+        <p class={note}>
+          Правила настроены так, чтобы скорее промолчать, чем ошибиться, поэтому пропущенных запятых
+          программа находит меньше, чем их есть. Варианты исправления стоят по похожести и по тому, как
+          часто слово встречается: частоты посчитаны по предложениям{" "}
+          <a class={link} href="https://tatoeba.org/" rel="noopener">Tatoeba</a> и новостям{" "}
+          <a class={link} href="https://wortschatz-leipzig.de/" rel="noopener">Лейпцигского корпуса</a>.
+        </p>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Английские слова, в которых ошибаются чаще всего</h2>
+      <p class={`${note} mb-4`}>
+        Английский текст проверяется в том же поле. Правило «i перед e, кроме как после c» знает много
+        исключений, а удвоение согласных приходится запоминать: в necessary одна c и две s, в
+        accommodation удвоены и c, и m.
+      </p>
+      <table class="w-full max-w-md text-sm border-collapse">
+        <thead>
+          <tr class={head}>
+            <th class={th}>С ошибкой</th>
+            <th class={th}>Первая подсказка</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            enRows.map((r) => (
+              <tr class={row}>
+                <td class={`${td} font-mono`}>{r.wrong}</td>
+                <td class={`${td} font-mono font-medium`}>{r.right}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/spell-checker/mount";
+  const el = document.getElementById("spell-checker");
+  if (el) mount(el);
+</script>

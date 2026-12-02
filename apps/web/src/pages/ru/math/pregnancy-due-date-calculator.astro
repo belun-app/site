@@ -1,0 +1,432 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statValue = "text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+const methods = [
+  {
+    value: "lmp",
+    option: "Первый день последних месячных",
+    label: "Первый день последних месячных",
+    hint: "День начала кровотечения, а не его окончания.",
+  },
+  {
+    value: "conception",
+    option: "Дата зачатия или овуляции",
+    label: "Дата зачатия или овуляции",
+    hint: "Подходит, если овуляцию отслеживали тестами или по базальной температуре.",
+  },
+  {
+    value: "ivf-day3",
+    option: "ЭКО — перенос на 3-й день",
+    label: "Дата переноса",
+    hint: "Трёхдневный эмбрион сам по себе — это уже 17 дней срока.",
+  },
+  {
+    value: "ivf-day5",
+    option: "ЭКО — перенос бластоцисты на 5-й день",
+    label: "Дата переноса",
+    hint: "Пятидневная бластоциста — это уже 19 дней срока.",
+  },
+  {
+    value: "ultrasound",
+    option: "Данные УЗИ",
+    label: "Дата УЗИ",
+    hint: "Введите срок, который указал врач в протоколе.",
+  },
+];
+
+const trimesters = [
+  {
+    key: "first",
+    name: "Первый триместр",
+    weeks: "0–13 недели",
+    note: "Формируются органы, риск выкидыша постепенно снижается.",
+  },
+  {
+    key: "second",
+    name: "Второй триместр",
+    weeks: "14–27 недели",
+    note: "Тошнота обычно проходит, на этот период приходится второе УЗИ.",
+  },
+  {
+    key: "third",
+    name: "Третий триместр",
+    weeks: "С 28-й недели до родов",
+    note: "Контроль роста раз в неделю, с 39-й недели — полный срок.",
+  },
+];
+
+const milestones = [
+  { key: "heartbeat", week: 6, label: "На раннем УЗИ виден сердечный ритм" },
+  { key: "end-of-embryonic", week: 10, label: "Эмбриональный период закончился — теперь это плод" },
+  { key: "nt-scan", week: 12, label: "Первый скрининг и УЗИ с измерением шейной складки" },
+  { key: "first-trimester-end", week: 14, label: "Начинается второй триместр" },
+  { key: "anatomy-scan", week: 20, label: "Второй скрининг — обычно уже виден пол" },
+  { key: "viability", week: 24, label: "Порог выживаемости вне утробы" },
+  { key: "third-trimester-start", week: 28, label: "Начинается третий триместр" },
+  { key: "glucose-test", week: 28, label: "Закрывается окно глюкозотолерантного теста" },
+  {
+    key: "early-term",
+    week: 37,
+    label: "Ранний полный срок — роды уже не считаются преждевременными",
+  },
+  { key: "full-term", week: 39, label: "Полный срок" },
+  { key: "due-date", week: 40, label: "Предполагаемая дата родов" },
+  { key: "post-term", week: 42, label: "Переношенная беременность — о стимуляции говорят раньше" },
+];
+
+const accuracy = [
+  {
+    method: "Последние месячные",
+    error: "±11 дней",
+    note: "Работает только при регулярном цикле. Правило Негеле исходит из того, что овуляция была через две недели после начала месячных, а у половины женщин она приходится на другой день.",
+  },
+  {
+    method: "УЗИ первого триместра (8–13 недель)",
+    error: "±5 дней",
+    note: "Копчико-теменной размер — самый точный способ определить срок. Американская коллегия акушеров-гинекологов (ACOG) советует ставить срок по УЗИ, если до 9 недель он расходится с датой по месячным больше чем на 5 дней, а с 9 недель до 13 недель 6 дней — больше чем на 7.",
+  },
+  {
+    method: "УЗИ второго триместра",
+    error: "±10–14 дней",
+    note: "Дети начинают расти каждый в своём темпе, поэтому измерения расходятся. Срок, установленный в первом триместре, позже не пересматривают; если раннего УЗИ не было, ACOG меняет срок при расхождении больше 7 дней на сроке 14–15 недель и больше 10 дней на сроке 16–21 неделя, а на более поздних сроках порог ещё выше.",
+  },
+  {
+    method: "Перенос при ЭКО",
+    error: "±1 день",
+    note: "Единственный случай, когда момент зачатия известен с точностью до часа. Про овуляцию гадать не нужно.",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/pregnancy-due-date-calculator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/math/pregnancy-due-date-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="pregnancy-due-date-calculator"
+  name="Калькулятор даты родов"
+  heading="Калькулятор даты родов: срок, неделя и триместр"
+  title="Калькулятор даты родов — срок беременности | belun.app"
+  description="Калькулятор даты родов по последним месячным, дате зачатия, переносу при ЭКО или УЗИ. Показывает срок в неделях, триместр и обратный отсчёт."
+  intro="Введите одну дату и получите предполагаемую дату родов, точный срок в неделях и днях, текущий триместр и даты всех скринингов впереди. Считает по последним месячным, дате зачатия, переносу на 3-й или 5-й день при ЭКО и по данным УЗИ — и, в отличие от большинства калькуляторов, учитывает цикл, отличный от 28 дней. Все расчёты идут в браузере, даты никуда не отправляются."
+  faq={[
+    {
+      question: "Как рассчитывают дату родов?",
+      answer: "Калькулятор прибавляет к первому дню последних месячных 280 дней (40 недель, правило Негеле). Затем он сдвигает дату на разницу между длиной вашего цикла и 28 днями: при цикле 35 дней дата сдвигается на 7 дней позже. Цикл короче 20 или длиннее 45 дней считается как 20 или 45.",
+    },
+    {
+      question: "Как считать дату родов после ЭКО?",
+      answer: "Отсчёт идёт от переноса, а не от месячных. Перенос трёхдневного эмбриона калькулятор считает за 17 дней срока, пятидневной бластоцисты за 19 дней, поэтому дата родов приходится на 263-й или 261-й день после переноса.",
+    },
+    {
+      question: "Почему срок по УЗИ не совпадает со сроком по месячным?",
+      answer: "УЗИ определяет срок по размерам ребёнка, а расчёт по месячным исходит из овуляции в определённый день цикла. Вариант «Данные УЗИ» отсчитывает назад от срока, записанного в заключении, поэтому показывает дату по УЗИ, а не по месячным.",
+    },
+    {
+      question: "Что означает запись «12 недель 4 дня»?",
+      answer: "Это полный акушерский срок от первого дня последних месячных: 12 полных недель и ещё 4 дня, сокращённо 12+4. Он примерно на две недели больше возраста самого эмбриона, а «12 недель беременности» значит, что идёт 13-я неделя.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах и днях по дате рождения.",
+    },
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Дней между датами",
+      description: "Сколько дней, недель и рабочих дней между двумя датами.",
+    },
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "Калькулятор ИМТ",
+      description: "Индекс массы тела по росту и весу.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Калькулятор калорий",
+      description: "Суточная норма калорий и базовый обмен по возрасту, росту и весу.",
+    },
+  ]}
+>
+  <div id="pregnancy-due-date-calculator" class="space-y-6" data-locale="ru-RU">
+    <!-- Поля ввода -->
+    <div class="flex flex-wrap items-end gap-5">
+      <div class="space-y-1">
+        <label class={labelClass} for="pdd-method">Считать по</label>
+        <select id="pdd-method" data-method aria-label="Способ расчёта" class={selectClass}>
+          {
+            methods.map((m) => (
+              <option value={m.value} data-label={m.label} data-hint={m.hint}>
+                {m.option}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="pdd-date" data-date-label
+          >Первый день последних месячных</label
+        >
+        <input id="pdd-date" data-date type="date" class={`w-44 ${inputClass}`} />
+      </div>
+      <div class="space-y-1" data-field-cycle>
+        <label class={labelClass} for="pdd-cycle">Средняя длина цикла</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="pdd-cycle"
+            data-cycle
+            type="number"
+            min="20"
+            max="45"
+            value="28"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">дней</span>
+        </div>
+      </div>
+      <div class="space-y-1 hidden" data-field-scan>
+        <label class={labelClass} for="pdd-scan-weeks">Срок на момент УЗИ</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="pdd-scan-weeks"
+            data-scan-weeks
+            type="number"
+            min="0"
+            max="42"
+            placeholder="9"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">нед.</span>
+          <input
+            id="pdd-scan-days"
+            data-scan-days
+            type="number"
+            min="0"
+            max="6"
+            placeholder="3"
+            aria-label="Дней на момент УЗИ"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">дн.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Результаты -->
+    <div data-result class="hidden space-y-6">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5 space-y-3"
+      >
+        <div class={statLabel}>Предполагаемая дата родов</div>
+        <div
+          data-due-date
+          class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 tabular-nums"
+        >
+          —
+        </div>
+        <p data-state="remaining" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          Осталось <span data-days-remaining class="font-semibold tabular-nums">0</span> дней — это примерно
+          <span data-weeks-remaining class="font-semibold tabular-nums">0</span> недель.
+        </p>
+        <p data-state="today" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          Это сегодня. Удачи.
+        </p>
+        <p data-state="overdue" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          С даты родов прошло <span data-days-overdue class="font-semibold tabular-nums">0</span> дней.
+          Роды до 42-й недели всё ещё в пределах нормы.
+        </p>
+        <div class="pt-1 space-y-1">
+          <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+            <div
+              data-progress-bar
+              class="h-full rounded-full bg-zinc-900 dark:bg-zinc-100 transition-[width] duration-300"
+              style="width: 0%"
+            >
+            </div>
+          </div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">
+            Пройдено <span data-progress class="tabular-nums">0</span>% из 40 недель (<span
+              data-total-days
+              class="tabular-nums">0</span
+            > дней)
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class={cardClass}>
+          <div class={statLabel}>Текущий срок</div>
+          <div class={statValue}>
+            <span data-week>0</span><span class="text-base font-medium">н</span>
+            <span data-day-of-week>0</span><span class="text-base font-medium">д</span>
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Триместр</div>
+          <div class={statValue} data-trimester-number>0</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" data-trimester-name>—</div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Зачатие (оценка)</div>
+          <div
+            class="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+            data-conception
+          >
+            —
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Полный срок с</div>
+          <div
+            class="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+            data-full-term
+          >
+            —
+          </div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">37-я неделя</div>
+        </div>
+      </div>
+
+      <!-- Триместры -->
+      <div class="space-y-2">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Ваши триместры</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
+              <tr>
+                <th class={th}>Триместр</th>
+                <th class={th}>Недели</th>
+                <th class={th}>Даты</th>
+                <th class={th}>Что происходит</th>
+              </tr>
+            </thead>
+            <tbody class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800">
+              {
+                trimesters.map((t) => (
+                  <tr data-trimester={t.key} data-name={t.name}>
+                    <td class={td}>{t.name}</td>
+                    <td class={td}>{t.weeks}</td>
+                    <td class={`${td} tabular-nums whitespace-nowrap`} data-range>
+                      —
+                    </td>
+                    <td class={td}>{t.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Этапы -->
+      <div class="space-y-2">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          Этапы и окна обследований
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
+              <tr>
+                <th class={`${th} w-8`}><span class="sr-only">Пройдено</span></th>
+                <th class={th}>Неделя</th>
+                <th class={th}>Дата</th>
+                <th class={th}>Этап</th>
+              </tr>
+            </thead>
+            <tbody class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800">
+              {
+                milestones.map((m) => (
+                  <tr data-milestone={m.key} data-week={String(m.week)}>
+                    <td class={`${td} text-zinc-900 dark:text-zinc-100`} data-milestone-mark />
+                    <td class={`${td} tabular-nums`}>{m.week}</td>
+                    <td class={`${td} tabular-nums whitespace-nowrap`} data-milestone-date>
+                      —
+                    </td>
+                    <td class={td}>{m.label}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+          Даты рассчитаны для 40 недель от выведенной точки отсчёта. Порог выживаемости приходится
+          примерно на <span data-viability class="tabular-nums font-medium">—</span>, а условная дата
+          последних месячных, от которой идёт весь расчёт, — <span
+            data-lmp
+            class="tabular-nums font-medium">—</span
+          >.
+        </p>
+      </div>
+    </div>
+
+    <!-- Сравнение точности -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Какому способу расчёта верить
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Дату дают все пять способов. Но дают по-разному хорошую. Если два расчёта расходятся,
+        побеждает тот, у которого погрешность меньше.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
+            <tr>
+              <th class={th}>Способ</th>
+              <th class={th}>Типичная погрешность</th>
+              <th class={th}>Пояснение</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800">
+            {
+              accuracy.map((a) => (
+                <tr>
+                  <td class={td}>{a.method}</td>
+                  <td class={`${td} whitespace-nowrap`}>{a.error}</td>
+                  <td class={td}>{a.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Это калькулятор для планирования, а не медицинская консультация. Официальный срок в карте
+        ставит врач, и план наблюдения строится по нему.
+        <a
+          href="/ru/methodology/#pregnancy-due-date-calculator"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >Как мы считаем</a
+        >.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/pregnancy-due-date-calculator/mount";
+  const el = document.getElementById("pregnancy-due-date-calculator");
+  if (el) mount(el);
+</script>

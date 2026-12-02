@@ -1,0 +1,92 @@
+---
+import { categories, categoriesRu } from "../data/categories";
+import { apiSource, offDeviceGroups } from "../data/off-device";
+
+/**
+ * The per-tool part of /privacy/server/: one section per group of
+ * src/data/off-device.ts, one entry per tool listed in `categories` (tools marked
+ * `staged` are not, so they are skipped).
+ */
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const isRu = lang === "ru";
+const t = (text: { en: string; ru: string }) => (isRu ? text.ru : text.en);
+
+const tools = new Map<string, { category: string; name: string }>();
+for (const cat of isRu ? categoriesRu : categories) {
+  for (const tool of cat.tools) tools.set(tool.slug, { category: cat.slug, name: tool.name });
+}
+const prefix = isRu ? "/ru" : "";
+
+const groups = offDeviceGroups
+  .map((group) => ({
+    ...group,
+    tools: group.tools
+      .filter((tool) => tools.has(tool.slug))
+      .map((tool) => {
+        const meta = tools.get(tool.slug) as { category: string; name: string };
+        return { ...tool, name: meta.name, href: `${prefix}/${meta.category}/${tool.slug}/` };
+      }),
+  }))
+  .filter((group) => group.tools.length > 0);
+
+const labels = isRu
+  ? {
+      sent: "Что уходит",
+      to: "Куда",
+      why: "Почему не на устройстве",
+      kept: "Что хранится",
+      source: "Код",
+      closed: "код сайта, не опубликован",
+    }
+  : {
+      sent: "What leaves the device",
+      to: "To whom",
+      why: "Why not on the device",
+      kept: "What is kept",
+      source: "Code",
+      closed: "site code, not public",
+    };
+---
+
+{
+  groups.map((group) => (
+    <section id={group.id}>
+      <h2>{t(group.title)}</h2>
+      <p>{t(group.intro)}</p>
+      {group.tools.map((tool) => (
+        <Fragment>
+          <h3 id={tool.slug}>
+            <a href={tool.href}>{tool.name}</a>
+          </h3>
+          <dl>
+            <dt>{labels.sent}</dt>
+            <dd>{t(tool.sent)}</dd>
+            <dt>{labels.to}</dt>
+            <dd>{t(tool.to)}</dd>
+            <dt>{labels.why}</dt>
+            <dd>{t(tool.why)}</dd>
+            <dt>{labels.kept}</dt>
+            <dd>{t(tool.kept)}</dd>
+            <dt>{labels.source}</dt>
+            <dd>
+              {tool.source
+                ? tool.source.map((path, i) => (
+                    <Fragment>
+                      {i > 0 && ", "}
+                      <a href={apiSource(path)}>
+                        <code>{path}</code>
+                      </a>
+                    </Fragment>
+                  ))
+                : labels.closed}
+            </dd>
+          </dl>
+        </Fragment>
+      ))}
+    </section>
+  ))
+}

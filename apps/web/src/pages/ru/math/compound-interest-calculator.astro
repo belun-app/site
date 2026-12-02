@@ -1,0 +1,247 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/compound-interest-calculator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/math/compound-interest-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="compound-interest-calculator"
+  name="Калькулятор сложных процентов"
+  heading="Сложные проценты с пополнением: калькулятор вклада"
+  title="Калькулятор сложных процентов с пополнением | belun.app"
+  description="Рассчитайте вклад с капитализацией и пополнением: итоговая сумма, доход, НДФЛ, график и таблица роста по годам."
+  intro="Введите начальную сумму, ставку и срок — калькулятор покажет, как вклад растёт за счёт сложных процентов. Выберите периодичность капитализации, добавьте пополнение каждый месяц, квартал, полгода или год и при желании учтите НДФЛ с процентов. Итоговая сумма, доход, эффективная ставка, график и таблица по годам пересчитываются на лету. Всё считается в браузере, введённые цифры никуда не отправляются."
+  faq={[
+    {
+      question: "Как рассчитать сложный процент с ежемесячным пополнением?",
+      answer: "Каждый месяц к балансу прибавляются проценты по месячной ставке, а затем пополнение; со следующего месяца проценты идут и на него. Формулой это сумма двух частей: P × (1 + i)^n для начальной суммы и C × ((1 + i)^n − 1) / i для пополнений, где i — ставка за месяц, n — число месяцев. Калькулятор считает помесячно и умеет пополнения раз в квартал, полгода или год, в начале или в конце периода.",
+    },
+    {
+      question: "Чем вклад с капитализацией выгоднее вклада с выплатой процентов?",
+      answer: "При капитализации проценты остаются на вкладе и в следующий раз начисляются уже на большую сумму, поэтому доход растёт быстрее. 100 000 ₽ под 12% на 10 лет с ежемесячной капитализацией дают около 230 039 ₽ процентов, а с выплатой процентов на карту — 120 000 ₽. Разницу показывает строка «Эффективная ставка»: 12% с ежемесячной капитализацией равны 12,68% годовых.",
+    },
+    {
+      question: "Как калькулятор считает срок вроде 2,5 года?",
+      answer: "Срок считается в целых месяцах: 2,5 года — это 30 месяцев, а 1,04 года округляются до 12. Проценты начисляются помесячно по ставке, эквивалентной выбранной капитализации, поэтому начальная сумма растёт ровно по формуле A = P × (1 + r/n)^(n·t).",
+    },
+    {
+      question: "Учитываются ли пополнения при начислении процентов?",
+      answer: "Да. Пополнение добавляется по выбранному графику (каждый месяц, квартал, полгода или год) в конце периода или, если так выбрано, в начале, и с этого момента тоже приносит проценты по месячной ставке, соответствующей капитализации. В таблице колонка «Взносы» показывает, сколько внесено за год, а «Проценты» — сколько заработали деньги.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Кредитный калькулятор",
+      description: "Расчёт ежемесячного платежа, переплаты и графика погашения.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разность в процентах.",
+    },
+    {
+      slug: "tip-calculator",
+      category: "math",
+      name: "Калькулятор чаевых",
+      description: "Рассчитайте чаевые, итоговый счёт и долю каждого при разделении.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах и днях.",
+    },
+  ]}
+>
+  <div
+    id="compound-interest-calculator"
+    class="space-y-6"
+    data-label-year="Год"
+    data-label-deposits="Взносы"
+    data-label-interest="Проценты"
+    data-label-balance="Баланс"
+    data-label-chart="Баланс по годам: внесённые деньги и начисленные проценты"
+    data-msg-term-too-short="Срок слишком короткий: укажите не менее одного месяца (0,08 года)."
+    data-msg-term-too-long="Срок ограничен 100 годами."
+    data-msg-rate-too-low="Ставка должна быть больше −100%."
+    data-msg-overflow="Результат слишком большой. Уменьшите сумму, ставку или срок."
+  >
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-x-5 gap-y-3">
+      <div class="space-y-1">
+        <label for="ci-principal" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Начальная сумма</label>
+        <div class="flex items-center gap-2">
+          <select data-currency aria-label="Валюта" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+            <option value="₽">₽</option>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="¥">¥</option>
+            <option value="₸">₸</option>
+          </select>
+          <input
+            id="ci-principal"
+            data-principal
+            type="text"
+            inputmode="decimal"
+            placeholder="100000"
+            class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="ci-rate" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Ставка</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ci-rate"
+            data-rate
+            type="text"
+            inputmode="decimal"
+            placeholder="12"
+            aria-label="Годовая процентная ставка"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-600 dark:text-zinc-400">% / год</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="ci-years" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Срок</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ci-years"
+            data-years
+            type="text"
+            inputmode="decimal"
+            placeholder="10"
+            aria-label="Срок в годах"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-600 dark:text-zinc-400">лет</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="ci-frequency" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Капитализация</label>
+        <select id="ci-frequency" data-frequency aria-label="Периодичность капитализации" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="1">Раз в год</option>
+          <option value="2">Раз в полгода</option>
+          <option value="4">Раз в квартал</option>
+          <option value="12" selected>Ежемесячно</option>
+          <option value="52">Еженедельно</option>
+          <option value="365">Ежедневно</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label for="ci-contribution" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Пополнение</label>
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            id="ci-contribution"
+            data-contribution
+            type="text"
+            inputmode="decimal"
+            placeholder="0"
+            aria-label="Сумма пополнения (необязательно)"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <select data-contribution-every aria-label="Как часто пополнять" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+            <option value="1">каждый месяц</option>
+            <option value="3">раз в квартал</option>
+            <option value="6">раз в полгода</option>
+            <option value="12">раз в год</option>
+          </select>
+          <select data-contribution-timing aria-label="Когда в периоде" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+            <option value="end">в конце периода</option>
+            <option value="start">в начале периода</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400" role="status"></p>
+
+    <!-- Results -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" aria-live="polite">
+      <div class="col-span-2 sm:col-span-1 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 min-w-0">
+        <div class="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Итоговая сумма</div>
+        <div data-final-amount class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 break-words">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 min-w-0">
+        <div class="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Всего внесено</div>
+        <div data-total-deposits class="text-xl sm:text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 break-words">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 min-w-0">
+        <div class="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1">Заработано процентов</div>
+        <div data-total-interest class="text-xl sm:text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 break-words">—</div>
+      </div>
+    </div>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">
+      Эффективная ставка с учётом капитализации: <span data-effective-rate class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+    </p>
+    <p data-example-note class="hidden text-xs text-zinc-600 dark:text-zinc-400">Пример по подсказкам в полях. Введите свои значения, и расчёт заменится.</p>
+
+    <!-- НДФЛ -->
+    <div data-tax-block class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3">
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <label class="inline-flex items-center gap-2 text-sm min-h-11">
+          <input data-tax type="checkbox" class="h-5 w-5 rounded border-zinc-300" />
+          Учесть НДФЛ с процентов
+        </label>
+        <div data-key-rate-wrap class="hidden flex items-center gap-2">
+          <label for="ci-key-rate" class="text-sm text-zinc-600 dark:text-zinc-400"
+            >Макс. ключевая ставка за год</label
+          >
+          <input id="ci-key-rate" data-key-rate type="text" inputmode="decimal" value="16" class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100" />
+          <span class="text-sm text-zinc-600 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+      <p data-tax-row class="hidden text-sm text-zinc-700 dark:text-zinc-300">
+        НДФЛ за весь срок: <span data-tax-amount class="font-semibold tabular-nums">—</span> ·
+        проценты на руки: <span data-net-interest class="font-semibold tabular-nums">—</span>
+      </p>
+      <p class="text-xs text-zinc-600 dark:text-zinc-400">
+        Без налога остаётся доход 1 000 000 ₽ × максимальная ключевая ставка ЦБ за год; остаток
+        облагается по ставке 13%, а с части выше 2,4 млн ₽ — 15%. Ставку проверьте на сайте Банка России.
+        Расчёт примерный: лимит применяется к каждому году срока, а не к календарному году, и только для вклада в рублях. Проценты по другим вкладам за тот же год тоже идут в общий лимит.
+      </p>
+    </div>
+
+    <!-- Chart + yearly growth table -->
+    <div class="space-y-3">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Рост по годам</h2>
+      <div class="flex flex-wrap gap-4 text-xs text-zinc-600 dark:text-zinc-400" aria-hidden="true">
+        <span class="inline-flex items-center gap-1.5"
+          ><span class="inline-block h-3 w-3 rounded-sm bg-[#2a78d6] dark:bg-[#3987e5]"></span
+          >Внесено</span
+        >
+        <span class="inline-flex items-center gap-1.5"
+          ><span class="inline-block h-3 w-3 rounded-sm bg-[#eb6834] dark:bg-[#d95926]"></span
+          >Проценты</span
+        >
+      </div>
+      <div data-chart class="hidden"></div>
+      <div
+        class="max-h-80 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-700"
+        tabindex="0"
+        aria-label="Рост по годам"
+      >
+        <table class="w-full text-sm">
+          <thead data-schedule-head class="sticky top-0 bg-white dark:bg-zinc-900"></thead>
+          <tbody data-schedule></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/compound-interest-calculator/mount";
+  const el = document.getElementById("compound-interest-calculator");
+  if (el) mount(el);
+</script>

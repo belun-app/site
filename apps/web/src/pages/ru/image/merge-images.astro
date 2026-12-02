@@ -1,0 +1,306 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/merge-images"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/merge-images" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="merge-images"
+  name="Объединение изображений"
+  heading="Объединить изображения онлайн"
+  title="Объединить изображения онлайн — склеить фото рядом | belun.app"
+  description="Склеить фото в одну картинку: в ряд, друг под другом или сеткой. Настройка отступов, фона и выравнивания."
+  intro="Добавьте два или больше изображения, выберите, встанут они в ряд, друг под другом или сеткой, и скачайте результат в PNG, JPG или WebP. Отступ между картинками, рамка, выравнивание и цвет фона настраиваются, а предпросмотр и есть итоговый холст. Файлы декодируются и рисуются на вашем устройстве — никуда не отправляются."
+  faq={[
+    {
+      question: "Сколько изображений можно объединить за раз?",
+      answer: "Жёсткого лимита нет — добавляйте столько, сколько браузер сможет декодировать. Упор возникает в размере холста: инструмент держит результат в пределах 12 000 пикселей по стороне и примерно 60 мегапикселей, а если картинки выходят за эти рамки, пропорционально уменьшает весь коллаж. В строке статуса видно, что уменьшение произошло и во сколько раз.",
+    },
+    {
+      question: "Почему картинки в результате разного размера?",
+      answer: "Потому что по умолчанию каждая сохраняет свои пиксельные размеры. Переключите режим на «по минимальной» — и все изображения приведутся к наименьшей общей высоте (для ряда) или ширине (для столбца), так края сойдутся вплотную. «По максимальной» работает наоборот и растягивает всё до самой крупной картинки: большие останутся резкими, а мелкие при увеличении станут мягче.",
+    },
+    {
+      question: "Склейка портит качество?",
+      answer: "Только там, где происходит пересчёт пикселей. В режиме «как есть» каждый пиксель переносится один в один, и терять нечего. Приведение к общей высоте или ширине пересчитывает картинку, и мелкие детали чуть размягчаются: уменьшение почти незаметно, увеличение заметно. Сохранение в JPG добавляет сверху один проход сжатия с потерями. Для максимальной резкости берите картинки одинакового размера и сохраняйте в PNG.",
+    },
+    {
+      question: "Как сделать сетку 2×2 из четырёх фото?",
+      answer: "Добавьте четыре изображения, выберите раскладку «сетка» и поставьте 2 столбца — получится два ряда по две картинки. Столбцов можно задать до восьми, а в последнем ряду просто окажется меньше картинок, если число не делится без остатка. Ширина считается по каждому столбцу, а высота по каждому ряду, а не по одной общей клетке, поэтому смесь вертикальных и горизонтальных кадров оставляет куда меньше пустоты.",
+    },
+    {
+      question: "А можно собрать картинки в один PDF?",
+      answer: "Для этого есть инструмент «Изображения в PDF» — он кладёт каждую картинку на отдельную страницу с нужным форматом и полями. Здесь же получается одна плоская растровая картинка, и это то, что нужно для соцсетей, объявлений и сравнений «до и после».",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Изображения в PDF",
+      description: "Сборка JPG и PNG в один многостраничный PDF.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображений",
+      description: "Изменение размера изображений до точных пикселей в браузере.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрезка изображений по рамке или соотношению сторон.",
+    },
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Поворот и отражение изображений",
+      description: "Поворот фото на 90°, 180° или любой угол и зеркальное отражение.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Сжатие JPG, PNG и WebP с ползунком качества.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+  ]}
+>
+  <div id="merge-images" data-lang="ru" class="space-y-5">
+    <!-- Drop zone -->
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Выбрать файлы" type="file" data-file-input multiple accept="image/*" class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="7" height="18" x="3" y="3" rx="1.5"></rect>
+        <rect width="7" height="18" x="14" y="3" rx="1.5"></rect>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Перетащите два или больше изображения сюда или <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >выберите файлы</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">JPG · PNG · WebP · GIF · BMP · AVIF</p>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- File list -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <span
+            data-count
+            class="text-xs font-medium uppercase tracking-wide text-zinc-400">0 изображений</span
+          >
+          <div class="flex items-center gap-3">
+            <button
+              data-add-btn
+              type="button"
+              class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              Добавить ещё
+            </button>
+            <button
+              data-clear-btn
+              type="button"
+              class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              Очистить
+            </button>
+          </div>
+        </div>
+        <div data-list class="space-y-2"></div>
+        <p data-hint class="hidden text-sm text-amber-600 dark:text-amber-500"></p>
+      </div>
+
+      <!-- Layout -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="mr-1 text-xs font-medium uppercase tracking-wide text-zinc-400">Раскладка</span>
+        <button data-layout="horizontal" type="button">⬌ В ряд</button>
+        <button data-layout="vertical" type="button">⬍ Друг под другом</button>
+        <button data-layout="grid" type="button">▦ Сетка</button>
+      </div>
+
+      <!-- Sizing / alignment / columns -->
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div>
+          <label for="mi-sizing" class="mb-1 block text-sm text-zinc-500">Размеры</label>
+          <select
+            id="mi-sizing"
+            data-sizing
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="smallest">По минимальной</option>
+            <option value="largest">По максимальной</option>
+            <option value="original">Как есть</option>
+          </select>
+        </div>
+        <div>
+          <label for="mi-align" class="mb-1 block text-sm text-zinc-500">Выравнивание</label>
+          <select
+            id="mi-align"
+            data-align
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="start">К началу (сверху / слева)</option>
+            <option value="center">По центру</option>
+            <option value="end">К концу (снизу / справа)</option>
+          </select>
+        </div>
+        <div data-columns-row class="hidden">
+          <label for="mi-columns" class="mb-1 block text-sm text-zinc-500">Столбцов</label>
+          <input
+            id="mi-columns"
+            type="number"
+            data-columns
+            min="1"
+            max="8"
+            step="1"
+            value="2"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <!-- Spacing / border -->
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="mi-spacing" class="mb-1 flex items-center justify-between text-sm text-zinc-500">
+            <span>Зазор между картинками</span>
+            <span data-spacing-value class="text-xs text-zinc-400">12 px</span>
+          </label>
+          <input
+            id="mi-spacing"
+            type="range"
+            data-spacing
+            min="0"
+            max="200"
+            step="1"
+            value="12"
+            class="w-full accent-zinc-900 dark:accent-zinc-100"
+          />
+        </div>
+        <div>
+          <label for="mi-padding" class="mb-1 flex items-center justify-between text-sm text-zinc-500">
+            <span>Внешняя рамка</span>
+            <span data-padding-value class="text-xs text-zinc-400">0 px</span>
+          </label>
+          <input
+            id="mi-padding"
+            type="range"
+            data-padding
+            min="0"
+            max="200"
+            step="1"
+            value="0"
+            class="w-full accent-zinc-900 dark:accent-zinc-100"
+          />
+        </div>
+      </div>
+
+      <!-- Background -->
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="mi-bg" class="shrink-0 text-sm text-zinc-500">Фон</label>
+        <input
+          id="mi-bg"
+          type="color"
+          data-bg-color
+          value="#ffffff"
+          class="h-9 w-14 cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1"
+        />
+        <label class="flex cursor-pointer select-none items-center gap-1.5 text-sm text-zinc-500">
+          <input
+            type="checkbox"
+            data-bg-transparent
+            class="h-4 w-4 rounded accent-zinc-900 dark:accent-zinc-100"
+          />
+          Прозрачный (только PNG / WebP)
+        </label>
+      </div>
+
+      <!-- Preview -->
+      <div
+        class="flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+        style="background-image: conic-gradient(#e5e7eb 25%, #f8fafc 0 50%, #e5e7eb 0 75%, #f8fafc 0); background-size: 16px 16px;"
+      >
+        <canvas data-canvas class="max-h-96 max-w-full object-contain"></canvas>
+      </div>
+
+      <!-- Format -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="mr-1 text-xs font-medium uppercase tracking-wide text-zinc-400"
+          >Сохранить как</span
+        >
+        <button data-format="png" type="button">PNG</button>
+        <button data-format="jpeg" type="button">JPG</button>
+        <button data-format="webp" type="button">WebP</button>
+      </div>
+
+      <!-- Stats -->
+      <div
+        class="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 sm:grid-cols-3"
+      >
+        <div>
+          <p class="text-xs text-zinc-400">Размер результата</p>
+          <p data-dims class="text-sm font-medium text-zinc-700 dark:text-zinc-300">0 × 0 px</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Мегапикселей</p>
+          <p data-megapixels class="text-sm font-medium text-zinc-700 dark:text-zinc-300">0.0 MP</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Вес файла</p>
+          <p data-output-size class="text-sm font-medium text-zinc-700 dark:text-zinc-300"></p>
+        </div>
+      </div>
+
+      <p data-notice class="hidden text-xs text-zinc-400"></p>
+
+      <!-- Download -->
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          data-download-link
+          class="pointer-events-none inline-block cursor-pointer rounded-xl bg-zinc-900 px-5 py-2 text-sm font-medium text-white opacity-40 transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+        >
+          Скачать PNG
+        </a>
+      </div>
+
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/merge-images/mount";
+  const el = document.getElementById("merge-images");
+  if (el) mount(el);
+</script>

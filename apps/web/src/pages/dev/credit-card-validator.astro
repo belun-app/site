@@ -1,0 +1,216 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/credit-card-validator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/credit-card-validator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="credit-card-validator"
+  name="Credit Card Validator"
+  heading="Credit Card Validator — Luhn Check and Card Brand Detection"
+  title="Credit Card Validator — Luhn Checker Online | belun.app"
+  description="Check whether a card number passes the Luhn checksum and detect the brand: Visa, Mastercard, Amex, Discover and more. Client-side, nothing sent or stored."
+  intro="Paste a card number to see whether it is structurally valid: the Luhn checksum, the digit count, and the issuing network detected from the IIN prefix. Useful for testing payment forms, debugging a checkout flow, or catching a typo before a transaction fails. Everything runs in your browser — the number never leaves the page."
+  faq={[
+    {
+      question: "What is the Luhn algorithm?",
+      answer: "A checksum published by IBM engineer Hans Peter Luhn in 1954. Starting from the right, every second digit is doubled (subtracting 9 from any result over 9), all digits are summed, and a valid number gives a total divisible by 10. It catches every single-digit error and almost every transposition.",
+    },
+    {
+      question: "Does passing this check mean the card works?",
+      answer: "No. The Luhn checksum only proves the digits are internally consistent: it catches typos and swapped digits. Whether an account exists, has funds or is expired can only be answered by the issuing bank through a payment processor.",
+    },
+    {
+      question: "Which card networks are detected?",
+      answer: "Visa, Mastercard, American Express, Discover, JCB, Diners Club, UnionPay, Maestro, and Mir. Detection uses published IIN ranges, so a valid number from a network outside that list shows as unrecognised.",
+    },
+    {
+      question: "Why does my valid card show the wrong brand?",
+      answer: "IIN ranges get reassigned, and some co-branded or regional cards use prefixes outside the ranges their network publishes. The Luhn and length results stay accurate even when brand detection guesses wrong.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256 hashes in the browser.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Regex Tester",
+      description: "Test regular expressions against sample text live.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "UUID Generator",
+      description: "Generate v4 UUIDs one at a time or in bulk.",
+    },
+    {
+      slug: "password-strength-checker",
+      category: "utility",
+      name: "Password Strength Checker",
+      description: "Estimate how long a password would survive a crack.",
+    },
+  ]}
+>
+  <div
+    id="credit-card-validator"
+    class="space-y-5"
+    data-valid-text="Valid card number"
+    data-invalid-text="Not a valid card number"
+    data-waiting-text="Enter a card number to check it"
+    data-pass-text="Passes"
+    data-fail-text="Fails"
+    data-unknown-text="Unrecognised"
+    data-digits-word="digits"
+    data-expected-word="expected"
+    data-cvv-template="{n} digits"
+    data-issue-non-digits="Only digits, spaces, and dashes count here."
+    data-issue-unknown-brand="No major card network uses this prefix, so the number could not have been issued."
+    data-issue-bad-length="Wrong number of digits for this card network."
+    data-issue-luhn="The Luhn checksum does not match — usually a mistyped or swapped digit."
+  >
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-input
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="4111 1111 1111 1111"
+        aria-label="Card number"
+        class="flex-1 min-w-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-lg font-mono tracking-wider focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div
+      data-verdict
+      aria-live="polite"
+      class="rounded-xl border px-4 py-3 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400"
+    >
+      <p data-verdict-text class="text-base font-medium"></p>
+      <p data-issue class="mt-1 text-sm"></p>
+    </div>
+
+    <div data-details class="hidden">
+    <dl class="grid gap-3 sm:grid-cols-2">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Card network</dt>
+        <dd data-brand class="mt-1 text-sm font-medium">—</dd>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Luhn checksum</dt>
+        <dd data-luhn class="mt-1 text-sm font-medium">—</dd>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Length</dt>
+        <dd data-length class="mt-1 text-sm font-medium">—</dd>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">IIN (first 6 digits)</dt>
+        <dd data-iin class="mt-1 text-sm font-mono font-medium">—</dd>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Security code</dt>
+        <dd data-cvv class="mt-1 text-sm font-medium">—</dd>
+      </div>
+    </dl>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Try a published test number</h2>
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-sample="4111111111111111"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Visa
+        </button>
+        <button
+          data-sample="5555555555554444"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Mastercard
+        </button>
+        <button
+          data-sample="378282246310005"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Amex
+        </button>
+        <button
+          data-sample="6011111111111117"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Discover
+        </button>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        These are sandbox numbers published by payment processors. No real account is behind them.
+      </p>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What the Luhn check digit catches and misses</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Luhn filed a patent for the method at IBM in 1954. It expired long ago, and the same check digit now guards IMEI numbers on phones, Canadian Social Insurance Numbers and US National Provider Identifiers. For 4111 1111 1111 1111, the doubled digits sum to 8 + 7 × 2 = 22, the remaining ones to 8, and the total of 30 divides by 10.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Every single-digit error is caught. So is every swap of two neighbouring digits, with one exception: 09 and 90 produce the same sum. There is no key or secret involved, so a checkout form can reject a mistyped number before it ever reaches a payment network.</p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What the first digits of a card number encode</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Card numbering follows ISO/IEC 7812, where the very first digit names the industry. The issuer identification number (IIN) used to be six digits long. The standard stretched it to eight in 2017, and Visa and Mastercard moved their networks over in April 2022, breaking BIN lookup tables hardcoded to six. The six digits shown above are still enough to pick the network.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">First digit</th>
+              <th class="py-2 pr-4 font-medium">Industry</th>
+              <th class="py-2 pr-4 font-medium">Networks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">3</td>
+              <td class="py-1.5 pr-4">Travel and entertainment</td>
+              <td class="py-1.5 pr-4">American Express, Diners Club, JCB</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">4</td>
+              <td class="py-1.5 pr-4">Banking and financial</td>
+              <td class="py-1.5 pr-4">Visa</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">5</td>
+              <td class="py-1.5 pr-4">Banking and financial</td>
+              <td class="py-1.5 pr-4">Mastercard</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/credit-card-validator/mount";
+  const el = document.getElementById("credit-card-validator");
+  if (el) mount(el);
+</script>

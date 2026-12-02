@@ -1,0 +1,671 @@
+---
+import TriangleExample from "../../../components/TriangleExample.astro";
+import TriangleSolution from "../../../components/TriangleSolution.astro";
+import TriangleTool from "../../../components/TriangleTool.astro";
+import TypingScroll from "../../../components/TypingScroll.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  COMMON,
+  EXAMPLES,
+  IMPOSSIBLE,
+  PYTHAGOREAN,
+  SSA_ANGLE,
+  SSA_B,
+  SSA_ROWS,
+  answers,
+  deg,
+  ru,
+  writtenSolution,
+} from "../../../lib/triangle-tables";
+
+const th = "py-2 pr-4 font-medium align-bottom";
+const td = "py-1.5 pr-4";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono";
+const linkCls = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const h2 = "text-xl font-semibold mb-2";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const summary = "cursor-pointer py-3 text-sm font-medium";
+
+const SHAPE_RU = {
+  equilateral: "равносторонний",
+  isosceles: "равнобедренный",
+  scalene: "разносторонний",
+} as const;
+
+const ANGLE_RU = {
+  right: "прямоугольный",
+  acute: "остроугольный",
+  obtuse: "тупоугольный",
+} as const;
+
+const { eq, eqDeg, area } = answers("ru");
+const {
+  sss,
+  sas,
+  asa,
+  aas,
+  ssa,
+  rightLegs,
+  rightAngle,
+  isoSides,
+  isoHeight,
+  equiSide,
+  equiArea,
+  coords,
+  base,
+  halfAngle,
+  heron,
+  byCosine,
+} = EXAMPLES;
+
+/** Пять случаев: что дано, чем решать и сколько ответов. */
+const CASES = [
+  {
+    known: "Три стороны",
+    by: "теорема косинусов",
+    count: "один или ни одного",
+    label: "7, 8, 9",
+    e: sss,
+    answer: `A ${eqDeg(sss.solutions[0].angleA)}`,
+  },
+  {
+    known: "Две стороны и угол между ними",
+    by: "теорема косинусов",
+    count: "всегда один",
+    label: "4, 6 и 60°",
+    e: sas,
+    answer: `c ${eq(sas.solutions[0].c)}`,
+  },
+  {
+    known: "Сторона и два прилежащих угла",
+    by: "теорема синусов",
+    count: "один, если углы вместе < 180°",
+    label: "6, 45° и 60°",
+    e: asa,
+    answer: `a ${eq(asa.solutions[0].a)}`,
+  },
+  {
+    known: "Два угла и сторона против одного",
+    by: "теорема синусов",
+    count: "один, если углы вместе < 180°",
+    label: "5, 30° и 105°",
+    e: aas,
+    answer: `b ${eq(aas.solutions[0].b)}`,
+  },
+  {
+    known: "Две стороны и угол не между ними",
+    by: "теорема синусов",
+    count: "два, один или ни одного",
+    label: "6, 8 и 35°",
+    e: ssa,
+    answer: ssa.solutions.map((r, i) => `c${"₁₂"[i]} ${eq(r.c)}`).join(", "),
+  },
+];
+
+/** Прямоугольный, равнобедренный, равносторонний: хватает двух величин или одной. */
+const SPECIAL = [
+  {
+    kind: "Прямоугольный",
+    known: "два катета",
+    formula: "c = √(a² + b²), tg A = a / b",
+    label: "3 и 4",
+    e: rightLegs,
+    answer: `c ${eq(rightLegs.solutions[0].c)}`,
+  },
+  {
+    kind: "Прямоугольный",
+    known: "гипотенуза и острый угол",
+    formula: "a = c · sin A, b = c · cos A",
+    label: "10 и 30°",
+    e: rightAngle,
+    answer: `a ${eq(rightAngle.solutions[0].a)}, b ${eq(rightAngle.solutions[0].b)}`,
+  },
+  {
+    kind: "Равнобедренный",
+    known: "основание и боковая сторона",
+    formula: "h = √(b² − (a/2)²)",
+    label: "6 и 5",
+    e: isoSides,
+    answer: `h ${eq(isoSides.solutions[0].heightA)}, S ${eq(isoSides.area)}`,
+  },
+  {
+    kind: "Равнобедренный",
+    known: "высота и угол при основании",
+    formula: "b = h / sin B, a = 2h / tg B",
+    label: "4 и 40°",
+    e: isoHeight,
+    answer: `a ${eq(isoHeight.solutions[0].a)}, b ${eq(isoHeight.solutions[0].b)}`,
+  },
+  {
+    kind: "Равносторонний",
+    known: "сторона",
+    formula: "h = a√3 / 2, S = a²√3 / 4",
+    label: "6",
+    e: equiSide,
+    answer: area(equiSide),
+  },
+  {
+    kind: "Равносторонний",
+    known: "площадь",
+    formula: "a = √(4S / √3)",
+    label: "S = 10",
+    e: equiArea,
+    answer: `a ${eq(equiArea.solutions[0].a)}`,
+  },
+];
+
+const { semiperimeter: hp, inradius: hr, circumradius: hR } = heron.solutions[0];
+
+/** Все формулы площади — по тому, что известно в задаче; примеры считает движок. */
+const AREA_FORMULAS = [
+  {
+    known: "Три стороны a, b, c",
+    formula: "S = √(p(p−a)(p−b)(p−c))",
+    note: "формула Герона, p = (a + b + c) / 2",
+    label: "7, 8, 9",
+    e: sss,
+    answer: area(sss),
+  },
+  {
+    known: "Основание и высота к нему",
+    formula: "S = a · h / 2",
+    note: "высота и основание перпендикулярны",
+    label: "10 и 4",
+    e: base,
+    answer: area(base),
+  },
+  {
+    known: "Две стороны и угол между ними",
+    formula: "S = ½ · a · b · sin C",
+    note: "вывод формулы внизу страницы",
+    label: "6, 8 и 30°",
+    e: halfAngle,
+    answer: area(halfAngle),
+  },
+  {
+    known: "Две стороны и косинус угла между ними",
+    formula: "S = ½ · a · b · √(1 − cos² C)",
+    note: "потому что sin² C + cos² C = 1",
+    label: "5, 6 и cos C = 0,6",
+    e: byCosine,
+    answer: area(byCosine),
+  },
+  {
+    known: "Сторона и два прилежащих угла",
+    formula: "S = c² · sin A · sin B / (2 sin C)",
+    note: "C = 180° − A − B",
+    label: "6, 45° и 60°",
+    e: asa,
+    answer: area(asa),
+  },
+  {
+    known: "Два катета",
+    formula: "S = a · b / 2",
+    note: "прямоугольный треугольник",
+    label: "3 и 4",
+    e: rightLegs,
+    answer: area(rightLegs),
+  },
+  {
+    known: "Сторона равностороннего треугольника",
+    formula: "S = a² · √3 / 4",
+    note: "все углы по 60°",
+    label: "6",
+    e: equiSide,
+    answer: area(equiSide),
+  },
+  {
+    known: "Координаты трёх вершин",
+    formula: "S = ½ · |x₁(y₂−y₃) + x₂(y₃−y₁) + x₃(y₁−y₂)|",
+    note: "через определитель",
+    label: "(0; 0), (4; 0), (0; 3)",
+    e: coords,
+    answer: area(coords),
+  },
+  {
+    known: "Полупериметр и радиус вписанной окружности",
+    formula: "S = p · r",
+    note: "отсюда же r = S / p",
+    label: `3, 4, 5: p = ${ru(hp)}, r = ${ru(hr)}`,
+    e: heron,
+    answer: `S ${eq(hp * hr)}`,
+  },
+  {
+    known: "Три стороны и радиус описанной окружности",
+    formula: "S = a · b · c / (4R)",
+    note: "отсюда же R = abc / (4S)",
+    label: `3, 4, 5: R = ${ru(hR)}`,
+    e: heron,
+    answer: `S ${eq((3 * 4 * 5) / (4 * hR))}`,
+  },
+];
+
+/** Разобранные задачи: текст решения тот же, что показывает калькулятор. */
+const TASKS = [
+  { title: "Три стороны: 7, 8 и 9", e: sss, index: 0 },
+  { title: "Две стороны 4 и 6, угол между ними 60°", e: sas, index: 0 },
+  { title: "Сторона 6 и прилежащие углы 45° и 60°", e: asa, index: 0 },
+  { title: "Стороны 6 и 8, угол 35° против стороны 6: первый ответ", e: ssa, index: 0 },
+  { title: "Стороны 6 и 8, угол 35° против стороны 6: второй ответ", e: ssa, index: 1 },
+  { title: "Прямоугольный: гипотенуза 10 и угол 30°", e: rightAngle, index: 0 },
+  { title: "Равнобедренный: основание 6 и боковая сторона 5", e: isoSides, index: 0 },
+];
+
+/** Две стороны и угол не между ними: сколько треугольников выходит и почему. */
+const reach = SSA_B * Math.sin((SSA_ANGLE * Math.PI) / 180);
+const SSA_WHY = SSA_ROWS.map((r) => {
+  if (r.solutions.length === 0) return `a меньше b · sin A = ${ru(reach)}: не достаёт`;
+  if (r.solutions.length === 2) return `a больше ${ru(reach)}, но меньше b`;
+  if (Math.abs(r.a - reach) < 1e-9) return "a равно b · sin A: угол B прямой";
+  return r.a === SSA_B ? "a равно b: треугольник равнобедренный" : "a больше b";
+});
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/triangle-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/triangle-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="triangle-calculator"
+  name="Калькулятор треугольника"
+  heading="Расчёт треугольника онлайн: стороны, углы и площадь"
+  title="Расчёт треугольника онлайн: калькулятор с решением"
+  description="Калькулятор найдёт стороны, углы и площадь по трём сторонам, сторонам и углам или координатам. Решение по шагам, ответ с корнями, чертёж в PNG."
+  intro="Выберите, что известно в задаче: три стороны, две стороны и угол, сторона и два угла, координаты вершин или особый случай — прямоугольный, равнобедренный, равносторонний треугольник, основание с высотой. Калькулятор найдёт недостающие стороны и углы, площадь, периметр, высоты, медианы, биссектрисы и радиусы окружностей, нарисует треугольник в масштабе и запишет решение по шагам с вашими числами."
+  howTo={[
+    {
+      name: "Выберите, что известно",
+      text: "В списке «Что известно» выберите случай: три стороны, две стороны и угол, сторона и два угла, координаты, прямоугольный, равнобедренный или равносторонний треугольник, основание и высота. Появятся нужные поля: стороны в любых одинаковых единицах, можно с корнем или дробью (5√3, 3/4), углы в градусах (36,87 или 36°52′), в радианах (π/6) или через косинус (cos = 0,6).",
+    },
+    {
+      name: "Нажмите «Вычислить»",
+      text: "Нажмите «Вычислить» или Enter. Если такого треугольника не существует (нарушено неравенство треугольника, сумма углов не меньше 180°, сторона слишком короткая), под кнопкой появится объяснение.",
+    },
+    {
+      name: "Посмотрите результаты",
+      text: "Под кнопкой появятся стороны, углы, площадь, периметр, высоты, медианы, биссектрисы, радиусы, вид треугольника, чертёж и решение по шагам. Решение и ссылку на свой треугольник можно скопировать, чертёж — сохранить в PNG или SVG. Если под данные подходят два треугольника, переключайтесь между ними кнопками над результатом.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Можно ли найти стороны треугольника по трём углам?",
+      answer:
+        "Нет. Углы задают только форму: треугольники 3, 4, 5 и 30, 40, 50 имеют одинаковые углы, а площади у них различаются в сто раз. Нужна хотя бы одна длина. Зато отношение сторон по углам известно: a : b : c = sin A : sin B : sin C.",
+    },
+    {
+      question: "Как найти площадь треугольника по двум сторонам и косинусу угла между ними?",
+      answer: "Сначала синус: sin C = √(1 − cos² C), затем S = ½ · a · b · sin C. Для сторон 5 и 6 и cos C = 0,6 синус равен 0,8, площадь — ½ · 5 · 6 · 0,8 = 12. В калькуляторе выберите «Две стороны и угол между ними» и впишите в поле угла cos = 0,6.",
+    },
+    {
+      question: "Как найти площадь и периметр треугольника?",
+      answer:
+        "Периметр — сумма трёх сторон: P = a + b + c. Если дано меньше трёх сторон, недостающие находят по теореме косинусов или синусов. Площадь через периметр получается, когда известен радиус вписанной окружности: S = P · r / 2. У треугольника 3, 4, 5 периметр 12, r = 1, площадь 6. По одному периметру площадь не найти: у 4, 4, 4 он тоже 12, а площадь 4√3 ≈ 6,93.",
+    },
+    {
+      question: "Как найти сторону треугольника по двум сторонам и углу?",
+      answer:
+        "Если угол лежит между известными сторонами, по теореме косинусов: c² = a² + b² − 2ab · cos C. Для a = 3, b = 4 и C = 90° получается c = 5. Если угол лежит против одной из сторон, работает теорема синусов, и треугольников может оказаться два: калькулятор покажет оба.",
+    },
+    {
+      question: "Как найти угол треугольника, зная стороны?",
+      answer:
+        "По теореме косинусов: cos A = (b² + c² − a²) / (2bc), затем A = arccos. Для сторон 7, 8, 9 косинус угла против стороны 7 равен (64 + 81 − 49) / 144 ≈ 0,667, угол ≈ 48,19°. Второй угол находят так же, третий — вычитанием из 180°.",
+    },
+    {
+      question: "Как построить треугольник онлайн и скачать чертёж?",
+      answer:
+        "Введите стороны, углы или координаты вершин и нажмите «Вычислить»: появится чертёж в масштабе с подписями. Отметьте высоты, медианы, биссектрисы, вписанную или описанную окружность и сохраните картинку в PNG или SVG. SVG можно увеличивать без потери качества и править в графическом редакторе.",
+    },
+    {
+      question: "Как ввести корень, дробь или угол с минутами?",
+      answer:
+        "Длины можно писать как 5√3, √2, √3/2, 3/4 или 1 1/2. Углы — как 36°52′, 36 52, 36,87, π/6, «0,64 рад» или cos = 0,6. Единица после числа (3 см) не мешает, лишь бы она была везде одна. Искать √, °, ′ и π на клавиатуре не нужно: они вынесены в кнопки рядом с «Вычислить». Показ углов переключается в списке «Углы показывать».",
+    },
+    {
+      question: "Почему ответ записан с корнем, например 12√5?",
+      answer:
+        "Это точное значение. Площадь треугольника 7, 8, 9 равна √720 = 12√5, а 26,8328 — округление. Калькулятор показывает обе записи, если стороны целые или сами с корнем, а также для двух целых сторон с углом 30°, 45°, 60°, 120°, 135° или 150° между ними.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Научный калькулятор",
+      description: "Синус, косинус, корни и степени — для формул с углами.",
+    },
+    {
+      slug: "fraction-calculator",
+      category: "math",
+      name: "Калькулятор дробей",
+      description: "Сложение, вычитание и сокращение обыкновенных дробей.",
+    },
+    {
+      slug: "square-footage-calculator",
+      category: "math",
+      name: "Калькулятор площади",
+      description: "Площадь комнаты и участка в квадратных метрах, в том числе треугольных частей.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 space-y-2"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Чтобы рассчитать треугольник, нужны три величины, и хотя бы одна из них — сторона.</strong>
+      Пример открывается в калькуляторе:
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs sm:text-sm border-collapse">
+        <thead class="sr-only">
+          <tr>
+            <th>Что дано</th>
+            <th>Чем решать</th>
+            <th>Сколько треугольников</th>
+            <th>Пример</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            CASES.map((r) => (
+              <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                <td class="py-0.5 pr-4 md:whitespace-nowrap">{r.known}</td>
+                <td class="py-0.5 pr-4 sm:whitespace-nowrap">{r.by}</td>
+                <td class="hidden sm:table-cell py-0.5 pr-4 text-zinc-500 dark:text-zinc-400 whitespace-nowrap">{r.count}</td>
+                <td class="py-0.5 tabular-nums sm:whitespace-nowrap">
+                  <TriangleExample q={r.e.q} label={r.label} lang="ru" /> → {r.answer}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      Ещё на странице: <a href="#formuly" class={linkCls}>формулы площади ↓</a>,
+      <a href="#osobye" class={linkCls}>прямоугольный и равнобедренный ↓</a>,
+      <a href="#razbor" class={linkCls}>задачи с решением ↓</a>,
+      <a href="#tablica" class={linkCls}>готовые значения ↓</a>,
+      <a href="#troyki" class={linkCls}>пифагоровы тройки ↓</a>
+    </p>
+  </div>
+
+  <TriangleTool lang="ru" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="osobye" class="scroll-mt-20">
+      <h2 class={h2}>Прямоугольный, равнобедренный, равносторонний: формулы</h2>
+      <p class={prose}>
+        Здесь часть углов или сторон уже известна, поэтому для прямоугольного и равнобедренного
+        треугольника хватает двух величин, а для равностороннего — одной. Обозначения такие же, как в
+        калькуляторе: у прямоугольного c — гипотенуза, a лежит против угла A; у равнобедренного a —
+        основание, b — боковая сторона, B — угол при основании.
+      </p>
+      <TypingScroll label="Формулы для прямоугольного, равнобедренного и равностороннего треугольника">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Треугольник</th>
+              <th class={th}>Известно</th>
+              <th class={th}>Формулы</th>
+              <th class={th}>Пример</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SPECIAL.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.kind}</td>
+                  <td class={td}>{r.known}</td>
+                  <td class={`${td} ${mono} whitespace-nowrap`}>{r.formula}</td>
+                  <td class={`${td} sm:whitespace-nowrap`}>
+                    <TriangleExample q={r.e.q} label={r.label} lang="ru" /> → {r.answer}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="formuly" class="scroll-mt-20">
+      <h2 class={h2}>Все формулы площади треугольника</h2>
+      <p class={prose}>
+        Формула площади зависит только от того, какие данные у вас уже есть. Примеры посчитаны тем же
+        движком, что и калькулятор, нажатие открывает их в нём. Синус отдельного угла удобно взять в
+        <a href="/ru/math/scientific-calculator/" class={linkCls}>научном калькуляторе</a>.
+      </p>
+      <TypingScroll label="Формулы площади треугольника">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Что известно</th>
+              <th class={th}>Формула</th>
+              <th class={th}>Пример</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              AREA_FORMULAS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    {r.known}
+                    <span class="block text-xs text-zinc-500">{r.note}</span>
+                  </td>
+                  <td class={`${td} ${mono} min-w-36`}>{r.formula}</td>
+                  <td class={`${td} sm:whitespace-nowrap`}>
+                    <TriangleExample q={r.e.q} label={r.label} lang="ru" /> → {r.answer}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="razbor" class="scroll-mt-20">
+      <h2 class={h2}>Задачи с решением: семь разобранных треугольников</h2>
+      <p class={prose}>
+        Запись «дано — решение — ответ» в том виде, в каком её показывает калькулятор для любых ваших
+        чисел. Промежуточные значения округлены до четырёх знаков, считаются они без округления.
+      </p>
+      <div class="max-w-2xl divide-y divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800">
+        {
+          TASKS.map((task, i) => (
+            <details open={i === 0}>
+              <summary class={summary}>{task.title}</summary>
+              <div class="pb-5">
+                <TriangleSolution steps={writtenSolution(task.e, "ru", task.index)} />
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="dva-treugolnika" class="scroll-mt-20">
+      <h2 class={h2}>Когда под условие подходят два треугольника</h2>
+      <p class={prose}>
+        Так бывает только с двумя сторонами и углом не между ними. Возьмём b = {SSA_B} и угол A =
+        {" "}{SSA_ANGLE}° против стороны a и будем удлинять a. Короткая сторона не достаёт до основания,
+        подлиннее достаёт в двух точках, а начиная с a = b остаётся одна. Прямой
+        или тупой угол A второго треугольника не допускает.
+      </p>
+      <TypingScroll label="Сколько треугольников подходит под две стороны и угол">
+        <table class="w-full max-w-3xl text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Сторона a</th>
+              <th class={th}>Треугольников</th>
+              <th class={th}>Почему</th>
+              <th class={th}>Угол B</th>
+              <th class={th}>Сторона c</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SSA_ROWS.map((r, i) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    {r.solutions.length > 0 ? (
+                      <TriangleExample q={r.q} label={`a = ${r.a}`} lang="ru" />
+                    ) : (
+                      `a = ${r.a}`
+                    )}
+                  </td>
+                  <td class={td}>{r.solutions.length === 0 ? "ни одного" : r.solutions.length}</td>
+                  <td class={`${td} text-zinc-500`}>{SSA_WHY[i]}</td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {r.solutions.map((s) => deg(s.angleB)).join(" или ") || "—"}
+                  </td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {r.solutions.map((s) => ru(s.c)).join(" или ") || "—"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="tablica" class="scroll-mt-20">
+      <h2 class={h2}>Таблица готовых треугольников</h2>
+      <p class={prose}>
+        Наборы сторон, которые часто встречаются в задачах: площадь (точная, если она с корнем),
+        периметр, углы и вид. Нажатие на стороны открывает треугольник в калькуляторе.
+      </p>
+      <TypingScroll label="Готовые треугольники">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Стороны</th>
+              <th class={th}>Площадь</th>
+              <th class={th}>Периметр</th>
+              <th class={th}>Углы</th>
+              <th class={th}>Вид</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              COMMON.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <TriangleExample
+                      q={`t=sss&a=${r.a}&b=${r.b}&c=${r.c}`}
+                      label={`${r.a}, ${r.b}, ${r.c}`}
+                      lang="ru"
+                    />
+                  </td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {r.exact ? `${r.exact} ≈ ${ru(r.area)}` : ru(r.area)}
+                  </td>
+                  <td class={`${td} text-zinc-500`}>{ru(r.perimeter)}</td>
+                  <td class={`${td} text-zinc-500 whitespace-nowrap`}>
+                    {deg(r.angleA)} · {deg(r.angleB)} · {deg(r.angleC)}
+                  </td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {SHAPE_RU[r.shape]}, {ANGLE_RU[r.angleType]}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="troyki" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Пифагоровы тройки: когда угол ровно 90°</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Если <span class={mono}>a² + b² = c²</span>, угол против самой длинной стороны равен ровно
+        90°. В таблице восемь наборов целых чисел без общего делителя с гипотенузой до 60; умножьте
+        любой на одно и то же число, и треугольник останется прямоугольным: 3, 4, 5 → 6, 8, 10. Так
+        проверяют прямой угол рулеткой: отмерили по стенам 3 и 4 метра, диагональ вышла 5 — угол
+        прямой.
+      </p>
+      <TypingScroll label="Пифагоровы тройки">
+        <table class="w-full max-w-2xl text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Катеты</th>
+              <th class={th}>Гипотенуза</th>
+              <th class={th}>Проверка a² + b²</th>
+              <th class={th}>Площадь</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PYTHAGOREAN.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>
+                    {r.a}, {r.b}
+                  </td>
+                  <td class={`${td} ${mono}`}>{r.c}</td>
+                  <td class={`${td} text-zinc-500 whitespace-nowrap`}>
+                    {r.a ** 2} + {r.b ** 2} = {r.c ** 2}
+                  </td>
+                  <td class={td}>{ru(r.area)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="sushchestvovanie" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Когда треугольника не существует</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Сумма любых двух сторон должна быть <strong>строго</strong> больше третьей. Равенство тоже
+        не проходит: три точки просто лежат на одной прямой, площадь равна нулю. На таких данных
+        калькулятор выше показывает ошибку вместо нулевой площади.
+      </p>
+      <TypingScroll label="Стороны, из которых треугольник не сложить">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Стороны</th>
+              <th class={th}>Почему не существует</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              IMPOSSIBLE.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono} whitespace-nowrap`}>
+                    {r.a}, {r.b}, {r.c}
+                  </td>
+                  <td class={`${td} text-zinc-500`}>{r.why}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="vyvod-sinus" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Откуда берётся формула площади через синус</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Формулу <span class={mono}>S = ½·a·b·sin C</span> не обязательно заучивать: она получается из
+        <span class={mono}>S = a·h / 2</span>. Высота, опущенная на сторону a, служит катетом
+        прямоугольного треугольника с гипотенузой b и углом C. Значит,
+        <span class={mono}>h = b·sin C</span>, и после подстановки выходит нужная формула. При C = 90°
+        синус равен единице, и остаётся площадь по двум катетам. При C = 60° синус равен √3/2, а
+        формула превращается в <span class={mono}>a²·√3 / 4</span> для равностороннего треугольника.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/triangle-calculator/mount";
+  const el = document.getElementById("triangle-calculator");
+  if (el) mount(el, "ru");
+</script>

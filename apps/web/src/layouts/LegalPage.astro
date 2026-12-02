@@ -1,0 +1,134 @@
+---
+import { ensureSlash, langPath, pageTitle } from "@belun/seo";
+import BrandMark from "../components/BrandMark.astro";
+import CloudflareAnalytics from "../components/CloudflareAnalytics.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import GTM from "../components/GTM.astro";
+import HeadIcons from "../components/HeadIcons.astro";
+import HeaderSearch from "../components/HeaderSearch.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import YandexMetrika from "../components/YandexMetrika.astro";
+import "../styles/global.css";
+
+interface Props {
+  lang: string;
+  title: string;
+  description: string;
+  canonicalUrl: string;
+  altUrl?: string;
+  lastUpdated: Date;
+  /** Legal pages stay out of the index; content pages such as /about/ pass false */
+  noindex?: boolean;
+  /** Extra JSON-LD objects for the page */
+  schemas?: object[];
+}
+
+const {
+  lang,
+  title,
+  description,
+  canonicalUrl: rawCanonical,
+  altUrl: rawAltUrl,
+  lastUpdated,
+  noindex = true,
+  schemas = [],
+} = Astro.props;
+
+const canonicalUrl = ensureSlash(rawCanonical);
+const altUrl = rawAltUrl ? ensureSlash(rawAltUrl) : undefined;
+
+const isRu = lang === "ru";
+const homeUrl = langPath(lang);
+const blogUrl = langPath(lang, "blog");
+const privacyUrl = langPath(lang, "privacy");
+const termsUrl = langPath(lang, "terms");
+
+const altLang = isRu ? "en" : "ru";
+const enUrl = isRu ? (altUrl ?? canonicalUrl) : canonicalUrl;
+
+const dateStr = lastUpdated.toLocaleDateString(isRu ? "ru-RU" : "en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <ThemeScript />
+    <HeadIcons />
+    <title>{pageTitle(title)}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang={lang} href={canonicalUrl} />
+    {altUrl && <link rel="alternate" hreflang={altLang} href={altUrl} />}
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {schemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
+    <GTM />
+    <CloudflareAnalytics />
+    <YandexMetrika />
+  </head>
+
+  <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col">
+    <CookieBanner lang={lang} />
+
+    <header class="border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-10 bg-white/90 dark:bg-zinc-950/90 backdrop-blur">
+      <div class="max-w-4xl mx-auto px-4 h-14 flex items-center gap-3 sm:gap-6">
+        <a href={homeUrl} class="inline-flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-75 transition-opacity">
+          <BrandMark />
+          belun.app
+        </a>
+        <a href={blogUrl} class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+          {isRu ? "Блог" : "Blog"}
+        </a>
+        <HeaderSearch lang={lang} />
+        <div class="ml-auto flex items-center gap-2">
+          {
+            altUrl && (
+              <a
+                href={altUrl}
+                hreflang={altLang}
+                class="inline-flex items-center min-h-11 sm:min-h-8 text-sm px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 transition-colors"
+              >
+                {isRu ? "EN" : "RU"}
+              </a>
+            )
+          }
+          <ThemeToggle label={isRu ? "Переключить тёмную / светлую тему" : "Toggle light / dark theme"} />
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 py-10 flex-1 w-full">
+      <nav aria-label={isRu ? "Хлебные крошки" : "Breadcrumb"} class="mb-6">
+        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-zinc-500">
+          <li>
+            <a href={homeUrl} class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+              {isRu ? "Главная" : "Home"}
+            </a>
+          </li>
+          <li aria-hidden="true">›</li>
+          <li class="text-zinc-700 dark:text-zinc-300" aria-current="page">{title}</li>
+        </ol>
+      </nav>
+
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider mb-2">
+        {isRu ? "Обновлено" : "Last updated"}: {dateStr}
+      </p>
+
+      <div class="prose prose-zinc dark:prose-invert max-w-none prose-headings:font-semibold prose-a:text-zinc-900 dark:prose-a:text-zinc-100 prose-a:underline prose-a:underline-offset-2">
+        <slot />
+      </div>
+    </main>
+
+    <SiteFooter lang={lang} class="mt-8" />
+  </body>
+</html>

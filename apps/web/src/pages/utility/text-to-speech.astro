@@ -1,0 +1,199 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/text-to-speech"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/text-to-speech" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="text-to-speech"
+  name="Text to Speech"
+  heading="Text to Speech — Online Text Reader"
+  title="Text to Speech — Online Text Reader | belun.app"
+  description="Turn typed or pasted text into natural-sounding speech in your browser. Pick a voice, set speed and pitch, and listen."
+  intro="Paste text and have it read aloud with your browser's built-in voices. Choose a voice, adjust speed, pitch, and volume, then press play. Everything runs on your device using the Web Speech API — nothing is uploaded, so it works even for private notes and long documents."
+  faq={[
+    {
+      question: "Which voices are available?",
+      answer: "The list comes from your device, so it depends on your operating system and browser. Windows, macOS, iOS, Android and Chrome each ship different voices, and voices you install in the system settings appear here too.",
+    },
+    {
+      question: "Can I download the audio as an MP3?",
+      answer: "Not directly. Browsers expose speech playback but not a way to save it as a file, so there is no MP3 export. You can record your device's audio output with separate software if you need a file.",
+    },
+    {
+      question: "Why does long text stop early in some browsers?",
+      answer: "Chrome can stop a single long utterance partway through. The tool works around it by splitting your text into chunks of up to 200 characters on sentence boundaries, or on words when a sentence is longer, and playing them in sequence.",
+    },
+    {
+      question: "Why is no sound playing?",
+      answer: "Check that your volume is up and the tab is not muted. On mobile, playback sometimes needs a tap first. If the voice list is empty, your browser may still be loading voices: wait a second and try again.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes Calculator",
+      description: "Speaking time for a script at slow, average and fast pace.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Online Voice Recorder",
+      description: "Record your mic with a live waveform and download WebM or WAV.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Online Notepad",
+      description: "Distraction-free notes that autosave in your browser.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Readability Checker",
+      description: "Measure Flesch-Kincaid readability score and grade level.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Lorem Ipsum Generator",
+      description: "Generate placeholder Lorem Ipsum text paragraphs.",
+    },
+  ]}
+>
+  <div id="text-to-speech" class="space-y-5">
+    <textarea
+      data-text
+      rows="6"
+      placeholder="Type or paste text here to have it read aloud…"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+    ></textarea>
+
+    <div data-controls class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">Voice</span>
+          <select
+            data-voice
+            aria-label="Voice"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          ></select>
+        </label>
+
+        <div class="grid grid-cols-3 gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Speed <span data-rate-val class="text-zinc-500 normal-case">1.0×</span>
+            </span>
+            <input
+              data-rate
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.1"
+              value="1"
+              aria-label="Speaking rate"
+              class="accent-zinc-900 dark:accent-zinc-100"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Pitch <span data-pitch-val class="text-zinc-500 normal-case">1.0</span>
+            </span>
+            <input
+              data-pitch
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value="1"
+              aria-label="Pitch"
+              class="accent-zinc-900 dark:accent-zinc-100"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Volume <span data-volume-val class="text-zinc-500 normal-case">100%</span>
+            </span>
+            <input
+              data-volume
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="1"
+              aria-label="Volume"
+              class="accent-zinc-900 dark:accent-zinc-100"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-speak
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Speak
+        </button>
+        <button
+          data-pause
+          data-pause-label="Pause"
+          data-resume-label="Resume"
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Pause
+        </button>
+        <button
+          data-stop
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Stop
+        </button>
+        <span data-status aria-live="polite" class="self-center text-sm text-zinc-500"></span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Words</div>
+          <div class="text-lg font-semibold"><span data-words>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Characters</div>
+          <div class="text-lg font-semibold"><span data-characters>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Est. length</div>
+          <div class="text-lg font-semibold"><span data-duration>0:00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p
+      data-unsupported
+      class="hidden text-sm text-amber-600 dark:text-amber-500 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-4 py-3"
+    >
+      Your browser does not support the Web Speech API, so text to speech is unavailable here.
+      Try the latest Chrome, Edge, or Safari.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-to-speech/mount";
+  const el = document.getElementById("text-to-speech");
+  if (el) mount(el);
+</script>

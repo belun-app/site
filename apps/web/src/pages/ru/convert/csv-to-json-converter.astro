@@ -1,0 +1,177 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/csv-to-json-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/convert/csv-to-json-converter" }]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="csv-to-json-converter"
+  name="Конвертер CSV в JSON"
+  heading="Конвертер CSV в JSON"
+  title="Конвертер CSV в JSON | belun.app"
+  description="Конвертер CSV в JSON: вставьте текст или файл .csv и получите чистый массив JSON. Разделитель определяется сам, числа типизируются."
+  intro="Вставьте CSV или перетащите файл .csv — и получите аккуратный массив JSON. Конвертер сам определяет, чем разделены данные (запятая, точка с запятой или табуляция), превращает строку заголовка в ключи объектов и переводит числа и true/false в настоящие типы JSON. Всё работает в браузере — ничего не загружается."
+  faq={[
+    {
+      question: "Как работает автоопределение разделителя?",
+      answer: "Конвертер смотрит на первую строку, считает запятые, точки с запятой, табуляции и вертикальные черты и выбирает самый частый символ. Если он ошибся, переключите выпадающий список на нужный разделитель вручную.",
+    },
+    {
+      question: "Переводятся ли числа и булевы значения в настоящие типы?",
+      answer: "Да, если включена «Типизация значений». Ячейка 42 станет числом 42, а true — булевым значением. Коды с ведущими нулями вроде 007 и числа длиннее 15 цифр (длинные ID) остаются строкой, чтобы ничего не испортить. Выключите переключатель, и все значения останутся текстом.",
+    },
+    {
+      question: "Обрабатываются ли запятые и кавычки внутри поля?",
+      answer: "Да. Парсер работает по стандарту RFC 4180, поэтому поле в кавычках может содержать запятые, переносы строк и двойные кавычки, записанные дважды подряд, и строка при этом не ломается.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-to-csv-converter",
+      category: "convert",
+      name: "Конвертер JSON в CSV",
+      description: "Преобразование массива JSON обратно в CSV для таблиц.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON в браузере.",
+    },
+    {
+      slug: "html-to-markdown",
+      category: "convert",
+      name: "HTML в Markdown",
+      description: "Преобразование HTML-разметки в чистый Markdown мгновенно.",
+    },
+  ]}
+>
+  <div id="csv-to-json-converter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label
+          for="csv-input"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          CSV на входе
+        </label>
+        <textarea
+          id="csv-input"
+          data-input
+          rows="16"
+          placeholder={"name,role,city\nAda,Engineer,London\nLinus,Maintainer,Portland"}
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          for="json-output"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          JSON на выходе
+        </label>
+        <textarea
+          id="json-output"
+          data-output
+          rows="16"
+          readonly
+          placeholder="Сгенерированный JSON появится здесь…"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <div class="flex items-center gap-2">
+        <label for="delimiter" class="text-sm text-zinc-600 dark:text-zinc-400">
+          Разделитель
+        </label>
+        <select
+          id="delimiter"
+          data-delimiter
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="auto">Авто</option>
+          <option value="comma">Запятая (,)</option>
+          <option value="semicolon">Точка с запятой (;)</option>
+          <option value="tab">Табуляция (TSV)</option>
+        </select>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 select-none">
+        <input
+          data-header
+          type="checkbox"
+          checked
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        Строка заголовка
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 select-none">
+        <input
+          data-typed
+          type="checkbox"
+          checked
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        Типизация значений
+      </label>
+    </div>
+
+    <div
+      data-error
+      data-error-prefix="Неверный CSV"
+      role="alert"
+      class="hidden rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-2 text-sm text-red-700 dark:text-red-300"
+    >
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <input aria-label="Выбрать файл" data-file-input type="file" accept=".csv,text/csv,text/plain" class="hidden" />
+      <button
+        data-btn-upload
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Загрузить .csv
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать JSON
+      </button>
+      <button
+        data-btn-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Скачать .json
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-rows>0</span> строк &middot; <span data-columns>0</span> столбцов
+      </span>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/csv-to-json-converter/mount";
+  const el = document.getElementById("csv-to-json-converter");
+  if (el) mount(el);
+</script>

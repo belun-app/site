@@ -1,0 +1,245 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/seo/serp-snippet-preview"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/seo/serp-snippet-preview" }]}
+  category="seo"
+  categoryLabel="SEO Tools"
+  slug="serp-snippet-preview"
+  name="SERP Snippet Preview"
+  heading="SERP Snippet Preview — Google Search Result Preview Tool"
+  title="SERP Snippet Preview — Google Result Preview | belun.app"
+  description="Preview how your title and meta description look in Google results. Live pixel-width measurement with desktop and mobile truncation warnings."
+  intro="Type a title, description, and URL to see exactly how the result would render in Google — including where it gets cut off. Google truncates by pixel width, not character count, so the tool measures your text in Arial at the same sizes Google uses and flags anything that overflows on desktop or mobile."
+  faq={[
+    {
+      question: "How many characters can a Google title be?",
+      answer: "Google sets no character limit; it truncates the title link as needed to fit the device width. This tool therefore measures pixels instead of characters, so a title of capitals and wide letters such as M gets flagged sooner than one of narrow lowercase letters.",
+    },
+    {
+      question: "What pixel limits does this tool use?",
+      answer: "Desktop: 580 px for the title at 20 px Arial and 920 px for the description at 14 px. Mobile: 920 px for the title and 1300 px for the description, since both wrap over more lines on a phone. These are the tool's estimates of Google's layout, not published Google figures.",
+    },
+    {
+      question: "Why does Google show a different title than the one I wrote?",
+      answer: "Google's documentation names the usual causes. They are a half-empty title such as | Site Name, an outdated date, a title that does not match the page, near-identical boilerplate across many pages, several equally large headings, or a title in another language than the page.",
+    },
+    {
+      question: "Does the meta description affect rankings?",
+      answer: "No. Google said in its Search Central blog in September 2009 that it does not use the description meta tag in ranking. It only affects what the snippet may show, and Google can also build the snippet from text on the page.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "XML Sitemap Generator",
+      description: "Build a sitemap.xml from a URL list — no page cap, split into an index past 50,000.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Meta Tag Generator",
+      description: "Generate SEO, Open Graph, and Twitter Card meta tags with a live preview.",
+    },
+    {
+      slug: "keyword-density-checker",
+      category: "seo",
+      name: "Keyword Density Checker",
+      description: "Analyse word and phrase frequency with one-, two-, and three-word density.",
+    },
+    {
+      slug: "robots-txt-generator",
+      category: "seo",
+      name: "Robots.txt Generator",
+      description: "Build a valid robots.txt with allow/disallow rules and AI crawler blocking.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "UTM Campaign URL Builder",
+      description: "Build trackable campaign URLs with utm_source, utm_medium, and utm_campaign.",
+    },
+  ]}
+>
+  <div id="serp-snippet-preview" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-6">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between gap-3">
+          <label
+            for="serp-title"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Page title
+          </label>
+          <span data-title-chars class="text-xs font-mono text-zinc-400">0 chars</span>
+        </div>
+        <input
+          data-title
+          id="serp-title"
+          type="text"
+          value="SERP Snippet Preview — Google Result Preview | belun.app"
+          placeholder="Free Online SERP Snippet Preview — Pixel Width Checker"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+            <div data-title-bar class="h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+          </div>
+          <span data-title-px class="text-xs font-mono text-zinc-500 tabular-nums">0 / 580 px</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between gap-3">
+          <label
+            for="serp-description"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Meta description
+          </label>
+          <span data-desc-chars class="text-xs font-mono text-zinc-400">0 chars</span>
+        </div>
+        <textarea
+          data-description
+          id="serp-description"
+          rows="3"
+          placeholder="Describe the page in one or two sentences — this is what shows under your title in search results."
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >See exactly how your title and description render in Google search results, measured in pixels for desktop and mobile.</textarea>
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+            <div data-desc-bar class="h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+          </div>
+          <span data-desc-px class="text-xs font-mono text-zinc-500 tabular-nums">0 / 920 px</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="serp-url" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Page URL
+        </label>
+        <input
+          data-url
+          id="serp-url"
+          type="text"
+          value="https://belun.app/seo/serp-snippet-preview/"
+          placeholder="https://example.com/blog/post"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1.5">
+        <label
+          for="serp-keyword"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Focus keyword (optional)
+        </label>
+        <input
+          data-keyword
+          id="serp-keyword"
+          type="text"
+          placeholder="serp snippet preview"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex gap-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
+        <button data-device="desktop" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg">
+          Desktop
+        </button>
+        <button data-device="mobile" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg">
+          Mobile
+        </button>
+      </div>
+      <div class="flex-1"></div>
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy snippet
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5">
+      <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">
+        Google preview
+      </p>
+      <div data-preview class="max-w-[600px]" style="font-family: Arial, Helvetica, sans-serif">
+        <div data-out-breadcrumb class="text-xs text-zinc-600 dark:text-zinc-400 truncate">
+          example.com
+        </div>
+        <div
+          data-out-title
+          class="mt-1 text-[20px] leading-[26px] text-[#1a0dab] dark:text-[#8ab4f8] break-words"
+        >
+          Your page title will appear here
+        </div>
+        <div
+          data-out-description
+          class="mt-1 text-[14px] leading-[20px] text-zinc-600 dark:text-zinc-400 break-words"
+        >
+          Your meta description will appear here, exactly as Google would render it.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400">Snippet score</p>
+        <p class="text-3xl font-semibold tabular-nums">
+          <span data-score>0</span><span class="text-base text-zinc-400">/100</span>
+        </p>
+        <div class="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+          <div data-score-bar class="h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div
+        data-keyword-card
+        class="hidden rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2"
+      >
+        <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400">Focus keyword</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-zinc-500">Title</span><span data-keyword-title></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-zinc-500">Description</span><span data-keyword-desc></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-zinc-500">URL</span><span data-keyword-url></span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400">Issues</p>
+      <ul data-issues class="space-y-1.5 text-sm list-disc pl-4"></ul>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/serp-snippet-preview/mount";
+  const el = document.getElementById("serp-snippet-preview");
+  if (el) mount(el);
+</script>

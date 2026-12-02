@@ -1,0 +1,406 @@
+---
+import WordToPdfTool from "../../../components/WordToPdfTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  decimal,
+  metricRows,
+  signedPercent,
+  supportRows,
+  widthRows,
+} from "../../../lib/word-pdf-tables";
+
+const support = supportRows("ru");
+const verdana = widthRows.find((r) => r.font === "Verdana");
+const cambria = widthRows.find((r) => r.font === "Cambria");
+if (!verdana || !cambria) throw new Error("word-to-pdf: font rows missing");
+const metricList = metricRows.map((r) => r.font).join(", ");
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const tr = "border-t border-zinc-200 dark:border-zinc-800";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/word-to-pdf-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/word-to-pdf-converter" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="word-to-pdf-converter"
+  name="Word в PDF"
+  heading="Конвертер Word в PDF"
+  title="Ворд в ПДФ онлайн бесплатно, без отправки на сервер"
+  description="Конвертер Word в PDF: таблицы и картинки переносятся, текст выделяется. Можно несколько .docx сразу, файлы обрабатываются в браузере."
+  intro="Конвертер читает .docx со стилями, списками, таблицами, картинками, колонтитулами и сносками, раскладывает страницы заново и пишет PDF с настоящим текстом и вложенными шрифтами. Можно добавить сразу несколько документов и получить отдельные PDF, архив ZIP или один общий файл."
+  howTo={[
+    {
+      name: "Добавьте документы",
+      text: "Перетащите один или несколько файлов .docx или выберите их кнопкой. Конвертация начнётся сразу, прямо на странице.",
+    },
+    {
+      name: "Проверьте страницы и шрифты",
+      text: "Полистайте предпросмотр. Рядом видно, какой шрифт чем заменён и что из документа не перенесено. Свой шрифт можно добавить файлом .ttf или .otf.",
+    },
+    {
+      name: "Скачайте PDF",
+      text: "Каждый файл качается под своим именем. Для нескольких документов есть ZIP и кнопка «Один PDF из всех»: порядок меняет стрелка в строке файла.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как перевести Word в PDF без изменений шрифтов?",
+      answer: `Если документ набран шрифтами ${metricList}, строки останутся на местах: у замены буквы той же ширины. Для других шрифтов есть два способа. Автор документа включает в Word «Файл» → «Параметры» → «Сохранение» → «Внедрить шрифты в файл», и конвертер возьмёт шрифт из .docx. Либо вы добавляете файл шрифта .ttf или .otf рядом с предпросмотром.`,
+    },
+    {
+      question: "Переносятся ли таблицы, картинки и колонтитулы?",
+      answer: "Да: таблицы с объединёнными ячейками и заливкой, картинки JPEG, PNG и SVG, колонтитулы с номерами страниц, сноски, списки, колонки и оглавление со ссылками. Диаграммы, SmartArt и фигуры пропускаются, отчёт рядом с предпросмотром показывает сколько.",
+    },
+    {
+      question: "Можно ли выделить и скопировать текст в готовом PDF?",
+      answer: "Да. Текст записывается текстом, а не картинкой: его можно выделить, скопировать и найти через Ctrl+F. Заголовки документа становятся закладками PDF.",
+    },
+    {
+      question: "Как объединить несколько документов Word в один PDF?",
+      answer: "Добавьте все файлы .docx сразу и нажмите «Один PDF из всех». Порядок документов меняет стрелка «↑» в строке файла. Если PDF уже готовы, их склеит инструмент «Объединение PDF».",
+    },
+    {
+      question: "Почему PDF отличается от документа в Word?",
+      answer: "Страницы раскладывает конвертер, а не Word. Чаще всего разница в шрифте, которого нет в файле, в обтекании сложной фигуры или в диаграмме. Откройте предпросмотр и сверьте номера страниц. Если документ нужен точь-в-точь, сохраните PDF из самого Word.",
+    },
+    {
+      question: "Открывает ли конвертер старые файлы .doc?",
+      answer: "Нет, только .docx, .docm и .dotx. Файл .doc откройте в Word, LibreOffice или Google Docs, сохраните как .docx и добавьте сюда. Если в этих программах он уже открыт, PDF можно сохранить сразу из них.",
+    },
+    {
+      question: "Есть ли лимит на размер и число файлов?",
+      answer: "Один файл может весить до 200 МБ, счётчика файлов нет. Дальше всё зависит от памяти устройства.",
+    },
+    {
+      question: "PDF получился тяжёлым. Почему?",
+      answer: "Весят картинки: текст со шрифтами занимает десятки килобайт. Снимки JPEG вкладываются без пересжатия, а слишком крупные уменьшаются до 220 точек на дюйм. Ещё сильнее файл ужмёт «Сжатие PDF».",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-to-word-converter",
+      category: "pdf",
+      name: "PDF в Word",
+      description: "Обратная задача: PDF в редактируемый .docx с таблицами и картинками.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Сжатие PDF",
+      description: "Уменьшите PDF, пересжав картинки внутри.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Склейте готовые PDF в один файл.",
+    },
+    {
+      slug: "add-page-numbers-to-pdf",
+      category: "pdf",
+      name: "Нумерация страниц PDF",
+      description: "Добавьте номера страниц, если их не было в документе.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Подпись PDF",
+      description: "Поставьте подпись на готовый PDF.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Добавьте .docx и скачайте PDF с выделяемым текстом, таблицами и картинками. Файл обрабатывает
+    ваш браузер, на сервер он не загружается.
+  </p>
+
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <h2 class="text-base font-semibold">Как перевести Ворд в ПДФ: что есть под рукой</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse" data-ways>
+        <thead>
+          <tr class="text-left text-xs text-zinc-500">
+            <th scope="col" class={th}>Что есть</th>
+            <th scope="col" class={th}>Что нажать</th>
+          </tr>
+        </thead>
+        <tbody class="text-zinc-700 dark:text-zinc-300">
+          <tr class={tr}>
+            <td class={td}>Word на компьютере</td>
+            <td class={td}>
+              «Файл» → «Сохранить как» → тип <strong>PDF</strong>. Точнее этого способа нет
+            </td>
+          </tr>
+          <tr class={tr}>
+            <td class={td}>Word на Android</td>
+            <td class={td}>Три точки → «Файл» → «Печать» → «Сохранить как PDF»</td>
+          </tr>
+          <tr class={tr}>
+            <td class={td}>Word на iPhone</td>
+            <td class={td}>Три точки → «Экспорт» → «PDF»</td>
+          </tr>
+          <tr class={tr}>
+            <td class={td}>Только файл .docx</td>
+            <td class={td}>Конвертер на этой странице, с компьютера или телефона</td>
+          </tr>
+          <tr class={tr}>
+            <td class={td}>Старый .doc</td>
+            <td class={td}>LibreOffice: «Файл» → «Экспорт в» → «Экспорт в PDF»</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <WordToPdfTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class={h2}>Что переносится из Word в PDF</h2>
+      <p class={p}>
+        Список возможностей самого конвертера. После каждого файла отчёт рядом с предпросмотром
+        показывает, сколько таблиц и картинок перенесено и что пришлось пропустить.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse" data-support>
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th scope="col" class={th}>Часть документа</th>
+              <th scope="col" class={th}>Переносится</th>
+              <th scope="col" class={th}>Подробности</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              support.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{r.name}</td>
+                  <td class={td}>{r.level}</td>
+                  <td class={td}>{r.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Почему при переводе Word в PDF меняются шрифты</h2>
+      <p class={p}>
+        В .docx обычно лежат только имена шрифтов: «Calibri 11, Cambria 16». Программа, которая
+        открывает файл, ищет их у себя, а не найдя, берёт похожий. У него другая ширина букв, абзац
+        из четырёх строк растягивается на пять, и заголовок уезжает на следующую страницу. PDF хранит
+        начертания внутри, поэтому экспорт из самого Word вёрстку не трогает. Сбой бывает, когда
+        страницы заново раскладывает программа без нужного шрифта.
+      </p>
+      <p class={p}>
+        Для четырёх самых частых шрифтов есть открытые двойники с буквами той же ширины: русский и
+        английский алфавиты, цифры и знаки препинания, все четыре начертания. Поэтому строки
+        заканчиваются на тех же словах, хотя рисунок букв немного другой. Проверить можно в Word:
+        установите Tinos и смените им Times New Roman, переносы строк останутся на местах.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse" data-metric>
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th scope="col" class={th}>Шрифт в документе</th>
+              <th scope="col" class={th}>Что встаёт в PDF</th>
+              <th scope="col" class={th}>Ширина букв</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              metricRows.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{r.font}</td>
+                  <td class={td}>{r.substitute}</td>
+                  <td class={td}>та же</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3 class="text-base font-semibold mb-2">На сколько меняется длина текста при замене шрифта</h3>
+      <p class={p}>
+        Остальные шрифты конвертер заменяет ближайшим из четырёх и растягивает до ширины оригинала.
+        Таблица показывает, что было бы без этой подгонки: текст, набранный Verdana, после замены на
+        Arial короче на {Math.abs(verdana.change)}&nbsp;%, а Cambria после замены на Times New Roman
+        на {Math.abs(cambria.change)}&nbsp;%. Измерено по файлам шрифтов на образце русского
+        текста обычным начертанием. Пригодится и самим: так видно, сколько страниц прибавит или
+        уберёт смена шрифта в Word.
+      </p>
+      <details class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+        <summary class="text-sm font-medium cursor-pointer"
+          >Таблица: {widthRows.length} шрифтов</summary
+        >
+        <div class="overflow-x-auto mt-3">
+          <table class="w-full text-sm border-collapse tabular-nums" data-widths>
+            <thead>
+              <tr class="text-left text-xs text-zinc-500">
+                <th scope="col" class={th}>Шрифт</th>
+                <th scope="col" class={th}>Замена</th>
+                <th scope="col" class={th}>Длина текста</th>
+                <th scope="col" class={th}>Высота строки, кегль</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                widthRows.map((r) => (
+                  <tr class={tr}>
+                    <td class={`${td} font-medium`}>{r.font}</td>
+                    <td class={td}>{r.compared}</td>
+                    <td class={td}>{signedPercent(r.change, "ru")}</td>
+                    <td class={td}>{decimal(r.line, 2, "ru")}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <h2 class={h2}>Пять способов перевести Word в PDF</h2>
+      <p class={p}>
+        Самый точный PDF делает программа, в которой документ свёрстан: она ничего не пересчитывает.
+        Конвертер нужен, когда её нет под рукой.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th scope="col" class={th}>Способ</th>
+              <th scope="col" class={th}>Файл уходит на сервер</th>
+              <th scope="col" class={th}>Вёрстка</th>
+              <th scope="col" class={th}>Что нужно</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>Word, «Сохранить как»</td>
+              <td class={td}>Нет</td>
+              <td class={td}>Точь-в-точь</td>
+              <td class={td}>Установленный Word</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>LibreOffice Writer</td>
+              <td class={td}>Нет</td>
+              <td class={td}>Почти точно, есть диаграммы</td>
+              <td class={td}>Установить программу</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>Этот конвертер</td>
+              <td class={td}>Нет</td>
+              <td class={td}>Почти точно, без диаграмм и фигур</td>
+              <td class={td}>Браузер</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>Google Docs, «Скачать» → PDF</td>
+              <td class={td}>Да, в Google</td>
+              <td class={td}>Почти точно</td>
+              <td class={td}>Аккаунт Google</td>
+            </tr>
+            <tr class={tr}>
+              <td class={`${td} font-medium`}>Онлайн-конвертер на сервере</td>
+              <td class={td}>Да</td>
+              <td class={td}>Обычно точно</td>
+              <td class={td}>Интернет, у многих есть лимит</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class={p}>
+        В диалоге сохранения Word есть переключатель: «Стандартный» и «Минимальный размер». Второй
+        сильнее сжимает картинки, для договора или резюме разницы не видно. На Mac путь тот же:
+        «Файл» → «Сохранить как», формат «PDF».
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>Как проверить готовый PDF</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
+        <li>
+          Шрифты: в Acrobat Reader откройте «Файл» → «Свойства» → «Шрифты». У вложенных стоит
+          «Встроенный» или «Встроенное подмножество». В файле отсюда будут имена вроде BelunSerif:
+          это Tinos, из которого оставлены только нужные буквы.
+        </li>
+        <li>
+          Текст: выделите абзац и скопируйте его в блокнот. Если выделяется вся страница разом,
+          перед вами картинка, а не текст.
+        </li>
+        <li>
+          Приватность: нажмите F12, вкладка «Сеть», и добавьте документ. Страница один раз скачает
+          файлы .ttf для вёрстки, отправки документа в списке не будет.
+        </li>
+        <li>
+          Страницы: число страниц в Word (внизу слева) и в PDF должно совпасть. Если нет, ищите
+          замену в таблице шрифтов рядом с предпросмотром.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class={h2}>Как конвертер собирает PDF</h2>
+      <p class={p}>
+        Файл .docx — это ZIP-архив с XML. Конвертер читает из него стили с наследованием, нумерацию,
+        разделы, сноски и картинки, затем сам переносит строки по ширинам букв из файла шрифта, без
+        кернинга, как Word по умолчанию. Интервал между абзацами берётся больший из двух, висячие
+        строки не остаются в одиночестве, шапка таблицы повторяется на новой странице. Буквы, которых
+        нет в шрифтах (иероглифы, арабский, эмодзи), рисуются картинкой, а поверх кладётся невидимый
+        текст, чтобы их тоже находил поиск. Строки на арабском и иврите выстраивает алгоритм
+        Unicode для письма справа налево.
+      </p>
+      <p class={p}>
+        Источники: порядок письма справа налево задан в <a
+          class={link}
+          href="https://www.unicode.org/reports/tr9/"
+          rel="noopener">приложении Unicode №&nbsp;9</a
+        >, формат .docx описан в стандарте <a
+          class={link}
+          href="https://ecma-international.org/publications-and-standards/standards/ecma-376/"
+          rel="noopener">ECMA-376</a
+        >, путь к PDF на телефоне в <a
+          class={link}
+          href="https://support.microsoft.com/en-us/word/save-a-pdf-of-your-file-on-your-mobile-device"
+          rel="noopener">справке Microsoft</a
+        >, флажок «Внедрить шрифты в файл» в <a
+          class={link}
+          href="https://support.microsoft.com/en-US/Office/fonts/benefits-of-embedding-custom-fonts"
+          rel="noopener">статье о внедрении шрифтов</a
+        >. Открытые шрифты Tinos, Arimo, Carlito и Cousine распространяются по лицензии <a
+          class={link}
+          href="https://openfontlicense.org"
+          rel="noopener">SIL OFL</a
+        >.
+      </p>
+      <p class={p}>
+        Дальше с готовым файлом: <a class={link} href="/ru/pdf/compress-pdf/">сжать PDF</a>, <a
+          class={link}
+          href="/ru/pdf/sign-pdf/">поставить подпись</a
+        >, <a class={link} href="/ru/pdf/pdf-splitter/">разделить на страницы</a> или <a
+          class={link}
+          href="/ru/pdf/pdf-to-word-converter/">вернуть PDF обратно в Word</a
+        >.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/word-to-pdf-converter/mount";
+  const el = document.getElementById("word-to-pdf-converter");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,196 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/delete-pages-from-pdf"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/delete-pages-from-pdf" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="delete-pages-from-pdf"
+  name="Delete Pages from PDF"
+  heading="Delete Pages from PDF"
+  title="Delete Pages from PDF Online | belun.app"
+  description="Remove pages from a PDF in your browser. Click page numbers or type a range like 2, 5-7, then download the rest."
+  intro="Drop in a PDF, click the pages you don't want, and download what's left. The whole thing runs on a PDF engine written from scratch and executed in your browser, so the blank scan backs, the duplicate cover sheet, and the page with your bank details all disappear without the file ever touching a server."
+  faq={[
+    {
+      question: "Can I delete every page?",
+      answer: "No. The tool stops you rather than handing back a broken file, because a PDF with zero pages is not valid and viewers refuse to open it. At least one page has to stay.",
+    },
+    {
+      question: "Does removing pages shrink the file?",
+      answer: "Not in proportion to the pages removed. Fonts and images shared by several pages are kept as long as any remaining page still uses them, so deleting 5 pages out of 50 can save much less than a tenth of the size.",
+    },
+    {
+      question: "Will the remaining pages lose quality?",
+      answer: "No. Each kept page's content stream is copied byte for byte with its original filters, with no re-rendering and no re-encoding. A 300 DPI scan comes out exactly as sharp as it went in, and page rotation is kept.",
+    },
+    {
+      question: "What about password-protected PDFs?",
+      answer: "Encrypted files are rejected with a clear message instead of being mangled. Open the PDF in a reader, save an unprotected copy, then delete pages from that one.",
+    },
+    {
+      question: "Are bookmarks and form fields preserved?",
+      answer: "No. Both point at specific pages, and once some of those pages are gone the references can't be trusted, so the rebuilt document drops them. Page content, images, links drawn on the page, size, and rotation all survive.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "PDF Splitter",
+      description: "Extract the pages you want instead of deleting the rest.",
+    },
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "PDF Page Rotator",
+      description: "Rotate pages 90°, 180°, or 270°, no upload.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Compress PDF",
+      description: "Shrink a PDF after trimming it down.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine several PDFs into one file, no upload.",
+    },
+  ]}
+>
+  <div id="delete-pages-from-pdf" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Reading…"
+      data-working-text="Removing pages…"
+      data-not-pdf-text="Please choose a PDF file."
+      data-pages-text="pages"
+      data-page-text="page"
+      data-need-file-text="Add a PDF first."
+      data-need-pages-text="Pick at least one page to remove."
+      data-failed-text="Could not rewrite this PDF."
+      data-preview-text="{kept} of {total} pages left · {deleted} removed"
+      data-done-text="Done"
+      data-download-pdf-text="Download PDF"
+      data-page-title-text="Page"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop a PDF file here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files stay on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div
+      data-controls
+      class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4"
+    >
+      <div>
+        <label class="block text-sm mb-1" for="pdf-delete-pages">Pages to remove</label>
+        <input
+          id="pdf-delete-pages"
+          data-pages-input
+          type="text"
+          placeholder="2, 5-7, 11"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Commas and hyphens, e.g. 2, 5-7, 11. Open ranges like 10- work too.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 mr-1">Quick pick:</span>
+        <button
+          data-preset="odd"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Odd pages
+        </button>
+        <button
+          data-preset="even"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Even pages
+        </button>
+        <button
+          data-preset="none"
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Clear selection
+        </button>
+      </div>
+
+      <div>
+        <p class="text-sm font-semibold mb-2">Click a page to remove it</p>
+        <div
+          data-page-grid
+          class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 max-h-64 overflow-y-auto"
+        >
+        </div>
+        <p data-preview class="text-sm font-medium mt-3 tabular-nums"></p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-delete
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Delete pages
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/delete-pages-from-pdf/mount";
+  const el = document.getElementById("delete-pages-from-pdf");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,25 @@
+{
+  "name": "@belun/web",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node --max-old-space-size=4096 node_modules/astro/bin/astro.mjs build && node scripts/strip-comments.mjs && node scripts/check-experience.mjs && node scripts/check-template.mjs && node scripts/check-api-base.mjs",
+    "preview": "astro preview",
+    "format": "biome format --write src/"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.4",
+    "@belun/seo": "workspace:*",
+    "@belun/tool-engines": "workspace:*",
+    "@tailwindcss/typography": "^0.5.19",
+    "@tailwindcss/vite": "^4.3.3",
+    "astro": "^7.3.5",
+    "tailwindcss": "^4.3.3"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4",
+    "terser": "^5.46.1"
+  }
+}

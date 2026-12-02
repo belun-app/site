@@ -1,0 +1,286 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/cubic-bezier-easing-generator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/dev/cubic-bezier-easing-generator" },
+  ]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="cubic-bezier-easing-generator"
+  name="Cubic Bezier Easing Generator"
+  heading="Cubic Bezier Easing Generator — Custom CSS Animation Curves"
+  title="Cubic Bezier Easing Generator — Custom Timing Functions | belun.app"
+  description="Design a custom CSS easing curve by dragging two control points on a graph. Preview the motion live and copy the cubic-bezier() timing function."
+  intro="A visual editor for the CSS cubic-bezier() timing function. Drag the two control point handles on the graph to shape the curve, pick a starting point from the standard ease presets, and watch a ball glide across the preview track using your exact easing. When it feels right, copy the timing-function declaration straight into your CSS."
+  faq={[
+    {
+      question: "Why is the x value restricted to 0–1 but y isn't?",
+      answer: "x is time, and CSS Easing Level 1 makes a cubic-bezier() with an x outside 0 to 1 invalid, so the browser ignores it. The generator therefore holds x between 0 and 1, while y may run from −2 to 2, which is what overshoot and anticipation curves need.",
+    },
+    {
+      question: "Can I use cubic-bezier() in a CSS animation, not just a transition?",
+      answer: "Yes. cubic-bezier() works anywhere a timing function is accepted: the transition-timing-function property, the animation-timing-function property, and per-keyframe timing functions inside an @keyframes block.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-flexbox-generator",
+      category: "dev",
+      name: "CSS Flexbox Generator",
+      description: "Build a flexbox layout visually and copy the container CSS.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial gradients visually and copy the CSS.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "CSS Box Shadow Generator",
+      description: "Build box-shadow code visually with offset, blur, spread, and layers.",
+    },
+    {
+      slug: "css-border-radius-generator",
+      category: "dev",
+      name: "CSS Border Radius Generator",
+      description: "Build border-radius code visually with per-corner sliders.",
+    },
+  ]}
+>
+  <div id="cubic-bezier-easing-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-5">
+    <div class="grid gap-5 sm:grid-cols-[240px_1fr]">
+      <div
+        class="flex items-center justify-center rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <svg
+          data-graph
+          viewBox="0 0 240 240"
+          width="240"
+          height="240"
+          aria-label="Cubic bezier curve editor — drag the two handles to shape the easing curve"
+          class="overflow-visible touch-none select-none"
+        >
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="240"
+            class="fill-zinc-50 dark:fill-zinc-800/50 stroke-zinc-200 dark:stroke-zinc-700"
+          ></rect>
+          <line x1="0" y1="180" x2="240" y2="60" class="stroke-zinc-300 dark:stroke-zinc-600" stroke-dasharray="4 4"
+          ></line>
+          <line data-handle-line="p1" class="stroke-indigo-400 dark:stroke-indigo-500"></line>
+          <line data-handle-line="p2" class="stroke-pink-400 dark:stroke-pink-500"></line>
+          <path data-curve d="" fill="none" class="stroke-zinc-900 dark:stroke-zinc-100" stroke-width="2.5"
+          ></path>
+          <circle cx="0" cy="180" r="4" class="fill-zinc-400"></circle>
+          <circle cx="240" cy="60" r="4" class="fill-zinc-400"></circle>
+          <circle
+            data-handle="p1"
+            r="7"
+            tabindex="0"
+            aria-label="First control point"
+            class="cursor-grab fill-indigo-500 stroke-white dark:stroke-zinc-900 stroke-2 active:cursor-grabbing"
+          ></circle>
+          <circle
+            data-handle="p2"
+            r="7"
+            tabindex="0"
+            aria-label="Second control point"
+            class="cursor-grab fill-pink-500 stroke-white dark:stroke-zinc-900 stroke-2 active:cursor-grabbing"
+          ></circle>
+        </svg>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            data-preset="ease"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease</button
+          >
+          <button
+            data-preset="ease-in"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease-in</button
+          >
+          <button
+            data-preset="ease-out"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease-out</button
+          >
+          <button
+            data-preset="ease-in-out"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease-in-out</button
+          >
+          <button
+            data-preset="linear"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >linear</button
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-indigo-500">x1</span>
+            <input
+              data-x1
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="0.25"
+              aria-label="First control point x"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-indigo-500">y1</span>
+            <input
+              data-y1
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value="0.1"
+              aria-label="First control point y"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-pink-500">x2</span>
+            <input
+              data-x2
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="0.25"
+              aria-label="Second control point x"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-pink-500">y2</span>
+            <input
+              data-y2
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value="1"
+              aria-label="Second control point y"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Preview</span>
+            <button
+              data-play
+              type="button"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+              >Play</button
+            >
+          </div>
+          <div
+            data-track
+            class="relative h-10 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50"
+          >
+            <div data-ball class="absolute left-0 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-zinc-900 dark:bg-zinc-100"
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);</code
+      >
+      <button
+        data-copy
+        data-copied-label="Copied!"
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Copy</button
+      >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">CSS easing keywords as cubic-bezier() values</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Each named keyword is a fixed pair of control points. A transition written without any timing
+        function falls back to ease.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Keyword</th>
+              <th class="py-2 pr-4 font-medium">Equivalent</th>
+              <th class="py-2 pr-4 font-medium">Motion</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">linear</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0, 0, 1, 1)</td>
+              <td class="py-1.5 pr-4">Constant speed throughout</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0.25, 0.1, 0.25, 1)</td>
+              <td class="py-1.5 pr-4">Fast start, soft landing</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease-in</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0.42, 0, 1, 1)</td>
+              <td class="py-1.5 pr-4">Slow start, abrupt end</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease-out</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0, 0, 0.58, 1)</td>
+              <td class="py-1.5 pr-4">Abrupt start, slow finish</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease-in-out</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0.42, 0, 0.58, 1)</td>
+              <td class="py-1.5 pr-4">Mirrored acceleration and braking</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">A ready overshoot curve</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        cubic-bezier(0.34, 1.56, 0.64, 1) carries the element past its target and lets it settle back,
+        a springy finish that suits toast notifications or a success checkmark. It is still a single CSS
+        value, so it adds nothing to the bundle. Open and close states can also use different curves: a
+        punchier one on the open transition and a calmer one on the close, with no JavaScript involved.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/cubic-bezier-easing-generator/mount";
+  const el = document.getElementById("cubic-bezier-easing-generator");
+  if (el) mount(el);
+</script>

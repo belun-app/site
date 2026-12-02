@@ -1,0 +1,203 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/bmi-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/bmi-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="bmi-calculator"
+  name="BMI Calculator"
+  heading="BMI Calculator — Calculate Your Body Mass Index"
+  title="BMI Calculator Online | belun.app"
+  description="Calculate your Body Mass Index instantly from height and weight in metric or imperial units. Free BMI calculator with healthy weight range, no signup."
+  intro="Enter your height and weight to calculate your Body Mass Index (BMI). Supports both metric (cm/kg) and imperial (ft/lbs) units. Results update instantly, and the calculator also shows your healthy weight range based on WHO guidelines. Everything runs in your browser — no data is ever sent to a server."
+  faq={[
+    {
+      question: "Is BMI accurate for children and teenagers?",
+      answer: "No. The calculator applies the WHO adult cut-offs 18.5, 25 and 30 to any height and weight and does not ask for age or sex. WHO grades children and teenagers aged 5 to 19 by BMI-for-age against its Growth Reference, so the label here does not fit them.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Triangle Calculator",
+      description: "Area, perimeter, and angles from three sides.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+  ]}
+>
+  <div
+    id="bmi-calculator"
+    class="space-y-5"
+    data-label-underweight="Underweight"
+    data-label-normal="Normal weight"
+    data-label-overweight="Overweight"
+    data-label-obese="Obese"
+    data-label-healthy-range="Healthy range: {min}–{max} {unit}"
+    data-unit-kg="kg"
+    data-unit-lbs="lbs"
+  >
+    <!-- Unit toggle -->
+    <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button
+        data-btn-metric
+        type="button"
+        aria-pressed="true"
+        class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors"
+      >Metric</button>
+      <button
+        data-btn-imperial
+        type="button"
+        aria-pressed="false"
+        class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors"
+      >Imperial</button>
+    </div>
+
+    <!-- Metric inputs -->
+    <div data-metric-inputs class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Height</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-height-cm
+            type="text" inputmode="decimal"
+            min="1"
+            max="300"
+            placeholder="170"
+            aria-label="Height in centimetres"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">cm</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Weight</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-weight-kg
+            type="text" inputmode="decimal"
+            min="1"
+            max="700"
+            placeholder="70"
+            aria-label="Weight in kilograms"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">kg</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Imperial inputs -->
+    <div data-imperial-inputs class="hidden flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Height</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-height-ft
+            type="text" inputmode="decimal"
+            min="1"
+            max="9"
+            placeholder="5"
+            aria-label="Height feet"
+            class="w-16 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">ft</span>
+          <input
+            data-height-in
+            type="text" inputmode="decimal"
+            min="0"
+            max="11"
+            placeholder="10"
+            aria-label="Height inches"
+            class="w-16 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">in</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Weight</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-weight-lbs
+            type="text" inputmode="decimal"
+            min="1"
+            max="1500"
+            placeholder="154"
+            aria-label="Weight in pounds"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">lbs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5 space-y-1">
+      <div class="flex items-baseline gap-3">
+        <span
+          data-bmi
+          class="text-5xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+        >—</span>
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">BMI</span>
+      </div>
+      <p data-category class="text-base font-semibold"></p>
+      <p data-healthy-range class="text-sm text-zinc-500 dark:text-zinc-400"></p>
+    </div>
+
+    <!-- BMI scale reference -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <h2
+        class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-3"
+      >
+        BMI scale (WHO)
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
+        <div
+          class="flex justify-between gap-4 px-3 py-2 rounded-lg bg-blue-50 dark:bg-blue-950/30"
+        >
+          <span class="text-zinc-700 dark:text-zinc-300">Underweight</span>
+          <span class="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">&lt; 18.5</span>
+        </div>
+        <div
+          class="flex justify-between gap-4 px-3 py-2 rounded-lg bg-green-50 dark:bg-green-950/30"
+        >
+          <span class="text-zinc-700 dark:text-zinc-300">Normal weight</span>
+          <span class="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">18.5 – 24.9</span>
+        </div>
+        <div
+          class="flex justify-between gap-4 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/30"
+        >
+          <span class="text-zinc-700 dark:text-zinc-300">Overweight</span>
+          <span class="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">25 – 29.9</span>
+        </div>
+        <div
+          class="flex justify-between gap-4 px-3 py-2 rounded-lg bg-red-50 dark:bg-red-950/30"
+        >
+          <span class="text-zinc-700 dark:text-zinc-300">Obese</span>
+          <span class="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">≥ 30</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/bmi-calculator/mount";
+  const el = document.getElementById("bmi-calculator");
+  if (el) mount(el);
+</script>

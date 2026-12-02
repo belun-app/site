@@ -1,0 +1,26 @@
+Hunspell dictionaries and word frequencies used by the Spell Checker tool
+(/text/spell-checker/). They are loaded by the browser only when the text contains words in
+that language. The dictionaries are the original, unmodified files, renamed to .txt so they
+are served compressed.
+
+en.aff.txt, en.dic.txt
+  en_US Hunspell dictionary derived from SCOWL, version 2020.12.07 (SCOWL size 60),
+  http://wordlist.aspell.net/ — packaged as the npm module dictionary-en@4.0.0.
+  License: MIT AND BSD, see LICENSE-en.txt.
+
+ru.aff.txt, ru.dic.txt
+  ru_RU Hunspell dictionary, Copyright (c) 1997-2008 Alexander I. Lebedev, with the 2012
+  TRY line by Laszlo Nemeth, from LibreOffice/dictionaries — packaged as the npm module
+  dictionary-ru@3.0.0.
+  License: BSD-3-Clause, see LICENSE-ru.txt.
+
+en.freq.txt, ru.freq.txt
+  How common the dictionary's words are, for ranking suggestions: the 20,000 and 25,000
+  commonest words in bands, each band half as frequent as the one before. Counted on
+  2026-11-25 (packages/tool-engines/scripts/build-word-frequency.mjs) in
+  - the English and Russian sentences of Tatoeba, https://tatoeba.org/, CC BY 2.0 FR
+    (https://creativecommons.org/licenses/by/2.0/fr/);
+  - the 2020 news corpora (100K sentences) of the Leipzig Corpora Collection,
+    https://wortschatz-leipzig.de/, CC BY (https://wortschatz.uni-leipzig.de/en/usage):
+    D. Goldhahn, T. Eckart, U. Quasthoff, "Building Large Monolingual Dictionaries at the
+    Leipzig Corpora Collection: From 100 to 200 Languages", LREC 2012.

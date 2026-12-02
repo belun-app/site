@@ -1,0 +1,15 @@
+{
+  "site.name": "belun.app",
+  "site.tagline": "Free forever tools",
+  "nav.home": "Home",
+  "nav.allTools": "All tools",
+  "tool.howItWorks": "How it works",
+  "tool.privacy.title": "Your data stays private",
+  "tool.privacy.text": "All processing happens entirely in your browser. No files, text, or data are ever sent to our servers. You can disconnect from the internet and this tool will still work.",
+  "tool.faq": "Frequently asked questions",
+  "tool.related": "Related tools",
+  "categories.text": "Text Tools",
+  "categories.dev": "Dev Tools",
+  "categories.pdf": "PDF Tools",
+  "categories.image": "Image Tools"
+}

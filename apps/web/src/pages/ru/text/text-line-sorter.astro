@@ -1,0 +1,166 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/text-line-sorter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/text-line-sorter" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="text-line-sorter"
+  name="Сортировка строк текста"
+  heading="Сортировка строк онлайн — по алфавиту, длине и числам"
+  title="Сортировка строк текста онлайн — по алфавиту | belun.app"
+  description="Отсортируйте строки текста по алфавиту, длине или числам. Удаление дубликатов в один клик."
+  intro="Вставьте список и отсортируйте его мгновенно — от А до Я, от Я до А, от коротких строк к длинным или по числам внутри строк. Удаление дубликатов, обрезка пробелов и очистка пустых строк включаются галочкой. Всё считается в браузере, поэтому даже список из 50 000 строк никуда не отправляется."
+  faq={[
+    {
+      question: "Чем числовая сортировка отличается от алфавитной?",
+      answer: "Алфавитная сравнивает строки посимвольно, поэтому «10» оказывается перед «9»: символ «1» идёт раньше «9». Числовая читает первое число в строке и сравнивает его значение, так что 9 встаёт перед 10. Строки без чисел уходят вниз списка.",
+    },
+    {
+      question: "Учитывается ли регистр при удалении дубликатов?",
+      answer: "По умолчанию нет: «Яблоко» и «яблоко» считаются одной строкой, остаётся первая. Отметьте «Учитывать регистр», если это должны быть две разные записи.",
+    },
+    {
+      question: "Правильно ли сортируется кириллица?",
+      answer: "Да. Сравнение идёт через локале-зависимые правила браузера, поэтому кириллица, латиница с диакритикой и другие алфавиты сортируются в естественном порядке, а не по кодам байтов. Буква «Ё» встаёт рядом с «Е», а не в конце списка.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов и времени чтения.",
+    },
+    {
+      slug: "text-diff",
+      category: "text",
+      name: "Text Diff",
+      description: "Сравнение двух текстов и выделение различий.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Счётчик частоты слов",
+      description: "Подсчёт того, как часто каждое слово встречается в тексте.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра текста",
+      description: "Конвертация текста в ВЕРХНИЙ, нижний, Title, camelCase и другие.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Убрать двойные и концевые пробелы и невидимые юникодные символы.",
+    },
+  ]}
+>
+  <div id="text-line-sorter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <select
+        data-mode
+        aria-label="Порядок сортировки"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="alpha-asc">По алфавиту (А–Я)</option>
+        <option value="alpha-desc">По алфавиту (Я–А)</option>
+        <option value="length-asc">По длине (сначала короткие)</option>
+        <option value="length-desc">По длине (сначала длинные)</option>
+        <option value="numeric-asc">По числам (по возрастанию)</option>
+        <option value="numeric-desc">По числам (по убыванию)</option>
+        <option value="reverse">Развернуть текущий порядок</option>
+      </select>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-remove-duplicates type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Удалить дубликаты
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-trim type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Обрезать пробелы
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-remove-empty type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Удалить пустые строки
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-case-sensitive type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Учитывать регистр
+      </label>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <div class="space-y-2">
+        <label for="line-sorter-input" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Исходный текст
+        </label>
+        <textarea
+          data-input
+          id="line-sorter-input"
+          rows="14"
+          spellcheck="false"
+          placeholder={"банан\nяблоко\nвишня\nяблоко"}
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label for="line-sorter-output" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Отсортированный результат
+        </label>
+        <textarea
+          data-output
+          id="line-sorter-output"
+          rows="14"
+          readonly
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Строк на входе</div>
+        <span data-input-lines class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Строк на выходе</div>
+        <span data-output-lines class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Удалено дубликатов</div>
+        <span data-duplicates-removed class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-line-sorter/mount";
+  const el = document.getElementById("text-line-sorter");
+  if (el) mount(el);
+</script>

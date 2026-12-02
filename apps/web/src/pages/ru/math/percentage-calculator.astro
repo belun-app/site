@@ -1,0 +1,198 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/percentage-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/percentage-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="percentage-calculator"
+  name="Калькулятор процентов"
+  heading="Калькулятор процентов — процент от числа, изменение, разность"
+  title="Калькулятор процентов онлайн | belun.app"
+  description="Калькулятор процентов: процент от числа, сколько процентов одно число составляет от другого, процентное изменение и разность."
+  intro="Четыре основных вычисления с процентами в одном месте. Найдите X% от числа, определите, какой процент одно число составляет от другого, вычислите процентное увеличение или уменьшение между двумя значениями и получите симметричную процентную разность — всё прямо в браузере, без обращений к серверу."
+  relatedTools={[
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Калькулятор треугольника",
+      description: "Площадь, периметр, углы по трём сторонам.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов и времени чтения.",
+    },
+    {
+      slug: "grade-calculator",
+      category: "math",
+      name: "Калькулятор оценок",
+      description: "Баллы и проценты в отметку: 13 из 20, 65%, СОР и СОЧ.",
+    },
+  ]}
+>
+  <div id="percentage-calculator" class="space-y-6">
+    <!-- Section 1: X% of Y -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">X% от числа Y</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <input
+          data-s1-pct
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="Процент"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">% от</span>
+        <input
+          data-s1-val
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="Значение"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s1-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+
+    <!-- Section 2: X is what % of Y -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">X — это сколько процентов от Y?</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <input
+          data-s2-part
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="Часть"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">— это сколько % от</span>
+        <input
+          data-s2-whole
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="Целое"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s2-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+
+    <!-- Section 3: Percentage change -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Процентное изменение от X до Y</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-zinc-500">От</span>
+        <input
+          data-s3-from
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="Начальное значение"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">до</span>
+        <input
+          data-s3-to
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="Конечное значение"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s3-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+
+    <!-- Section 4: Percentage difference -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Процентная разность между X и Y</h2>
+      <div class="flex flex-wrap items-center gap-2 text-sm">
+        <span class="text-zinc-500">Между</span>
+        <input
+          data-s4-a
+          type="text" inputmode="text"
+          placeholder="X"
+          aria-label="Значение A"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">и</span>
+        <input
+          data-s4-b
+          type="text" inputmode="text"
+          placeholder="Y"
+          aria-label="Значение B"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span class="text-zinc-500">=</span>
+        <span data-s4-result class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 min-w-[3ch]">—</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Разобранные примеры с процентами</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Задача</th>
+              <th class="py-2 pr-4 font-medium">Ответ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8,5% от 1 200</td>
+              <td class="py-1.5 pr-4">102</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">0,5% от 50 000</td>
+              <td class="py-1.5 pr-4">250</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">1 от 7 в процентах</td>
+              <td class="py-1.5 pr-4">≈ 14,286%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Зарплата 50 000 → 53 500</td>
+              <td class="py-1.5 pr-4">+7%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Цена 100 → 80</td>
+              <td class="py-1.5 pr-4">−20%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Разность между 80 и 100</td>
+              <td class="py-1.5 pr-4">≈ 22,22%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Разность между 50 и 60</td>
+              <td class="py-1.5 pr-4">≈ 18,18%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Где чаще всего ошибаются в процентах</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Рост и падение на одинаковое число процентов не гасят друг друга. С 80 до 100 цена поднимается на 25%, а обратно со 100 до 80 опускается лишь на 20%. По той же причине +10% и затем −10% дают 99 из 100: 100 × 1,10 × 0,90.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        «20% от 50 ₽» равно 10 ₽, а скидка 20% на товар за 50 ₽ означает оплату 40 ₽: найденную часть вычитают из суммы. Округлять стоит только итог, иначе промежуточные погрешности складываются.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/percentage-calculator/mount";
+  const el = document.getElementById("percentage-calculator");
+  if (el) mount(el);
+</script>

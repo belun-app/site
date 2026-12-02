@@ -1,0 +1,497 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  CSS_KEYWORD_COUNT,
+  MIXED_SPREAD,
+  SAMPLE_BASE_HEX,
+  formatRows,
+  namedRows,
+  sampleRows,
+} from "../../../lib/color-picker-tables";
+
+const FORMATS = formatRows("ru");
+const SAMPLES = sampleRows();
+const NAMED = namedRows();
+const LAST = SAMPLES[SAMPLES.length - 1];
+const sizeLabel = (n: number) => (n === 1 ? "1 пиксель" : `среднее ${n}×${n}`);
+
+const th = "text-left font-medium px-2 sm:px-3 py-2 border-b border-zinc-200 dark:border-zinc-700";
+const td = "px-2 sm:px-3 py-2 border-b border-zinc-100 dark:border-zinc-800 align-top";
+const mono = "font-mono text-[13px]";
+const note = "block text-xs text-zinc-500 dark:text-zinc-400 tabular-nums";
+const dot = "inline-block w-3 h-3 rounded-sm align-middle mr-1.5 border border-zinc-300";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const select =
+  "min-h-11 px-3 py-2 text-sm rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/image-color-picker/"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/image-color-picker/" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="image-color-picker"
+  name="Пипетка цвета по картинке"
+  heading="Пипетка цвета онлайн — определить цвет по картинке или фото"
+  title="Пипетка цвета онлайн — узнать цвет с картинки, HEX и RGB"
+  description="Кликните по пикселю или возьмите среднее 5×5: HEX, RGB, HSL, OKLCH и ближайшее имя цвета CSS. Скриншот через Ctrl+V, экспорт палитры, без загрузки."
+  intro="Один клик даёт шесть кодов (HEX, RGB, HSL, HSV, CMYK и OKLCH) и ближайшее имя цвета CSS. Основные цвета картинки собираются в палитру: её можно скопировать списком HEX, переменными CSS или SCSS, темой Tailwind или массивом JSON."
+  howTo={[
+    {
+      name: "Откройте или вставьте изображение",
+      text: "Кликните по области загрузки, перетащите в неё картинку или вставьте скриншот из буфера обмена. Она откроется сразу, на сервер ничего не отправляется.",
+    },
+    {
+      name: "Наведите для увеличения, кликните для выбора",
+      text: "Двигайте курсор по изображению — лупа показывает окружающие пиксели, затем кликните по нужному. На телефоне ведите пальцем и отпустите его на нужном месте. С клавиатуры: фокус на картинку, стрелки и Enter.",
+    },
+    {
+      name: "Скопируйте код цвета",
+      text: "У каждого формата своя кнопка копирования, а под образцом указано ближайшее имя цвета CSS. Последние выбранные цвета остаются в истории, в том числе после смены картинки, и оттенки удобно сравнивать.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как узнать название цвета с картинки?",
+      answer: `Выберите цвет и посмотрите строку под образцом: там ближайший из ${NAMED.length} именованных цветов CSS, его HEX и расстояние ΔE. ΔE 0 — точное совпадение, при ΔE меньше 2 разницу почти никто не замечает. Чем больше число, тем приблизительнее имя: для #3FA2C4 это cadetblue с ΔE 5,4. Имена CSS английские, их понимает любой браузер и редактор кода.`,
+    },
+    {
+      question: "Как попасть в деталь размером в один пиксель, например тонкую рамку?",
+      answer: "Через лупу. Она показывает область 11×11 пикселей вокруг курсора, а целевой пиксель выделен в центре — можно точно навести перекрестие перед кликом.",
+    },
+    {
+      question: "Какие форматы изображений поддерживаются?",
+      answer: "Всё, что умеет открывать браузер: JPG, PNG, WebP, GIF, BMP, SVG, а в современных браузерах и AVIF. Картинки примерно до 16,7 мегапикселя, включая скриншоты 5K, сохраняют каждый пиксель. Более крупные фото уменьшаются без смешивания соседних пикселей, поэтому выбранный цвет всегда настоящий цвет файла.",
+    },
+    {
+      question: "Можно ли выбрать несколько цветов и сравнить их?",
+      answer: "Да. Каждый клик добавляет цвет в историю до 12 образцов. Клик по образцу возвращает его значения — удобно собирать палитру из фотографии.",
+    },
+    {
+      question: "Как узнать цвет с картинки на телефоне?",
+      answer: "Откройте картинку из галереи через область загрузки и ведите пальцем по изображению. Над пальцем появляется круглая лупа, поэтому пиксель не закрыт, а цвет выбирается, когда вы отпускаете палец.",
+    },
+    {
+      question: "Как определить цвет на скриншоте?",
+      answer: "Сделайте скриншот в буфер обмена (PrtSc или Win+Shift+S в Windows, Cmd+Ctrl+Shift+4 на Mac) и нажмите на этой странице Ctrl+V или Cmd+V. Сохранять файл не нужно: кликните по пикселю и скопируйте код.",
+    },
+    {
+      question: "Как получить палитру цветов из фото?",
+      answer: "Загрузите фото: строка «Основные цвета изображения» сразу покажет до 8 главных цветов, от самых частых, с долей каждого в картинке. Клик по образцу показывает его коды. Рядом с кнопкой «Копировать палитру» выберите формат: список HEX, переменные CSS, переменные SCSS, блок @theme для Tailwind v4 или массив JSON.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Конвертер цветов",
+      description: "Конвертация цветов между HEX, RGB, HSL и HSV.",
+    },
+    {
+      slug: "color-palette-generator",
+      category: "dev",
+      name: "Генератор цветовых палитр",
+      description: "Гармоничные палитры из базового цвета.",
+    },
+    {
+      slug: "color-contrast-checker",
+      category: "dev",
+      name: "Проверка контрастности цветов",
+      description: "Проверка контраста по стандартам доступности WCAG.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрезка изображений по рамке или соотношению сторон.",
+    },
+  ]}
+>
+  <div slot="lead">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+        <strong>Чтобы узнать код цвета с картинки,</strong> откройте её здесь или нажмите Ctrl+V
+        со скриншотом в буфере, кликните по нужному пикселю и скопируйте HEX. Для фото и JPEG
+        сначала выберите образец «среднее 5×5»: отдельный пиксель JPEG искажён сжатием, а
+        среднее ближе к цвету, который вы видите.
+      </p>
+      <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+        <a href="#color-formats" class={link}>Какой формат копировать ↓</a> ·
+        <a href="#sample-size" class={link}>один пиксель или среднее ↓</a> ·
+        <a href="#css-color-names" class={link}>{NAMED.length} имён цветов CSS ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="image-color-picker" data-lang="ru" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-msg-paste-empty="В буфере обмена нет картинки. Скопируйте скриншот и нажмите Ctrl+V." data-msg-paste-denied="Браузер не дал прочитать буфер обмена. Нажмите Ctrl+V." data-label-transparent="прозрачный" data-label-exact="Имя CSS:" data-label-nearest="Ближайшее имя CSS:" class="space-y-4">
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      aria-label="Загрузить изображение: Enter — выбрать файл"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-12 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 focus-visible:outline-2 focus-visible:outline-zinc-500 transition-colors ring-zinc-900 dark:ring-zinc-100"
+    >
+      <p class="text-sm font-medium">Нажмите, чтобы выбрать изображение, или перетащите его сюда</p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        JPG, PNG, WebP, GIF, BMP, SVG, AVIF · или вставьте скриншот через Ctrl+V · обрабатывается в браузере, никуда не загружается
+      </p>
+    </div>
+
+    <button
+      data-paste-btn="start"
+      type="button"
+      hidden
+      class="min-h-11 px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+    >
+      Вставить картинку
+    </button>
+
+    <input aria-label="Выбрать файл" data-file-input type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true" />
+
+    <div
+      data-error
+      role="alert"
+      class="hidden text-xs px-3 py-2 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50"
+    >
+    </div>
+
+    <div data-workspace class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-xl">
+          Наведите курсор или ведите пальцем — лупа покажет пиксели; клик или отпускание пальца выбирает цвет. Когда фокус на картинке, стрелки двигают курсор на пиксель (с Shift — на 10), Enter выбирает.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-2 text-sm">
+            <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Образец</span>
+            <select data-sample class={select}>
+              {SAMPLES.map((r) => <option value={r.size}>{sizeLabel(r.size)}</option>)}
+            </select>
+          </label>
+          <button
+            data-paste-btn
+            type="button"
+            hidden
+            class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Вставить картинку
+          </button>
+          <button
+            data-change-btn
+            type="button"
+            class="min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Сменить изображение
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-[1fr_auto]">
+        <div
+          data-stage
+          class="relative rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-zinc-900"
+        >
+          <canvas
+            data-canvas
+            tabindex="0"
+            role="img"
+            aria-label="Изображение. Стрелки двигают курсор, Enter выбирает цвет."
+            class="block max-w-full max-h-[70vh] w-auto h-auto cursor-crosshair mx-auto touch-none focus-visible:outline-2 focus-visible:outline-zinc-500"
+          ></canvas>
+          <div
+            data-marker
+            hidden
+            class="pointer-events-none absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white outline outline-2 outline-zinc-900"
+          ></div>
+          <canvas
+            data-touch-loupe
+            width="224"
+            height="224"
+            hidden
+            aria-hidden="true"
+            class="pointer-events-none absolute w-28 h-28 rounded-full border-2 border-white shadow-lg"
+          ></canvas>
+        </div>
+        <div class="flex md:flex-col items-center gap-2">
+          <canvas
+            data-zoom
+            width="132"
+            height="132"
+            role="img"
+            aria-label="Увеличенные пиксели вокруг курсора"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+          ></canvas>
+          <div data-live class="text-xs font-mono text-zinc-500 dark:text-zinc-400">—</div>
+        </div>
+      </div>
+
+      <div
+        data-swatch
+        aria-live="polite"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 h-16 flex items-center justify-center font-mono text-sm bg-zinc-50 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400"
+      >
+        Кликните по изображению, чтобы выбрать цвет
+      </div>
+      <p data-name class="-mt-2 min-h-4 text-xs font-mono text-zinc-500 dark:text-zinc-400"></p>
+      <p
+        data-mixed
+        hidden
+        class="text-xs px-3 py-2 rounded-lg text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50"
+      >
+        Квадрат задевает границу или текстуру, и среднее смешивает два цвета. Переключитесь на
+        1 пиксель или кликните внутри однотонной области.
+      </p>
+
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">HEX</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-hex class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="hex"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Копировать
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">RGB</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-rgb class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="rgb"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Копировать
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">HSL</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-hsl class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="hsl"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Копировать
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">HSV</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-hsv class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="hsv"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Копировать
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">CMYK</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-cmyk class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="cmyk"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Копировать
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">OKLCH</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-oklch class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="oklch"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Копировать
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Основные цвета изображения</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select data-palette-format aria-label="Формат палитры" class={select}>
+              <option value="hex">Список HEX</option>
+              <option value="css">Переменные CSS</option>
+              <option value="scss">Переменные SCSS</option>
+              <option value="tailwind">Tailwind v4 @theme</option>
+              <option value="json">Массив JSON</option>
+            </select>
+            <button
+              data-copy-palette
+            type="button"
+            class="min-h-11 px-4 py-2 text-sm font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+              Копировать палитру
+            </button>
+          </div>
+        </div>
+        <div data-palette class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">Последние цвета</div>
+        <div data-history class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="color-formats">
+      <h2 class="text-xl font-semibold mb-2">Один цвет в семи форматах: какой копировать</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Все семь строк описывают один и тот же пиксель {FORMATS[0].value}; значения посчитаны
+        тем же кодом, что работает в пипетке. Выбор зависит от того, куда вы вставите цвет. Если
+        сомневаетесь, берите HEX. У прозрачного пикселя показывается и альфа-канал: #RRGGBBAA
+        и rgba().
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Таблица форматов цвета">
+        <table class="text-sm min-w-full">
+          <thead>
+            <tr><th class={th}>Формат</th><th class={th}>Значение</th><th class={th}>Где пригодится</th></tr>
+          </thead>
+          <tbody>
+            {
+              FORMATS.map((r) => (
+                <tr>
+                  <td class={td}>{r.format}</td>
+                  <td class={`${td} ${mono}`}>{r.value}</td>
+                  <td class={td}>{r.use}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sample-size">
+      <h2 class="text-xl font-semibold mb-2">Один пиксель или среднее: что читает каждый образец</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Режим «среднее» берёт средний цвет квадрата вокруг пикселя, как «Размер образца» у
+        пипетки Photoshop. Ниже два тестовых фрагмента 11×11, прочитанные движком пипетки в
+        центральном пикселе. Первый — ровная заливка
+        <span class={mono}>{SAMPLE_BASE_HEX}</span> с шумом до ±4 единиц, как после JPEG. Второй — та же заливка, но в трёх пикселях правее центра начинается белое.
+        Разброс — наибольший диапазон канала внутри квадрата; выше {MIXED_SPREAD} инструмент
+        показывает предупреждение о границе.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Таблица размеров образца">
+        <table class="text-sm min-w-full">
+          <thead>
+            <tr>
+              <th class={th}>Образец</th>
+              <th class={th}>Ровная заливка</th>
+              <th class={th}>Рядом с границей</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMPLES.map((r) => (
+                <tr>
+                  <td class={td}>{sizeLabel(r.size)}</td>
+                  <td class={td}>
+                    <span class={`${mono} whitespace-nowrap`}>
+                      <span class={dot} style={`background:${r.flatHex}`} />
+                      {r.flatHex}
+                    </span>
+                    <span class={note}>разброс {r.flatSpread}</span>
+                  </td>
+                  <td class={td}>
+                    <span class={`${mono} whitespace-nowrap`}>
+                      <span class={dot} style={`background:${r.edgeHex}`} />
+                      {r.edgeHex}
+                    </span>
+                    <span class={note}>
+                      разброс {r.edgeSpread}{r.edgeMixed ? ", предупреждение" : ""}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        На ровной заливке один пиксель промахивается на несколько единиц, а среднее 11×11 даёт
+        {LAST.flatHex}. У границы большие квадраты захватывают белое и уходят к {LAST.edgeHex}.
+        Для фото и однотонных областей берите 5×5, для логотипов, текста и тонких линий —
+        1 пиксель.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Почему цвет пипетки расходится с исходником</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Экранные пипетки вроде Digital Color Meter на macOS или пипетки из PowerToys на Windows
+        снимают цвет с дисплея, а не из файла. На экране с широким охватом, как у большинства
+        MacBook начиная с 2016 года, инструмент без управления цветом может прочитать
+        sRGB-красный #FF0000 примерно как #FB0007. Чтение данных самого файла этого сдвига не
+        даёт.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        На краях фигур и букв сглаживание оставляет переход шириной от одного до трёх пикселей,
+        и таких промежуточных оттенков в макете нет. JPEG добавляет шум у резких границ: соседние
+        точки однотонной заливки дают, например, #2A6FD1, #2B70D2 и #2A6ED0. Цвет надёжнее брать из
+        центра сплошной области, а ещё лучше попросить PNG. Если у файла широкий цветовой профиль,
+        например Display P3, браузер переводит его в sRGB, и числа тоже немного меняются.
+      </p>
+    </section>
+
+    <section id="css-color-names">
+      <h2 class="text-xl font-semibold mb-2">Названия цветов CSS с HEX и RGB</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В CSS {CSS_KEYWORD_COUNT} ключевых слов для цвета, но различных значений {NAMED.length}: aqua и cyan,
+        fuchsia и magenta, а также семь пар gray и grey дают одинаковые цвета. Пипетка
+        показывает ближайшее из них для каждого выбранного цвета, расстояние считается в OKLab.
+      </p>
+      <details class="group">
+        <summary class="cursor-pointer select-none min-h-11 inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          Показать все {NAMED.length} имён
+        </summary>
+        <ul class="mt-4 grid gap-x-4 gap-y-2 grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 text-xs">
+          {
+            NAMED.map((c) => (
+              <li class="flex items-center gap-2 min-w-0">
+                <span
+                  class="shrink-0 w-7 h-7 rounded-md border border-zinc-200 dark:border-zinc-700"
+                  style={`background:${c.hex}`}
+                />
+                <span class="min-w-0">
+                  <span class="block font-medium break-words">{c.names}</span>
+                  <span class="block text-zinc-500 dark:text-zinc-400 font-mono">
+                    {c.hex} · {c.rgb}
+                  </span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/image-color-picker/mount";
+  const el = document.getElementById("image-color-picker");
+  if (el) mount(el);
+</script>

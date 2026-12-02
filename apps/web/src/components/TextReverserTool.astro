@@ -1,0 +1,385 @@
+---
+/**
+ * The text reverser widget, one markup for EN and RU. Behaviour lives in
+ * tools/text-reverser/mount.ts (text modes) and picture.ts (exact mirror as an image).
+ */
+import type { TextReverserMode } from "@belun/tool-engines/text/text-reverser";
+
+interface Props {
+  lang: "en" | "ru";
+  /** Buttons in this order; the first one is on by default. */
+  modes: ReadonlyArray<{ id: TextReverserMode; label: string }>;
+}
+
+const { lang, modes } = Astro.props;
+
+const t =
+  lang === "ru"
+    ? {
+        modesLabel: "Режим",
+        copied: "Скопировано!",
+        copyFailed: "Не удалось скопировать. Выделите текст и нажмите Ctrl+C.",
+        placeholder: "Вставьте или введите текст здесь…",
+        inputLabel: "Текст для переворота",
+        outputPlaceholder: "Перевёрнутый текст появится здесь…",
+        outputLabel: "Перевёрнутый текст",
+        counts: "Символов: {chars} · слов: {words} · строк: {lines}",
+        perLine: "Каждую строку отдельно",
+        share: "Переворачивать",
+        shareAll: "все слова",
+        shareSecond: "каждое второе слово",
+        shareRandom: "случайные слова",
+        reshuffle: "Другие слова",
+        keepPunctuation: "Знаки препинания на месте",
+        keepCase: "Заглавные на месте",
+        palindrome: "Палиндром: текст читается одинаково в обе стороны.",
+        decodedFlip: "Прочитано как текст вверх ногами.",
+        decodedMirror: "Прочитано как зеркальный текст.",
+        decodedLetter:
+          "Перевёрнутых и зеркальных символов не найдено: текст прочитан как написанный задом наперёд.",
+        alphabet: "Алфавит",
+        alphabetAuto: "определить",
+        alphabetCyrillic: "русский",
+        alphabetLatin: "латинский",
+        doubts: "У букв {pairs} один и тот же символ. Проверьте по смыслу: {words}.",
+        doubtsMore: "и ещё {n}",
+        copy: "Копировать",
+        swap: "В поле ввода",
+        open: "Открыть файл",
+        save: "Скачать",
+        fileName: "перевёрнутый-текст.txt",
+        clear: "Очистить",
+        fileTooBig: "Файл больше 2 МБ, такой текст поле не покажет.",
+        fileBinary: "Это не текстовый файл.",
+        fileFailed: "Не удалось прочитать файл.",
+        pictureTitle: "Точное отражение картинкой",
+        pictureHint:
+          "Здесь отражается каждая буква целиком, без замены символов: для футболки, печати, штампа, стекла.",
+        pictureSample: "Привет",
+        pictureAlt: "Отражённый текст",
+        reflection: "Отразить",
+        reflMirror: "слева направо",
+        reflVertical: "сверху вниз",
+        reflRotate: "на 180°",
+        reflNone: "не отражать",
+        font: "Шрифт",
+        fontSans: "без засечек",
+        fontSerif: "с засечками",
+        fontMono: "моноширинный",
+        fontHand: "рукописный",
+        fontPoster: "плакатный",
+        letterMm: "Высота буквы, мм",
+        letterMmBad: "Высота буквы — число от {min} до {max} мм. Пока взято {mm} мм.",
+        color: "Цвет",
+        bold: "Жирный",
+        whiteBg: "Белый фон",
+        png: "Скачать PNG",
+        svg: "Скачать SVG",
+        copyImage: "Копировать картинку",
+        imageCopied: "Картинка скопирована",
+        imageCopyFailed: "Браузер не дал скопировать картинку. Скачайте файл.",
+        print: "Печать",
+        pictureFile: "зеркальный-текст",
+        size: "{w} × {h} мм, файл {pw} × {ph} пикселей, {dpi} точек на дюйм.",
+        sizeWide: "Шире листа A4: на печати уменьшится до ширины страницы.",
+        sizeCut: "Текст длинный: в картинку вошли первые 40 строк и до 300 знаков в строке.",
+      }
+    : {
+        modesLabel: "Mode",
+        copied: "Copied!",
+        copyFailed: "Copy failed. Select the text and press Ctrl+C.",
+        placeholder: "Paste or type text here…",
+        inputLabel: "Text to reverse",
+        outputPlaceholder: "Reversed text will appear here…",
+        outputLabel: "Reversed text output",
+        counts: "Characters: {chars} · words: {words} · lines: {lines}",
+        perLine: "Each line separately",
+        share: "Reverse",
+        shareAll: "every word",
+        shareSecond: "every second word",
+        shareRandom: "random words",
+        reshuffle: "Other words",
+        keepPunctuation: "Keep punctuation in place",
+        keepCase: "Keep capitals in place",
+        palindrome: "Palindrome: the text reads the same both ways.",
+        decodedFlip: "Read as upside-down text.",
+        decodedMirror: "Read as mirrored text.",
+        decodedLetter: "No upside-down or mirrored characters found: read as backwards text.",
+        alphabet: "Alphabet",
+        alphabetAuto: "detect",
+        alphabetCyrillic: "Cyrillic",
+        alphabetLatin: "Latin",
+        doubts: "The letters {pairs} share one symbol. Check these words: {words}.",
+        doubtsMore: "and {n} more",
+        copy: "Copy",
+        swap: "Use as input",
+        open: "Open file",
+        save: "Download",
+        fileName: "reversed-text.txt",
+        clear: "Clear",
+        fileTooBig: "The file is larger than 2 MB, too much for the text box.",
+        fileBinary: "This is not a text file.",
+        fileFailed: "The file could not be read.",
+        pictureTitle: "Exact mirror image",
+        pictureHint:
+          "Here every letter is reflected as drawn, with no look-alike characters: for iron-on transfers, printing, stamps and glass.",
+        pictureSample: "Hello",
+        pictureAlt: "Reflected text",
+        reflection: "Flip",
+        reflMirror: "left to right",
+        reflVertical: "top to bottom",
+        reflRotate: "by 180°",
+        reflNone: "do not flip",
+        font: "Font",
+        fontSans: "sans-serif",
+        fontSerif: "serif",
+        fontMono: "monospace",
+        fontHand: "handwriting",
+        fontPoster: "poster",
+        letterMm: "Letter height, mm",
+        letterMmBad: "Enter a letter height from {min} to {max} mm. Using {mm} mm for now.",
+        color: "Color",
+        bold: "Bold",
+        whiteBg: "White background",
+        png: "Download PNG",
+        svg: "Download SVG",
+        copyImage: "Copy image",
+        imageCopied: "Image copied",
+        imageCopyFailed: "The browser did not allow copying. Download the file.",
+        print: "Print",
+        pictureFile: "mirrored-text",
+        size: "{w} × {h} mm, {pw} × {ph} pixel file, {dpi} dpi.",
+        sizeWide: "Wider than an A4 page: it will shrink to the page width when printed.",
+        sizeCut: "Long text: the image holds the first 40 lines and up to 300 characters per line.",
+      };
+
+const secondary =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors";
+const primary =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const field =
+  "min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const area =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed";
+const check =
+  "inline-flex items-center gap-2 min-h-11 text-sm text-zinc-700 dark:text-zinc-300 [&[hidden]]:hidden";
+const caption = "block text-xs text-zinc-600 dark:text-zinc-400 mb-1";
+---
+
+<div
+  id="text-reverser"
+  data-script={lang === "ru" ? "cyrillic" : "latin"}
+  data-copied-label={t.copied}
+  data-copy-failed-label={t.copyFailed}
+  class="space-y-4"
+>
+  {/* One row on a phone, scrolled sideways: the result box stays on the first screen. */}
+  <div
+    data-modes
+    role="group"
+    aria-label={t.modesLabel}
+    class="relative flex gap-2 sm:gap-1.5 sm:flex-wrap max-sm:overflow-x-auto max-sm:p-1 max-sm:-mx-1 max-sm:-mt-1 max-sm:pe-12 max-sm:[scrollbar-width:none] max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-3rem),transparent)]"
+  >
+    {
+      modes.map((m) => (
+        <button
+          data-mode={m.id}
+          type="button"
+          class="shrink-0 whitespace-nowrap min-h-11 px-3 sm:px-2.5 py-2 text-sm font-medium rounded-xl transition-colors"
+        >
+          {m.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <textarea
+    data-input
+    rows="5"
+    placeholder={t.placeholder}
+    aria-label={t.inputLabel}
+    class={`${area} max-sm:h-28 bg-white dark:bg-zinc-900`}></textarea>
+
+  <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+    <label class={check} data-for="letter flip decode" hidden>
+      <input type="checkbox" data-per-line class="size-4" />
+      {t.perLine}
+    </label>
+    <label class={check} data-for="eachWord" hidden>
+      {t.share}
+      <select data-share class={field}>
+        <option value="all">{t.shareAll}</option>
+        <option value="second">{t.shareSecond}</option>
+        <option value="random">{t.shareRandom}</option>
+      </select>
+    </label>
+    <button type="button" data-reshuffle data-for="eachWord" hidden class={secondary}>
+      {t.reshuffle}
+    </button>
+    <label class={check} data-for="eachWord" hidden>
+      <input type="checkbox" data-keep-punctuation class="size-4" />
+      {t.keepPunctuation}
+    </label>
+    <label class={check} data-for="eachWord" hidden>
+      <input type="checkbox" data-keep-case class="size-4" />
+      {t.keepCase}
+    </label>
+    <label class={check} data-for="decode" hidden>
+      {t.alphabet}
+      <select data-alphabet class={field}>
+        <option value="">{t.alphabetAuto}</option>
+        <option value="latin">{t.alphabetLatin}</option>
+        <option value="cyrillic">{t.alphabetCyrillic}</option>
+      </select>
+    </label>
+    <p
+      data-decoded
+      data-flip={t.decodedFlip}
+      data-mirror={t.decodedMirror}
+      data-letter={t.decodedLetter}
+      role="status"
+      class="text-sm text-zinc-600 dark:text-zinc-400"
+    >
+    </p>
+  </div>
+
+  <textarea
+    data-output
+    rows="5"
+    readonly
+    aria-label={t.outputLabel}
+    placeholder={t.outputPlaceholder}
+    class={`${area} max-sm:h-28 bg-zinc-50 dark:bg-zinc-900`}></textarea>
+
+  <p
+    data-doubts
+    data-template={t.doubts}
+    data-more={t.doubtsMore}
+    role="status"
+    class="text-sm text-amber-800 dark:text-amber-300 [overflow-wrap:anywhere] empty:absolute"></p>
+
+  <p
+    data-palindrome
+    hidden
+    role="status"
+    class="text-sm font-medium text-emerald-700 dark:text-emerald-400"
+  >
+    {t.palindrome}
+  </p>
+
+  <div class="flex flex-wrap gap-2">
+    <button data-copy type="button" class={primary}>{t.copy}</button>
+    <button data-swap type="button" class={secondary}>{t.swap}</button>
+    <button data-open type="button" class={secondary}>{t.open}</button>
+    <input data-file type="file" accept=".txt,.md,.csv,.srt,text/*" aria-label={t.open} hidden />
+    <button data-save data-file-name={t.fileName} type="button" class={secondary}>{t.save}</button>
+    <button data-clear type="button" class={secondary}>{t.clear}</button>
+  </div>
+  <p data-counts data-template={t.counts} class="text-xs text-zinc-600 dark:text-zinc-400"></p>
+  <p
+    data-file-note
+    data-too-big={t.fileTooBig}
+    data-binary={t.fileBinary}
+    data-failed={t.fileFailed}
+    hidden
+    class="text-sm text-red-700 dark:text-red-400"
+  >
+  </p>
+
+  <section
+    data-picture
+    data-sample={t.pictureSample}
+    data-file-name={t.pictureFile}
+    data-size={t.size}
+    data-size-wide={t.sizeWide}
+    data-size-cut={t.sizeCut}
+    aria-labelledby="text-reverser-picture"
+    class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-4"
+  >
+    <div>
+      <h2 id="text-reverser-picture" class="text-base font-semibold">{t.pictureTitle}</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400">{t.pictureHint}</p>
+    </div>
+
+    <div
+      class="flex items-center justify-center min-h-28 rounded-lg border border-zinc-200 dark:border-zinc-700 p-3"
+      style="background:#fff repeating-conic-gradient(#e9e9ec 0 25%, #fff 0 50%) 0 0/16px 16px"
+    >
+      <canvas data-preview role="img" aria-label={t.pictureAlt} class="max-w-full max-h-72"></canvas>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <label>
+        <span class={caption}>{t.reflection}</span>
+        <select data-reflection class={`${field} w-full`}>
+          <option value="mirror">{t.reflMirror}</option>
+          <option value="vertical">{t.reflVertical}</option>
+          <option value="rotate">{t.reflRotate}</option>
+          <option value="none">{t.reflNone}</option>
+        </select>
+      </label>
+      <label>
+        <span class={caption}>{t.font}</span>
+        <select data-font class={`${field} w-full`}>
+          <option value="sans">{t.fontSans}</option>
+          <option value="serif">{t.fontSerif}</option>
+          <option value="mono">{t.fontMono}</option>
+          <option value="hand">{t.fontHand}</option>
+          <option value="poster">{t.fontPoster}</option>
+        </select>
+      </label>
+      <label>
+        <span class={caption}>{t.letterMm}</span>
+        <input
+          data-letter-mm
+          type="text"
+          inputmode="decimal"
+          value="20"
+          aria-describedby="text-reverser-mm-note"
+          class={`${field} w-full aria-invalid:border-red-600 dark:aria-invalid:border-red-400`}
+        />
+      </label>
+      <label>
+        <span class={caption}>{t.color}</span>
+        <input
+          data-color
+          type="color"
+          value="#000000"
+          class="block h-11 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1.5"
+        />
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-x-5">
+      <label class={check}><input type="checkbox" data-bold class="size-4" />{t.bold}</label>
+      <label class={check}><input type="checkbox" data-white class="size-4" />{t.whiteBg}</label>
+    </div>
+
+    <p
+      id="text-reverser-mm-note"
+      data-mm-note
+      data-template={t.letterMmBad}
+      role="status"
+      class="text-sm text-red-700 dark:text-red-400 empty:absolute"></p>
+    <p data-picture-size class="text-xs text-zinc-600 dark:text-zinc-400"></p>
+
+    <div class="flex flex-wrap gap-2">
+      <button data-png type="button" class={primary}>{t.png}</button>
+      <button data-svg type="button" class={secondary}>{t.svg}</button>
+      <button
+        data-copy-image
+        data-copied-label={t.imageCopied}
+        data-copy-failed-label={t.imageCopyFailed}
+        type="button"
+        class={secondary}>{t.copyImage}</button
+      >
+      <button data-print type="button" class={secondary}>{t.print}</button>
+    </div>
+  </section>
+</div>
+
+<script>
+  import { mount } from "../tools/text-reverser/mount";
+  const el = document.getElementById("text-reverser");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,181 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/readability-checker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/readability-checker" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="readability-checker"
+  name="Readability Checker"
+  heading="Readability Checker — Flesch-Kincaid Score & Grade Level"
+  title="Readability Checker — Flesch Score & Grade Level | belun.app"
+  description="Check text readability instantly. Get Flesch Reading Ease score, Flesch-Kincaid grade level, syllable count, and sentence stats."
+  intro="Paste any English text to see its Flesch Reading Ease score and Flesch-Kincaid grade level — the two most widely used readability measures. The tool also reports word count, sentence count, syllables, and average sentence length, so you know exactly where to simplify."
+  faq={[
+    {
+      question: "Does the readability score work for Russian text?",
+      answer: "Yes, with a different formula. Text that is mostly Cyrillic is scored with Oborneva's 2006 Russian coefficients, 206.835 − 1.3 × words per sentence − 60.1 × syllables per word, and syllables are counted exactly by vowels. Other languages fall back to the English Flesch formula, so their scores are rough.",
+    },
+    {
+      question: "How does the readability checker count syllables?",
+      answer: "For English it counts groups of the vowels a, e, i, o, u and y and drops a silent final e, which is an estimate. For Russian it counts the vowel letters, which gives the exact number, since every Russian syllable has one vowel.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes Calculator",
+      description: "Speaking time for a script at slow, average and fast pace.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "grammar-checker",
+      category: "text",
+      name: "Grammar Checker",
+      description: "Check text for repeated words, a/an errors, and punctuation issues.",
+    },
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Spell Checker",
+      description: "Find and highlight spelling mistakes in pasted text.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with and without spaces.",
+    },
+  ]}
+>
+  <div id="readability-checker" class="space-y-4">
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Paste or type your English text here…"
+      aria-label="Text input for readability analysis"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-6 px-4 text-center"
+      >
+        <span data-flesch-score class="text-5xl font-bold tabular-nums">—</span>
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mt-2"
+          >Flesch Reading Ease</span
+        >
+        <span data-label class="text-xs text-zinc-500 mt-1">—</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-6 px-4 text-center"
+      >
+        <span data-grade-level class="text-5xl font-bold tabular-nums">—</span>
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mt-2">Grade Level</span>
+        <span class="text-xs text-zinc-500 mt-1">Flesch-Kincaid</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" role="region" aria-label="Text statistics">
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-words class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Words</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-sentences class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Sentences</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-syllables class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Syllables</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-avg-words class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Words/sent.</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-avg-syllables class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Syll./word</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Flesch Reading Ease score bands</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Rudolf Flesch published the formula in 1948. Around 65 is a sensible target for web copy; general-audience sites usually land at grade 6 to 10.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Score</th>
+              <th class="py-2 pr-4 font-medium">Typical text</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">90–100</td>
+              <td class="py-1.5 pr-4">Comics, books for young children</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">70–80</td>
+              <td class="py-1.5 pr-4">Consumer instructions, short news items</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">60–70</td>
+              <td class="py-1.5 pr-4">Newspaper prose, most web articles</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">50–60</td>
+              <td class="py-1.5 pr-4">Professional and technical writing</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">30–50</td>
+              <td class="py-1.5 pr-4">Academic papers</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Below 30</td>
+              <td class="py-1.5 pr-4">Legal texts, scientific journals</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Raising a low readability score</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Sentence length usually moves the score more than word choice. Splitting a 35-word sentence into two halves helps faster than replacing "utilize" with "use". Flag every sentence above 25 words (the <a href="/text/word-counter/" class="underline">word counter</a> can list sentences longest first); most break cleanly at a conjunction. Turn noun phrases back into verbs: "make a decision" becomes "decide", "conduct an investigation" becomes "investigate". Place the main verb early, because readers carry the subject until it arrives.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The score reads surface features only. Poorly ordered ideas can still confuse at 75, while an expert manual at 35 may suit its audience. A machine-learning article scoring 40 is normal; an onboarding email at 40 needs shorter sentences.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/readability-checker/mount";
+  const el = document.getElementById("readability-checker");
+  if (el) mount(el);
+</script>

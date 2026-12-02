@@ -1,0 +1,345 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+import { bigNumberDemo, errorRows, indentRows } from "../../lib/json-tables";
+import { STACKED } from "../../lib/stacked-table";
+
+const ERRORS = errorRows("en");
+const INDENTS = indentRows("en");
+const BIG = bigNumberDemo();
+const MIN_BYTES = INDENTS[INDENTS.length - 1].bytes;
+const FOUR_BYTES = INDENTS[1].bytes;
+const SAVED = Math.round((1 - MIN_BYTES / FOUR_BYTES) * 100);
+
+const btn =
+  "px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors";
+const btnSm =
+  "px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50";
+const viewBtn =
+  "px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900";
+const mono = "font-mono text-[13px]";
+/** The error table: one card per row on phones, with the column's name above each value. */
+const errTd = `py-1.5 pr-4 ${STACKED.cell} ${STACKED.above} [overflow-wrap:anywhere]`;
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/json-formatter/"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/json-formatter/" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="json-formatter"
+  name="JSON Formatter"
+  heading="JSON Formatter, Validator & Fixer Online"
+  title="JSON Formatter Online: Validate, Fix & Beautify JSON"
+  description="Paste JSON to format, validate or minify it. Errors show the line, column and reason; Fix JSON repairs trailing commas, quotes and comments in one click."
+  intro="Paste JSON or open a .json file. It is checked as you type: valid input is pretty-printed straight away with 2, 3 or 4 spaces or tabs, invalid input gets the line, the column and a plain-English reason. Fix JSON turns JavaScript object literals, Python dicts, commented configs and cut-off API responses into valid JSON and lists every change. Tree view folds large documents and shows the JSONPath of any value."
+  howTo={[
+    {
+      name: "Paste or open your JSON",
+      text: "Paste into the input, drop a .json file on it, or use Open file. The status line says at once whether the JSON is valid.",
+    },
+    {
+      name: "Read the error or press Fix JSON",
+      text: "An error shows its line and column, the line itself with a caret, and what to change. Go to error selects the spot in the input. Fix JSON repairs the usual mistakes and lists what it changed.",
+    },
+    {
+      name: "Choose the layout",
+      text: "Pick 2, 3 or 4 spaces or tabs, tick Sort keys to order every object A to Z, or press Minify for one compact line. Switch to Tree to fold and unfold nested objects.",
+    },
+    {
+      name: "Copy or download",
+      text: "Copy puts the output on the clipboard; Download saves it as a .json file named after the file you opened.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I fix invalid JSON?",
+      answer: "Press Fix JSON. It removes comments, trailing and doubled commas; turns single and curly quotes into double quotes; quotes bare keys and text; changes True, False and None to true, false and null and NaN or undefined to null; repairs numbers like +1, .5 and 007; closes brackets and strings left open by a cut-off response; and strips a ``` code fence or JSONP wrapper. Every change is listed, and Restore original brings your text back.",
+    },
+    {
+      question: "Does formatting change my numbers or key order?",
+      answer: "No. The formatter re-indents the text token by token, so 12345678901234567890 stays 12345678901234567890, 1.0 stays 1.0, and duplicate keys keep their order. A formatter that runs JSON.parse and JSON.stringify returns 12345678901234567000 for that id, because JavaScript numbers hold about 15 to 17 significant digits. Keys move only when you tick Sort keys.",
+    },
+    {
+      question: "How do I format JSON in VS Code or a terminal?",
+      answer: "In VS Code open the file and press Shift+Alt+F on Windows, Shift+Option+F on macOS or Ctrl+Shift+I on Linux. On the command line, python -m json.tool file.json pretty-prints with 4 spaces and jq . file.json with 2. Both stop at the first error with a short message; paste the file here to see the reason and repair it.",
+    },
+    {
+      question: "How large a file can it handle?",
+      answer: "There is no fixed limit: a 10 MB file takes a second or two to format on a recent laptop. Input over 500,000 characters and output over 200,000 are shown one part at a time, while Copy and Download take all of it; after editing input that long, press Format. The tree view draws 200 children at a time. Nesting deeper than about 8,000 levels is shown minified.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-to-yaml-converter",
+      category: "convert",
+      name: "JSON to YAML Converter",
+      description: "Convert JSON to YAML and back.",
+    },
+    {
+      slug: "json-to-csv-converter",
+      category: "convert",
+      name: "JSON to CSV Converter",
+      description: "Turn a JSON array into a spreadsheet.",
+    },
+    {
+      slug: "jwt-decoder",
+      category: "dev",
+      name: "JWT Decoder",
+      description: "Read the header and payload of a JSON Web Token.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+  ]}
+>
+  <div slot="lead">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>Valid JSON keeps six rules.</strong> Keys and strings in double quotes
+        (<span class={mono}>"name"</span>, not <span class={mono}>'name'</span>). No comma after
+        the last item. No comments. Only <span class={mono}>true</span>,
+        <span class={mono}>false</span> and <span class={mono}>null</span>, in lowercase. Numbers
+        without leading zeros, <span class={mono}>NaN</span> or <span class={mono}>Infinity</span>.
+        One value at the top.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Break one and the formatter names the rule with the line and column. Fix JSON repairs all
+        six.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <a href="#json-errors" class={link}>12 common errors and their fixes ↓</a> ·
+        <a href="#indent-size" class={link}>indent vs file size ↓</a> ·
+        <a href="#big-numbers" class={link}>why big numbers break ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="json-formatter"
+    data-copied-label="Copied!"
+    data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-3"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-format
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Format
+      </button>
+      <button data-btn-minify type="button" class={btn}>Minify</button>
+      <button data-btn-fix type="button" class={btn}>Fix JSON</button>
+      <div class="flex flex-wrap items-center gap-3 sm:ml-auto text-sm">
+        <label class="flex items-center gap-1.5">
+          <span class="text-zinc-500">Indent</span>
+          <select
+            data-indent
+            class="rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+          >
+            <option value="2" selected>2 spaces</option>
+            <option value="3">3 spaces</option>
+            <option value="4">4 spaces</option>
+            <option value="tab">Tab</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input data-sort type="checkbox" class="rounded" />
+          <span>Sort keys</span>
+        </label>
+      </div>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div data-error hidden class="space-y-1.5">
+      <pre
+        data-error-excerpt
+        tabindex="0"
+        class="text-xs font-mono px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-red-200 dark:border-red-900 overflow-x-auto"></pre>
+      <button data-btn-goto type="button" class={btnSm}>Go to error</button>
+    </div>
+    <div
+      data-fixes
+      hidden
+      class="text-xs px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 space-y-1.5"
+    >
+      <p data-fixes-title class="font-medium"></p>
+      <ul data-fixes-list class="list-disc pl-5 space-y-0.5"></ul>
+      <button data-btn-undo-fix type="button" class={btnSm}>Restore original</button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-medium text-zinc-500 select-none mr-auto" for="json-input"
+            >Input</label
+          >
+          <button data-btn-open type="button" class={btnSm}>Open file</button>
+          <input data-file type="file" accept=".json,application/json,text/plain" hidden />
+          <button data-btn-sample type="button" class={btnSm}>Sample</button>
+          <button data-btn-clear type="button" class={btnSm}>Clear</button>
+        </div>
+        <textarea
+          id="json-input"
+          data-input
+          rows="18"
+          placeholder="Paste JSON here or drop a .json file"
+          aria-label="JSON input"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+        <div
+          data-input-page
+          hidden
+          role="group"
+          aria-label="Shown part of the input"
+          class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
+        >
+          <span data-page-text class="mr-auto"></span>
+          <button data-page-prev type="button" class={btnSm}>Previous</button>
+          <button data-page-next type="button" class={btnSm}>Next</button>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-zinc-500 select-none mr-auto">Output</span>
+          <div class="flex gap-1" role="group" aria-label="Output view">
+            <button data-view="text" type="button" aria-pressed="true" class={viewBtn}>Text</button>
+            <button data-view="tree" type="button" aria-pressed="false" class={viewBtn}>Tree</button>
+          </div>
+          <button data-btn-copy type="button" class={btnSm}>Copy</button>
+          <button data-btn-download type="button" class={btnSm} disabled>Download</button>
+        </div>
+        <pre
+          data-output
+          role="region"
+          tabindex="0"
+          aria-label="Formatted JSON output"
+          class="w-full min-h-72 max-h-[36rem] rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono whitespace-pre-wrap break-all overflow-auto leading-relaxed"></pre>
+        <div
+          data-tree
+          hidden
+          role="region"
+          tabindex="0"
+          aria-label="JSON tree"
+          class="w-full min-h-72 max-h-[36rem] rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono overflow-auto leading-relaxed"
+        >
+        </div>
+        <div
+          data-output-page
+          hidden
+          role="group"
+          aria-label="Shown part of the output"
+          class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
+        >
+          <span data-page-text class="mr-auto"></span>
+          <button data-page-prev type="button" class={btnSm}>Previous</button>
+          <button data-page-next type="button" class={btnSm}>Next</button>
+        </div>
+        <div data-path-bar hidden class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-zinc-500">Path</span>
+          <code data-path-value class="font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 [overflow-wrap:anywhere]"
+          ></code>
+          <button data-btn-copy-path type="button" class={btnSm}>Copy path</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="json-errors">
+      <h2 class="text-xl font-semibold mb-2">12 common JSON errors and how they are fixed</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Each row is run through the formatter when this page is built: the message and position
+        are what the tool shows for that input, and the last column is what Fix JSON returns. Most
+        come from pasting a JavaScript object, a Python dict or a config file with comments.
+      </p>
+      <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Common JSON errors">
+        <table role="table" class={STACKED.table} data-error-table>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Broken JSON</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Line:col</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">What the formatter says</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">After Fix JSON</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              ERRORS.map((row) => (
+                <tr
+                  role="row"
+                  class={`border-t border-zinc-200 dark:border-zinc-800 align-top ${STACKED.row}`}
+                >
+                  <td role="cell" data-label="Broken JSON" class={`${errTd} whitespace-pre-wrap ${mono}`}>{row.broken}</td>
+                  <td role="cell" data-label="Line:col" class={`${errTd} ${mono}`}>{row.at}</td>
+                  <td role="cell" data-label="What the formatter says" class={`${errTd} md:min-w-48`}>{row.message}</td>
+                  <td role="cell" data-label="After Fix JSON" class={`${errTd} ${mono}`}>{row.fixed}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="indent-size">
+      <h2 class="text-xl font-semibold mb-2">Indentation and file size</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The same small API response, laid out four ways by the formatter. Minified it takes
+        {MIN_BYTES} bytes, {SAVED}% less than with 4-space indentation ({FOUR_BYTES} bytes); the
+        share grows with nesting, because every level adds indentation to every line below it. Over
+        HTTP with gzip or Brotli most of that difference disappears, so minify for storage and
+        URLs, and keep indentation for anything a person reads.
+      </p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {
+          INDENTS.map((row) => (
+            <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+              <figcaption class="text-xs text-zinc-500 mb-1.5">
+                {row.label} · {row.bytes} bytes
+              </figcaption>
+              <pre class={`${mono} whitespace-pre-wrap break-all [tab-size:4]`}>{row.text}</pre>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="big-numbers">
+      <h2 class="text-xl font-semibold mb-2">Why some formatters change big numbers</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        A JavaScript number is a 64-bit float: integers are exact only up to 2<sup>53</sup> − 1 =
+        9,007,199,254,740,991. A formatter that parses the text and prints it back rounds anything
+        longer, which silently corrupts 64-bit database ids and Twitter-style snowflake ids.
+      </p>
+      <dl class="text-sm space-y-1.5 max-w-2xl">
+        <div class="flex flex-wrap gap-x-2">
+          <dt class="text-zinc-500 w-44 shrink-0">Input</dt>
+          <dd class={mono}>{BIG.input}</dd>
+        </div>
+        <div class="flex flex-wrap gap-x-2">
+          <dt class="text-zinc-500 w-44 shrink-0">JSON.parse + stringify</dt>
+          <dd class={mono}>{BIG.viaParse}</dd>
+        </div>
+        <div class="flex flex-wrap gap-x-2">
+          <dt class="text-zinc-500 w-44 shrink-0">This formatter</dt>
+          <dd class={mono}>{BIG.ours}</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/json-formatter/mount";
+  const el = document.getElementById("json-formatter");
+  if (el) mount(el);
+</script>

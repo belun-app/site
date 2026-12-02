@@ -1,0 +1,49 @@
+---
+/**
+ * Google Tag Manager (with GA4 inside), loaded only after the visitor accepts analytics.
+ *
+ * Nothing is requested from Google before that: no gtm.js, no consent-mode ping, no
+ * noscript iframe. Consent Mode with analytics_storage "denied" still lets GA4 send
+ * cookieless page_view hits, which is why GTM is not loaded at all until the visitor
+ * says yes. CookieBanner calls `window.belunLoadGTM()` on Accept, so the current page
+ * view is counted without a reload; on later pages this script loads it itself when
+ * localStorage `belun_consent` is "granted". A refusal ("denied") or no answer loads
+ * nothing. Checked by scripts/tests/consent.test.mjs.
+ */
+import { ANALYTICS } from "../data/site-config";
+
+// The ID comes from data/site-config.ts. Forks and self-hosted copies must remove or
+// replace it there, or their visitors' page views go to belun.app's account; null
+// renders nothing.
+const GTM_ID = ANALYTICS.gtmId;
+---
+
+{GTM_ID && (
+<script is:inline define:vars={{ GTM_ID }}>
+  window.belunLoadGTM = function () {
+    if (window.__belunGtmLoaded) return;
+    // A Secret Santa link carries a recipient in its #santa= fragment: never report that URL.
+    if (typeof location !== "undefined" && /^#santa(=|%3D)/i.test(location.hash)) return;
+    window.__belunGtmLoaded = true;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+    gtag("consent", "default", {
+      analytics_storage: "granted",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied",
+    });
+    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+    var first = document.getElementsByTagName("script")[0];
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtm.js?id=" + GTM_ID;
+    first.parentNode.insertBefore(script, first);
+  };
+  try {
+    if (localStorage.getItem("belun_consent") === "granted") window.belunLoadGTM();
+  } catch (_) {}
+</script>
+)}

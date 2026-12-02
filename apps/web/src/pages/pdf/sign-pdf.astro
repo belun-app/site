@@ -1,0 +1,320 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/sign-pdf"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/sign-pdf" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="sign-pdf"
+  name="Sign PDF"
+  heading="Sign a PDF Online"
+  title="Sign PDF Online | belun.app"
+  description="Sign a PDF online: draw or type a signature, drag it onto the page, and download. Runs in your browser — the file is never uploaded, no watermark."
+  intro="Open a contract, sign it, save it. You draw the signature with a mouse, trackpad, or finger — or type your name in one of the fonts every PDF reader already carries — then drag it to the right spot on a live preview of the actual page. The PDF is parsed, stamped, and rewritten by JavaScript running in this tab, so the file never travels to a server."
+  faq={[
+    {
+      question: "Is this the same as a digital signature?",
+      answer: "No. A digital signature binds a certificate to the file, so a reader can verify who signed and detect any later edit. This tool stamps visible ink only and attaches no certificate. If the other side asks for a certified or digital ID signature, you need a certificate from a trust service provider.",
+    },
+    {
+      question: "Does the signature stay sharp when printed or zoomed?",
+      answer: "Yes. A drawn signature is written into the PDF as vector curves, not a pasted image, so it is as crisp at 400% zoom and on paper as on screen. A typed name is drawn as real text in a built-in font, so it stays selectable and searchable.",
+    },
+    {
+      question: "What happens on a landscape or sideways-scanned page?",
+      answer: "It lands where you see it. The tool reads each page's rotation flag and applies a matching transform, so the bottom right of the page on screen is where the signature goes, even on a sideways scan.",
+    },
+    {
+      question: "Can I type a name in Cyrillic or Greek?",
+      answer: "Not in Type mode. Typed names use the fonts built into every PDF reader, and those carry only Latin letters plus accented Latin-1 ones, so Müller and Gonçalves work and Иванов does not. Draw the signature instead: ink is vector paths and works with any script.",
+    },
+    {
+      question: "Why does my typed signature not look handwritten?",
+      answer: "Because the fonts every PDF reader is guaranteed to have are Helvetica, Times and Courier, and none of them is a script face. Type mode therefore offers the italic Times styles, which read well enough for initials or a name block. For a hand-signed look, use the drawing pad.",
+    },
+    {
+      question: "Does signing keep form fields and annotations?",
+      answer: "No. The output is a clean document holding the same pages plus your signature; interactive form fields, comments, and bookmarks are not carried over. If the PDF is a fillable form, fill it in and flatten or print it to PDF first, then sign that. Page content itself is copied byte for byte, so nothing is re-encoded and quality is untouched.",
+    },
+    {
+      question: "Can I sign a password-protected PDF?",
+      answer: "Not directly. Encrypted files are rejected with a clear message rather than a silent failure. Open the PDF in a reader, save an unprotected copy, sign that, and re-protect it afterwards if you need to.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-signature",
+      category: "image",
+      name: "Online Signature",
+      description: "Draw a signature and save it as a transparent PNG or SVG.",
+    },
+    {
+      slug: "add-page-numbers-to-pdf",
+      category: "pdf",
+      name: "Add Page Numbers to PDF",
+      description: "Stamp page numbers in any corner, no upload.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine the signed file with its attachments.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Compress PDF",
+      description: "Shrink a signed contract so it clears an email limit.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Image to PDF",
+      description: "Turn photos of a document into a PDF you can sign.",
+    },
+  ]}
+>
+  <div id="sign-pdf" data-lang="en" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop the PDF you need to sign here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        The file stays on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <!-- Page preview with the draggable signature -->
+      <div class="space-y-3">
+        <div
+          data-preview-wrap
+          class="relative inline-block rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-zinc-100 dark:bg-zinc-900"
+        >
+          <canvas data-page-canvas class="block max-w-full h-auto"></canvas>
+          <div
+            data-stamp-box
+            tabindex="0"
+            role="application"
+            aria-label="Signature position — drag, or use the arrow keys"
+            class="hidden absolute cursor-move touch-none rounded border border-dashed border-sky-500/70 hover:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          >
+            <canvas data-stamp-canvas class="block w-full h-full pointer-events-none"></canvas>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            data-prev-page
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ← Prev
+          </button>
+          <span data-page-label class="text-sm text-zinc-500 dark:text-zinc-400"></span>
+          <button
+            data-next-page
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Next →
+          </button>
+        </div>
+        <p class="text-xs text-zinc-400 dark:text-zinc-500">
+          Drag the dashed box onto the signature line. Arrow keys nudge it, Shift + arrow moves it
+          further.
+        </p>
+      </div>
+
+      <!-- Signature controls -->
+      <div class="space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+        <div class="flex gap-2">
+          <button
+            data-mode="draw"
+            type="button"
+            aria-pressed="true"
+            class="flex-1 px-4 py-2 text-sm font-medium rounded-xl border transition-colors"
+          >
+            Draw
+          </button>
+          <button
+            data-mode="type"
+            type="button"
+            aria-pressed="false"
+            class="flex-1 px-4 py-2 text-sm font-medium rounded-xl border transition-colors"
+          >
+            Type
+          </button>
+        </div>
+
+        <!-- Draw -->
+        <div data-panel-draw class="space-y-3">
+          <div class="relative rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white">
+            <canvas data-pad class="block w-full h-36 touch-none cursor-crosshair"></canvas>
+            <p
+              data-pad-hint
+              class="absolute inset-0 flex items-center justify-center text-sm text-zinc-400 pointer-events-none"
+            >
+              Sign here
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              data-undo
+              type="button"
+              class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Undo
+            </button>
+            <button
+              data-clear-pad
+              type="button"
+              class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Clear pad
+            </button>
+          </div>
+          <div>
+            <label class="block text-sm mb-1" for="sign-pen">
+              Pen <span data-pen-value class="text-zinc-400"></span>
+            </label>
+            <input
+              id="sign-pen"
+              data-pen
+              type="range"
+              min="1"
+              max="8"
+              step="0.5"
+              value="2.5"
+              class="w-full"
+            />
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div data-panel-type class="hidden space-y-3">
+          <div>
+            <label class="block text-sm mb-1" for="sign-text">Your name</label>
+            <input
+              id="sign-text"
+              data-text
+              type="text"
+              maxlength="60"
+              placeholder="Jane Hollowell"
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div>
+            <label class="block text-sm mb-1" for="sign-font">Font</label>
+            <select
+              id="sign-font"
+              data-font
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            >
+              <option value="times-italic" selected>Times italic</option>
+              <option value="times-bolditalic">Times bold italic</option>
+              <option value="helvetica-oblique">Helvetica oblique</option>
+              <option value="helvetica">Helvetica</option>
+              <option value="courier">Courier</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Shared -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm mb-1" for="sign-color">Ink</label>
+            <input
+              id="sign-color"
+              data-color
+              type="color"
+              value="#16213e"
+              class="h-10 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1 py-1"
+            />
+          </div>
+          <div>
+            <label class="block text-sm mb-1" for="sign-size">
+              Size <span data-size-value class="text-zinc-400"></span>
+            </label>
+            <input
+              id="sign-size"
+              data-size
+              type="range"
+              min="5"
+              max="80"
+              step="1"
+              value="30"
+              class="mt-3 w-full"
+            />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            data-every-page
+            type="checkbox"
+            class="rounded border-zinc-300 dark:border-zinc-600"
+          />
+          Stamp on every page
+        </label>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-sign
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Sign PDF
+      </button>
+      <button
+        data-btn-reset
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Start over
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download signed PDF
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/sign-pdf/mount";
+  const el = document.getElementById("sign-pdf");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,19 @@
+---
+/** Plays one letter or word from a Morse reference table (handled by the tool's mount). */
+interface Props {
+  morse: string;
+  label: string;
+}
+const { morse, label } = Astro.props;
+---
+
+<button
+  type="button"
+  data-morse-play={morse}
+  aria-label={label}
+  class="inline-flex align-middle items-center justify-center w-8 h-7 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 data-[playing]:bg-zinc-900 data-[playing]:text-white dark:data-[playing]:bg-zinc-100 dark:data-[playing]:text-zinc-900 transition-colors"
+>
+  <svg aria-hidden="true" viewBox="0 0 12 12" class="w-3 h-3" fill="currentColor">
+    <path d="M2 1l9 5-9 5z"></path>
+  </svg>
+</button>

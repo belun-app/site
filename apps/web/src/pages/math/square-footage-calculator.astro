@@ -1,0 +1,658 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const labels = {
+  shapes: {
+    rectangle: { a: "Length", b: "Width" },
+    lshape: {
+      a: "Overall length",
+      b: "Overall width",
+      c: "Cut-out length",
+      d: "Cut-out width",
+    },
+    circle: { a: "Diameter" },
+    triangle: { a: "Side A", b: "Side B", c: "Side C" },
+    trapezoid: { a: "Parallel side A", b: "Parallel side B", c: "Distance between them" },
+  },
+  problems: {
+    missing: "Fill in every dimension for this shape to get an area.",
+    negative: "Dimensions have to be positive numbers.",
+    "impossible-triangle":
+      "Those three sides cannot close into a triangle — the two shorter ones must add up to more than the longest.",
+    "cutout-too-big": "The cut-out has to be smaller than the overall length and width.",
+  },
+  units: { ft: "ft", in: "in", ftin: "ft", yd: "yd", m: "m", cm: "cm", mm: "mm" },
+  roomPlaceholder: "Room {n}",
+  copied: "Copied!",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const buttonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const ghostButtonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const cardLabelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardValueClass = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+const linkClass =
+  "underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+const shapeOptions = [
+  { value: "rectangle", label: "Rectangle / square" },
+  { value: "lshape", label: "L-shaped room" },
+  { value: "circle", label: "Circle" },
+  { value: "triangle", label: "Triangle (three sides)" },
+  { value: "trapezoid", label: "Trapezoid" },
+];
+
+const unitOptions = [
+  { value: "ft", label: "Feet" },
+  { value: "ftin", label: "Feet + inches" },
+  { value: "in", label: "Inches" },
+  { value: "yd", label: "Yards" },
+  { value: "m", label: "Metres" },
+  { value: "cm", label: "Centimetres" },
+];
+
+const areaUnitOptions = [
+  { value: "sqft", label: "ft²" },
+  { value: "sqm", label: "m²" },
+  { value: "sqyd", label: "yd²" },
+];
+
+const dimSlots = ["a", "b", "c", "d"];
+
+// Built at compile time from the same arithmetic the calculator uses, so the
+// reference table can never drift away from the live result.
+const n2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+const roomTable = [
+  { label: "8 × 10", a: 8, b: 10 },
+  { label: "10 × 10", a: 10, b: 10 },
+  { label: "10 × 12", a: 10, b: 12 },
+  { label: "12 × 12", a: 12, b: 12 },
+  { label: "12 × 14", a: 12, b: 14 },
+  { label: "12 × 16", a: 12, b: 16 },
+  { label: "14 × 16", a: 14, b: 16 },
+  { label: "15 × 20", a: 15, b: 20 },
+  { label: "16 × 20", a: 16, b: 20 },
+  { label: "20 × 24", a: 20, b: 24 },
+].map((r) => ({
+  label: r.label,
+  sqft: n0.format(r.a * r.b),
+  sqm: n2.format(r.a * r.b * 0.09290304),
+  withWaste: n0.format(Math.ceil(r.a * r.b * 1.1)),
+}));
+
+const conversionTable = [
+  { from: "1 square foot", sqft: "1", other: "0.0929 m² · 0.1111 yd² · 144 in²" },
+  { from: "1 square metre", sqft: "10.7639", other: "1.196 yd² · 10,000 cm²" },
+  { from: "1 square yard", sqft: "9", other: "0.8361 m² · 1,296 in²" },
+  { from: "1 square inch", sqft: "0.006944", other: "6.4516 cm²" },
+  { from: "1 acre", sqft: "43,560", other: "4,046.86 m² · 4,840 yd²" },
+  { from: "1 hectare", sqft: "107,639", other: "10,000 m² · 2.471 acres" },
+  { from: "1 square (roofing)", sqft: "100", other: "9.29 m² — how shingles are sold" },
+];
+
+const wasteTable = [
+  { material: "Laminate, click vinyl (straight lay)", waste: "5–8%" },
+  { material: "Solid or engineered hardwood", waste: "10%" },
+  { material: "Tile, straight grid", waste: "10%" },
+  { material: "Tile, diagonal or herringbone", waste: "15–20%" },
+  { material: "Carpet (roll goods, 12 ft wide)", waste: "10–20%" },
+  { material: "Sheet vinyl", waste: "10–15%" },
+  { material: "Sod and turf", waste: "5–10%" },
+  { material: "Concrete slab", waste: "5–10%" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/square-footage-calculator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/math/square-footage-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="square-footage-calculator"
+  name="Square Footage Calculator"
+  heading="Square Footage Calculator — Rooms, Floors and Plots"
+  title="Square Footage Calculator — Area in Sq Ft | belun.app"
+  description="Free square footage calculator. Measure rooms in feet, inches, or metres, add them up for a project total, and get a flooring estimate with waste."
+  intro="Enter the length and width of a room and this calculator gives you the area in square feet, square metres, square yards, square inches, and acres at once. Add a row for every room and it keeps a running project total, which is the number a flooring quote is actually built on. Five shapes are covered — rectangles, L-shaped rooms, circles, triangles, and trapezoids — and the materials panel turns the total into boxes to buy and a cost, with a waste allowance on top. Nothing is uploaded; the measurements stay in your browser."
+  faq={[
+    {
+      question: "How do I calculate the square footage of a room?",
+      answer: "Measure the length and the width in feet and multiply them: a room 12 feet by 14 feet is 168 square feet. Convert inches by dividing by 12 first, so 12 ft 6 in is 12.5 ft, not 12.6, or use the Feet + inches mode and let the calculator do it.",
+    },
+    {
+      question: "How do I work out an L-shaped room?",
+      answer: "Measure the overall length and width as if the room were a full rectangle, then measure the missing corner and subtract it; the L-shaped option does exactly that. The perimeter stays that of the full rectangle, because the two cut edges are as long as the two they replace, so the baseboard figure does not change.",
+    },
+    {
+      question: "Can I use this for a roof?",
+      answer: "Only for the footprint, since the calculator has no pitch input. Multiply its area by the slope factor √(1 + (rise ÷ 12)²): 1.054 for a 4/12 pitch, 1.118 for 6/12 and 1.25 for 9/12. A 1,000 ft² footprint at 6/12 is 1,118 ft² of roof.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Aspect Ratio Calculator",
+      description: "Scale width and height while keeping the same proportions.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert length, area, weight, volume, and temperature units.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, percentage change, and difference.",
+    },
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Triangle Calculator",
+      description: "Solve any triangle from sides and angles, with area.",
+    },
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Scientific Calculator",
+      description: "Trigonometry, logarithms, powers, and roots in the browser.",
+    },
+    {
+      slug: "fraction-calculator",
+      category: "math",
+      name: "Fraction Calculator",
+      description: "Add, subtract, multiply, and divide fractions with steps.",
+    },
+  ]}
+>
+  <div
+    id="square-footage-calculator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-8"
+    data-locale="en"
+    data-currency="USD"
+    data-metric-first="false"
+    data-labels={JSON.stringify(labels)}
+  >
+    <!-- Project total -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Total area</div>
+        <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-total-sqft>0.00</span> <span class="text-xl font-medium">ft²</span>
+        </div>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
+          <span data-rooms-counted>0</span> rooms counted · average <span data-average-room>0.00</span
+          > ft² · largest <span data-largest-room>0.00</span> ft²
+        </p>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Same area in other units</div>
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm tabular-nums">
+          <dt class="text-zinc-500 dark:text-zinc-400">Square metres</dt>
+          <dd class="font-medium text-right"><span data-total-sqm>0.00</span> m²</dd>
+          <dt class="text-zinc-500 dark:text-zinc-400">Square yards</dt>
+          <dd class="font-medium text-right"><span data-total-sqyd>0.00</span> yd²</dd>
+          <dt class="text-zinc-500 dark:text-zinc-400">Square inches</dt>
+          <dd class="font-medium text-right"><span data-total-sqin>0</span> in²</dd>
+          <dt class="text-zinc-500 dark:text-zinc-400">Acres</dt>
+          <dd class="font-medium text-right"><span data-total-acres>0</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Rooms -->
+    <div class="space-y-4">
+      <div data-rooms class="space-y-4"></div>
+
+      <template data-row-template>
+        <div
+          data-room
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-4 relative"
+        >
+          <div class="flex flex-wrap items-end gap-4">
+            <div>
+              <span class={labelClass}>Name (optional)</span>
+              <input
+                data-name
+                type="text"
+                placeholder="Room 1"
+                aria-label="Room name"
+                class={`w-44 ${inputClass}`}
+              />
+            </div>
+            <div>
+              <span class={labelClass}>Shape</span>
+              <select data-shape aria-label="Shape" class={selectClass}>
+                {shapeOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <span class={labelClass}>Measured in</span>
+              <select data-unit aria-label="Measurement unit" class={selectClass}>
+                {unitOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <span class={labelClass}>How many</span>
+              <input
+                data-quantity
+                type="text" inputmode="decimal"
+                min="1"
+                value="1"
+                aria-label="How many rooms like this"
+                class={`w-20 ${inputClass}`}
+              />
+            </div>
+            <button
+              data-remove
+              type="button"
+              aria-label="Remove this room"
+              class="ml-auto px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-red-600 hover:border-red-300 transition-colors"
+              >Remove</button
+            >
+          </div>
+
+          <div class="flex flex-wrap items-end gap-4">
+            {
+              dimSlots.map((slot) => (
+                <div data-dim={slot} class="hidden">
+                  <span class={labelClass} data-dim-label>
+                    &nbsp;
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <input
+                      data-dim-input={slot}
+                      type="text" inputmode="decimal"
+                      min="0"
+                      placeholder="0"
+                      class={`w-24 ${inputClass}`}
+                    />
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400" data-unit-suffix>
+                      ft
+                    </span>
+                    <span data-inches-wrap class="hidden">
+                      <span class="flex items-center gap-1">
+                        <input
+                          data-dim-inches={slot}
+                          type="text" inputmode="decimal"
+                          min="0"
+                          max="11.99"
+                          placeholder="0"
+                          aria-label="Inches"
+                          class={`w-16 ${inputClass}`}
+                        />
+                        <span class="text-xs text-zinc-500 dark:text-zinc-400">in</span>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              ))
+            }
+            <div>
+              <span class={labelClass}>Ceiling height (for paint)</span>
+              <div class="flex items-center gap-1">
+                <input
+                  data-ceiling
+                  type="text" inputmode="decimal"
+                  min="0"
+                  placeholder="—"
+                  aria-label="Ceiling height"
+                  class={`w-24 ${inputClass}`}
+                />
+                <span class="text-xs text-zinc-500 dark:text-zinc-400" data-unit-suffix>ft</span>
+                <span data-ceiling-wrap class="hidden">
+                  <span class="flex items-center gap-1">
+                    <input
+                      data-ceiling-inches
+                      type="text" inputmode="decimal"
+                      min="0"
+                      max="11.99"
+                      placeholder="0"
+                      aria-label="Ceiling height, inches"
+                      class={`w-16 ${inputClass}`}
+                    />
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400">in</span>
+                  </span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm border-t border-zinc-200 dark:border-zinc-800 pt-3"
+          >
+            <span class="tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
+              <span data-room-area>—</span> ft²
+            </span>
+            <span class="tabular-nums text-zinc-500 dark:text-zinc-400">
+              <span data-room-area-alt>—</span> m²
+            </span>
+            <span class="tabular-nums text-zinc-500 dark:text-zinc-400">
+              <span data-room-share>—</span> of the total
+            </span>
+          </div>
+          <p data-room-note class="hidden text-sm text-amber-600 dark:text-amber-500"></p>
+        </div>
+      </template>
+
+      <div class="flex flex-wrap gap-3">
+        <button data-add-room type="button" class={buttonClass}>Add a room</button>
+        <button data-example type="button" class={ghostButtonClass}>Load an example</button>
+        <button data-reset type="button" class={ghostButtonClass}>Clear</button>
+        <button data-copy type="button" class={ghostButtonClass}>Copy summary</button>
+        <button data-print type="button" class={ghostButtonClass}>Print</button>
+      </div>
+
+      <p data-problem-note class="hidden text-sm text-amber-600 dark:text-amber-500">
+        One or more rooms are incomplete and are not included in the total.
+      </p>
+    </div>
+
+    <!-- Perimeter and walls -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Total perimeter (trim, baseboard)</div>
+        <div class={cardValueClass}><span data-total-perimeter>0.00</span> ft</div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <span data-total-perimeter-m>0.00</span> m
+        </p>
+      </div>
+      <div class={cardClass} data-wall-block>
+        <div class={cardLabelClass}>Wall area (paint)</div>
+        <div class={cardValueClass}><span data-total-wall>0.00</span> ft²</div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <span data-total-wall-m>0.00</span> m² — before doors and windows
+        </p>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Same area as a square</div>
+        <div class={cardValueClass}><span data-square-side>0.00</span> ft</div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <span data-square-side-imperial>0'</span> on each side
+        </p>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Order area with waste</div>
+        <div class={cardValueClass}><span data-order-sqft>0.00</span> ft²</div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          <span data-order-sqm>0.00</span> m² · <span data-waste-area>0.00</span> ft² of that is the
+          allowance
+        </p>
+      </div>
+    </div>
+
+    <!-- Materials -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Materials estimate</h2>
+      <div class="flex flex-wrap items-end gap-4">
+        <div>
+          <label for="sqft-waste" class={labelClass}>Waste allowance</label>
+          <div class="flex items-center gap-1">
+            <input
+              id="sqft-waste"
+              data-waste
+              type="text" inputmode="decimal"
+              min="0"
+              max="100"
+              value="10"
+              class={`w-20 ${inputClass}`}
+            />
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">%</span>
+          </div>
+        </div>
+        <div>
+          <label for="sqft-coverage" class={labelClass}>Coverage per box</label>
+          <div class="flex items-center gap-1">
+            <input
+              id="sqft-coverage"
+              data-coverage
+              type="text" inputmode="decimal"
+              min="0"
+              placeholder="23.8"
+              class={`w-24 ${inputClass}`}
+            />
+            <select data-coverage-unit class={selectClass} aria-label="Coverage unit">
+              {areaUnitOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+        </div>
+        <div data-pack-block class="hidden">
+          <label for="sqft-pack-price" class={labelClass}>Price per box</label>
+          <input
+            id="sqft-pack-price"
+            data-pack-price
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="62"
+            class={`w-24 ${inputClass}`}
+          />
+        </div>
+        <div data-area-price-block>
+          <label for="sqft-area-price" class={labelClass}>Price per unit area</label>
+          <div class="flex items-center gap-1">
+            <input
+              id="sqft-area-price"
+              data-area-price
+              type="text" inputmode="decimal"
+              min="0"
+              placeholder="2.60"
+              class={`w-24 ${inputClass}`}
+            />
+            <select data-price-unit class={selectClass} aria-label="Price unit">
+              {areaUnitOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class={cardClass} data-pack-block>
+          <div class={cardLabelClass}>Boxes to buy</div>
+          <div class={cardValueClass}><span data-packs-needed>—</span></div>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Always rounded up</p>
+        </div>
+        <div class={cardClass} data-pack-block>
+          <div class={cardLabelClass}>Left over</div>
+          <div class={cardValueClass}><span data-leftover-area>0.00</span> ft²</div>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Keep a box for repairs</p>
+        </div>
+        <div class={cardClass}>
+          <div class={cardLabelClass}>Total cost</div>
+          <div class={cardValueClass}><span data-total-cost>—</span></div>
+        </div>
+        <div class={cardClass}>
+          <div class={cardLabelClass}>Delivered cost per ft²</div>
+          <div class={cardValueClass}><span data-cost-per-sqft>—</span></div>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Waste included</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Common room sizes in square feet</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Dimensions in feet, area rounded, and the order quantity a 10% waste allowance implies.
+        Handy for sanity-checking a quote before you measure anything.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Room</th>
+              <th class={th}>Square feet</th>
+              <th class={th}>Square metres</th>
+              <th class="py-2 font-medium">Order with 10% waste</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              roomTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums whitespace-nowrap`}>{row.label}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.sqft} ft²</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.sqm} m²</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.withWaste} ft²</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Area unit conversions</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Every figure below comes from one fact: the international foot has been exactly 0.3048
+        metres since the 1959 agreement, so a square foot is exactly 0.09290304 m². Nothing here is
+        an approximation except the rounding.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Unit</th>
+              <th class={th}>In square feet</th>
+              <th class="py-2 font-medium">Also equals</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              conversionTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.from}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.sqft}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.other}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How much waste to allow</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The allowance pays for cuts you cannot reuse. Pattern and plank length drive it more than
+        room size does: a long plank cut to fit a 2-foot gap leaves a 6-foot offcut that fits
+        nowhere.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Material and layout</th>
+              <th class="py-2 font-medium">Typical allowance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              wasteTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} whitespace-nowrap`}>{row.material}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap font-medium">{row.waste}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">A worked example: three rooms, one order</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        A living room 17 × 12'6", a bedroom 11 × 10, and an L-shaped kitchen 20 × 15 with a 7 × 5
+        corner taken out for the pantry. All three get the same laminate, sold in 23.8 ft² boxes at
+        $62.
+      </p>
+      <pre
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 text-xs leading-relaxed"><code>Living   17 × 12.5           = 212.50 ft²
+Bedroom  11 × 10             = 110.00 ft²
+Kitchen  20 × 15 − 7 × 5     = 265.00 ft²
+                      total  = 587.50 ft²  (54.58 m²)
+            + 10% allowance  = 646.25 ft²
+    646.25 / 23.8 = 27.15 →    28 boxes
+              28 × 23.8 ft²  = 666.40 ft² covered
+            28 × $62         = $1,736   ($2.95 per finished ft²)</code></pre>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Two things worth noticing. The 12'6" has to be entered as 12.5, not 12.6 — typing 12.6
+        would add 1.7 ft² to the living room, which sounds trivial until the same slip is repeated
+        across a floor plan. And the rounding up to 28 boxes leaves 78.9 ft² spare, which is 13% of
+        the floor rather than the 10% you asked for. That is normal and it is the right way round:
+        boxes come in whole numbers, and running one plank short in month two of a discontinued dye
+        lot is a much more expensive problem than one surplus box.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        If you are converting the plan itself rather than the floor, the <a
+          href="/convert/unit-converter/"
+          class={linkClass}>Unit Converter</a
+        > handles length and area units side by side, the <a
+          href="/math/percentage-calculator/"
+          class={linkClass}>Percentage Calculator</a
+        > will work the allowance backwards from a quote, and for a triangular plot defined by
+        angles rather than three sides the <a href="/math/triangle-calculator/" class={linkClass}
+          >Triangle Calculator</a
+        > solves it properly.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Measuring well enough to trust the number</h2>
+      <ul
+        class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 list-disc pl-5 max-w-2xl"
+      >
+        <li>
+          Measure at the floor, not at waist height. Walls bow, and baseboards eat half an inch a
+          side.
+        </li>
+        <li>
+          Take the length twice, at both ends of the room. Rooms are rarely square; use the larger
+          figure, because flooring has to reach the wide end.
+        </li>
+        <li>
+          Round each measurement up to the next inch, never down. You cannot stretch a plank.
+        </li>
+        <li>
+          Measure doorways and thresholds separately and add them as their own small rooms — a
+          standard 36-inch doorway is about 2.5 ft² and is usually forgotten.
+        </li>
+        <li>
+          For a plot, pace it out once before you trust the tape: a normal adult stride is close to
+          2.5 feet, so 40 paces is roughly 100 feet, enough to catch a decimal point in the wrong
+          place.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/square-footage-calculator/mount";
+  const el = document.getElementById("square-footage-calculator");
+  if (el) mount(el);
+</script>

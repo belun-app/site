@@ -1,0 +1,207 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/dice-roller"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/dice-roller" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="dice-roller"
+  name="Dice Roller"
+  heading="Dice Roller — Roll Virtual d4 to d20 Dice Online"
+  title="Dice Roller — Roll Virtual Dice Online | belun.app"
+  description="Roll virtual dice online: d4, d6, d8, d10, d12, and d20. Roll up to 100 dice at once with fair crypto randomness, totals, and history."
+  intro="Pick a die, choose how many to roll, and click Roll. The tool supports all six classic tabletop dice — d4, d6, d8, d10, d12, and d20 — and rolls them with your browser's cryptographic random generator, so every face is exactly equally likely. Totals, statistics, and a full roll history update as you go."
+  faq={[
+    {
+      question: "Can I roll a d15 or a d100 here?",
+      answer: "No. The roller offers the six standard dice only, d4, d6, d8, d10, d12 and d20, up to 100 of one type per roll. For a d100, roll two d10 and read one as tens and the other as units.",
+    },
+    {
+      question: "Why did I roll the same number several times in a row?",
+      answer: "Streaks are a normal property of fair randomness. In 20 rolls of a d6, the chance of at least one immediate repeat is about 97%, since each of the 19 later rolls matches the one before with a chance of 1 in 6. Each roll is independent of the last.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spin-the-wheel",
+      category: "utility",
+      name: "Spin the Wheel",
+      description: "Your own wheel: custom odds, knockout, prizes that run out.",
+    },
+    {
+      slug: "coin-flip",
+      category: "utility",
+      name: "Coin Flip",
+      description: "Flip a virtual coin with fair 50/50 odds, history, and statistics.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Random Number Generator",
+      description: "Generate random numbers in any range, with no repeats if you want.",
+    },
+    {
+      slug: "random-name-picker",
+      category: "utility",
+      name: "Random Name Picker",
+      description: "Draw one or more fair random winners from a pasted list of names.",
+    },
+  ]}
+>
+  <div id="dice-roller" class="space-y-6">
+    <div class="space-y-4">
+      <div>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">Die type</div>
+        <div data-die-types class="flex flex-wrap gap-2" role="group" aria-label="Die type"></div>
+      </div>
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="block">
+          <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+            Number of dice
+          </span>
+          <input
+            data-count
+            type="number"
+            min="1"
+            max="100"
+            value="1"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <button
+          data-btn-roll
+          type="button"
+          class="px-8 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Roll
+        </button>
+        <button
+          data-btn-reset
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-center gap-3 min-h-24">
+      <div data-dice class="flex flex-wrap justify-center gap-2" aria-live="polite"></div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">Total:</span>
+        <span data-roll-total class="text-3xl font-bold" aria-live="polite"></span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Rolls</div>
+        <span data-rolls class="text-2xl font-semibold">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Sum of all dice</div>
+        <span data-sum class="text-2xl font-semibold">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Average die</div>
+        <span data-average class="text-2xl font-semibold">—</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Highest</div>
+        <span data-highest class="text-2xl font-semibold">—</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Lowest</div>
+        <span data-lowest class="text-2xl font-semibold">—</span>
+      </div>
+    </div>
+
+    <div data-history class="space-y-1.5" aria-label="Roll history"></div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Dice roll odds and averages for common tabletop rolls</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        One d6 is flat, but two dice form a pyramid: six combinations add up to 7 and only one makes 2.
+        Averages converge slowly, so the first fifty rolls can look badly skewed.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Roll</th>
+              <th class="py-2 pr-4 font-medium">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">1d6 / 1d20 long-run average</td>
+              <td class="py-1.5 pr-4">3.5 / 10.5</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">2d6 total of 7</td>
+              <td class="py-1.5 pr-4">16.7% (6 of 36)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">2d6 total of 2 (snake eyes)</td>
+              <td class="py-1.5 pr-4">2.8% (1 of 36)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Unmodified d20 against DC 15</td>
+              <td class="py-1.5 pr-4">30% success</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">4d6, lowest die dropped (ability score)</td>
+              <td class="py-1.5 pr-4">About 12.24 on average</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8d6 fireball damage</td>
+              <td class="py-1.5 pr-4">Mean 28, range 8–48</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Three natural 20s in a row</td>
+              <td class="py-1.5 pr-4">1 in 8,000; a fourth is still 5%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Where modulo bias comes from</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A random 32-bit integer has 4,294,967,296 possible values, which 6 does not divide evenly.
+        Taking the remainder after division by 6 therefore favors some faces by a tiny margin.
+        Rejection sampling discards the few values at the top of the range and draws again. Plain
+        Math.random() is a seeded, predictable generator that was never built to guarantee fairness.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<style is:global>
+  @keyframes dice-shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-6px) rotate(-3deg);
+    }
+    75% {
+      transform: translateX(6px) rotate(3deg);
+    }
+  }
+  [data-dice].dice-rolling {
+    animation: dice-shake 0.25s ease-in-out 2;
+  }
+</style>
+
+<script>
+  import { mount } from "../../tools/dice-roller/mount";
+  const el = document.getElementById("dice-roller");
+  if (el) mount(el);
+</script>

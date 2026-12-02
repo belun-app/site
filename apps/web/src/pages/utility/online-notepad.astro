@@ -1,0 +1,208 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/online-notepad"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/online-notepad" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="online-notepad"
+  name="Online Notepad"
+  heading="Online Notepad — Notes That Autosave in Your Browser"
+  title="Online Notepad — Autosave Notepad | belun.app"
+  description="A free online notepad that autosaves to your browser. Write notes, to-do lists, or drafts with no login. Works offline, with word count and .txt download."
+  intro="A distraction-free place to jot notes, drafts, and to-do lists, with light formatting when you need it — bold, italic, underline, and bullet or numbered lists. Everything you type is saved to your browser's local storage as you go, so your text is still here when you come back — even after closing the tab. No account, no upload, and it keeps working offline."
+  faq={[
+    {
+      question: "Will my note still be here after I close the tab?",
+      answer: "Yes. The note persists in local storage across reloads and browser restarts. It stays until you clear it, or until you clear your browser's site data.",
+    },
+    {
+      question: "Can I lose my note?",
+      answer: "It can be lost if you clear browser data, use private/incognito mode, or open the page in a different browser or device. For anything important, download the .txt file as a backup.",
+    },
+    {
+      question: "Is there a word or character limit?",
+      answer: "The tool sets none, but browsers give each site about 5 MiB of local storage, and the note is stored with its formatting. When a save no longer fits, the status changes to Autosave unavailable; download the .txt then, or the latest changes stay unsaved.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text between UPPER, lower, Title, and more.",
+    },
+    {
+      slug: "markdown-to-html",
+      category: "text",
+      name: "Markdown to HTML",
+      description: "Convert Markdown text to formatted HTML instantly.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Lorem Ipsum Generator",
+      description: "Generate placeholder Lorem Ipsum text paragraphs.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Pomodoro Timer",
+      description: "Focus and break timer with a task list and a day plan.",
+    },
+  ]}
+>
+  <div id="online-notepad" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span
+        data-save-status
+        data-saved-label="Saved"
+        data-saving-label="Saving…"
+        data-unavailable-label="Autosave unavailable"
+        aria-live="polite"
+        class="text-xs text-zinc-500 dark:text-zinc-400 mr-auto"
+      >Saved</span>
+      <button
+        data-copy
+        data-copied-label="Copied!"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Copy
+      </button>
+      <button
+        data-download
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Download .txt
+      </button>
+      <button
+        data-clear
+        data-confirm="Clear the note? This cannot be undone."
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-100"
+    >
+      <div
+        class="flex flex-wrap items-center gap-0.5 border-b border-zinc-200 dark:border-zinc-700 px-2 py-1.5"
+      >
+        <button
+          data-cmd="bold"
+          type="button"
+          aria-label="Bold"
+          title="Bold (Ctrl+B)"
+          class="w-8 h-8 flex items-center justify-center rounded-lg font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >B</button>
+        <button
+          data-cmd="italic"
+          type="button"
+          aria-label="Italic"
+          title="Italic (Ctrl+I)"
+          class="w-8 h-8 flex items-center justify-center rounded-lg italic font-serif hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >I</button>
+        <button
+          data-cmd="underline"
+          type="button"
+          aria-label="Underline"
+          title="Underline (Ctrl+U)"
+          class="w-8 h-8 flex items-center justify-center rounded-lg underline hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >U</button>
+        <span class="w-px h-5 bg-zinc-200 dark:bg-zinc-700 mx-1" aria-hidden="true"></span>
+        <button
+          data-cmd="insertUnorderedList"
+          type="button"
+          aria-label="Bulleted list"
+          title="Bulleted list"
+          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="6" r="1.6"></circle><circle cx="4" cy="12" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><rect x="8" y="5" width="12" height="2" rx="1"></rect><rect x="8" y="11" width="12" height="2" rx="1"></rect><rect x="8" y="17" width="12" height="2" rx="1"></rect></svg>
+        </button>
+        <button
+          data-cmd="insertOrderedList"
+          type="button"
+          aria-label="Numbered list"
+          title="Numbered list"
+          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="9" y="5" width="11" height="2" rx="1"></rect><rect x="9" y="11" width="11" height="2" rx="1"></rect><rect x="9" y="17" width="11" height="2" rx="1"></rect><text x="0.5" y="8" font-size="7" font-family="sans-serif">1</text><text x="0.5" y="14" font-size="7" font-family="sans-serif">2</text><text x="0.5" y="20" font-size="7" font-family="sans-serif">3</text></svg>
+        </button>
+      </div>
+      <div
+        data-note
+        data-placeholder="Start typing… your note saves automatically."
+        data-empty="true"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Notepad"
+        spellcheck="true"
+        class="min-h-[16rem] px-4 py-3 text-sm leading-relaxed focus:outline-none"
+      ></div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Words</div>
+        <div data-words class="text-lg font-bold tabular-nums">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Characters</div>
+        <div data-chars class="text-lg font-bold tabular-nums">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">No spaces</div>
+        <div data-chars-no-spaces class="text-lg font-bold tabular-nums">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Lines</div>
+        <div data-lines class="text-lg font-bold tabular-nums">0</div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<style is:global>
+  [data-note] {
+    outline: none;
+  }
+  [data-note] ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: 0.25rem 0;
+  }
+  [data-note] ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    margin: 0.25rem 0;
+  }
+  [data-note] li {
+    margin: 0.125rem 0;
+  }
+  [data-note][data-empty="true"]::before {
+    content: attr(data-placeholder);
+    color: rgb(161 161 170);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { mount } from "../../tools/online-notepad/mount";
+  const el = document.getElementById("online-notepad");
+  if (el) mount(el);
+</script>

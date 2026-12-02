@@ -1,0 +1,300 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/heic-to-jpg-converter"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/image/heic-to-jpg-converter" },
+  ]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="heic-to-jpg-converter"
+  name="HEIC to JPG Converter"
+  heading="HEIC to JPG Converter"
+  title="HEIC to JPG Converter — Convert iPhone Photos Free | belun.app"
+  description="Convert iPhone HEIC photos to JPG, PNG, or WebP in your browser. Batch conversion and quality control, no upload, no signup — files stay on your device."
+  intro="Drop your .heic files in, pick JPG, PNG, or WebP, and download them one by one or as a zip. The conversion runs on your own machine using the browser's image decoder, so nothing is uploaded — which matters, because HEIC files from a phone carry GPS coordinates and the conversion strips them. The tool also reads the HEIC container itself and tells you what is actually in the file: real pixel size, tile layout, bit depth, whether there is a depth map."
+  faq={[
+    {
+      question: "Why does it say my browser cannot decode HEIC?",
+      answer: "The page converts with the browser's own image decoder, and HEIC needs an HEVC decoder that many browsers lack; Safari has supported HEIC since version 17. Open the page in Safari, or set the iPhone to Settings → Camera → Formats → Most Compatible so it saves new photos as JPEG.",
+    },
+    {
+      question: "What is the 'preview only' label on a converted file?",
+      answer: "The full frame could not be decoded, so the tool used the JPEG preview that the HEIC container carries inside, a separate jpeg item or the EXIF thumbnail. The picture is genuine but much smaller than the original, and the label shows its real size.",
+    },
+    {
+      question: "Does converting HEIC to JPG lose quality?",
+      answer: "A little. HEIC is already lossy, so JPG or WebP output compresses the photo a second time. PNG output adds no further loss, at the price of a much larger file, so pick it when the image is going into more editing.",
+    },
+    {
+      question: "Why is the JPG bigger than the HEIC it came from?",
+      answer: "Because HEIC compresses better than JPEG: Apple says HEIF uses less storage than JPEG at the same image quality. A JPG of the same photo gives up that advantage, so a bigger file is expected. A lower Quality setting or WebP output brings the size down.",
+    },
+    {
+      question: "What happens to the EXIF data, GPS location, and Live Photo?",
+      answer: "EXIF is dropped: a canvas holds only pixels, so camera model, exposure, capture date and GPS coordinates do not survive. The video half of a Live Photo is a separate .mov file on the phone, not part of the .heic, so nothing is lost there.",
+    },
+    {
+      question: "Why does the info panel show my photo as tiles?",
+      answer: "iPhone HEIC photos are stored as a grid of separately coded tiles. With 512 × 512 tiles, a 12 MP shot of 4032 × 3024 is 8 columns by 6 rows. The full size is written in the container's grid item, and the panel reads it from there.",
+    },
+    {
+      question: "Can I convert HEIC files that contain a burst or multiple frames?",
+      answer: "Only the primary image is converted, the frame the container marks for display. For a .heics sequence or a burst the info panel shows how many frames it found, but the others are not exported.",
+    },
+    {
+      question: "Is there a file size or count limit?",
+      answer: "No set limit on size or count; files are converted one at a time and each decoded frame is released before the next. A frame above 16.7 megapixels or 8192 pixels on a side is scaled down before drawing, so a 48 MP shot comes out smaller.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Compress JPG, PNG, and WebP with a quality slider.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "EXIF Metadata Remover",
+      description: "Strip GPS, camera, and date metadata from photos.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact pixel dimensions in the browser.",
+    },
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Rotate / Flip Image",
+      description: "Rotate photos by 90°, 180°, or any angle and mirror them.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Image to PDF",
+      description: "Combine photos into a single PDF document.",
+    },
+  ]}
+>
+  <div id="heic-to-jpg-converter" data-lang="en" class="space-y-5">
+    <!-- Drop zone -->
+    <input
+      type="file"
+      data-file-input
+      multiple
+      accept=".heic,.heif,.hif,.avci,image/heic,image/heif,image/heic-sequence"
+      aria-label="Choose HEIC files"
+      tabindex="-1"
+      class="sr-only"
+    />
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        <circle cx="9" cy="9" r="2"></circle>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Drop your HEIC photos here or <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >click to choose</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">
+          .heic · .heif · .hif — several files at once, nothing is uploaded
+        </p>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- Settings -->
+      <div
+        class="space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-4"
+      >
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1"
+            >Convert to</span
+          >
+          <button data-format="jpeg" type="button">JPG</button>
+          <button data-format="png" type="button">PNG</button>
+          <button data-format="webp" type="button">WebP</button>
+        </div>
+
+        <div data-quality-group class="flex flex-wrap items-center gap-3">
+          <label for="heic-quality" class="text-sm text-zinc-500 shrink-0">Quality</label>
+          <input
+            id="heic-quality"
+            type="range"
+            data-quality
+            min="40"
+            max="100"
+            step="1"
+            value="90"
+            class="w-full max-w-xs accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span data-quality-label class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >90%</span
+          >
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="heic-max-side" class="text-sm text-zinc-500 shrink-0"
+            >Limit longest side</label
+          >
+          <input
+            id="heic-max-side"
+            type="number"
+            data-max-side
+            min="64"
+            max="8192"
+            step="1"
+            placeholder="original"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-xs text-zinc-400">px — leave empty to keep full resolution</span>
+        </div>
+      </div>
+
+      <!-- Notice (decoder support / preview fallback) -->
+      <p
+        data-notice
+        class="hidden rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-200"
+      >
+      </p>
+
+      <!-- File list -->
+      <div data-list class="space-y-2"></div>
+
+      <template data-row-template>
+        <div
+          class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 px-3 py-2.5"
+        >
+          <img
+            data-row-thumb
+            alt=""
+            class="h-12 w-12 shrink-0 rounded-lg object-cover bg-zinc-100 dark:bg-zinc-800"
+          />
+          <div class="min-w-0 flex-1">
+            <p
+              data-row-name
+              class="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200"
+            >
+            </p>
+            <p data-row-meta class="truncate text-xs text-zinc-400"></p>
+          </div>
+          <button
+            data-row-info
+            type="button"
+            title="File details"
+            aria-label="File details"
+            class="shrink-0 rounded-lg px-2 py-1 text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          >
+            Details
+          </button>
+          <a
+            data-row-download
+            class="shrink-0 cursor-pointer rounded-lg bg-zinc-900 dark:bg-zinc-100 px-3 py-1.5 text-xs font-medium text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Download
+          </a>
+          <button
+            data-row-remove
+            type="button"
+            title="Remove"
+            aria-label="Remove file"
+            class="shrink-0 rounded-lg px-2 py-1 text-base leading-none text-zinc-400 hover:text-red-500 transition-colors"
+          >
+            ×
+          </button>
+        </div>
+      </template>
+
+      <!-- Details panel -->
+      <div
+        data-details
+        class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="mb-1 flex items-center justify-between gap-3">
+          <h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+            What is inside the file
+          </h2>
+          <button
+            data-details-close
+            type="button"
+            aria-label="Close details"
+            class="rounded-lg px-2 py-1 text-base leading-none text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          >
+            ×
+          </button>
+        </div>
+        <div data-details-body></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          data-zip
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Download all as ZIP
+        </button>
+        <button
+          data-add-more
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Add more files
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Clear all
+        </button>
+        <span data-summary class="text-xs text-zinc-400"></span>
+      </div>
+
+      <p data-status class="hidden text-sm text-zinc-500"></p>
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/heic-to-jpg-converter/mount";
+  const el = document.getElementById("heic-to-jpg-converter");
+  if (el) mount(el);
+</script>

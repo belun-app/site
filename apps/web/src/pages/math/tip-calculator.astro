@@ -1,0 +1,141 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/tip-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/tip-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="tip-calculator"
+  name="Tip Calculator"
+  heading="Tip Calculator — Split the Bill & Calculate Tips"
+  title="Tip Calculator — Tip Amount & Bill Split | belun.app"
+  description="Free tip calculator: work out the tip amount, total bill, and each person's share when splitting. Preset tip percentages, any currency."
+  intro="Enter your bill, pick a tip percentage, and see the tip amount and total instantly. Add the number of people to split the bill fairly — including each person's share of the tip. Everything runs in your browser, so nothing you type is sent anywhere."
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Loan Calculator",
+      description: "Calculate monthly payments, total interest, and amortization.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Calculate exact age in years, months, and days.",
+    },
+  ]}
+>
+  <div id="tip-calculator" class="space-y-6">
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Bill amount</label>
+        <div class="flex items-center gap-2">
+          <select
+            data-currency
+            aria-label="Currency"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="₽">₽</option>
+            <option value="¥">¥</option>
+            <option value="₹">₹</option>
+          </select>
+          <input
+            data-bill
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="60.00"
+            aria-label="Bill amount"
+            class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Tip</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-tip
+            type="text" inputmode="decimal"
+            min="0"
+            value="18"
+            placeholder="18"
+            aria-label="Tip percentage"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Split between</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-people
+            type="text" inputmode="numeric"
+            min="1"
+            value="1"
+            aria-label="Number of people"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">people</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tip presets -->
+    <div class="inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button data-tip-preset="10" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">10%</button>
+      <button data-tip-preset="15" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">15%</button>
+      <button data-tip-preset="18" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">18%</button>
+      <button data-tip-preset="20" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">20%</button>
+      <button data-tip-preset="25" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">25%</button>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Tip amount</div>
+        <div data-tip-amount class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Total with tip</div>
+        <div data-total-amount class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <div data-per-person-block class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Tip per person</div>
+        <div data-tip-per-person class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Total per person</div>
+        <div data-total-per-person class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/tip-calculator/mount";
+  const el = document.getElementById("tip-calculator");
+  if (el) mount(el);
+</script>

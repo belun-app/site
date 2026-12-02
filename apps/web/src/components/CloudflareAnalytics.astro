@@ -1,0 +1,31 @@
+---
+/**
+ * Cloudflare Web Analytics: cookieless page-view counts for every visitor, without the
+ * consent banner (nothing is stored in the browser, no cross-site profile). Installed
+ * here by hand instead of Cloudflare's automatic injection, so that the snippet is in
+ * the source, covered by the tests, and left out where it must not run:
+ *   - a Secret Santa link carries a recipient in its #santa= fragment: never report it;
+ *   - embed pages (EmbedLayout) do not include this component.
+ * The token is public by design (it is in every page).
+ */
+import { ANALYTICS } from "../data/site-config";
+
+// The token comes from data/site-config.ts. Forks and self-hosted copies must remove or
+// replace it there, or their visitors' page views go to belun.app's account; null
+// renders nothing.
+const CF_BEACON_TOKEN = ANALYTICS.cloudflareBeaconToken;
+---
+
+{CF_BEACON_TOKEN && (
+<script is:inline define:vars={{ CF_BEACON_TOKEN }}>
+  try {
+    if (!/^#santa(=|%3D)/i.test(location.hash)) {
+      var cf = document.createElement("script");
+      cf.defer = true;
+      cf.src = "https://static.cloudflareinsights.com/beacon.min.js";
+      cf.setAttribute("data-cf-beacon", JSON.stringify({ token: CF_BEACON_TOKEN, spa: false }));
+      document.head.appendChild(cf);
+    }
+  } catch (e) {}
+</script>
+)}

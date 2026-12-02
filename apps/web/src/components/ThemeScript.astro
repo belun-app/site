@@ -1,0 +1,17 @@
+---
+// Inline, render-blocking theme bootstrap. Must run before the body paints to
+// avoid a flash of the wrong theme, so it is `is:inline` (not bundled/deferred).
+// Uses the saved choice when present, otherwise falls back to the OS setting.
+---
+
+<script is:inline>
+  (() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    } catch {
+      /* localStorage unavailable (private mode, etc.) — keep default */
+    }
+  })();
+</script>

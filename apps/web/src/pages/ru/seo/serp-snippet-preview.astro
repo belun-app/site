@@ -1,0 +1,274 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  "title-empty": "Добавьте заголовок — без него Google составит его сам из текста страницы.",
+  "title-long": "Заголовок обрезается в выдаче. Перенесите главные слова в начало.",
+  "title-short": "Заголовок короткий. Осталось место ещё на одно уточнение или название бренда.",
+  "title-uppercase": "Заголовок почти весь капсом. Такие Google часто переписывает.",
+  "title-repeats": "Слово повторяется три раза и больше — это похоже на переспам.",
+  "description-empty": "Описания нет, поэтому Google возьмёт случайное предложение со страницы.",
+  "description-long": "Описание обрезается. Поставьте самое важное в первую строку.",
+  "description-short": "Описание короткое — место в сниппете простаивает.",
+  "description-repeats-title": "Описание дублирует заголовок. Скажите что-то новое.",
+  "url-invalid": "Такой адрес не разбирается. Укажите домен, например example.com/page.",
+  "url-insecure":
+    "Адрес на http://, а не https://. Chrome помечает такие страницы как небезопасные.",
+  "url-underscores": "В пути подчёркивания — Google считает разделителем слов дефис.",
+  "url-uppercase": "Заглавные буквы в пути на части серверов порождают дубли страниц.",
+  "url-deep": "Путь уходит на четыре уровня вглубь; длинные хлебные крошки Google сокращает.",
+  "keyword-missing-title": "Ключевой фразы нет в заголовке.",
+  "keyword-missing-description": "Ключевой фразы нет в описании.",
+  copied: "Скопировано!",
+  copy: "Копировать сниппет",
+  allGood: "Проблем нет. Сниппет помещается и на десктопе, и на мобильном.",
+  emptyUrl: "example.com",
+  emptyTitle: "Здесь появится заголовок страницы",
+  emptyDescription: "Здесь появится описание — ровно так, как его отрисовал бы Google.",
+  pixels: "px",
+  chars: "симв.",
+  keywordFound: "есть",
+  keywordMissing: "нет",
+};
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/seo/serp-snippet-preview"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/seo/serp-snippet-preview" }]}
+  category="seo"
+  categoryLabel="SEO-инструменты"
+  slug="serp-snippet-preview"
+  name="Предпросмотр сниппета"
+  heading="Предпросмотр сниппета — как страница выглядит в Google"
+  title="Предпросмотр сниппета Google — проверка заголовка | belun.app"
+  description="Предпросмотр сниппета Google: как title и description выглядят в выдаче, ширина в пикселях и предупреждения об обрезке для десктопа и мобильных."
+  intro="Введите заголовок, описание и адрес страницы — и увидите, как результат отрисуется в Google, включая место обрыва. Google обрезает сниппет по ширине в пикселях, а не по числу символов, поэтому инструмент измеряет текст в Arial теми же кеглями, что и поиск, и предупреждает, если он не помещается."
+  faq={[
+    {
+      question: "Сколько символов помещается в заголовок Google?",
+      answer: "Ограничения по символам у Google нет: заголовок обрезается по ширине экрана. Поэтому инструмент считает пиксели, а не символы, и заголовок из заглавных и широких букв вроде «М» получит предупреждение раньше, чем строка из узких строчных.",
+    },
+    {
+      question: "Какие пиксельные лимиты использует инструмент?",
+      answer: "Десктоп: 580 px на заголовок при кегле 20 px Arial и 920 px на описание при 14 px. Мобильные: 920 px на заголовок и 1300 px на описание, потому что там строки переносятся чаще. Это оценки инструмента для вёрстки Google, а не опубликованные Google цифры.",
+    },
+    {
+      question: "Почему Google показывает не тот заголовок, который я написал?",
+      answer: "В документации Google названы обычные причины. Это полупустой title вроде «| Название сайта», устаревшая дата, заголовок не по содержанию страницы, одинаковая шаблонная приписка на множестве страниц, несколько одинаково крупных заголовков или title на другом языке, чем страница.",
+    },
+    {
+      question: "Влияет ли description на позиции?",
+      answer: "Нет. В блоге Search Central в сентябре 2009 года Google сообщил, что не использует meta description при ранжировании. Описание влияет только на то, что может попасть в сниппет, а сниппет Google умеет собрать и из текста страницы.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "Генератор XML-карты сайта",
+      description: "Соберите sitemap.xml из списка адресов: lastmod, приоритеты, разбивка на индекс.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Генератор мета-тегов",
+      description: "Генерация SEO, Open Graph и Twitter Card мета-тегов с предпросмотром.",
+    },
+    {
+      slug: "keyword-density-checker",
+      category: "seo",
+      name: "Плотность ключевых слов",
+      description: "Анализ частоты слов и фраз из одного, двух и трёх слов с процентами.",
+    },
+    {
+      slug: "robots-txt-generator",
+      category: "seo",
+      name: "Генератор robots.txt",
+      description: "Соберите robots.txt с правилами Allow/Disallow и блокировкой ИИ-краулеров.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "Генератор UTM-меток",
+      description: "Создание ссылок с UTM-метками для Google Analytics и Яндекс Метрики.",
+    },
+  ]}
+>
+  <div id="serp-snippet-preview" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-6" data-labels={JSON.stringify(labels)}>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between gap-3">
+          <label
+            for="serp-title"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Заголовок страницы
+          </label>
+          <span data-title-chars class="text-xs font-mono text-zinc-400">0 симв.</span>
+        </div>
+        <input
+          data-title
+          id="serp-title"
+          type="text"
+          value="Предпросмотр сниппета в выдаче Google — belun.app"
+          placeholder="Предпросмотр сниппета — проверка ширины заголовка"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+            <div data-title-bar class="h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+          </div>
+          <span data-title-px class="text-xs font-mono text-zinc-500 tabular-nums">0 / 580 px</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between gap-3">
+          <label
+            for="serp-description"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Описание (description)
+          </label>
+          <span data-desc-chars class="text-xs font-mono text-zinc-400">0 симв.</span>
+        </div>
+        <textarea
+          data-description
+          id="serp-description"
+          rows="3"
+          placeholder="Опишите страницу в одном-двух предложениях — этот текст показывается под заголовком в выдаче."
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >Посмотрите, как title и description выглядят в выдаче Google: ширина в пикселях и предупреждения об обрезке.</textarea>
+        <div class="flex items-center gap-3">
+          <div class="flex-1 h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+            <div data-desc-bar class="h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+          </div>
+          <span data-desc-px class="text-xs font-mono text-zinc-500 tabular-nums">0 / 920 px</span>
+        </div>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="serp-url" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Адрес страницы
+        </label>
+        <input
+          data-url
+          id="serp-url"
+          type="text"
+          value="https://belun.app/ru/seo/serp-snippet-preview/"
+          placeholder="https://example.com/blog/post"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1.5">
+        <label
+          for="serp-keyword"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Ключевая фраза (необязательно)
+        </label>
+        <input
+          data-keyword
+          id="serp-keyword"
+          type="text"
+          placeholder="предпросмотр сниппета"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="flex gap-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1">
+        <button data-device="desktop" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg">
+          Десктоп
+        </button>
+        <button data-device="mobile" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg">
+          Мобильный
+        </button>
+      </div>
+      <div class="flex-1"></div>
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать сниппет
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5">
+      <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-3">
+        Предпросмотр Google
+      </p>
+      <div data-preview class="max-w-[600px]" style="font-family: Arial, Helvetica, sans-serif">
+        <div data-out-breadcrumb class="text-xs text-zinc-600 dark:text-zinc-400 truncate">
+          example.com
+        </div>
+        <div
+          data-out-title
+          class="mt-1 text-[20px] leading-[26px] text-[#1a0dab] dark:text-[#8ab4f8] break-words"
+        >
+          Здесь появится заголовок страницы
+        </div>
+        <div
+          data-out-description
+          class="mt-1 text-[14px] leading-[20px] text-zinc-600 dark:text-zinc-400 break-words"
+        >
+          Здесь появится описание — ровно так, как его отрисовал бы Google.
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+        <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400">Оценка сниппета</p>
+        <p class="text-3xl font-semibold tabular-nums">
+          <span data-score>0</span><span class="text-base text-zinc-400">/100</span>
+        </p>
+        <div class="h-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+          <div data-score-bar class="h-full rounded-full bg-emerald-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div
+        data-keyword-card
+        class="hidden rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2"
+      >
+        <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400">Ключевая фраза</p>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-zinc-500">Заголовок</span><span data-keyword-title></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-zinc-500">Описание</span><span data-keyword-desc></span>
+        </div>
+        <div class="flex items-center justify-between text-sm">
+          <span class="text-zinc-500">Адрес</span><span data-keyword-url></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wide text-zinc-400">Замечания</p>
+      <ul data-issues class="space-y-1.5 text-sm list-disc pl-4"></ul>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/serp-snippet-preview/mount";
+  const el = document.getElementById("serp-snippet-preview");
+  if (el) mount(el);
+</script>

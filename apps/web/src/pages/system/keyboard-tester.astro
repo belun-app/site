@@ -1,0 +1,662 @@
+---
+import type { KeyCodeGroup, LayoutSize } from "@belun/tool-engines/system/keyboard-tester";
+import KeyboardTesterTool from "../../components/KeyboardTesterTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  CODE_COUNT,
+  CODE_GROUPS,
+  COMBO_NAMES,
+  COMBO_ROWS,
+  HOLD_TIMES,
+  SIZE_ROWS,
+  THRESHOLD_ROWS,
+  codesOf,
+  sizeRow,
+} from "../../lib/keyboard-tables";
+
+const thead = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const th = "py-2 pr-4 font-medium";
+const tr = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const td = "py-1.5 pr-4";
+const num = "py-1.5 pr-4 tabular-nums whitespace-nowrap";
+const muted = "py-1.5 pr-4 text-zinc-600 dark:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+
+const outcomes = [
+  {
+    see: "The cap turns dark, then green",
+    means: "The key works: the press and the release both arrived.",
+  },
+  {
+    see: "Neither the cap nor the read-out changes",
+    means:
+      "The press never reached the browser. Either the contact is dead, or it is one of the keys a page cannot see.",
+    href: "#dead-key",
+    more: "Checks in order",
+  },
+  {
+    see: "The cap turns amber",
+    means: "One press arrived as two: a bouncing switch.",
+    href: "#chatter",
+    more: "Double presses",
+  },
+  {
+    see: "The cap stays dark after you let go",
+    means:
+      "No release came. After 10 seconds the result lists the key as stuck: look for dirt under the cap.",
+    href: "#dead-key",
+    more: "Checks in order",
+  },
+  {
+    see: "The right cap lights up but the wrong character appears",
+    means:
+      "The keyboard is fine. The system uses another typing layout, and the test names it after a few letters.",
+  },
+  {
+    see: "A letter lights up a numpad code",
+    means: "Num Lock is on over the letters of a laptop keyboard.",
+    href: "#laptop",
+    more: "Laptop keyboards",
+  },
+  {
+    see: "A key goes missing only while others are held",
+    means: "A rollover limit or ghosting, not a dead key.",
+    href: "#ghosting",
+    more: "Rollover",
+  },
+  {
+    see: "A key counts only when you hold it for a while",
+    means: "Filter Keys may be on in Windows: it drops brief presses on purpose.",
+    href: "#dead-key",
+    more: "Turn it off",
+  },
+];
+
+const groupNames: Record<KeyCodeGroup, string> = {
+  letters: "Letters",
+  digits: "Digits",
+  symbols: "Symbols",
+  control: "Enter, Esc, Tab, Space, Backspace, Caps Lock",
+  modifiers: "Shift, Ctrl, Alt, Win and Menu",
+  navigation: "Arrows and navigation keys",
+  function: "F1–F24",
+  numpad: "Numpad",
+  media: "Media and browser keys",
+};
+
+const lackNames: Record<KeyCodeGroup, string> = {
+  letters: "letters",
+  digits: "digits",
+  symbols: "symbol",
+  control: "control",
+  modifiers: "modifier",
+  navigation: "navigation",
+  function: "F-row",
+  numpad: "numpad",
+  media: "media",
+};
+
+const sizeNames: Record<LayoutSize, string> = {
+  full: "Full size (100%)",
+  tkl: "Tenkeyless (80%)",
+  laptop: "Laptop",
+  "75": "75%",
+  "65": "65%",
+  "60": "60%",
+};
+
+const comboNames = COMBO_NAMES.en;
+const yes = (ok: boolean) => (ok ? "fits" : "too many");
+const over6 = COMBO_ROWS.filter((c) => !c.fits6);
+
+const invisible = [
+  {
+    key: "Fn",
+    why: "Usually handled inside the keyboard. The W3C key list says it “does not usually generate key events”.",
+    test: "Hold Fn and press a key with a second function, such as an arrow for Home or End.",
+  },
+  {
+    key: "PrtSc in Windows",
+    why: "The browser gets only the release.",
+    test: "The test counts the release, so the cap turns green when you let go.",
+  },
+  {
+    key: "Caps Lock on a Mac",
+    why: "macOS sends only the press, as a toggle.",
+    test: "The cap turns green at once and is never shown as held.",
+  },
+  {
+    key: "Win, Alt+Tab, Ctrl+W, Ctrl+T",
+    why: "The system or the browser acts on them first.",
+    test: "Press Full screen. Chrome and Edge can then hand most of them over; hold Esc for two seconds to leave.",
+  },
+  {
+    key: "Ctrl+Alt+Del",
+    why: "Windows gives it to no application.",
+    test: "Test the three keys one at a time.",
+  },
+  {
+    key: "Brightness, Wi-Fi and touchpad keys",
+    why: "Handled by the laptop firmware.",
+    test: "Watch whether the screen or the radio reacts. Volume and playback keys do arrive: see “Keys outside the picture”.",
+  },
+];
+
+const checks = [
+  {
+    step: "Press it in this test, then in the BIOS setup or the boot menu",
+    rules: "The browser and the system. If it works there, the switch is fine.",
+  },
+  {
+    step: "Hold the right Shift for eight seconds, or open Settings → Accessibility → Keyboard, and turn Filter Keys off",
+    rules:
+      "Presses dropped on purpose. The same page has Sticky Keys, which five presses of Shift turn on.",
+  },
+  {
+    step: "Plug the keyboard straight into the computer, without a hub or a dock; a wireless one: charge it and use the cable",
+    rules: "A hub without enough power, a weak radio link.",
+  },
+  {
+    step: "Try the keyboard on another computer",
+    rules: "Everything on the first computer. A key dead on both is dead.",
+  },
+  {
+    step: "Device Manager → Keyboards → Uninstall device, then restart: Windows installs the driver again",
+    rules: "A broken driver.",
+  },
+  {
+    step: "Switch off, take the cap off where it is made to come off, blow the dirt out; on a MacBook tilt it to 75° and spray left to right, as Apple describes",
+    rules: "Crumbs and hair under the cap.",
+  },
+  {
+    step: "Swap two switches on a hot-swap board and test again",
+    rules: "If the fault moves with the switch, the switch is bad. If it stays, the board is.",
+  },
+];
+
+const sources = [
+  {
+    href: "https://learn.microsoft.com/en-us/windows/win32/inputdev/about-keyboard-input",
+    text: "Microsoft: scan codes and HID usages",
+  },
+  {
+    href: "https://www.usb.org/sites/default/files/hid1_11.pdf",
+    text: "USB HID 1.11, appendices C and F: six-key report, phantom keys, repeat",
+  },
+  { href: "https://www.w3.org/TR/uievents-code/", text: "W3C: KeyboardEvent code values" },
+  { href: "https://www.w3.org/TR/uievents-key/", text: "W3C: KeyboardEvent key values (Fn)" },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent/keyCode",
+    text: "MDN: keyCode, with the Firefox numbers and PrintScreen",
+  },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/KeyboardEvent",
+    text: "MDN: KeyboardEvent (Caps Lock on macOS)",
+  },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/Event/timeStamp",
+    text: "MDN: precision of event times",
+  },
+  {
+    href: "https://developer.chrome.com/docs/capabilities/web-apis/keyboard-lock",
+    text: "Chrome: Keyboard Lock",
+  },
+  { href: "https://wicg.github.io/keyboard-lock/", text: "WICG: Keyboard Lock, Ctrl+Alt+Del" },
+  { href: "https://docs.qmk.fm/keycodes_magic", text: "QMK: switching NKRO on and off" },
+  {
+    href: "https://support.lenovo.com/gd/en/solutions/ht117805",
+    text: "Lenovo: Num Lock on laptops",
+  },
+  {
+    href: "https://docs.qmk.fm/feature_debounce_type",
+    text: "QMK firmware: debounce, 5 ms by default",
+  },
+  {
+    href: "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfoa",
+    text: "Microsoft: repeat delay and speed",
+  },
+  {
+    href: "https://support.microsoft.com/en-us/windows/windows-keyboard-shortcuts-for-accessibility-021bcb62-45c8-e4ef-1e4f-41b8c1fc87fd",
+    text: "Microsoft: Filter Keys and Sticky Keys shortcuts",
+  },
+  {
+    href: "https://support.microsoft.com/help/17417",
+    text: "Microsoft: mouse and keyboard problems in Windows",
+  },
+  {
+    href: "https://support.apple.com/en-us/102365",
+    text: "Apple: cleaning the keyboard of a MacBook",
+  },
+];
+
+const a = codesOf("KeyA");
+const numEnter = codesOf("NumpadEnter");
+const enter = codesOf("Enter");
+const s75 = sizeRow("75");
+const s65 = sizeRow("65");
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/system/keyboard-tester"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/system/keyboard-tester" }]}
+  category="system"
+  categoryLabel="System Tools"
+  slug="keyboard-tester"
+  name="Keyboard Tester"
+  heading="Keyboard Tester: Check Every Key and See Which One Is Pressed"
+  title="Keyboard Tester: Check Keys, Ghosting & Double Presses"
+  description="Press any key to see if it works: dead, stuck and double-typing keys, ghosting, key codes. Full, TKL, 75%, 60%, laptop and Mac layouts."
+  intro="The picture of your keyboard is the test: a key that never changes colour sent nothing. Pick the size you own, from a full board to 60%, ANSI or ISO, Windows or Mac, and take out any key your model lacks, so 100% means every key you have. The read-out names the pressed key with its code, keyCode, USB HID usage and scan code. The combinations show which keys get lost when held together, and the result at the end can be copied or downloaded as a log of every press."
+  howTo={[
+    {
+      name: "Pick your keyboard and press keys",
+      text: "Choose the size, ANSI or ISO, and Windows or Mac under the picture, then press every key once. If the keys stop counting, focus is on a button or a list: click the picture.",
+    },
+    {
+      name: "Take out the keys you do not have",
+      text: "Press “Remove keys I lack” and click them on the picture, or press everything else first and then “I do not have these keys”. The choice is remembered for that layout.",
+    },
+    {
+      name: "Hold combinations",
+      text: "Pick a combination and hold all of its keys. The line under the buttons says which key is missing and whether a key you are not holding came too.",
+    },
+    {
+      name: "Read the result",
+      text: "It lists keys that fired twice, keys that stay down, combinations that lost a key and how many keys are left. Copy it for a seller or a repair shop, or download the CSV log with the time of every press.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How can I see which key is being pressed right now?",
+      answer:
+        "Press it with this page open: the panel under the picture names it. “Held now” lists every key that is down at this moment, so a key that nobody is touching is easy to spot.",
+    },
+    {
+      question: "What is the difference between code, key and keyCode?",
+      answer: "code is the position on the board: the key right of Caps Lock is KeyA even on a French AZERTY keyboard, where it types q. key is the character or name that position produces in the current layout. keyCode is an old number kept for compatibility; browsers do not agree on it for every key, so new code should use the first two.",
+    },
+    {
+      question: "How do I test a laptop keyboard?",
+      answer: "Choose Laptop, ISO if Enter is tall, and Mac for a MacBook. Press F1–F12 on their own and with Fn, since many laptops put volume and brightness on the bare keys. Brightness and Wi-Fi keys never reach a web page. Remove any key your model does not have and the rest can reach 100%.",
+    },
+    {
+      question: "Why does my laptop type numbers instead of letters?",
+      answer: "Num Lock is on over the letters: a key such as J arrives as Numpad1. “Keys a web page cannot see” says how to turn it off.",
+    },
+    {
+      question: "How do I test a 75% or 65% keyboard?",
+      answer:
+        "Choose the size under the picture. Makers place the right-hand column differently, so remove the keys you lack; a key outside the picture is listed separately when you press it.",
+    },
+    {
+      question: "Is slow key repeat a keyboard fault?",
+      answer: "No. The USB specification leaves the delay and the repeat speed to the computer. Hold a letter for two seconds and the test shows both. Windows lets you set the delay between about 250 ms and 1 second, and the speed between about 2.5 and 30 characters per second, with up to 20% of variation.",
+    },
+    {
+      question: "Can this page measure polling rate or input lag?",
+      answer: "No web page can. It sees an event after the keyboard, USB and the system have handled it, so the part before that is invisible. The times shown here are good for comparing presses with each other: how long a key was held, and how soon the next press came.",
+    },
+    {
+      question: "Can I test the on-screen keyboard of a phone?",
+      answer: "No, it sends text rather than keys. A physical keyboard connected to the phone or tablet over Bluetooth or USB can be tested in the same way as on a computer.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Live volume meter, waveform, and a record-and-playback check.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Webcam Test",
+      description: "Live camera preview with resolution, frame rate, and a snapshot.",
+    },
+    {
+      slug: "gamepad-tester",
+      category: "system",
+      name: "Gamepad Tester",
+      description: "Check every button, stick drift and triggers of a game controller.",
+    },
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Typing Speed Test",
+      description: "Measure your WPM and accuracy over 30 seconds, 1 or 2 minutes.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "What Is My Screen Resolution",
+      description: "Detect screen resolution, viewport size, and pixel ratio.",
+    },
+  ]}
+>
+  <div slot="lead" class="max-w-2xl space-y-2">
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Press any key: if it works, it lights up.</strong> Dark is held, green is tested,
+      amber sent two presses, unchanged sent nothing. The panel under the picture names the key you are
+      pressing.
+    </p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">
+      <a href="#results" class={link}>What each colour means</a> ·
+      <a href="#ghosting" class={link}>ghosting</a> ·
+      <a href="#chatter" class={link}>double typing</a> ·
+      <a href="#dead-key" class={link}>dead key</a> ·
+      <a href="#laptop" class={link}>laptop keys</a> ·
+      <a href="#key-codes" class={link}>all key codes</a>
+    </p>
+  </div>
+
+  <KeyboardTesterTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="results" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-4">What the test shows and what it means</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>You see</th>
+              <th class={th}>It means</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              outcomes.map((o) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{o.see}</td>
+                  <td class={muted}>
+                    {o.means}{" "}
+                    {o.href && (
+                      <a href={o.href} class={`${link} whitespace-nowrap`}>
+                        {o.more}
+                      </a>
+                    )}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dead-key" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">A key does not work: checks in order</h2>
+      <p class={`${prose} mb-4`}>
+        The free checks come first. The last two need the keyboard open, so do them only when the
+        key fails on two computers.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>#</th>
+              <th class={th}>Check</th>
+              <th class={th}>What it rules out</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              checks.map((c, i) => (
+                <tr class={tr}>
+                  <td class={num}>{i + 1}</td>
+                  <td class={td}>{c.step}</td>
+                  <td class={muted}>{c.rules}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        If the key is still dead, the switch or its trace on the board is. A hot-swap switch pulls
+        out by hand and a soldered one needs an iron. On most laptops the whole keyboard is
+        replaced.
+      </p>
+    </section>
+
+    <section id="ghosting" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Ghosting and rollover: which combinations fit</h2>
+      <p class={`${prose} mb-2`}>
+        A keyboard in the basic USB mode reports one byte of modifiers and up to six other keys, so
+        Shift, Ctrl, Alt and Win are free and everything else counts. When more keys are down, the
+        USB specification tells it to report an error in place of the keys. It allows the same for
+        a set of keys the wiring cannot tell apart, which is why a simple board can lose the third
+        key of one trio and report another trio in full.
+      </p>
+      <p class={`${prose} mb-4`}>
+        The table counts the keys of each combination in the test. “Fits” means the report has room;
+        the wiring can still drop one of them, and only holding the keys shows that. None of them
+        uses Ctrl, because Ctrl+W closes the tab.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Combinations and rollover">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Combination</th>
+              <th class={th}>Keys</th>
+              <th class={th}>Counted</th>
+              <th class={th}>2-key rollover</th>
+              <th class={th}>3-key</th>
+              <th class={th}>6-key (USB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              COMBO_ROWS.map((c) => (
+                <tr class={tr}>
+                  <td class={td}>{comboNames[c.id]}</td>
+                  <td class={td}>{c.keys}</td>
+                  <td class={num}>{c.counted}</td>
+                  <td class={muted}>{yes(c.fits2)}</td>
+                  <td class={muted}>{yes(c.fits3)}</td>
+                  <td class={muted}>{yes(c.fits6)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Only {over6.map((c) => comboNames[c.id].toLowerCase()).join(" and ")} need more than six, so
+        they are the ones that separate a six-key board from one with N-key rollover. If yours stops
+        at six but is sold as NKRO, look for an NKRO switch in its software; keyboards with QMK
+        firmware can toggle it.
+      </p>
+    </section>
+
+    <section id="chatter" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Double presses: which threshold to choose</h2>
+      <p class={`${prose} mb-4`}>
+        The test compares the time between a release and the next press of the same key with the
+        threshold. A finger can come under it only by tapping this fast:
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Double press thresholds">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Threshold</th>
+              {HOLD_TIMES.map((h) => <th class={th}>Key held {h} ms</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              THRESHOLD_ROWS.map((r) => (
+                <tr class={tr}>
+                  <td class={num}>{r.ms} ms</td>
+                  {r.rates.map((x) => (
+                    <td class={num}>{x.perSecond.toFixed(1)} presses/s</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        50 ms suits ordinary typing. Choose 30 ms when you tap one key quickly on purpose, 80 ms to
+        catch slower bounces on a worn key while pressing it calmly. The count is recalculated for
+        presses already made. Tap a suspect key 30 times: one amber hit can be a slip of the finger,
+        several mean a worn or dirty switch. Firmware removes the shortest bounces before they reach
+        the computer: QMK waits 5 ms by default, so what the test sees is what got past that filter.
+        Your own tapping speed is easy to check in the <a href="/utility/click-speed-test/" class={link}
+          >click speed test</a
+        >.
+      </p>
+    </section>
+
+    <section id="laptop" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Keys a web page cannot see, and how to test them</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Keys a web page cannot see">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Key</th>
+              <th class={th}>Why</th>
+              <th class={th}>How to test it</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              invisible.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{r.key}</td>
+                  <td class={muted}>{r.why}</td>
+                  <td class={muted}>{r.test}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        On a laptop, letters that arrive as numpad codes mean Num Lock: press NumLk or Fn+NumLk; on
+        keyboards without that label the maker puts it on another key. The test notices the codes
+        and says so.
+      </p>
+    </section>
+
+    <section id="sizes" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Keyboard sizes: how many keys to test</h2>
+      <p class={`${prose} mb-4`}>
+        Counted from the layouts in the test. Fn is not included, so an “84-key” 75% board has {
+          s75.ansi
+        } keys to test and a “68-key” 65% one has {s65.ansi}.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Keyboard sizes">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Layout</th>
+              <th class={th}>ANSI</th>
+              <th class={th}>ISO</th>
+              <th class={th}>Mac</th>
+              <th class={th}>Missing against a full board</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_ROWS.map((r) => (
+                <tr class={tr}>
+                  <td class={td}>{sizeNames[r.size]}</td>
+                  <td class={num}>{r.ansi}</td>
+                  <td class={num}>{r.iso}</td>
+                  <td class={num}>{r.mac}</td>
+                  <td class={muted}>
+                    {r.lacks.length
+                      ? r.lacks.map(([g, n]) => `${lackNames[g]} ${n}`).join(", ")
+                      : "nothing"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="key-codes" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">
+        All key codes: code, keyCode, USB HID and scan code
+      </h2>
+      <p class={`${prose} mb-4`}>
+        {CODE_COUNT} keys, the same numbers the read-out shows. The key column is the US layout
+        without Shift. keyCode is what Chrome, Edge and Safari report; Firefox differs where noted.
+        Scan codes are Set 1 make codes as Microsoft lists them, so A is {a.scan} and the numpad
+        Enter ({numEnter.scan}) is the main Enter ({enter.scan}) with the E0 prefix.
+      </p>
+      <div class="space-y-3">
+        {
+          CODE_GROUPS.map((g, i) => (
+            <details open={i === 0} class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-3">
+              <summary class="min-h-11 py-3 cursor-pointer text-sm font-medium">
+                {groupNames[g.id]} ({g.rows.length})
+              </summary>
+              <div class="overflow-x-auto pb-3" tabindex="0" role="region" aria-label={groupNames[g.id]}>
+                <table class="w-full text-sm border-collapse">
+                  <thead>
+                    <tr class={thead}>
+                      <th class={th}>Key</th>
+                      <th class={th}>code</th>
+                      <th class={th}>key</th>
+                      <th class={th}>keyCode</th>
+                      <th class={th}>USB HID</th>
+                      <th class={th}>Scan code</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {g.rows.map((r) => (
+                      <tr class={tr}>
+                        <td class={td}>{r.name}</td>
+                        <td class={`${td} font-mono`}>{r.code}</td>
+                        <td class={`${td} font-mono`}>{r.key}</td>
+                        <td class={num}>{r.keyCode}</td>
+                        <td class={`${num} font-mono`}>{r.hid}</td>
+                        <td class={`${num} font-mono`}>{r.scan}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="method" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">How the test works, and its limits</h2>
+      <p class={`${prose} mb-3`}>
+        The page listens to keydown and keyup events and matches them to the picture by code, which
+        depends on the position of the key and not on the language. Held time, the gap before a
+        second press and the repeat speed come from the event timestamps. Browsers round those:
+        Chrome to 0.1 ms, Firefox and Safari to 1 ms. The thresholds were chosen for this test;
+        there is no standard for them. “Stuck” means held for 10 seconds. The Left Ctrl that Windows
+        adds in front of AltGr is ignored.
+      </p>
+      <ul class="text-sm text-zinc-600 dark:text-zinc-400 space-y-1 list-disc pl-5">
+        {
+          sources.map((s) => (
+            <li>
+              <a href={s.href} class={link} rel="noopener">
+                {s.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/keyboard-tester/mount";
+  const el = document.getElementById("keyboard-tester");
+  if (el) mount(el);
+</script>

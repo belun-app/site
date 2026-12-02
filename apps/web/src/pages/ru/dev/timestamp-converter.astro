@@ -1,0 +1,188 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/timestamp-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/timestamp-converter" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="timestamp-converter"
+  name="Конвертер временных меток"
+  heading="Конвертер Unix-времени — timestamp в дату и дата в timestamp"
+  title="Конвертер Unix-времени онлайн — timestamp в дату бесплатно | belun.app"
+  description="Конвертер Unix timestamp в дату и обратно: секунды и миллисекунды, ISO 8601, UTC, локальное и относительное время."
+  intro="Конвертируйте Unix-временные метки в читаемые даты или превращайте любую дату в epoch-значение — мгновенно в браузере. Вставьте timestamp, чтобы увидеть дату в разных форматах, или выберите дату, чтобы получить соответствующее значение epoch. Секунды и миллисекунды определяются автоматически."
+  faq={[
+    {
+      question: "Почему время не совпадает с моим часовым поясом?",
+      answer: "ISO 8601 и UTC всегда отображаются в UTC. Строка «Локальное» показывает время в часовом поясе браузера. Если у вас UTC+3, локальное время будет на 3 часа опережать UTC.",
+    },
+    {
+      question: "Можно ли конвертировать отрицательные timestamp?",
+      answer: "Да. Отрицательные Unix-timestamp соответствуют датам до 1970 года. Например, -86400 — это 31 декабря 1969 года 00:00:00 UTC.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "Генератор UUID",
+      description: "Генерация случайных идентификаторов UUID v4.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512.",
+    },
+  ]}
+>
+  <div id="timestamp-converter" class="space-y-6">
+    <!-- Текущая метка -->
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-5 py-4"
+    >
+      <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1 uppercase tracking-wide">
+        Текущий Unix-timestamp
+      </div>
+      <div
+        data-current-ts
+        class="text-3xl font-mono font-bold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100"
+      >
+        —
+      </div>
+    </div>
+
+    <!-- Timestamp → Дата -->
+    <div class="space-y-3">
+      <div class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        Unix timestamp → Дата
+      </div>
+      <input
+        data-ts-input
+        type="text"
+        inputmode="numeric"
+        placeholder="например, 1700000000 или 1700000000000"
+        aria-label="Unix timestamp"
+        spellcheck="false"
+        autocorrect="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <p
+        data-ts-error
+        class="hidden text-sm text-red-600 dark:text-red-400"
+      >
+        Неверный timestamp. Введите число: 1700000000 (секунды) или 1700000000000 (мс).
+      </p>
+      <div data-ts-result class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+        <table class="w-full text-sm">
+          <tbody>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400 w-32 shrink-0">ISO 8601</td>
+              <td data-ts-iso class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">UTC</td>
+              <td data-ts-utc class="px-4 py-2 text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Локальное</td>
+              <td data-ts-local class="px-4 py-2 text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Относительно</td>
+              <td data-ts-relative class="px-4 py-2 text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Миллисекунды</td>
+              <td data-ts-ms class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Дата → Timestamp -->
+    <div class="space-y-3">
+      <div class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        Дата → Unix timestamp
+      </div>
+      <input
+        data-date-input
+        type="datetime-local"
+        aria-label="Дата и время"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <p
+        data-date-error
+        class="hidden text-sm text-red-600 dark:text-red-400"
+      >
+        Не удалось распознать дату. Попробуйте другой формат.
+      </p>
+      <div data-date-result class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+        <table class="w-full text-sm">
+          <tbody>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400 w-36 shrink-0">Unix (секунды)</td>
+              <td data-date-sec class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Unix (мс)</td>
+              <td data-date-ms class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">ISO 8601</td>
+              <td data-date-iso class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Относительно</td>
+              <td data-date-relative class="px-4 py-2 text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Откуда берутся ошибки с Unix-временем</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Метка не зависит от часового пояса: число 1700000000 обозначает один и тот же момент в любой
+        точке планеты. Пояс появляется только при переводе в читаемую дату. Поэтому базы данных и API
+        хранят время именно так.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Главный источник багов — разные единицы. В JavaScript <code>Date.now()</code> отдаёт
+        миллисекунды, а <code>time.time()</code> в Python возвращает секунды дробным числом. Если
+        принять миллисекунды за секунды, дата улетает на десятки тысяч лет вперёд. Обратная ошибка
+        даёт январь 1970 года. Порог в 10 миллиардов, по которому инструмент различает единицы,
+        покрывает секунды вплоть до 2286 года.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Системы, где метка лежит в 32-битном знаковом целом, переполнятся в 2038 году. Чаще всего
+        метки встречаются в логах, JSON-ответах Stripe, GitHub и AWS и в условиях WHERE при выборке за период.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/timestamp-converter/mount";
+  const el = document.getElementById("timestamp-converter");
+  if (el) mount(el);
+</script>

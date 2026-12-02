@@ -1,0 +1,300 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  idle: "Вставьте ссылку на видео — ниже появятся все обложки, которые у него есть.",
+  found: "ID видео {id} — проверяем, какие размеры существуют…",
+  ready: "Доступно {n} из {total} размеров для {id}.",
+  errorNoId: "Это не похоже на ссылку YouTube. Вставьте ссылку watch, youtu.be, Shorts или embed.",
+  errorBadId: "Вместо ID видео в ссылке что-то другое — в ID ровно 11 символов.",
+  errorPlaylist: "Это ссылка на плейлист. Откройте из него одно видео и вставьте его адрес.",
+  errorChannel: "Это ссылка на канал, а не на видео. Откройте видео и скопируйте его адрес.",
+  checking: "Проверяем…",
+  available: "{w}×{h}",
+  missing: "В этом размере не существует",
+  download: "Скачать",
+  copy: "Копировать URL",
+  copied: "Скопировано",
+  open: "Открыть",
+  saving: "Сохраняем…",
+  blocked: "Открыли в новой вкладке — нажмите на картинку правой кнопкой и сохраните её.",
+  saved: "Сохранено: {name}",
+  copiedAll: "Скопировано ссылок: {n}",
+  frameNote: "кадр из таймлайна",
+  sizes: {
+    maxres: "Максимальное разрешение (HD)",
+    sd: "Стандартное разрешение",
+    hq: "Высокое качество",
+    mq: "Среднее качество",
+    default: "Миниатюра (самая маленькая)",
+    hq1: "Кадр 1 — примерно на 25%",
+    hq2: "Кадр 2 — примерно середина",
+    hq3: "Кадр 3 — примерно на 75%",
+  },
+};
+
+const sizeTable = [
+  {
+    name: "maxresdefault",
+    px: "1280×720",
+    ratio: "16:9",
+    note: "Существует, только если видео загрузили в 720p и выше. Это тот файл, который выбрал автор.",
+  },
+  {
+    name: "sddefault",
+    px: "640×480",
+    ratio: "4:3",
+    note: "У широкоэкранного видео сверху и снизу чёрные полосы. Появляется от источников 480p.",
+  },
+  {
+    name: "hqdefault",
+    px: "480×360",
+    ratio: "4:3",
+    note: "Есть у любого видео без исключений. Тоже с полосами.",
+  },
+  { name: "mqdefault", px: "320×180", ratio: "16:9", note: "Есть всегда, полос нет." },
+  { name: "default", px: "120×90", ratio: "4:3", note: "Крошечная миниатюра для боковой панели." },
+  {
+    name: "hq1 / hq2 / hq3",
+    px: "480×360",
+    ratio: "4:3",
+    note: "Автоматические кадры примерно с 25%, 50% и 75% длительности — те три варианта, которые YouTube предложил автору.",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/media/youtube-thumbnail-downloader"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/media/youtube-thumbnail-downloader" },
+  ]}
+  category="media"
+  categoryLabel="Медиаинструменты"
+  slug="youtube-thumbnail-downloader"
+  name="Скачать обложку видео с YouTube"
+  heading="Скачать превью видео с YouTube в HD 1280×720"
+  title="Скачать превью видео с YouTube — 1280×720 HD | belun.app"
+  description="Скачать обложку видео или Shorts с YouTube в 1280×720, а также все меньшие размеры и три кадра из таймлайна. Без регистрации и API-ключа."
+  intro="Вставьте ссылку на видео и получите все обложки, которые у него есть: полноразмерную 1280×720, стандартную и среднюю, плюс три кадра, которые YouTube сам выбрал из таймлайна. Адреса картинок вычисляются из ID видео прямо в браузере, поэтому ссылка никуда не отправляется — изображения ваш браузер забирает напрямую с CDN YouTube. Работают Shorts, короткие youtu.be, embed-ссылки и просто ID видео."
+  faq={[
+    {
+      question: "Почему у некоторых видео нет обложки в HD?",
+      answer: "Файл maxresdefault появляется, только если видео загрузили в 720p или выше. Для остальных роликов YouTube отвечает по этому адресу серой заглушкой 120×90 или ошибкой, и страница помечает карточку как недоступную, а не отдаёт вам серую картинку.",
+    },
+    {
+      question: "Вместо сохранения открылась новая вкладка. Почему?",
+      answer: "Сначала страница забирает картинку в память, чтобы передать браузеру файл с понятным именем. Если этот кросс-доменный запрос блокирует расширение, блокировщик рекламы или корпоративный прокси, инструмент открывает картинку в новой вкладке. Нажмите на неё правой кнопкой и выберите «Сохранить изображение как», файл будет тот же.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображений",
+      description: "Подогнать скачанную обложку под точный размер в пикселях.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевести сохранённую обложку между JPG, PNG и WebP.",
+    },
+    {
+      slug: "meme-generator",
+      category: "image",
+      name: "Генератор мемов",
+      description: "Надписи сверху и снизу на любой картинке и скачивание в PNG.",
+    },
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Калькулятор соотношения сторон",
+      description: "Посчитать размеры под 16:9 перед обрезкой или масштабированием.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Запись экрана",
+      description: "Запись экрана, окна или вкладки со звуком и скачивание файла WebM.",
+    },
+  ]}
+>
+  <div
+    id="youtube-thumbnail-downloader" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-6"
+    data-locale="ru"
+    data-labels={JSON.stringify(labels)}
+  >
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4"
+    >
+      <label class="block space-y-1">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400"
+          >Ссылка на видео, Shorts или youtu.be</span
+        >
+        <input
+          data-url-input
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          aria-label="Ссылка на видео YouTube или ID видео"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Формат</span>
+          <select
+            data-format
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="jpg">JPG — как у YouTube</option>
+            <option value="webp">WebP — файл меньше</option>
+          </select>
+        </label>
+
+        <button
+          data-btn-copy-all
+          type="button"
+          disabled
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Копировать все ссылки
+        </button>
+
+        <button
+          data-btn-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Очистить
+        </button>
+      </div>
+
+      <div data-video-box class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+        ID видео <span data-video-id class="font-mono font-medium">—</span>
+        <span class="mx-1 text-zinc-300 dark:text-zinc-600">·</span>
+        <a
+          data-watch-link
+          href="https://www.youtube.com/"
+          target="_blank"
+          rel="noopener nofollow"
+          class="underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900 dark:hover:decoration-zinc-100"
+          >открыть на YouTube</a
+        >
+      </div>
+
+      <p data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400">
+        Вставьте ссылку на видео — ниже появятся все обложки, которые у него есть.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="text-xs text-zinc-400 dark:text-zinc-500">Попробуйте форму ссылки:</span>
+        <button
+          data-demo="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          type="button"
+          class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >watch?v=</button
+        >
+        <button
+          data-demo="https://youtu.be/jNQXAC9IVRw"
+          type="button"
+          class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >youtu.be</button
+        >
+        <button
+          data-demo="9bZkp7q19f0"
+          type="button"
+          class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >только ID</button
+        >
+      </div>
+    </div>
+
+    <div data-grid class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+    <section id="thumbnail-sizes" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Все размеры обложек YouTube и их адреса
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Все они лежат внутри <code class="font-mono text-xs"
+          >https://i.ytimg.com/vi/VIDEOID/</code
+        >. Замените <code class="font-mono text-xs">/vi/</code> на
+        <code class="font-mono text-xs">/vi_webp/</code>, а расширение — на
+        <code class="font-mono text-xs">.webp</code>, и получите копию в WebP.
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-left">
+            <tr>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Файл</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Пиксели</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Соотношение</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Примечания</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            {
+              sizeTable.map((row) => (
+                <tr>
+                  <td class="px-4 py-2 font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                    {row.name}
+                  </td>
+                  <td class="px-4 py-2 tabular-nums text-zinc-700 dark:text-zinc-200">{row.px}</td>
+                  <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">{row.ratio}</td>
+                  <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="link-shapes" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Какие формы ссылок понимает инструмент
+      </h2>
+      <ul class="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
+        <li>
+          <code class="font-mono text-xs">youtube.com/watch?v=ID</code> — вместе со всем, что идёт
+          после: <code class="font-mono text-xs">&amp;t=90</code>,
+          <code class="font-mono text-xs">&amp;list=…</code>, метками кампаний.
+        </li>
+        <li>
+          <code class="font-mono text-xs">youtu.be/ID?si=…</code> — ссылка из меню «Поделиться», с
+          трекинговым хвостом или без него.
+        </li>
+        <li>
+          <code class="font-mono text-xs">youtube.com/shorts/ID</code> и
+          <code class="font-mono text-xs">youtube.com/live/ID</code>.
+        </li>
+        <li>
+          <code class="font-mono text-xs">youtube.com/embed/ID</code>,
+          <code class="font-mono text-xs">youtube-nocookie.com/embed/ID</code> и старый путь плеера
+          <code class="font-mono text-xs">/v/ID</code>.
+        </li>
+        <li>
+          Домены <code class="font-mono text-xs">m.youtube.com</code> и
+          <code class="font-mono text-xs">music.youtube.com</code>.
+        </li>
+        <li>Просто ID из 11 символов, если больше ничего нет.</li>
+      </ul>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">
+        За ссылкой на плейлист или канал нет одного конкретного видео, поэтому инструмент скажет
+        об этом прямо, а не станет угадывать.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/youtube-thumbnail-downloader/mount";
+  const el = document.getElementById("youtube-thumbnail-downloader");
+  if (el) mount(el);
+</script>

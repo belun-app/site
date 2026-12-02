@@ -1,0 +1,214 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/text-to-speech"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/text-to-speech" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="text-to-speech"
+  name="Синтез речи из текста"
+  heading="Синтез речи из текста"
+  title="Синтез речи из текста — озвучка онлайн бесплатно | belun.app"
+  description="Озвучка текста онлайн: превратите любой текст в речь прямо в браузере. Выберите голос, скорость и высоту тона."
+  intro="Вставьте текст и прослушайте его голосом, встроенным в ваш браузер. Выберите голос, настройте скорость, высоту тона и громкость и нажмите воспроизведение. Всё работает прямо на устройстве через Web Speech API — ничего не загружается на сервер, поэтому инструмент подходит и для личных заметок, и для длинных документов."
+  faq={[
+    {
+      question: "Какие голоса доступны?",
+      answer: "Список берётся с вашего устройства и зависит от операционной системы и браузера. Windows, macOS, iOS, Android и Chrome предлагают разные голоса, а голоса, установленные в системных настройках, тоже появятся здесь.",
+    },
+    {
+      question: "Можно ли скачать аудио в MP3?",
+      answer: "Напрямую нельзя. Браузеры дают воспроизведение речи, но не сохранение её в файл, поэтому экспорта в MP3 нет. Записать звук устройства можно сторонней программой, если нужен файл.",
+    },
+    {
+      question: "Почему длинный текст обрывается в некоторых браузерах?",
+      answer: "Chrome может оборвать одно длинное произношение на середине. Инструмент обходит это: он разбивает текст на фрагменты до 200 символов по границам предложений, а слишком длинное предложение по словам, и воспроизводит их подряд.",
+    },
+    {
+      question: "Почему нет звука?",
+      answer: "Проверьте, что громкость включена, а вкладка не заглушена. На телефоне воспроизведению иногда нужно предварительное касание. Если список голосов пуст, браузер ещё загружает голоса — подождите секунду и попробуйте снова.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Слова в минуты",
+      description: "Время речи при медленном, среднем и быстром темпе.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Диктофон онлайн",
+      description: "Запись с микрофона с осциллограммой и скачиванием в WebM или WAV.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, символы и время чтения.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Онлайн-блокнот",
+      description: "Заметки без отвлечений с автосохранением в браузере.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Проверка читабельности",
+      description: "Оценка читабельности по шкале Флеша и уровню класса.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Генератор Lorem Ipsum",
+      description: "Генерация абзацев текста-заполнителя Lorem Ipsum.",
+    },
+    {
+      slug: "morse-code-translator",
+      category: "convert",
+      name: "Переводчик азбуки Морзе",
+      description: "Текст в точки и тире и обратно, со звуком и таблицей напевов.",
+    },
+  ]}
+>
+  <div
+    id="text-to-speech"
+    class="space-y-5"
+    data-msg-empty="Введите или вставьте текст, который нужно прочитать вслух."
+    data-msg-speaking="Идёт чтение вслух…"
+    data-msg-finished="Готово."
+    data-msg-interrupted="Чтение прервано."
+    data-msg-paused="Пауза."
+    data-msg-stopped="Остановлено."
+  >
+    <textarea
+      data-text
+      rows="6"
+      placeholder="Введите или вставьте текст, чтобы прослушать его вслух…"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+    ></textarea>
+
+    <div data-controls class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">Голос</span>
+          <select
+            data-voice
+            aria-label="Голос"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          ></select>
+        </label>
+
+        <div class="grid grid-cols-3 gap-3">
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Скорость <span data-rate-val class="text-zinc-500 normal-case">1,0×</span>
+            </span>
+            <input
+              data-rate
+              type="range"
+              min="0.5"
+              max="2"
+              step="0.1"
+              value="1"
+              aria-label="Скорость речи"
+              class="accent-zinc-900 dark:accent-zinc-100"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Тон <span data-pitch-val class="text-zinc-500 normal-case">1,0</span>
+            </span>
+            <input
+              data-pitch
+              type="range"
+              min="0"
+              max="2"
+              step="0.1"
+              value="1"
+              aria-label="Высота тона"
+              class="accent-zinc-900 dark:accent-zinc-100"
+            />
+          </label>
+          <label class="flex flex-col gap-1.5">
+            <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+              Громкость <span data-volume-val class="text-zinc-500 normal-case">100%</span>
+            </span>
+            <input
+              data-volume
+              type="range"
+              min="0"
+              max="1"
+              step="0.05"
+              value="1"
+              aria-label="Громкость"
+              class="accent-zinc-900 dark:accent-zinc-100"
+            />
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-speak
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Озвучить
+        </button>
+        <button
+          data-pause
+          data-pause-label="Пауза"
+          data-resume-label="Продолжить"
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Пауза
+        </button>
+        <button
+          data-stop
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Стоп
+        </button>
+        <span data-status aria-live="polite" class="self-center text-sm text-zinc-500"></span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Слов</div>
+          <div class="text-lg font-semibold"><span data-words>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Символов</div>
+          <div class="text-lg font-semibold"><span data-characters>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Время</div>
+          <div class="text-lg font-semibold"><span data-duration>0:00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p
+      data-unsupported
+      class="hidden text-sm text-amber-600 dark:text-amber-500 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-4 py-3"
+    >
+      Ваш браузер не поддерживает Web Speech API, поэтому синтез речи здесь недоступен.
+      Попробуйте свежую версию Chrome, Edge или Safari.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-to-speech/mount";
+  const el = document.getElementById("text-to-speech");
+  if (el) mount(el);
+</script>

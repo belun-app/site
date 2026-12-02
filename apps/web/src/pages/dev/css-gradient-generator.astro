@@ -1,0 +1,157 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/css-gradient-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/css-gradient-generator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="css-gradient-generator"
+  name="CSS Gradient Generator"
+  heading="CSS Gradient Generator — Linear & Radial Gradient Code"
+  title="CSS Gradient Generator — Copy-Paste Gradient Code | belun.app"
+  description="Build CSS linear and radial gradients visually and copy the code. Adjust angle, add color stops, and preview live."
+  intro="A visual builder for CSS gradients. Pick linear or radial, set the angle, drop in as many color stops as you need, and copy the ready-to-paste background code. The preview updates as you drag, so you can dial in a gradient without hand-editing a single hex value."
+  relatedTools={[
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS code to reduce file size.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+  ]}
+>
+  <div id="css-gradient-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-5">
+    <div
+      data-preview
+      style="background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%);"
+      aria-label="Gradient preview"
+      class="h-48 sm:h-56 w-full rounded-2xl border border-zinc-200 dark:border-zinc-700"
+    >
+    </div>
+
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="w-14 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Type</span
+        >
+        <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+          <button
+            data-type-btn="linear"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+            >Linear</button
+          >
+          <button
+            data-type-btn="radial"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >Radial</button
+          >
+        </div>
+      </div>
+
+      <div data-angle-row class="flex flex-wrap items-center gap-3">
+        <span class="w-14 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Angle</span
+        >
+        <input
+          data-angle
+          type="range"
+          min="0"
+          max="360"
+          value="90"
+          aria-label="Gradient angle"
+          class="flex-1 min-w-40 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <div class="flex items-center gap-1.5">
+          <input
+            data-angle-num
+            type="number"
+            min="0"
+            max="360"
+            value="90"
+            aria-label="Gradient angle in degrees"
+            class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500">deg</span>
+        </div>
+      </div>
+
+      <div data-shape-row class="hidden flex-wrap items-center gap-3">
+        <span class="w-14 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Shape</span
+        >
+        <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+          <button
+            data-shape-btn="circle"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+            >Circle</button
+          >
+          <button
+            data-shape-btn="ellipse"
+            type="button"
+            class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >Ellipse</button
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Color stops</span>
+        <div class="flex gap-2">
+          <button
+            data-random
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >Random</button
+          >
+          <button
+            data-add-stop
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >+ Add stop</button
+          >
+        </div>
+      </div>
+      <div data-stops class="space-y-3"></div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >background: linear-gradient(90deg, #6366f1 0%, #ec4899 100%);</code
+      >
+      <button
+        data-copy
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Copy</button
+      >
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/css-gradient-generator/mount";
+  const el = document.getElementById("css-gradient-generator");
+  if (el) mount(el);
+</script>

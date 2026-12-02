@@ -1,0 +1,662 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import {
+  US_RATES_SOURCE,
+  US_SALES_TAX_RATES,
+  addSalesTax,
+  discountedSale,
+  findUsState,
+  removeSalesTax,
+  reverseTaxTable,
+  round2,
+  usStateRange,
+  usStatesByCombined,
+} from "@belun/tool-engines/math/sales-tax-calculator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+// Every number on this page comes from the engine at build time, so the tables, the
+// examples and the FAQ answers cannot disagree with the calculator.
+const num4 = (v: number) => formatNumber(v, "en", { maxDecimals: 4 });
+const pct = (v: number) => `${num4(v)}%`;
+const usd = (v: number) => `$${formatNumber(v, "en", { decimals: 2 })}`;
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const errorClass = "hidden text-sm text-red-700 dark:text-red-400";
+// Five columns have to fit a 390 px phone: small text and narrow gaps there.
+const th = "py-2 pr-1 sm:pr-4 font-medium";
+const td = "py-1.5 pr-1 sm:pr-4 tabular-nums";
+
+// Worked examples.
+const fwd = addSalesTax(50, 8.25);
+const back = removeSalesTax(107.25, 7.25);
+const wrongBack = round2(107.25 - (107.25 * 7.25) / 100);
+const leadRates = [5, 6, 7, 7.25, 8, 8.25, 8.875, 9.5, 10];
+const leadRows = leadRates.map((r) => ({ rate: r, ...reverseTaxTable([100], r)[0] }));
+
+// State data.
+const states = US_SALES_TAX_RATES;
+const ranked = usStatesByCombined();
+const top = ranked.slice(0, 5);
+const taxed = ranked.filter((s) => s.combined > 0);
+const lowest = taxed.slice(-3).reverse();
+const noState = states.filter((s) => s.state === 0);
+const noStateNames = noState.map((s) => s.name);
+const localOnly = noState.filter((s) => s.avgLocal > 0);
+const topStateRate = [...states].sort((a, b) => b.state - a.state)[0];
+const tx = findUsState("TX");
+const txRange = tx ? usStateRange(tx) : undefined;
+const nj = findUsState("NJ");
+const asOf = "July 1, 2026";
+const listNames = (names: string[]) =>
+  names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : (names[0] ?? "");
+
+/** VAT and GST presets: the tax's name, the currency and what a second rate means there. */
+const countries = [
+  { name: "Canada GST", rate: 5, tax: "GST", symbol: "C$", local: "Provincial rate (PST)" },
+  { name: "Australia GST", rate: 10, tax: "GST", symbol: "A$" },
+  { name: "Germany VAT", rate: 19, tax: "VAT", symbol: "€" },
+  { name: "UK VAT", rate: 20, tax: "VAT", symbol: "£" },
+  { name: "France VAT", rate: 20, tax: "VAT", symbol: "€" },
+];
+
+// Discount vs coupon.
+const store = discountedSale({
+  price: 100,
+  discount: 20,
+  discountIsPercent: true,
+  kind: "store",
+  ratePercent: 8,
+});
+const maker = discountedSale({
+  price: 100,
+  discount: 20,
+  discountIsPercent: true,
+  kind: "manufacturer",
+  ratePercent: 8,
+});
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/sales-tax-calculator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/math/sales-tax-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="sales-tax-calculator"
+  name="Sales Tax Calculator"
+  heading="Sales Tax Calculator: Add or Remove Tax, With 2026 State Rates"
+  title="Sales Tax Calculator: Add, Reverse & 2026 State Rates"
+  description="Add sales tax to a price or take it out of a total. 2026 rates for all 50 states with local averages, discounts and coupons, and the rate from a receipt."
+  intro="Enter a price and a rate to get the tax and the total. Reverse mode works the other way round: type a receipt total and get the price before tax. Pick a state to fill in its 2026 rate and see the range its cities charge, add a store discount or a manufacturer coupon, or find the rate from a receipt's subtotal and total."
+  howTo={[
+    {
+      name: "Pick add or reverse",
+      text: "Add tax starts from a pre-tax price. Reverse starts from a total that already includes tax and works back to the price before tax.",
+    },
+    {
+      name: "Enter the amount and rate",
+      text: "Type the price and the rate, or pick a state from the list. The note under the fields shows the state's average local rate and its range; one click adds the average to the county / city field, or type your own local rate there.",
+    },
+    {
+      name: "Add a discount if there is one",
+      text: "Open Discount or coupon and enter a percent or an amount off. A store discount lowers the taxed price; a manufacturer coupon is taxed on the full price.",
+    },
+    {
+      name: "Read and copy the result",
+      text: "The price before tax, the tax and the total update as you type, with the state and local split when both rates are set. Copy puts the whole breakdown on one line for an invoice or an expense report.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I calculate sales tax?",
+      answer: `Multiply the price by the rate and divide by 100. On $50 at 8.25%: 50 × 8.25 ÷ 100 = ${usd(fwd.taxAmount)} of tax, so the total is ${usd(fwd.grossAmount)}. In one step, total = price × (1 + rate as a decimal): 50 × 1.0825.`,
+    },
+    {
+      question: "How do I find the price before tax from a total?",
+      answer: `Divide the total by 1 plus the rate as a decimal. A $107.25 total at 7.25% is 107.25 ÷ 1.0725 = ${usd(back.netAmount)} before tax, so ${usd(back.taxAmount)} of it is tax. Taking 7.25% off the total instead gives ${usd(wrongBack)}, which is ${usd(round2(back.netAmount - wrongBack))} short: the rate was charged on the smaller pre-tax price, not on the total.`,
+    },
+    {
+      question: "Why does the state rate not match what I paid?",
+      answer: `Most states let counties, cities and special districts add their own percentage. The parts add together rather than compound. In Texas the state charges ${pct(tx?.state ?? 0)}, the average local add-on is ${pct(tx?.avgLocal ?? 0)}, and a till can charge up to ${pct(txRange?.max ?? 0)}. Pick the state, then type your city's local rate (or add the average) in the second field.`,
+    },
+    {
+      question: "Which states have no sales tax?",
+      answer: `${listNames(noStateNames)} have no statewide sales tax. ${listNames(localOnly.map((s) => s.name))} is the exception: its boroughs and cities charge local tax averaging ${pct(localOnly[0]?.avgLocal ?? 0)}, up to ${pct(localOnly[0]?.maxLocal ?? 0)}.`,
+    },
+    {
+      question: "Which state has the highest sales tax?",
+      answer: `By combined state and average local rate, ${top[0]?.name} at ${pct(top[0]?.combined ?? 0)}, then ${top[1]?.name} at ${pct(top[1]?.combined ?? 0)} (Tax Foundation, ${asOf}). The highest statewide rate alone is ${topStateRate?.name}'s ${pct(topStateRate?.state ?? 0)}. The national population-weighted average is ${pct(US_RATES_SOURCE.nationalAverage)}.`,
+    },
+    {
+      question: "Is sales tax charged before or after a discount?",
+      answer: `A store discount comes off first, so you pay tax on the lower price: $100 with 20% off at 8% is ${usd(store.netAmount)} + ${usd(store.taxAmount)} = ${usd(store.grossAmount)}. A manufacturer coupon is often taxed on the full price, because the manufacturer pays the store back: ${usd(maker.netAmount)} + ${usd(maker.taxAmount)} = ${usd(maker.grossAmount)}. States differ on coupons, so check yours.`,
+    },
+    {
+      question: "Can I use it for VAT or GST?",
+      answer: "Yes. Pick UK, German or French VAT, Australian GST or Canadian GST from the list: it fills the rate, switches the currency and names the tax in the result. For any other country, type its rate. Use reverse mode for prices that already include the tax.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change, and difference.",
+    },
+    {
+      slug: "discount-calculator",
+      category: "math",
+      name: "Discount Calculator",
+      description: "Sale price, discount amount, savings, and stacked coupons.",
+    },
+    {
+      slug: "tip-calculator",
+      category: "math",
+      name: "Tip Calculator",
+      description: "Tip amount, total, and split the bill.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Compound Interest Calculator",
+      description: "Growth over time for any principal and rate.",
+    },
+  ]}
+>
+  <div
+    id="sales-tax-calculator"
+    class="space-y-4 sm:space-y-6"
+    data-tax-label="Sales tax"
+    data-tax-inline="sales tax"
+  >
+    <!-- Mode switch -->
+    <div class="inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button data-mode="add" type="button" aria-pressed="true" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">Add tax</button>
+      <button data-mode="remove" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">Reverse (tax included)</button>
+    </div>
+
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-3 sm:gap-5">
+      <div class="space-y-1">
+        <label
+          data-amount-label
+          data-label-add="Price before tax"
+          data-label-remove="Total including tax"
+          for="tax-amount"
+          class={labelClass}>Price before tax</label
+        >
+        <div class="flex items-center gap-2">
+          <select data-currency aria-label="Currency" class={`${selectClass} px-2`}>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="₽">₽</option>
+            <option value="C$">C$</option>
+            <option value="A$">A$</option>
+          </select>
+          <input
+            data-amount
+            id="tax-amount"
+            aria-describedby="tax-input-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="100"
+            placeholder="100"
+            class={`w-36 ${inputClass}`}
+          />
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="tax-state" class={labelClass} data-rate-label>State / base rate</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-state-rate
+            id="tax-state"
+            aria-describedby="tax-input-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="6.25"
+            placeholder="6.25"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+
+      <div class="space-y-1" data-local-box>
+        <label for="tax-local" class={labelClass} data-local-label>County / city rate</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-local-rate
+            id="tax-local"
+            aria-describedby="tax-input-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="0"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="tax-region" class={labelClass}>Fill from a state or country</label>
+        <select data-region id="tax-region" class={`max-w-full ${selectClass}`}>
+          <option value="">Choose a state or country…</option>
+          <optgroup label="US states, 2026 state rate">
+            {
+              states.map((s) => (
+                <option value={String(s.state)} data-state={s.code}>
+                  {`${s.name} — ${pct(s.state)}`}
+                </option>
+              ))
+            }
+          </optgroup>
+          <optgroup label="VAT and GST">
+            {
+              countries.map((c) => (
+                <option
+                  value={String(c.rate)}
+                  data-preset-tax={c.tax}
+                  data-preset-symbol={c.symbol}
+                  data-preset-rate-label={`${c.tax} rate`}
+                  data-preset-local-label={c.local}
+                  data-preset-split-state={c.local && `${c.tax}:`}
+                  data-preset-split-local={c.local && "Provincial tax:"}
+                >
+                  {`${c.name} — ${pct(c.rate)}`}
+                </option>
+              ))
+            }
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <p
+      data-input-error
+      id="tax-input-error"
+      aria-live="polite"
+      class={errorClass}
+      data-msg-amount-number="Enter the amount as a number, for example 1,234.50."
+      data-msg-amount-negative="The amount cannot be negative."
+      data-msg-amount-range="The largest amount is {max}."
+      data-msg-rate-number="Enter the rate as a number, for example 8.25."
+      data-msg-rate-range="The rate must be between 0% and 100%."
+    >
+    </p>
+
+    <!-- Chosen state: average local rate and range -->
+    <div data-region-note class="hidden">
+      <div
+        class="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3"
+      >
+        <p
+          data-region-text
+          data-template="{name}: {state} state + {avgLocal} average local = {typical}. By city, from {min} to {max}."
+          data-template-reduced="{name}: {state}, with no local tax on top. Salem County and Urban Enterprise Zone shops charge {min} instead."
+          data-template-flat="{name}: {state} everywhere in the state, with no local sales tax."
+          class="flex-1 min-w-0 text-sm text-zinc-700 dark:text-zinc-300"
+        >
+        </p>
+        <button
+          data-local-fill
+          data-template="Add average local {avgLocal}"
+          type="button"
+          class="px-3 py-2 min-h-11 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Add average local rate
+        </button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3" aria-live="polite">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-3 sm:p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Price before tax</div>
+        <div data-net class="text-2xl font-bold tabular-nums break-all text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-3 sm:p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          <span data-tax-name>Sales tax</span> at <span data-combined-rate class="tabular-nums">0%</span>
+        </div>
+        <div data-tax class="text-2xl font-bold tabular-nums break-all text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-3 sm:p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Total to pay</div>
+        <div data-gross class="text-2xl font-bold tabular-nums break-all text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <!-- State / local split -->
+    <div
+      data-split
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:text-zinc-400 space-y-1"
+    >
+      <div>
+        <span data-split-state>Goes to the state:</span> <span data-state-tax class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+      </div>
+      <div>
+        <span data-split-local>Goes to the county or city:</span> <span data-local-tax class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+      </div>
+    </div>
+
+    <!-- One line to paste into an invoice or an expense report -->
+    <div
+      class="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3"
+    >
+      <p
+        data-doc-line
+        data-template="Subtotal {net} + {taxName} {rate} {tax} = total {gross}"
+        class="flex-1 min-w-0 break-words text-sm text-zinc-800 dark:text-zinc-200"
+      >
+        —
+      </p>
+      <button
+        data-doc-copy
+        data-copied-label="Copied"
+        data-copy-failed-label="Selected, press Ctrl+C"
+        type="button"
+        class="px-3 py-2 min-h-11 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+      >
+        Copy
+      </button>
+    </div>
+
+    <!-- Discount or coupon (add mode) -->
+    <details data-discount-box class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+      <summary class="cursor-pointer text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+        Discount or coupon
+      </summary>
+      <div class="mt-3 flex flex-wrap gap-3 sm:gap-5 items-end">
+        <div class="space-y-1">
+          <label for="tax-discount" class={labelClass}>Discount</label>
+          <div class="flex items-center gap-2">
+            <input
+              data-discount
+              id="tax-discount"
+              aria-describedby="tax-discount-error"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="20"
+              class={`w-24 ${inputClass}`}
+            />
+            <select data-discount-unit aria-label="Discount unit" class={selectClass}>
+              <option value="percent">% off</option>
+              <option value="amount">amount off</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-1 w-full sm:w-auto">
+          <label for="tax-discount-kind" class={labelClass}>Type</label>
+          <select data-discount-kind id="tax-discount-kind" class={`w-full sm:w-auto ${selectClass}`}>
+            <option value="store">Store sale or coupon: tax after discount</option>
+            <option value="manufacturer">Manufacturer coupon: tax on full price</option>
+          </select>
+        </div>
+      </div>
+      <p
+        data-discount-error
+        id="tax-discount-error"
+        aria-live="polite"
+        class={`${errorClass} mt-3`}
+        data-msg-number="Enter the discount as a number, for example 20."
+        data-msg-negative="The discount cannot be negative."
+        data-msg-percent="The discount cannot be more than 100%."
+        data-msg-price="The discount is bigger than the price."
+      >
+      </p>
+      <p
+        data-discount-line
+        data-template="You save {discount}. {Tax} is charged on {taxable}."
+        class="hidden mt-3 text-sm text-zinc-700 dark:text-zinc-300"
+      >
+      </p>
+      <p data-discount-off class="hidden mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+        A discount applies in Add tax mode. A tax-inclusive total already has it taken off.
+      </p>
+    </details>
+
+    <!-- Reverse rate lookup -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">What rate was I charged?</h2>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Enter the subtotal and the total from a receipt to get the rate that was applied.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label for="tax-rev-net" class={labelClass}>Subtotal</label>
+          <input
+            data-rev-net
+            id="tax-rev-net"
+            aria-describedby="tax-rev-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="84.00"
+            class={`w-32 ${inputClass}`}
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="tax-rev-gross" class={labelClass}>Total paid</label>
+          <input
+            data-rev-gross
+            id="tax-rev-gross"
+            aria-describedby="tax-rev-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="90.93"
+            class={`w-32 ${inputClass}`}
+          />
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Rate applied</div>
+          <div data-rev-rate class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Tax paid</div>
+          <div data-rev-tax class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+      </div>
+      <p
+        data-rev-error
+        id="tax-rev-error"
+        aria-live="polite"
+        class={errorClass}
+        data-msg-number="Enter both amounts as numbers, for example 84.00."
+        data-msg-negative="The amounts cannot be negative."
+        data-msg-range="The largest amount is {max}."
+        data-msg-zero="The subtotal must be more than 0."
+        data-msg-below="The total is less than the subtotal, so there is no tax in it."
+      >
+      </p>
+    </div>
+
+    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      State rates and local averages: {US_RATES_SOURCE.publisher}, as of {asOf}. The rate at your
+      address can differ from the average; for a tax return, use your state revenue department's
+      rate lookup.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section class="max-w-2xl">
+      <h2 class="text-xl font-semibold mb-2">Sales tax formula</h2>
+      <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed mb-3">
+        <strong>Sales tax = price × rate ÷ 100, and total = price × (1 + rate).</strong> $50 at 8.25% is {
+          usd(fwd.taxAmount)
+        } of tax, {usd(fwd.grossAmount)} in all. To go back from a receipt total, divide instead of subtracting:
+        <strong>price before tax = total ÷ (1 + rate)</strong>, and the tax is what is left. How much of a
+        $100 total is tax:
+      </p>
+      <div
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-1"
+        tabindex="0"
+        role="region"
+        aria-label="Price before tax in a $100 total"
+      >
+        <table class="w-full text-sm" data-reverse-lead>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-1.5 pr-4 font-medium">Rate</th>
+              <th class="py-1.5 pr-4 font-medium">Price before tax</th>
+              <th class="py-1.5 pr-4 font-medium">Tax in $100</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              leadRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class="py-1 pr-4 font-medium tabular-nums">{pct(row.rate)}</td>
+                  <td class="py-1 pr-4 tabular-nums text-zinc-600 dark:text-zinc-400">
+                    {usd(row.net ?? 0)}
+                  </td>
+                  <td class="py-1 pr-4 tabular-nums text-zinc-600 dark:text-zinc-400">
+                    {usd(row.tax ?? 0)}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Sales tax rates by state, 2026</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The US has no federal sales tax. The state rate is the least you pay anywhere in the state
+        except New Jersey; the combined rate adds the population-weighted average of county, city
+        and district rates; the range runs up to the highest local add-on. Rates as of {asOf}; the
+        national average combined rate is {pct(US_RATES_SOURCE.nationalAverage)}.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Sales tax rates by state">
+        <table class="w-full text-xs sm:text-sm border-collapse" data-state-table>
+          <thead>
+            <tr class="text-left text-[11px] sm:text-xs sm:uppercase sm:tracking-wide text-zinc-500">
+              <th class={th}>State</th>
+              <th class={th}>State rate</th>
+              <th class={th}>Avg. local</th>
+              <th class={th}>Com&shy;bined</th>
+              <th class="py-2 font-medium">Range by city</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              states.map((s) => {
+                const r = usStateRange(s);
+                return (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class="py-1.5 pr-1 sm:pr-4">{s.name}</td>
+                    <td class={td}>{pct(s.state)}</td>
+                    <td class={td}>{pct(s.avgLocal)}</td>
+                    <td class={`${td} font-medium`}>{pct(s.combined)}</td>
+                    <td class="py-1.5 tabular-nums whitespace-nowrap">
+                      {r.max === r.min ? "same" : `${num4(r.min)}–${pct(r.max)}`}
+                    </td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Highest combined: {top.map((s) => `${s.name} ${pct(s.combined)}`).join(", ")}. Lowest
+        above zero, counting local tax: {lowest.map((s) => `${s.name} ${pct(s.combined)}`).join(", ")}.
+        No statewide tax: {listNames(noStateNames)}.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Method and sources</h2>
+      <ul class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl list-disc pl-5 space-y-2">
+        <li>
+          Tax = price × rate ÷ 100, rounded half up to the cent; the total is the price plus that
+          rounded tax, so the three figures on screen always add up. Reverse mode rounds the price
+          before tax (total ÷ (1 + rate)) and gives the tax as the remainder.
+        </li>
+        <li>
+          State and local rates add, they do not compound: {pct(tx?.state ?? 0)} + {pct(tx?.avgLocal ?? 0)} is {pct(txRange?.typical ?? 0)}.
+          The split between state and local is each rate on the same taxable price, with the last
+          cent of rounding assigned to the local part.
+        </li>
+        <li>
+          Rates: <a
+            href={US_RATES_SOURCE.url}
+            rel="noopener"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >{US_RATES_SOURCE.publisher}, {US_RATES_SOURCE.title}</a
+          >, state rates as of {asOf}, local averages weighted by population as of January 1, 2026.
+          Special taxes in resort areas are not counted.
+        </li>
+        <li>
+          California, Utah and Virginia charge a mandatory local add-on everywhere; it is part of
+          their state rate here, as in the source. Hawaii's 4% is a general excise tax on the seller,
+          often passed on as a little more.
+        </li>
+        <li>
+          New Jersey has no local add-on. <a
+            href="https://www.nj.gov/treasury/taxation/ratechange/su-urban.shtml"
+            rel="noopener"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >Salem County and Urban Enterprise Zone shops</a
+          > charge {pct(nj?.reduced ?? 0)}, half the state rate, instead of {pct(nj?.state ?? 0)}. The
+          source's average counts Salem County, so its combined {pct(nj?.combined ?? 0)} is below the
+          state rate.
+        </li>
+        <li>
+          The source prints rates to two decimals. Where the law has a third, the calculator uses
+          it: Minnesota 6.875%, New Jersey 6.625%, Missouri 4.225%, New Mexico 4.875%.
+        </li>
+        <li>
+          <a
+            href="/methodology/#sales-tax-calculator"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >How we calculate this</a
+          >, next to the other money calculators.
+        </li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Sales tax on discounts, coupons and shipping</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        A store discount comes off before tax is charged: $100 marked 20% off in an 8% area is {
+          usd(store.netAmount)
+        } plus {usd(store.taxAmount)} of tax, {usd(store.grossAmount)} in all. A manufacturer coupon
+        is different in many states. The store is paid back for it, so tax applies to the full shelf
+        price and the same purchase costs {usd(maker.grossAmount)}. Shipping is taxable in some
+        states and exempt in others, and a few tax it only when the goods are taxable. Open
+        Discount or coupon in the calculator to see either case on your own numbers.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Sales tax for online sellers</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Since the 2018 Supreme Court case South Dakota v. Wayfair, a seller can owe tax in a state without any physical presence there. States set economic nexus thresholds, often $100,000 of sales or 200 transactions into the state per year. Past that line, the seller registers and collects. Most states source sales to the destination, so the buyer's address decides the rate.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/sales-tax-calculator/mount";
+  const el = document.getElementById("sales-tax-calculator");
+  if (el) mount(el);
+</script>

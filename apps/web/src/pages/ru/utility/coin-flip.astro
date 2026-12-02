@@ -1,0 +1,141 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/coin-flip"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/coin-flip" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="coin-flip"
+  name="Орёл или решка"
+  heading="Орёл или решка — подбросить монету онлайн"
+  title="Орёл или решка — подбросить монету онлайн | belun.app"
+  description="Подбросьте виртуальную монету и получите орла или решку за секунду. Честные криптографические 50/50, история бросков и статистика."
+  intro="Нажмите кнопку — и через секунду увидите орла или решку. Каждый бросок использует криптографический генератор случайных чисел вашего браузера, поэтому у обеих сторон ровно по 50% — без закономерностей и перекосов. Инструмент ведёт историю бросков и живую статистику."
+  faq={[
+    {
+      question: "Может ли одна сторона выпасть много раз подряд?",
+      answer: "Может и должна. В 100 честных бросках серия из 6 и более одинаковых результатов выпадает с вероятностью около 81%, а из 7 и более около 54%. Счётчик серий позволяет за ними следить.",
+    },
+    {
+      question: "Почему проценты не сходятся ровно к 50/50?",
+      answer: "Малые выборки колеблются. После 10 бросков расклад 70/30 или ещё более неровный выпадает примерно в 34% случаев. После 1000 бросков доля орлов в 95% случаев лежит между 47% и 53%, так что к 50% она приближается медленно.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spin-the-wheel",
+      category: "utility",
+      name: "Колесо фортуны",
+      description: "Своё колесо: шансы в процентах, игра на вылет, призы с остатком.",
+    },
+    {
+      slug: "random-name-picker",
+      category: "utility",
+      name: "Случайный выбор имени",
+      description: "Честный розыгрыш одного или нескольких победителей из списка имён.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Генератор случайных чисел",
+      description: "Случайные числа в любом диапазоне, при желании без повторов.",
+    },
+    {
+      slug: "chess-clock",
+      category: "utility",
+      name: "Шахматные часы",
+      description: "Шахматные часы для партии, когда монета решила, кто играет белыми.",
+    },
+  ]}
+>
+  <div
+    id="coin-flip"
+    class="space-y-6"
+    data-label-heads="Орёл"
+    data-label-tails="Решка"
+  >
+    <div class="flex flex-col items-center gap-4">
+      <div
+        data-coin
+        aria-hidden="true"
+        class="coin-face flex h-32 w-32 items-center justify-center rounded-full border-4 border-zinc-900 dark:border-zinc-100 bg-white dark:bg-zinc-900 text-5xl font-bold select-none"
+      >
+        ?
+      </div>
+      <div data-result aria-live="polite" class="h-8 text-2xl font-semibold"></div>
+      <div class="flex gap-2">
+        <button
+          data-btn-flip
+          type="button"
+          class="px-8 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Бросить
+        </button>
+        <button
+          data-btn-reset
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Сброс
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Всего бросков</div>
+        <span data-total class="text-2xl font-semibold">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Орёл</div>
+        <span data-heads class="text-2xl font-semibold">0</span>
+        <span data-heads-percent class="block text-xs text-zinc-500 dark:text-zinc-400">0%</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Решка</div>
+        <span data-tails class="text-2xl font-semibold">0</span>
+        <span data-tails-percent class="block text-xs text-zinc-500 dark:text-zinc-400">0%</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Серия</div>
+        <span data-streak class="text-2xl font-semibold">—</span>
+      </div>
+    </div>
+
+    <div data-history class="flex flex-wrap gap-1.5" aria-label="История бросков"></div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Настоящая монета чаще падает стартовой стороной</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">В 2023 году группа Франтишека Бартоша зафиксировала 350 757 бросков, сделанных 48 участниками. Монета ложилась той же стороной, что была сверху перед броском, в 50,8% случаев. Это совпало с расчётом Перси Диакониса 2007 года: в полёте монета прецессирует, покачиваясь вокруг оси, и стартовая сторона чуть дольше смотрит вверх. У виртуальной монеты стартовой стороны нет, а значит, нет и перекоса.</p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Серии орлов и решек и закон больших чисел</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">На 100 честных бросков хотя бы одна серия из шести одинаковых исходов выпадает примерно с вероятностью 80%. В августе 1913 года в казино Монте-Карло чёрное вышло на рулетке 26 раз подряд, и игроки, ждавшие красного, проиграли целые состояния. С ростом числа бросков доли тянутся к 50/50, но разница между количеством орлов и решек в штуках обычно увеличивается. Закон больших чисел выравнивает отношение, а не разность.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<style is:global>
+  @keyframes coin-flip-spin {
+    from {
+      transform: rotateX(0);
+    }
+    to {
+      transform: rotateX(1080deg);
+    }
+  }
+  .coin-face.coin-flipping {
+    animation: coin-flip-spin 0.7s ease-out;
+  }
+</style>
+
+<script>
+  import { mount } from "../../../tools/coin-flip/mount";
+  const el = document.getElementById("coin-flip");
+  if (el) mount(el);
+</script>

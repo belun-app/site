@@ -1,0 +1,199 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/ip-address-lookup"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/ip-address-lookup" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="ip-address-lookup"
+  name="IP Address Lookup"
+  heading="IP Address Lookup: Location, ISP and ASN of Any IP"
+  title="IP Address Lookup: Location and ISP of Any IP | belun.app"
+  description="Look up any IPv4 or IPv6 address or domain: country, city, ISP, ASN and timezone. Check where a server is hosted or which network an address belongs to."
+  intro="Enter any IPv4 or IPv6 address, or a domain name, to see the country, city, ISP, ASN and timezone that geolocation data ties to it. Use it to check where a server is hosted, which network an address from your logs belongs to, or where a VPN exits. The lookup starts with your own address, so the first result appears straight away."
+  faq={[
+    {
+      question: "How accurate is IP geolocation?",
+      answer: "It is an estimate, not a position. The city shown is where the geolocation database of ipwho.is places the network block, often the provider's routing point rather than your home, and no IP lookup can give a street address.",
+    },
+    {
+      question: "Why does my IP look like it is in another city?",
+      answer: "With a VPN, a proxy or mobile data, the address belongs to the provider's gateway, not to your device. The lookup then shows where that gateway's network block is registered, which can be another city or another country.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Query A, AAAA, MX, TXT, CNAME, and NS records.",
+    },
+    {
+      slug: "random-password-generator",
+      category: "utility",
+      name: "Random Password Generator",
+      description: "Generate strong random passwords in the browser.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "QR Code Generator",
+      description: "Generate QR codes from any URL or text.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes.",
+    },
+  ]}
+>
+  <div id="ip-address-lookup" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-query
+        type="text"
+        placeholder="8.8.8.8, 2001:4860:4860::8888, or example.com"
+        aria-label="IP address or domain"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <button
+        data-btn-lookup
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Look up
+      </button>
+      <button
+        data-btn-myip
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        My IP
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden space-y-4">
+      <div
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-5 py-4"
+      >
+        <div>
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-1">IP address</div>
+          <div data-ip class="text-2xl font-bold font-mono break-all">—</div>
+        </div>
+        <button
+          data-btn-copy
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Copy
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Type</div>
+          <div data-type class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Country</div>
+          <div data-country class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Region</div>
+          <div data-region class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">City</div>
+          <div data-city class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Postal code</div>
+          <div data-postal class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Timezone</div>
+          <div data-timezone class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">ISP</div>
+          <div data-isp class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Organization</div>
+          <div data-org class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">ASN</div>
+          <div data-asn class="text-sm font-medium break-all">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Coordinates</div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span data-coords class="text-sm font-medium font-mono break-all">—</span>
+            <a
+              data-map
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hidden text-xs text-zinc-500 underline hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              View map
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">IPv4 and IPv6 address formats compared</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The IPv4 pool holds roughly 4.3 billion addresses, fewer than the number of connected devices worldwide. IPv6 was introduced to close that gap. Many providers also hand out dynamic addresses, so a home IP can change every few days. Looking up a website's domain often returns a CDN such as Cloudflare or Fastly instead of the company's own hosting.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Version</th>
+              <th class="py-2 pr-4 font-medium">Notation</th>
+              <th class="py-2 pr-4 font-medium">Sample</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">IPv4</td>
+              <td class="py-1.5 pr-4">Four decimal numbers split by dots</td>
+              <td class="py-1.5 pr-4 font-mono">8.8.8.8</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">IPv6</td>
+              <td class="py-1.5 pr-4">Eight hexadecimal groups split by colons; "::" collapses zero groups</td>
+              <td class="py-1.5 pr-4 font-mono">2001:4860:4860::8888</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Private LAN</td>
+              <td class="py-1.5 pr-4">Assigned by the router, valid only inside the local network</td>
+              <td class="py-1.5 pr-4 font-mono">192.168.1.42, 10.0.0.5</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/ip-address-lookup/mount";
+  const el = document.getElementById("ip-address-lookup");
+  if (el) mount(el);
+</script>

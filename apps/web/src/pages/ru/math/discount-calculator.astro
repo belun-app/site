@@ -1,0 +1,211 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/discount-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/discount-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="discount-calculator"
+  name="Калькулятор скидок"
+  heading="Калькулятор скидок — цена со скидкой и выгода"
+  title="Калькулятор скидок — цена со скидкой онлайн | belun.app"
+  description="Калькулятор скидок: введите цену и процент — узнайте итоговую цену, размер скидки и выгоду. Купон поверх скидки и обратный расчёт процента."
+  intro="Введите начальную цену и процент скидки — увидите, сколько заплатите и сколько сэкономите. Второе поле накладывает купон на уже сниженную цену: именно так работают акции вида «дополнительно −20% на товары со скидкой». Обратный калькулятор внизу превращает старую и новую цену обратно в проценты."
+  faq={[
+    {
+      question: "Как посчитать скидку вручную?",
+      answer: "Умножьте цену на процент скидки и разделите на 100 — получится размер скидки, затем вычтите его из цены. Для 80 ₽ со скидкой 25%: 80 × 25 ÷ 100 = 20 ₽ скидки, платим 60 ₽.",
+    },
+    {
+      question: "Скидка 20% и ещё 20% — это 40%?",
+      answer: "Нет. Вторая скидка считается от уже сниженной цены, а не от начальной. Товар за 100 ₽ со скидкой 20% стоит 80 ₽, ещё 20% от 80 ₽ дают 64 ₽, то есть 36% общей скидки, а не 40%. Калькулятор показывает этот реальный процент.",
+    },
+    {
+      question: "Как узнать процент скидки по двум ценам?",
+      answer: "Вычтите новую цену из старой, разделите на старую и умножьте на 100: со 80 ₽ до 60 ₽ это скидка 25%. Обратный калькулятор ниже считает так же по полям «Было» и «Стало».",
+    },
+    {
+      question: "Учитывается ли НДС?",
+      answer: "Отдельно налог не считается. В России розничная цена уже включает НДС (статья 168 НК РФ), поэтому цена со скидкой тоже будет с НДС.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница.",
+    },
+    {
+      slug: "tip-calculator",
+      category: "math",
+      name: "Калькулятор чаевых",
+      description: "Чаевые, итог и деление счёта на всех.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Калькулятор сложного процента",
+      description: "Рост вклада при любой ставке и сроке.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Кредитный калькулятор",
+      description: "Платёж, переплата и график погашения.",
+    },
+  ]}
+>
+  <div id="discount-calculator" class="space-y-6">
+    <!-- Ввод -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Начальная цена</label>
+        <div class="flex items-center gap-2">
+          <select
+            data-currency
+            aria-label="Валюта"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="₽">₽</option>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="¥">¥</option>
+            <option value="₸">₸</option>
+          </select>
+          <input
+            data-price
+            type="text" inputmode="decimal"
+            min="0"
+            value="12999"
+            placeholder="12999"
+            aria-label="Начальная цена"
+            class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Скидка</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-percent
+            type="text" inputmode="decimal"
+            min="0"
+            max="100"
+            value="25"
+            placeholder="25"
+            aria-label="Процент скидки"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Купон сверху</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-extra
+            type="text" inputmode="decimal"
+            min="0"
+            max="100"
+            placeholder="0"
+            aria-label="Процент дополнительного купона"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% ещё</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Быстрые проценты -->
+    <div class="inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button data-preset="10" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">10%</button>
+      <button data-preset="20" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">20%</button>
+      <button data-preset="25" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">25%</button>
+      <button data-preset="30" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">30%</button>
+      <button data-preset="50" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">50%</button>
+      <button data-preset="70" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">70%</button>
+    </div>
+
+    <!-- Результат -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">К оплате</div>
+        <div data-final-price class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Выгода</div>
+        <div data-savings class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Реальная скидка</div>
+        <div data-effective class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <!-- Разбор двойной скидки -->
+    <div
+      data-breakdown
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:text-zinc-400 space-y-1"
+    >
+      <div>
+        Цена после первой скидки: <span data-after-first class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+      </div>
+      <div>
+        Купон снимает дополнительно: <span data-second-off class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+      </div>
+    </div>
+
+    <!-- Обратный расчёт -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Обратный расчёт: сколько это процентов?</h2>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Введите старую и новую цену, чтобы узнать настоящую скидку.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Было</label>
+          <input
+            data-rev-original
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="20000"
+            aria-label="Цена до скидки"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Стало</label>
+          <input
+            data-rev-sale
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="14900"
+            aria-label="Цена со скидкой"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Скидка</div>
+          <div data-rev-percent class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Выгода</div>
+          <div data-rev-savings class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/discount-calculator/mount";
+  const el = document.getElementById("discount-calculator");
+  if (el) mount(el);
+</script>

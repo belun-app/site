@@ -1,0 +1,209 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/emoji-picker"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/emoji-picker" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="emoji-picker"
+  name="Эмодзи"
+  heading="Эмодзи онлайн — найти, скопировать и вставить"
+  title="Эмодзи — скопировать и вставить онлайн | belun.app"
+  description="Клавиатура эмодзи: поиск по 780 эмодзи по названию или ключевому слову, выбор тона кожи и копирование в один клик."
+  intro="Нажмите на любой смайлик — он сразу окажется в буфере обмена. Ищите по названию или ключевому слову, переключайтесь между категориями и выбирайте тон кожи для тех эмодзи, которые его поддерживают. Недавние остаются в верхнем ряду, а из нижней строки можно собрать целую цепочку и скопировать её целиком."
+  faq={[
+    {
+      question: "Как скопировать и вставить эмодзи?",
+      answer: "Нажмите на смайлик в сетке: он попадёт в буфер обмена и заодно в нижнюю строку, где собирается всё нажатое. Дальше вставьте через Ctrl+V, на Mac через Cmd+V. Ничего выделять заранее не нужно.",
+    },
+    {
+      question: "Почему один смайлик после вставки распадается на два?",
+      answer: "Составные эмодзи склеены невидимым символом-соединителем (U+200D). Если программа его вырезает, 👩‍💻 распадается на 👩 и 💻. Так ведут себя простые текстовые поля, старые SMS-шлюзы и некоторые поля в базах данных. Одиночные эмодзи так не ломаются.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов под лимит поста или описания профиля.",
+    },
+    {
+      slug: "html-entity-encoder",
+      category: "dev",
+      name: "HTML-мнемоники",
+      description: "Превращает эмодзи и символы в безопасные HTML-сущности.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Изменение регистра текста",
+      description: "Переключение между верхним, нижним и другими регистрами.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Онлайн-блокнот",
+      description: "Заметки с автосохранением прямо в браузере.",
+    },
+  ]}
+>
+  <div
+    id="emoji-picker" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-4"
+    data-locale="ru"
+    data-copied-msg="Скопировано: {emoji}"
+    data-failed-msg="Не удалось обратиться к буферу — выделите эмодзи и нажмите Ctrl+C"
+    data-count-msg="эмодзи: {n}"
+    data-copied-label="Скопировано!"
+  >
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        data-search
+        type="search"
+        placeholder="Поиск: сердце, огонь, кот, смех…"
+        aria-label="Поиск эмодзи"
+        spellcheck="false"
+        autocomplete="off"
+        class="flex-1 min-w-56 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <div class="flex items-center gap-1">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400 mr-1">Тон кожи</span>
+        <div data-tones class="flex items-center gap-0.5"></div>
+      </div>
+    </div>
+
+    <div data-tabs class="flex gap-2 overflow-x-auto pb-1"></div>
+
+    <div data-recent-wrap class="hidden space-y-1">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          Недавние
+        </h2>
+        <button
+          data-clear-recent
+          type="button"
+          class="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Очистить
+        </button>
+      </div>
+      <div data-recent class="flex flex-wrap gap-1"></div>
+    </div>
+
+    <div class="flex items-center justify-between gap-3">
+      <span data-count class="text-xs text-zinc-500 dark:text-zinc-400">эмодзи: 780</span>
+      <span
+        data-status
+        aria-live="polite"
+        class="text-xs text-zinc-600 dark:text-zinc-300 opacity-0 transition-opacity"></span>
+    </div>
+
+    <div
+      data-grid
+      class="flex flex-wrap gap-1 max-h-[28rem] overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-700 p-2"
+    >
+    </div>
+
+    <p data-empty class="hidden text-sm text-zinc-500 dark:text-zinc-400">
+      Ничего не найдено. Попробуйте более короткое слово или вкладку «Все».
+    </p>
+
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-tray
+        type="text"
+        readonly
+        placeholder="Здесь собираются нажатые эмодзи"
+        aria-label="Собранные эмодзи"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-lg focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <button
+        data-copy-tray
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать всё
+      </button>
+      <button
+        data-clear-tray
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Сколько кодовых точек и единиц UTF-16 занимает эмодзи</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Эмодзи</th>
+              <th class="py-2 pr-4 font-medium">Из чего состоит</th>
+              <th class="py-2 pr-4 font-medium">Кодовых точек</th>
+              <th class="py-2 pr-4 font-medium">Единиц UTF-16</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">😀</td>
+              <td class="py-1.5 pr-4">Одиночный символ U+1F600</td>
+              <td class="py-1.5 pr-4">1</td>
+              <td class="py-1.5 pr-4">2</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">👍🏽</td>
+              <td class="py-1.5 pr-4">Ладонь плюс модификатор тона</td>
+              <td class="py-1.5 pr-4">2</td>
+              <td class="py-1.5 pr-4">4</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">👩‍💻</td>
+              <td class="py-1.5 pr-4">👩, соединитель U+200D, 💻</td>
+              <td class="py-1.5 pr-4">3</td>
+              <td class="py-1.5 pr-4">5</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">👨‍👩‍👧‍👦</td>
+              <td class="py-1.5 pr-4">Четыре человека и три соединителя</td>
+              <td class="py-1.5 pr-4">7</td>
+              <td class="py-1.5 pr-4">11</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Номер символа и его рисунок</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Unicode закрепляет за эмодзи только номер и название: U+1F600, в десятичной записи 128512,
+        означает «улыбающееся лицо». Картинку рисует шрифт устройства. Свои наборы, помимо Apple, Google
+        и Microsoft, есть у Twitter (Twemoji) и WhatsApp. В Windows 11 Segoe UI Emoji перерисовали
+        в плоском стиле. Показательный пример: пистолет. Apple сделала его водяным в 2016 году, другие
+        платформы повторили это к 2018-му, а код символа не изменился.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Какие эмодзи видны почти везде</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Надёжнее всего отображаются символы из первой партии 2010 года и набора Emoji 1.0 2015 года:
+        😀, ❤️, 👍, 🔥. Для темы письма, пуш-уведомления или SMS-шлюза разумно брать именно их.
+        Модификаторы тона кожи появились в Unicode 8.0 в 2015 году. В HTML эмодзи можно записать
+        числовой мнемоникой, например &amp;#128512;, и тогда кодировка файла роли не играет.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/emoji-picker/mount";
+  const el = document.getElementById("emoji-picker");
+  if (el) mount(el);
+</script>

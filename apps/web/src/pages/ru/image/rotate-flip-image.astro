@@ -1,0 +1,296 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/rotate-flip-image"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/rotate-flip-image" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="rotate-flip-image"
+  name="Поворот и отражение изображений"
+  heading="Повернуть изображение онлайн"
+  title="Повернуть изображение онлайн — поворот и отражение | belun.app"
+  description="Повернуть фото на 90°, 180° или любой угол и отразить по горизонтали или вертикали. Живой предпросмотр."
+  intro="Перетащите изображение, поверните его кнопками на 90° или ползунком точного угла, при необходимости отразите — и скачайте результат. Предпросмотр и есть итоговый холст, поэтому вы видите ровно то, что сохранится. Файл никуда не отправляется: поворот выполняется на вашем устройстве. Клавиши: [ и ] поворачивают, H и V отражают, 0 сбрасывает."
+  faq={[
+    {
+      question: "Почему фото с телефона везде лежит на боку, а здесь выглядит правильно?",
+      answer: "Телефоны обычно сохраняют кадр в ориентации матрицы и дописывают тег EXIF Orientation, который говорит программам повернуть картинку. Браузеры и фоторедакторы этот тег учитывают, а многие старые программы, загрузчики CMS и сервисы печати — нет, поэтому снимок оказывается повёрнутым. Поворот здесь записывает правильную ориентацию прямо в пиксели, и проблема исчезает везде.",
+    },
+    {
+      question: "Поворот портит качество?",
+      answer: "Поворот на 90°, 180° или 270° просто переставляет целые пиксели, так что ничего не теряется. Любой другой угол требует пересчёта: пиксели попадают между позициями сетки и интерполируются, из-за чего мелкие детали чуть размываются. Сохранение в JPEG вдобавок сжимает файл заново, поэтому не повторяйте цикл «сохранил — повернул — сохранил»: для промежуточных шагов берите PNG.",
+    },
+    {
+      question: "Можно повернуть на доли градуса?",
+      answer: "Да: впишите значение вроде 1,5 в поле угла или потяните ползунок. Если отпустить ползунок ближе чем в 2° от четверти оборота, он притянется к точному значению, кратному 90°.",
+    },
+    {
+      question: "Отражение работает иначе после поворота?",
+      answer: "Нет. Отражение всегда зеркалит то, что видно на экране, а не исходную сетку пикселей. После поворота на 90° «По горизонтали» по-прежнему зеркалит слева направо в предпросмотре, как в настольном редакторе.",
+    },
+    {
+      question: "Можно обработать сразу несколько изображений?",
+      answer: "Нет, инструмент работает с одним файлом за раз. При загрузке следующего файла поворот и отражение сбрасываются, так что для каждого снимка их нужно задать заново.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрезка по рамке или фиксированному соотношению сторон.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображений",
+      description: "Изменение размера до точных пикселей в браузере.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+    {
+      slug: "text-reverser",
+      category: "text",
+      name: "Отзеркалить текст",
+      description: "Отразить надпись, а не фото: символами или картинкой для печати.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "Удаление EXIF-метаданных",
+      description: "Удаление GPS, данных камеры и даты из фотографий.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Сжатие JPG, PNG и WebP с ползунком качества.",
+    },
+  ]}
+>
+  <div id="rotate-flip-image" data-lang="ru" class="space-y-5">
+    <!-- Область загрузки -->
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Выбрать файл" type="file" data-file-input accept="image/*" class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <path d="M21 2v6h-6"></path>
+        <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+        <path d="M3 22v-6h6"></path>
+        <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Перетащите изображение или <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >выберите файл</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">JPG · PNG · WebP · GIF · BMP · AVIF</p>
+      </div>
+    </div>
+
+    <!-- Рабочая область -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- Строка файла -->
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-2.5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0 text-zinc-400"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+          <circle cx="9" cy="9" r="2"></circle>
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+        </svg>
+        <span data-filename class="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300"></span>
+        <button
+          data-change-btn
+          type="button"
+          class="shrink-0 text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Другое изображение
+        </button>
+      </div>
+
+      <!-- Предпросмотр -->
+      <div
+        class="flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+        style="background-image: conic-gradient(#e5e7eb 25%, #f8fafc 0 50%, #e5e7eb 0 75%, #f8fafc 0); background-size: 16px 16px;"
+      >
+        <canvas data-canvas class="max-h-80 max-w-full object-contain"></canvas>
+      </div>
+
+      <!-- Поворот и отражение -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1">Поворот</span>
+        <button
+          data-action="left"
+          type="button"
+          class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >↺ 90° влево</button
+        >
+        <button
+          data-action="right"
+          type="button"
+          class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >↻ 90° вправо</button
+        >
+        <button
+          data-action="half"
+          type="button"
+          class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >180°</button
+        >
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 ml-3 mr-1"
+          >Отражение</span
+        >
+        <button data-action="flip-h" type="button">⇄ По горизонтали</button>
+        <button data-action="flip-v" type="button">⇅ По вертикали</button>
+        <button
+          data-action="reset"
+          type="button"
+          class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+          >Сбросить</button
+        >
+      </div>
+
+      <!-- Точный угол -->
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="rfi-angle" class="text-sm text-zinc-500 shrink-0">Угол</label>
+        <input
+          id="rfi-angle"
+          type="range"
+          data-angle-slider
+          min="0"
+          max="359"
+          step="0.5"
+          value="0"
+          class="w-full max-w-xs accent-zinc-900 dark:accent-zinc-100"
+        />
+        <div class="flex items-center gap-1.5">
+          <input
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            data-angle-input
+            value="0"
+            aria-label="Угол поворота в градусах"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-400">град.</span>
+        </div>
+      </div>
+
+      <!-- Заливка углов -->
+      <div data-bg-row class="hidden">
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="rfi-bg" class="text-sm text-zinc-500 shrink-0">Заливка углов</label>
+          <input
+            id="rfi-bg"
+            type="color"
+            data-bg-color
+            value="#ffffff"
+            class="h-9 w-14 cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1"
+          />
+          <label class="flex items-center gap-1.5 text-sm text-zinc-500 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              data-bg-transparent
+              class="w-4 h-4 rounded accent-zinc-900 dark:accent-zinc-100"
+            />
+            Прозрачная (только PNG и WebP)
+          </label>
+        </div>
+      </div>
+
+      <!-- Формат -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1"
+          >Сохранить как</span
+        >
+        <button data-format="jpeg" type="button">JPEG</button>
+        <button data-format="png" type="button">PNG</button>
+        <button data-format="webp" type="button">WebP</button>
+      </div>
+
+      <!-- Показатели -->
+      <div
+        class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3"
+      >
+        <div>
+          <p class="text-xs text-zinc-400">Исходник</p>
+          <p data-orig-dims class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            0 × 0 px
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Результат</p>
+          <p data-out-dims class="text-sm font-medium text-zinc-700 dark:text-zinc-300">0 × 0 px</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Поворот</p>
+          <p data-rotation-label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Нет
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Отражение</p>
+          <p data-flip-label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Нет</p>
+        </div>
+      </div>
+
+      <!-- Скачивание -->
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          data-download-link
+          class="inline-block px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors cursor-pointer"
+        >
+          Скачать JPEG
+        </a>
+        <span data-output-size class="text-xs text-zinc-400"></span>
+      </div>
+
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/rotate-flip-image/mount";
+  const el = document.getElementById("rotate-flip-image");
+  if (el) mount(el);
+</script>

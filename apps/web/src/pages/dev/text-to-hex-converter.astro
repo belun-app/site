@@ -1,0 +1,175 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/text-to-hex-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/text-to-hex-converter" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="text-to-hex-converter"
+  name="Text to Hex Converter"
+  heading="Text to Hex Converter — Encode and Decode Hex Online"
+  title="Text to Hex Converter — Text to Hexadecimal Online | belun.app"
+  description="Convert text to hexadecimal or decode hex back to readable text instantly. UTF-8 accurate, free, and private — runs in your browser with no signup."
+  intro="Type in the top field to see each character as its UTF-8 hexadecimal bytes, or paste hex in the bottom field to decode it back to text. Bytes are shown as space-separated pairs, and the decoder tolerates colons, commas, and 0x prefixes. Everything runs in your browser — nothing is sent to a server."
+  faq={[
+    {
+      question: "Why are some characters more than two hex digits?",
+      answer: "Two hex digits encode one byte, and only ASCII fits in a single byte. Other characters take two to four UTF-8 bytes, so 'é' becomes c3 a9 and '€' becomes e2 82 ac.",
+    },
+    {
+      question: "What happens if the hex is invalid?",
+      answer: "If the cleaned input contains non-hex characters or an odd number of digits, it can't form whole bytes, so the field is flagged and the text isn't updated. Fix the input to two-digit byte pairs and it decodes again.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-to-binary",
+      category: "dev",
+      name: "Text to Binary",
+      description: "Convert text to binary (UTF-8 bytes) and back.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Number Base Converter",
+      description: "Convert numbers between binary, octal, decimal, and hexadecimal.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "chmod-calculator",
+      category: "dev",
+      name: "Chmod Calculator",
+      description: "Convert Unix file permissions between numeric and symbolic forms.",
+    },
+  ]}
+>
+  <div id="text-to-hex-converter" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <p class="text-sm text-zinc-500 dark:text-zinc-400">
+      Type in either field — the other updates instantly.
+    </p>
+
+    <div class="space-y-3">
+      <div class="space-y-1">
+        <div class="flex justify-between items-center">
+          <label for="tth-text" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Text
+          </label>
+          <button
+            data-copy-text
+            type="button"
+            class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+        <textarea
+          id="tth-text"
+          data-text
+          rows="4"
+          placeholder="Type or paste text here…"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex justify-between items-center">
+          <label for="tth-hex" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Hexadecimal
+          </label>
+          <button
+            data-copy-hex
+            type="button"
+            class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+        <textarea
+          id="tth-hex"
+          data-hex
+          rows="4"
+          placeholder="Or paste hex here (e.g. 48 65 6c 6c 6f)"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-400"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex gap-6 text-sm text-zinc-500 dark:text-zinc-400">
+      <div>
+        Characters: <span data-chars class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+      <div>
+        Bytes: <span data-bytes class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Reading hexadecimal bytes</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A single hex digit stands for exactly four bits, so a pair of digits covers one byte, from 00
+        (zero) to ff (255). Digits run 0 to 9, then a to f for ten through fifteen. That makes hex 10
+        equal to sixteen, not ten.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Where hex shows up</th>
+              <th class="py-2 pr-4 font-medium">Example and meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">CSS colours</td>
+              <td class="py-1.5 pr-4">#ff5733 holds three bytes: red ff, green 57, blue 33</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Escapes</td>
+              <td class="py-1.5 pr-4">\x48 in a string literal and %48 in a URL both mean the byte 48, the letter H</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Hex dumps</td>
+              <td class="py-1.5 pr-4">xxd and hexdump print the raw bytes of any file</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Hidden bytes</td>
+              <td class="py-1.5 pr-4">a leading ef bb bf is a UTF-8 byte-order mark; 0d 0a is a Windows line ending, 0a a Unix one</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Identifiers</td>
+              <td class="py-1.5 pr-4">MD5 and SHA-256 digests, git commit hashes and MAC addresses</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Multi-byte text</td>
+              <td class="py-1.5 pr-4">Cyrillic Ж is d0 96; most emoji take four bytes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-to-hex-converter/mount";
+  const el = document.getElementById("text-to-hex-converter");
+  if (el) mount(el);
+</script>

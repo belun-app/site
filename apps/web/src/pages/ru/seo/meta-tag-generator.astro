@@ -1,0 +1,257 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/seo/meta-tag-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/seo/meta-tag-generator" }]}
+  category="seo"
+  categoryLabel="SEO-инструменты"
+  slug="meta-tag-generator"
+  name="Генератор мета-тегов"
+  heading="Генератор мета-тегов — SEO, Open Graph и Twitter Card"
+  title="Генератор мета-тегов — SEO, OG и Twitter | belun.app"
+  description="Генерация SEO-тегов title и description, Open Graph и Twitter Card с предпросмотром в стиле Google. Готовый HTML для вставки, бесплатно, без регистрации."
+  intro="Заполните данные страницы и получите готовый набор мета-тегов для вставки: title, description, канонический URL, Open Graph для Facebook и LinkedIn, Twitter Card. Счётчики символов показывают, помещаются ли заголовок и описание в лимиты выдачи Google, а предпросмотр — как результат выглядит в поиске."
+  faq={[
+    {
+      question: "Какие мета-теги генерирует инструмент?",
+      answer: "Тег <title>, мета-описание, каноническую ссылку, теги Open Graph (og:type, og:title, og:description, og:url, og:site_name, og:image) и теги Twitter Card (twitter:card, twitter:title, twitter:description, twitter:image, twitter:site). В результат попадают только теги для заполненных полей. Вставьте блок в секцию <head> страницы, спецсимволы уже экранированы.",
+    },
+    {
+      question: "Какой длины должен быть тег title?",
+      answer: "Google не ограничивает длину title, а обрезает заголовок в выдаче по ширине экрана. Счётчик на 60 символов здесь лишь ориентир, чтобы главные слова стояли в начале, а не правило Google.",
+    },
+    {
+      question: "Какой длины должно быть мета-описание?",
+      answer: "Google не ограничивает длину мета-описания и обрезает сниппет по ширине экрана. Счётчик на 160 символов здесь лишь ориентир; к тому же Google может составить сниппет сам из текста страницы.",
+    },
+    {
+      question: "Какого размера должна быть картинка og:image?",
+      answer: "Не меньше 1200 × 630 пикселей: так советует руководство Meta по превью для экранов высокой чёткости, минимум там 200 × 200, а файл до 8 МБ. Указывайте абсолютный URL (https://...), а не относительный путь.",
+    },
+    {
+      question: "Нужен ли ещё тег meta keywords?",
+      answer: "Для Google нет: в блоге Search Central в сентябре 2009 года он сообщил, что не использует meta keywords при ранжировании. Поэтому генератор этот тег не создаёт.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "Генератор XML-карты сайта",
+      description: "Соберите sitemap.xml из списка адресов: lastmod, приоритеты, разбивка на индекс.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов с пробелами и без.",
+    },
+    {
+      slug: "html-formatter",
+      category: "dev",
+      name: "Форматировщик HTML",
+      description: "Отступы и читаемая HTML-разметка прямо в браузере.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "Генератор URL-слагов",
+      description: "Превратите любой заголовок в чистый SEO-слаг для URL.",
+    },
+    {
+      slug: "favicon-generator",
+      category: "dev",
+      name: "Генератор фавиконов",
+      description: "Создание фавиконов из текста или изображения во всех размерах.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "Генератор UTM-меток",
+      description: "Разметка ссылок UTM-метками для Яндекс Метрики и Google Analytics 4.",
+    },
+  ]}
+>
+  <div
+    id="meta-tag-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-6"
+    data-labels='{"copied":"Скопировано!","placeholder":"Заполните поля выше — сгенерированные теги появятся здесь."}'
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between">
+          <label for="mtg-title" class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            Заголовок страницы
+          </label>
+          <span data-title-count class="text-xs font-mono text-zinc-400">0 / 60</span>
+        </div>
+        <input
+          data-title
+          id="mtg-title"
+          type="text"
+          placeholder="Бесплатный генератор мета-тегов — быстро и без регистрации"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5 sm:col-span-2">
+        <div class="flex items-center justify-between">
+          <label
+            for="mtg-description"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Мета-описание
+          </label>
+          <span data-desc-count class="text-xs font-mono text-zinc-400">0 / 160</span>
+        </div>
+        <textarea
+          data-description
+          id="mtg-description"
+          rows="2"
+          placeholder="Опишите страницу в одном-двух предложениях — этот текст показывается под заголовком в результатах поиска."
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-1.5">
+        <label for="mtg-url" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          URL страницы
+        </label>
+        <input
+          data-url
+          id="mtg-url"
+          type="text"
+          placeholder="https://example.com/page"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-site-name"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Название сайта
+        </label>
+        <input
+          data-site-name
+          id="mtg-site-name"
+          type="text"
+          placeholder="ООО «Пример»"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-image"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          URL превью-картинки (og:image)
+        </label>
+        <input
+          data-image
+          id="mtg-image"
+          type="text"
+          placeholder="https://example.com/preview.jpg"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-twitter"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Аккаунт Twitter / X
+        </label>
+        <input
+          data-twitter
+          id="mtg-twitter"
+          type="text"
+          placeholder="@example"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-og-type"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Тип контента (og:type)
+        </label>
+        <select
+          data-og-type
+          id="mtg-og-type"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="website">website</option>
+          <option value="article">article</option>
+          <option value="product">product</option>
+          <option value="profile">profile</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="mtg-twitter-card"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Тип карточки Twitter
+        </label>
+        <select
+          data-twitter-card
+          id="mtg-twitter-card"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="summary_large_image">summary_large_image</option>
+          <option value="summary">summary</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-3">
+        Предпросмотр в Google
+      </div>
+      <div data-serp-url class="text-xs text-emerald-700 dark:text-emerald-500 truncate">
+        https://example.com/page
+      </div>
+      <div data-serp-title class="mt-0.5 text-lg leading-snug text-blue-700 dark:text-blue-400">
+        Здесь появится заголовок вашей страницы
+      </div>
+      <div data-serp-desc class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
+        Здесь появится мета-описание. Этот текст пользователи читают в выдаче, прежде чем решить,
+        кликать ли по ссылке.
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Сгенерированные теги
+        </div>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Копировать
+        </button>
+      </div>
+      <pre
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed"><code data-output></code></pre>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/meta-tag-generator/mount";
+  const el = document.getElementById("meta-tag-generator");
+  if (el) mount(el);
+</script>

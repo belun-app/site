@@ -1,0 +1,185 @@
+---
+import { buildOrganizationSchema } from "@belun/seo";
+import { categories, categoriesRu } from "../data/categories";
+import { embedTools } from "../data/embed";
+import LegalPage from "../layouts/LegalPage.astro";
+import { embedPath, toolPath } from "../lib/embed-snippet.mjs";
+import { pageLastmod } from "../lib/lastmod";
+
+/**
+ * The widgets hub, /widgets/ and /ru/widgets/: every tool in data/embed.ts with
+ * a preview of its widget and a link to the code (the tool page's #embed opens
+ * the Embed dialog). Indexable, in the sitemap.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const isRu = lang === "ru";
+const url = isRu ? "https://belun.app/ru/widgets/" : "https://belun.app/widgets/";
+const altUrl = isRu ? "https://belun.app/widgets/" : "https://belun.app/ru/widgets/";
+const lastmod = pageLastmod(isRu ? "/ru/widgets/" : "/widgets/");
+
+const catalog = isRu ? categoriesRu : categories;
+const tools = embedTools.flatMap((e) => {
+  const tool = catalog.find((c) => c.slug === e.category)?.tools.find((t) => t.slug === e.slug);
+  if (!tool) return [];
+  return [
+    {
+      name: tool.name,
+      description: tool.description,
+      preview: embedPath({ lang, category: e.category, slug: e.slug }),
+      code: `${toolPath({ lang, category: e.category, slug: e.slug })}#embed`,
+    },
+  ];
+});
+
+const t = isRu
+  ? {
+      title: "Бесплатные виджеты для сайта: таймеры, калькуляторы",
+      description:
+        "Секундомер, помодоро, шахматные часы, калькулятор оценок, счётчик слов и другие инструменты на вашем сайте через iframe. Без регистрации и cookie.",
+      h1: "Виджеты для сайта",
+      preview: "Предпросмотр",
+      code: "Получить код",
+    }
+  : {
+      title: "Free widgets for your site: timers, calculators, counters",
+      description:
+        "Put a stopwatch, Pomodoro timer, chess clock, grade calculator, word counter and more on your own page with one iframe. No sign-up, no cookies.",
+      h1: "Widgets for your site",
+      preview: "Preview",
+      code: "Get the code",
+    };
+
+const schemas = [
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: t.h1,
+    description: t.description,
+    url,
+    inLanguage: lang,
+    ...(lastmod ? { dateModified: lastmod } : {}),
+  },
+  buildOrganizationSchema({ lang }),
+];
+
+const linkCls =
+  "text-sm font-medium text-zinc-700 dark:text-zinc-300 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<LegalPage
+  lang={lang}
+  title={t.title}
+  description={t.description}
+  canonicalUrl={url}
+  altUrl={altUrl}
+  lastUpdated={lastmod ? new Date(lastmod) : new Date("2026-11-15")}
+  noindex={false}
+  schemas={schemas}
+>
+  <h1>{t.h1}</h1>
+  {
+    isRu ? (
+      <Fragment>
+        <p>
+          Инструменты belun.app ({tools.length}) можно поставить на любую веб-страницу как виджет в
+          iframe: таймер для урока или тренировки, шахматные часы для клуба, калькуляторы и счётчики
+          для страницы курса или блога. Виджеты бесплатны, не требуют аккаунта или ключа API, а код
+          для вставки собирается на странице каждого инструмента.
+        </p>
+        <h2>Как добавить виджет</h2>
+        <ol>
+          <li>Откройте инструмент и нажмите «Встроить» под ним или «Получить код» в списке ниже.</li>
+          <li>
+            Выберите тему (светлая, тёмная или как в системе посетителя), ширину и высоту.
+            Предпросмотр сразу показывает результат.
+          </li>
+          <li>
+            Скопируйте код и вставьте его в HTML страницы, в блок «Произвольный HTML» в WordPress
+            или в любой редактор, который принимает iframe.
+          </li>
+        </ol>
+        <h2>Что делает виджет</h2>
+        <ul>
+          <li>Работает целиком в браузере посетителя, как и инструмент на belun.app.</li>
+          <li>
+            Не загружает аналитику и не ставит cookie, поэтому ничего не добавляет в баннер
+            согласия вашего сайта.
+          </li>
+          <li>Открывает все ссылки в новой вкладке и никогда не уводит посетителя с вашей страницы.</li>
+          <li>
+            Просит только те возможности браузера, которые нужны инструменту: полноэкранный режим и
+            запрет на отключение экрана для таймеров и шахматных часов, запись в буфер обмена для
+            кнопок копирования. Если страница их не разрешает, инструмент работает без них.
+          </li>
+          <li>
+            Ссылка под виджетом ведёт на страницу инструмента. Она необязательна: виджет работает и
+            без неё.
+          </li>
+        </ul>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <p>
+          {tools.length} belun.app tools can be placed on any web page as an iframe widget: a timer
+          for a lesson or a workout, a chess clock for a club, calculators and counters for a course
+          page or a blog. The widgets are free, need no account or API key, and the code is
+          generated on each tool's page.
+        </p>
+        <h2>How to add a widget</h2>
+        <ol>
+          <li>Open the tool and press Embed under it, or use "Get the code" in the list below.</li>
+          <li>
+            Pick the theme (light, dark or following the visitor's system), the width and the
+            height. The preview shows the result straight away.
+          </li>
+          <li>
+            Copy the code and paste it into your page's HTML, a WordPress "Custom HTML" block or any
+            editor that accepts an iframe.
+          </li>
+        </ol>
+        <h2>What the widget does</h2>
+        <ul>
+          <li>Runs entirely in the visitor's browser, like the tool on belun.app.</li>
+          <li>
+            Loads no analytics and sets no cookies, so it adds nothing to your site's consent
+            banner.
+          </li>
+          <li>Opens every link in a new tab and never navigates away from your page.</li>
+          <li>
+            Asks only for the browser features the tool uses: full screen and keeping the screen on
+            for the timers and the chess clock, clipboard writing for copy buttons. If your page
+            does not allow them, the tool works without them.
+          </li>
+          <li>
+            The line under the widget links to the tool page. It is optional: the widget works
+            without it.
+          </li>
+        </ul>
+      </Fragment>
+    )
+  }
+
+  <h2>{isRu ? "Все виджеты" : "All widgets"}</h2>
+  <ul class="not-prose grid grid-cols-1 sm:grid-cols-2 gap-3 list-none p-0" data-widgets>
+    {
+      tools.map((tool) => (
+        <li class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 flex flex-col gap-2">
+          <h3 class="text-sm font-semibold">{tool.name}</h3>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed flex-1">{tool.description}</p>
+          <p class="flex flex-wrap gap-x-4 gap-y-1">
+            <a href={tool.preview} rel="nofollow" class={linkCls} aria-label={`${t.preview}: ${tool.name}`}>
+              {t.preview}
+            </a>
+            <a href={tool.code} class={linkCls} aria-label={`${t.code}: ${tool.name}`}>
+              {t.code}
+            </a>
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</LegalPage>

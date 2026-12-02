@@ -1,0 +1,144 @@
+---
+/**
+ * The spell checker widget, one markup for EN and RU. Behaviour lives in
+ * tools/spell-checker/mount.ts; sentences that depend on the result are in messages.ts.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+
+const t =
+  lang === "ru"
+    ? {
+        placeholder: "Вставьте или введите текст на русском или английском…",
+        textareaLabel: "Текст для проверки орфографии",
+        check: "Проверить орфографию",
+        shortcut: "или Ctrl+Enter",
+        sample: "Пример",
+        file: "Открыть .txt",
+        copy: "Копировать",
+        copied: "Скопировано",
+        copyFailed: "Не удалось скопировать",
+        clear: "Очистить",
+        fixAll: "Исправить всё",
+        undo: "Отменить",
+        highlighted: "Текст с отметками",
+        hint: "Нажмите на отметку, чтобы перейти к исправлению.",
+        kindsLabel: "Какие ошибки показывать",
+        issuesLabel: "Список ошибок",
+        dictionary: "Личный словарь",
+        dictionaryNote:
+          "Эти слова не отмечаются. Список хранится в этом браузере и никуда не отправляется.",
+      }
+    : {
+        placeholder: "Paste or type your text here…",
+        textareaLabel: "Text to check for spelling",
+        check: "Check Spelling",
+        shortcut: "or Ctrl+Enter",
+        sample: "Sample",
+        file: "Open .txt",
+        copy: "Copy",
+        copied: "Copied",
+        copyFailed: "Copy failed",
+        clear: "Clear",
+        fixAll: "Fix all",
+        undo: "Undo",
+        highlighted: "Highlighted text",
+        hint: "Click a mark to go to its correction.",
+        kindsLabel: "Which issues to show",
+        issuesLabel: "Issues",
+        dictionary: "Your dictionary",
+        dictionaryNote:
+          "These words are not flagged. The list stays in this browser and is never sent anywhere.",
+      };
+
+const secondary =
+  "px-4 py-2 min-h-11 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:pointer-events-none";
+---
+
+<div
+  id="spell-checker"
+  class="space-y-4"
+  data-copied-label={t.copied}
+  data-copy-failed-label={t.copyFailed}
+>
+  <textarea
+    data-textarea
+    rows="7"
+    spellcheck="false"
+    placeholder={t.placeholder}
+    aria-label={t.textareaLabel}
+    class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+  ></textarea>
+
+  <p data-counter class="text-xs text-zinc-500 dark:text-zinc-400 tabular-nums"></p>
+
+  <div class="flex items-center gap-2 flex-wrap">
+    <button
+      data-check-btn
+      type="button"
+      class="px-5 py-3 min-h-11 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+    >
+      {t.check}
+    </button>
+    <span class="hidden sm:inline text-xs text-zinc-500 dark:text-zinc-400 mr-2">{t.shortcut}</span>
+    <button data-sample type="button" class={secondary}>{t.sample}</button>
+    <button data-file-btn type="button" class={secondary}>{t.file}</button>
+    <input data-file type="file" accept=".txt,.md,text/plain" class="hidden" tabindex="-1" aria-hidden="true" />
+    <button data-copy type="button" class={secondary} disabled>{t.copy}</button>
+    <button data-clear type="button" class={secondary} disabled>{t.clear}</button>
+  </div>
+
+  <p
+    data-summary
+    role="status"
+    aria-live="polite"
+    class="scroll-mt-24 text-sm font-medium text-zinc-700 dark:text-zinc-300 min-h-[1.25rem]"
+  >
+  </p>
+
+  <div data-actions class="hidden flex items-center gap-2 flex-wrap">
+    <button
+      data-fix-all
+      type="button"
+      class="px-4 py-2 min-h-11 text-sm font-medium rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 transition-colors disabled:opacity-40 disabled:pointer-events-none"
+    >
+      {t.fixAll}
+    </button>
+    <button data-undo type="button" class={secondary} disabled>{t.undo}</button>
+    <span data-note role="status" aria-live="polite" class="text-sm text-zinc-600 dark:text-zinc-400"
+    ></span>
+  </div>
+
+  <div data-kinds class="hidden flex items-center gap-2 flex-wrap" role="group" aria-label={t.kindsLabel}>
+  </div>
+
+  <div data-output class="hidden space-y-2">
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">
+      <span class="font-medium text-zinc-700 dark:text-zinc-300">{t.highlighted}.</span>
+      {t.hint}
+    </p>
+    <pre
+      data-highlighted
+      class="w-full max-h-96 overflow-y-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 text-sm whitespace-pre-wrap break-words text-zinc-800 dark:text-zinc-200 leading-relaxed font-[inherit]"
+    ></pre>
+  </div>
+
+  <ul
+    data-issues
+    class="hidden divide-y divide-zinc-200 dark:divide-zinc-800"
+    role="list"
+    aria-label={t.issuesLabel}
+  ></ul>
+  <p data-more class="hidden text-sm text-zinc-500 dark:text-zinc-400"></p>
+
+  <details data-dictionary class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+    <summary class="text-sm font-medium cursor-pointer">
+      {t.dictionary} (<span data-dictionary-count>0</span>)
+    </summary>
+    <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{t.dictionaryNote}</p>
+    <div data-dictionary-words class="mt-2 flex flex-wrap gap-2"></div>
+  </details>
+</div>

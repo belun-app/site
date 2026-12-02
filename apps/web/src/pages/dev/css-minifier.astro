@@ -1,0 +1,165 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/css-minifier"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/css-minifier" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="css-minifier"
+  name="CSS Minifier"
+  heading="CSS Minifier — Compress & Minify CSS Code"
+  title="CSS Minifier — Compress CSS Code Online | belun.app"
+  description="Minify CSS code instantly in your browser. Remove comments, whitespace, and redundant characters to reduce file size."
+  intro="Paste your CSS and get a minified version instantly. The tool strips comments, collapses whitespace, and removes unnecessary characters — typically cutting file size by 20–50%. Everything runs client-side, so your code never leaves your browser."
+  faq={[
+    {
+      question: "Will minified CSS work the same as the original?",
+      answer: "Yes. It removes only characters the browser ignores: whitespace, comments and the last semicolon in a block. Spaces that matter stay, so calc(100% - 10px) and quoted strings come out unchanged.",
+    },
+    {
+      question: "Does this tool handle SCSS or Less?",
+      answer: "No, it works on plain CSS only. Compile your preprocessor files to CSS first, then minify the output.",
+    },
+    {
+      question: "Does the CSS minifier keep /*! license comments?",
+      answer: "No. Every comment is removed, including ones that start with /*! and carry a licence notice. If the licence must stay in the file, paste it back at the top of the minified output.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON in the browser.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Percent-encode and decode URL strings.",
+    },
+  ]}
+>
+  <div id="css-minifier" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="space-y-2">
+      <label
+        for="css-minifier-input"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        CSS input
+      </label>
+      <textarea
+        id="css-minifier-input"
+        data-input
+        rows="10"
+        placeholder="Paste your CSS here…"
+        spellcheck="false"
+        autocorrect="off"
+        autocomplete="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-btn-minify
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Minify CSS
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Copy
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-6 text-sm text-zinc-600 dark:text-zinc-400">
+      <div>
+        Original: <span
+          data-original-bytes
+          class="font-medium text-zinc-900 dark:text-zinc-100">0</span
+        > bytes
+      </div>
+      <div>
+        Minified: <span
+          data-minified-bytes
+          class="font-medium text-zinc-900 dark:text-zinc-100">0</span
+        > bytes
+      </div>
+      <div>
+        Savings: <span data-savings class="font-medium text-zinc-900 dark:text-zinc-100">0</span>%
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <label
+        for="css-minifier-output"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Minified output
+      </label>
+      <textarea
+        id="css-minifier-output"
+        data-output
+        rows="6"
+        readonly
+        placeholder="Minified CSS will appear here…"
+        spellcheck="false"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What CSS minification leaves alone</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Minifying strips formatting only. Unused rules stay in the file; removing them takes a tool such as
+        PurgeCSS. Duplicate selectors are not merged, longhand properties are not rewritten as shorthand,
+        and specificity is untouched. A stylesheet that already went through a build tool usually loses just
+        3–8% more, mostly trailing semicolons and stray spaces.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Minification, gzip and build tools</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The two savings stack. A minified file also compresses better, since gzip has less redundant text
+        to encode. Webpack, Vite, Parcel and esbuild all minify CSS in production mode. A manual pass
+        suits projects without a build step: a static site, an inline &lt;style&gt; block, or a third-party
+        stylesheet you are weighing before inlining it.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/css-minifier/mount";
+  const el = document.getElementById("css-minifier");
+  if (el) mount(el);
+</script>

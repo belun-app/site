@@ -1,0 +1,584 @@
+---
+import PhoneFold from "../../components/PhoneFold.astro";
+import PhoneFoldScript from "../../components/PhoneFoldScript.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  CHEQUE_UNIT_ROWS,
+  COMMON_AMOUNTS,
+  CURRENCY_ROWS,
+  DINAR,
+  HYPHEN_ROWS,
+  INDIAN_ROWS,
+  LEAD,
+  SCALES,
+  US_UK_ROWS,
+} from "../../lib/amount-words-tables";
+
+const rows = [
+  { key: "words", label: "In words" },
+  { key: "currency-words", label: "Amount in words, including cents" },
+  { key: "cheque", label: "Check / legal amount" },
+  { key: "ordinal", label: "Ordinal" },
+  { key: "grouped", label: "Digits with separators" },
+];
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+const rowCls = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const theadCls = "text-left text-xs uppercase tracking-wide text-zinc-500";
+/** A figure above its reading on a phone, beside it on a wide screen. */
+const figure = "block sm:inline-block sm:min-w-36 font-mono whitespace-nowrap";
+const h2 = "text-xl font-semibold mb-2";
+const para = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const link =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap";
+const inlineLink = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const field =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelCls = "block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300";
+
+const lakh45 = INDIAN_ROWS.find((r) => r.indian === "45,00,000");
+const crore1 = INDIAN_ROWS.find((r) => r.indian === "1,00,00,000");
+if (!lakh45 || !crore1) throw new Error("number-to-words page: table row missing");
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/number-to-words-converter"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/convert/number-to-words-converter" },
+  ]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="number-to-words-converter"
+  name="Number to Words Converter"
+  heading="Amount in Words Converter: Numbers to Words for Checks"
+  title="Amount in Words — Number to Words for Checks | belun.app"
+  description="1,234.56 → one thousand two hundred thirty-four and 56/100. Check lines in 20 currencies: dollars, rupees in lakh and crore, dinars with fils."
+  intro="Type an amount and get it spelled out the way a check (or cheque), contract or invoice needs it. Pick one of 20 currencies, from dollars, euros and pounds to rupees, riyals, naira and yen, for the full wording with cents. Kuwaiti and Bahraini dinars and Omani rials get their three-digit fils and baisa. Switch to lakh and crore for Indian amounts, to British 'one hundred and one', or close the line with 'only'. Paste words someone else wrote to compare them with the figure. Numbers up to 21 digits, and nothing is sent to a server."
+  howTo={[
+    {
+      name: "Type or paste the amount",
+      text: "Enter 4500 or $1,234.56 or ₹45,00,000. Separators, spaces, currency signs and codes like Rs or AED are ignored, so pasting from a spreadsheet or a bank statement works.",
+    },
+    {
+      name: "Pick the currency and the style",
+      text: "Choose a currency to get the units named correctly (one rupee, fifty paise). Set the number system to Indian for lakh and crore, the 'and' style to British for 'one hundred and one', and tick 'only' for cheques in India and the Gulf. If your check already prints DOLLARS at the end of the line, set the check unit to leave it out.",
+    },
+    {
+      name: "Copy the line, then verify it",
+      text: "Pick the capitalisation, hit Copy next to the line you need, and paste the words you actually wrote into the box below. It reads them back into digits and says whether they match the figure.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I write 1234.56 in words on a check?",
+      answer: `${LEAD.cheque}. The dollars go in words and the cents stay as digits over 100, the standard convention in the US and Canada, because two digits are harder to alter. On an invoice or contract, where cents are spelled out too, the same amount reads: ${LEAD.words}.`,
+    },
+    {
+      question: "Do I write 'dollars' on a US check?",
+      answer: `Not when the word is already printed. Most US personal checks print DOLLARS at the right end of the amount line, so you write ${CHEQUE_UNIT_ROWS[2].line} and draw a line to it. Writing the unit as well is not wrong, only doubled. On a check with no printed unit, put it before the cents (${CHEQUE_UNIT_ROWS[0].line}) or after them (${CHEQUE_UNIT_ROWS[1].line}). The check unit setting gives all three.`,
+    },
+    {
+      question: "How do I write an amount in lakhs and crores?",
+      answer: `Group the digits as 45,00,000 instead of 4,500,000 and read each group with its name: ${lakh45.indian} is ${lakh45.indianWords}, ${crore1.indian} is ${crore1.indianWords}. One lakh is 100,000 and one crore is 10 million. Set the number system to Indian, or pick rupees or taka: it switches on its own, and back when you pick another currency.`,
+    },
+    {
+      question: "When do I add 'only' at the end of the amount?",
+      answer: `On cheques and invoices in India, Pakistan, the UAE and the rest of the Gulf, the amount in words ends with 'only' so nothing can be added after it: ${LEAD.rupeeFigure} becomes '${LEAD.rupeeWords}'. US checks use the /100 fraction and a line through the blank space instead.`,
+    },
+    {
+      question: "How do I write Kuwaiti dinars and fils in words?",
+      answer: `The Kuwaiti dinar, the Bahraini dinar and the Omani rial split into 1,000 fils or baisa, not 100, so amounts carry three decimals. ${DINAR.figure} is ${DINAR.cheque} on a cheque and ${DINAR.words} in full. A two-decimal converter turns .75 into 75 fils, a tenth of the real amount. Pick the currency and the fraction switches to /1000.`,
+    },
+    {
+      question: "Can I check words that someone else wrote?",
+      answer: "Yes. Paste the line into 'Verify the words' under the results. It reads US and British wording, lakh and crore, 'and 56/100', 'fifty-six cents' and 'only' back into digits and says whether they match the figure in the box. A missing 'thousand' or a swapped digit shows up at once.",
+    },
+    {
+      question: "How are the cents rounded?",
+      answer: "The check and currency lines round to the currency's smallest coin: two decimal places for cents, so 3.999 becomes four dollars and 00/100; three for dinars in fils; none for yen, so 1,234.5 yen is written as 1,235. The plain 'In words' line keeps every digit you typed and reads them one at a time: three point nine nine nine.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "invoice-generator",
+      category: "file",
+      name: "Invoice Generator",
+      description: "Make a PDF invoice with the total, tax and payment terms.",
+    },
+    {
+      slug: "roman-numeral-converter",
+      category: "convert",
+      name: "Roman Numeral Converter",
+      description: "Convert numbers to Roman numerals and back, from 1 to 3999.",
+    },
+    {
+      slug: "currency-converter",
+      category: "convert",
+      name: "Currency Converter",
+      description: "Convert an amount between currencies at the latest rates.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Number Base Converter",
+      description: "Convert between binary, octal, decimal, and hexadecimal.",
+    },
+  ]}
+>
+  <div slot="lead" class="hidden sm:block">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>Dollars in words, cents as a fraction over 100.</strong> That is the check form:
+        <span class="font-mono">{LEAD.figure}</span> → <strong>{LEAD.cheque}</strong>. In a contract
+        or invoice the cents are spelled out as well: {LEAD.words}.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Indian amounts are grouped and read in lakh and crore, and the line ends with “only”:
+        <span class="font-mono">{LEAD.rupeeFigure}</span> → {LEAD.rupeeWords}. American English
+        writes 101 as “{LEAD.usOne}”, British English as “{LEAD.ukOne}”. The converter does both.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <a href="#common-amounts" class={link}>common amounts ↓</a> ·
+        <a href="#lakh-crore" class={link}>lakh and crore ↓</a> ·
+        <a href="#currencies" class={link}>20 currencies ↓</a> ·
+        <a href="#us-uk" class={link}>US vs UK “and” ↓</a> ·
+        <a href="#scales" class={link}>scale names ↓</a> ·
+        <a href="#cheque-rules" class={link}>check rules ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="number-to-words-converter" data-lang="en" class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div>
+        <label for="ntw-input" class={labelCls}>Number or amount</label>
+        <input
+          id="ntw-input"
+          data-input
+          type="text"
+          inputmode="text"
+          value="1234.56"
+          placeholder="1234.56"
+          autocomplete="off"
+          spellcheck="false"
+          class={`${field} font-mono`}
+        />
+      </div>
+      <div>
+        <label for="ntw-currency" class={labelCls}>Currency</label>
+        <select id="ntw-currency" data-currency class={field}>
+          <option value="none">No currency</option>
+          <option value="usd">Dollars ($)</option>
+          <option value="eur">Euros (€)</option>
+          <option value="gbp">British pounds (£)</option>
+          <optgroup label="South Asia">
+            <option value="inr">Indian rupees (₹)</option>
+            <option value="pkr">Pakistani rupees (PKR)</option>
+            <option value="bdt">Bangladeshi taka (৳)</option>
+          </optgroup>
+          <optgroup label="Gulf">
+            <option value="aed">UAE dirhams (AED)</option>
+            <option value="sar">Saudi riyals (SAR)</option>
+            <option value="qar">Qatari riyals (QAR)</option>
+            <option value="kwd">Kuwaiti dinars (KWD)</option>
+            <option value="bhd">Bahraini dinars (BHD)</option>
+            <option value="omr">Omani rials (OMR)</option>
+          </optgroup>
+          <optgroup label="Africa">
+            <option value="zar">South African rand (R)</option>
+            <option value="ngn">Nigerian naira (₦)</option>
+            <option value="kes">Kenyan shillings (KES)</option>
+          </optgroup>
+          <optgroup label="Other">
+            <option value="chf">Swiss francs (CHF)</option>
+            <option value="php">Philippine pesos (₱)</option>
+            <option value="jpy">Japanese yen (¥)</option>
+            <option value="rub">Russian rubles (₽)</option>
+            <option value="uah">Ukrainian hryvnia (₴)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div>
+        <label for="ntw-case" class={labelCls}>Capitalisation</label>
+        <select id="ntw-case" data-case class={field}>
+          <option value="lower">lowercase</option>
+          <option value="sentence" selected>Sentence case</option>
+          <option value="title">Title Case</option>
+          <option value="upper">UPPERCASE</option>
+        </select>
+      </div>
+    </div>
+
+    <p
+      data-error
+      data-error-empty="Enter a number."
+      data-error-chars="Use digits only, with an optional decimal point."
+      data-error-separators="That number has stray separators — check the commas and points."
+      data-error-too-big="That's too big — up to 21 digits before the decimal point."
+      class="hidden text-sm text-red-600 dark:text-red-400"
+      aria-live="polite"
+    ></p>
+
+    <div
+      data-hint
+      class="hidden rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 px-4 py-2.5 text-sm text-amber-900 dark:text-amber-100"
+    >
+      <span data-hint-text aria-live="polite"></span>
+      <button
+        data-hint-apply
+        type="button"
+        class="ml-1 font-medium underline underline-offset-2 whitespace-nowrap"></button>
+    </div>
+
+    <div class="space-y-3">
+      {
+        rows.map((row) => (
+          <div
+            data-row={row.key}
+            class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <span class="block text-xs font-medium uppercase tracking-wide text-zinc-500 mb-1">
+                  {row.label}
+                </span>
+                <p
+                  data-out={row.key}
+                  aria-live="polite"
+                  class="text-sm leading-relaxed break-words text-zinc-900 dark:text-zinc-100"
+                />
+              </div>
+              <button
+                data-copy={row.key}
+                type="button"
+                class="flex-none px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-white dark:hover:bg-zinc-800 transition-colors"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <fieldset class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <legend class="sr-only">Reading style</legend>
+      <div>
+        <label for="ntw-system" class={labelCls}>Number system</label>
+        <select id="ntw-system" data-system class={field}>
+          <option value="international" selected>International (million)</option>
+          <option value="indian">Indian (lakh, crore)</option>
+        </select>
+      </div>
+      <div>
+        <label for="ntw-and" class={labelCls}>“And” style</label>
+        <select id="ntw-and" data-and class={field}>
+          <option value="us" selected>US: one hundred one</option>
+          <option value="uk">UK: hundred and one</option>
+        </select>
+      </div>
+      <div>
+        <label for="ntw-unit" class={labelCls}>Check unit</label>
+        <select id="ntw-unit" data-cheque-unit class={field}>
+          <option value="before" selected>dollars and 56/100</option>
+          <option value="after">and 56/100 dollars</option>
+          <option value="omit">and 56/100 (printed)</option>
+        </select>
+      </div>
+      <div class="flex items-end">
+        <label
+          class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 py-2 cursor-pointer"
+        >
+          <input
+            id="ntw-only"
+            data-only
+            type="checkbox"
+            class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600"
+          />
+          End with “only”
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-700 p-4 space-y-2">
+      <label for="ntw-check" class={labelCls}>Verify the words</label>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Paste the amount as written on the check or in the contract. It is read back into digits
+        and compared with the figure above.
+      </p>
+      <textarea
+        id="ntw-check"
+        data-check-input
+        rows="2"
+        spellcheck="false"
+        placeholder="One thousand two hundred thirty-four and 56/100"
+        class={field}></textarea>
+      <p data-check-out class="hidden text-sm font-medium" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="common-amounts">
+      <h2 class={h2}>Common amounts in words</h2>
+      <p class={para}>
+        The check column is what goes on the long line of a US check; the last column is the wording
+        for a contract or invoice.
+      </p>
+      <PhoneFold summary="16 amounts, $19.99 to $1,000,000">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Common amounts in words">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={theadCls}>
+                <th class={th}>Amount</th>
+                <th class={th}>Check line</th>
+                <th class={th}>Dollars and cents in words</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                COMMON_AMOUNTS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} font-mono whitespace-nowrap`}>{r.figure}</td>
+                    <td class={td}>{r.cheque}</td>
+                    <td class={td}>{r.words}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="lakh-crore">
+      <h2 class={h2}>Lakh and crore: Indian numbering in words</h2>
+      <p class={para}>
+        The Indian system groups the last three digits, then pairs: 45,00,000 rather than
+        4,500,000. Each pair gets a name. One lakh is 1,00,000 (a hundred thousand), one crore is
+        1,00,00,000 (ten million), and above that the crore count is read in lakh and thousand
+        again, so 10<sup>12</sup> is “one lakh crore”. Cheques in India add “only” at the end.
+      </p>
+      <PhoneFold summary="Lakh, crore and million side by side">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Lakh and crore in words">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={theadCls}>
+                <th class={th}>Indian</th>
+                <th class={th}>International</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                INDIAN_ROWS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={td}>
+                      <span class={figure}>{r.indian}</span> {r.indianWords}
+                    </td>
+                    <td class={td}>
+                      <span class={figure}>{r.international}</span> {r.internationalWords}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="currencies">
+      <h2 class={h2}>20 currencies in words: units, coins and the check line</h2>
+      <p class={para}>
+        The unit takes the singular only for exactly one: one dollar, two dollars. Several never
+        change: fils, baisa, naira, kobo, taka and yen, and South African usage keeps “rand”
+        unchanged (fifty rand). The minor units are where most slips happen: one paisa, fifty paise.
+      </p>
+      <p class={para}>
+        Not every currency splits into 100. The Kuwaiti and Bahraini dinar and the Omani rial have
+        1,000 fils or baisa, so their amounts carry three decimals and the fraction on a cheque is over
+        1,000: {DINAR.figure} is “{DINAR.cheque}”. The yen has no coin below it, so a yen amount is
+        a whole number with no fraction at all.
+      </p>
+      <PhoneFold summary="All 20 currencies">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="20 currencies in words">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={theadCls}>
+                <th class={th}>Currency and its coins</th>
+                <th class={`${th} max-sm:hidden`}>One and the smallest coin</th>
+                <th class={`${th} max-sm:hidden`}>Two and a half</th>
+                <th class={th}>Check line for 1,234.50</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                CURRENCY_ROWS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} max-sm:w-2/5`}>
+                      {r.label} <span class="font-mono text-xs text-zinc-500">{r.code}</span>
+                      <span class="block text-xs text-zinc-500">{r.split}</span>
+                    </td>
+                    <td class={`${td} max-sm:hidden`}>{r.one}</td>
+                    <td class={`${td} max-sm:hidden`}>{r.many}</td>
+                    <td class={td}>{r.cheque}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="us-uk">
+      <h2 class={h2}>“And” in American and British English</h2>
+      <p class={para}>
+        The words are the same on both sides of the Atlantic. Only the “and” moves. British,
+        Indian and Australian English put it after “hundred” and before a final group under 100;
+        American English leaves it out and keeps “and” for the decimal point, which is why “two
+        hundred and fifty” can sound like 200.50 to a US listener.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="American and British “and”">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={theadCls}>
+              <th class={th}>Number</th>
+              <th class={th}>US</th>
+              <th class={th}>British</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              US_UK_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.figure}</td>
+                  <td class={td}>{r.us}</td>
+                  <td class={td}>{r.uk}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${para} mt-6`}>
+        Hyphens follow one rule in both: Chicago and AP style hyphenate the compounds from
+        twenty-one to ninety-nine and nothing else. A hyphen after “hundred” or “thousand” is the
+        usual slip.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Hyphens in numbers">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class={theadCls}>
+              <th class={th}>Number</th>
+              <th class={th}>Correct form</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              HYPHEN_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-mono`}>{r.figure}</td>
+                  <td class={td}>{r.words}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="scales">
+      <h2 class={h2}>Scale names: thousand to quintillion</h2>
+      <p class={para}>
+        English-language finance uses the short scale, where each name is a thousand times the one
+        before: a billion is 10<sup>9</sup>, not the 10<sup>12</sup> of older British usage. Lakh
+        and crore sit between them in Indian numbering.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Scale names">
+        <table class="w-full max-w-xl text-sm border-collapse">
+          <thead>
+            <tr class={theadCls}>
+              <th class={th}>Name</th>
+              <th class={th}>Zeros</th>
+              <th class={th}>Written out</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SCALES.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.name}</td>
+                  <td class={`${td} font-mono`}>{r.zeros}</td>
+                  <td class={`${td} font-mono max-sm:text-xs max-sm:pr-0 break-all sm:whitespace-nowrap`}>
+                    {r.figure}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="cheque-rules">
+      <h2 class={h2}>When the words and the figures on a check disagree</h2>
+      <p class={para}>
+        Under UCC §3-114, written words take priority over numerals when an instrument contradicts
+        itself. A check showing $1,500.00 in the box and “one hundred fifty and 00/100” on the
+        line is paid as $150. That is the reason to paste the words you wrote into the box
+        above before signing. Cents stay as a fraction over 100 because two digits are harder to
+        alter than spelled-out words, and a line drawn through the blank space after the amount
+        closes the remaining gap.
+      </p>
+      <p class={para}>
+        Beyond checks, the written amount appears in contract payment clauses, usually in
+        parentheses after the figure, and in promissory notes, loan agreements and notarised papers.
+        On an invoice it is a custom: India’s list of tax-invoice particulars (<a
+          href="https://cbic-gst.gov.in/pdf/01012020-CGST-Rules-2017-Part-A-Rules.pdf"
+          class={inlineLink}
+          rel="noopener"
+          target="_blank">Rule 46 of the CGST Rules</a
+        >) asks for the value and does not mention words. A paper payment order in Russia does need
+        them: field 6, Bank of Russia Regulation 762-P.
+      </p>
+      <h3 class="text-base font-semibold mt-6 mb-2">Where the currency name goes on the line</h3>
+      <p class={para}>
+        Most US personal checks print DOLLARS at the right end of the amount line, so the line you
+        write needs no unit: the words, “and”, the cents over 100, then a stroke to the printed
+        word. Where nothing is printed, the unit goes before the cents or after them. Both forms
+        are accepted, and the “Check unit” setting above switches between all three.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Where the currency name goes">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={theadCls}>
+              <th class={th}>Form</th>
+              <th class={th}>$1,234.56 on the line</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CHEQUE_UNIT_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.form}</td>
+                  <td class={td}>{r.line}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <PhoneFoldScript />
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/number-to-words-converter/mount";
+  const el = document.getElementById("number-to-words-converter");
+  if (el) mount(el);
+</script>

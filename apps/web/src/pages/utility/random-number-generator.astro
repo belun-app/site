@@ -1,0 +1,201 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/random-number-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/random-number-generator" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="random-number-generator"
+  name="Random Number Generator"
+  heading="Random Number Generator — Pick Numbers in a Range"
+  title="Random Number Generator — No Repeat Option | belun.app"
+  description="Generate random numbers in any min/max range. Pick how many, choose unique no-repeat output, and sort results."
+  intro="Pick random numbers between any two values, right in your browser. Set the minimum and maximum, choose how many numbers you want, and decide whether they should be unique (no repeats) — handy for raffles, lottery picks, sampling, and test data. The numbers come from your browser's cryptographic random source, so they are genuinely unpredictable."
+  faq={[
+    {
+      question: "Are the minimum and maximum included?",
+      answer: "Yes, both endpoints can come up: 1 to 100 can return 1 and 100. Only whole numbers are drawn, and decimal limits are rounded inward, so 1.5 to 4.5 draws from 2, 3 and 4.",
+    },
+    {
+      question: "Why can't I get 10 unique numbers from 1 to 5?",
+      answer: "There are only five distinct values between 1 and 5, so you can't draw ten different ones. Widen the range or turn off the Unique option, and the generator will work.",
+    },
+    {
+      question: "How many random numbers can I generate at once?",
+      answer: "Up to 10,000 per draw. With no repeats, the count also cannot exceed the number of whole values in the range.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spin-the-wheel",
+      category: "utility",
+      name: "Spin the Wheel",
+      description: "Your own wheel: custom odds, knockout, prizes that run out.",
+    },
+    {
+      slug: "barcode-generator",
+      category: "utility",
+      name: "Barcode Generator",
+      description: "Random EAN, UPC and Code 128 numbers as barcodes, on label sheets.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "QR Code Generator",
+      description: "Generate QR codes from any URL or text in the browser.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "UUID Generator",
+      description: "Generate random UUID v4 identifiers for development and testing.",
+    },
+  ]}
+>
+  <div id="random-number-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-5">
+    <!-- Output -->
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 flex items-start gap-3"
+    >
+      <code
+        data-output
+        class="flex-1 font-mono text-base break-all text-zinc-900 dark:text-zinc-100 min-h-[1.5em] leading-relaxed"
+      >
+        Click Generate to create numbers
+      </code>
+      <button
+        data-btn-copy
+        type="button"
+        class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Copy
+      </button>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400"></p>
+
+    <!-- Range -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300" for="rng-min">
+          Minimum
+        </label>
+        <input
+          data-min
+          id="rng-min"
+          type="number"
+          value="1"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300" for="rng-max">
+          Maximum
+        </label>
+        <input
+          data-max
+          id="rng-max"
+          type="number"
+          value="100"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <!-- Count -->
+    <div class="space-y-2">
+      <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300" for="rng-count">
+        How many numbers
+      </label>
+      <input
+        data-count
+        id="rng-count"
+        type="number"
+        min="1"
+        value="1"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+    </div>
+
+    <!-- Options -->
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer">
+        <input data-unique type="checkbox" class="accent-zinc-900 dark:accent-zinc-100 w-4 h-4" />
+        Unique (no repeats)
+      </label>
+      <div class="flex items-center gap-2">
+        <label class="text-sm text-zinc-700 dark:text-zinc-300" for="rng-sort">Sort</label>
+        <select
+          data-sort
+          id="rng-sort"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none">As generated</option>
+          <option value="asc">Ascending</option>
+          <option value="desc">Descending</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Generate button -->
+    <button
+      data-btn-generate
+      type="button"
+      class="w-full px-5 py-2.5 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+    >
+      Generate
+    </button>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Pseudo-random vs. cryptographic random numbers</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Numbers picked by a person are not random: people lean toward 7, skip the ends of a range and repeat favourites. Math.random() avoids those habits but is still a formula. Its whole output stream follows from a hidden seed, so anyone who learns the seed can predict every later value. That is acceptable for shuffling quiz questions or animation jitter. crypto.getRandomValues instead draws on the operating system's cryptographic source, which is fed by hardware noise and cannot be replayed from a seed.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Choosing between unique and repeating draws</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Task</th>
+              <th class="py-2 pr-4 font-medium">Unique setting</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Raffle winners, numbered entrants 1 to N</td>
+              <td class="py-1.5 pr-4">On</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Audit sample, e.g. 40 rows out of 2,000 invoices</td>
+              <td class="py-1.5 pr-4">On</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Assigning people to slots or cold-calling a class roster</td>
+              <td class="py-1.5 pr-4">On</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Dice rolls, simulations of independent events</td>
+              <td class="py-1.5 pr-4">Off</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        For a draw that others must trust, agree on the range and the count beforehand, share the screen, and press Generate once.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/random-number-generator/mount";
+  const el = document.getElementById("random-number-generator");
+  if (el) mount(el);
+</script>

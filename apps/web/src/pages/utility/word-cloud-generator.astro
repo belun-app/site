@@ -1,0 +1,252 @@
+---
+import WordCloudTool from "../../components/WordCloudTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { modeRows, printRows, shapeRows, sizeRows, stopRows } from "../../lib/word-cloud-tables";
+
+const modes = modeRows("en");
+const sizes = sizeRows("en");
+const shapes = shapeRows("en");
+const prints = printRows("en");
+const stops = stopRows("en");
+const modeNames: Record<string, string> = {
+  words: "Words",
+  phrases: "Phrases",
+  lines: "Whole lines",
+};
+
+/** What the searcher has → the setting; the hash opens it in the tool. */
+const CASES = [
+  { have: "An essay, speech, article or chat", use: "Words", hash: "words" },
+  {
+    have: "Text where pairs matter: “customer service”, “cost of living”",
+    use: "Phrases",
+    hash: "phrases",
+  },
+  { have: "Survey or poll answers, one per line", use: "Whole lines", hash: "lines" },
+  { have: "Words with counts from Excel or Google Sheets", use: "Word + number", hash: "list" },
+  {
+    have: "A word bubble (words inside a speech bubble)",
+    use: "Shape: Speech bubble",
+    hash: "bubble",
+  },
+  { have: "Words in a heart", use: "Shape: Heart", hash: "heart" },
+];
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const row = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const head = "text-left text-xs text-zinc-600 dark:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const link = "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/word-cloud-generator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/utility/word-cloud-generator" },
+  ]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="word-cloud-generator"
+  name="Word Cloud Generator"
+  heading="Word Cloud Generator: Words, Phrases or Survey Answers"
+  title="Word Cloud Generator Online: Words, Phrases, Surveys"
+  description="Make a word cloud from text, phrases, survey answers or an Excel list. Shapes, vertical words, PNG up to 3600 px and SVG."
+  intro="The same box also finds repeated phrases, adds up equal survey answers, and reads a list of words with numbers when you want to set the sizes yourself. Fill a heart, a speech bubble, a letter or the dark part of your own picture, then take the result as PNG or SVG."
+  howTo={[
+    {
+      name: "Paste your text and choose what to count",
+      text: "Words, two- and three-word phrases, whole lines, or a list of words with numbers. Open a file reads .txt, .csv, .md and .docx.",
+    },
+    {
+      name: "Clean it up",
+      text: "Click a word in the cloud to see its count and remove it, or type words into Leave out (promo* drops everything that starts with promo). Common words are filtered already, in the language of the text.",
+    },
+    {
+      name: "Set the look",
+      text: "Pick a shape, direction, font and colors. Changing colors keeps the layout; Shuffle layout places the same words again.",
+    },
+    {
+      name: "Download",
+      text: "PNG at 900, 1800 or 3600 pixels on the long side, SVG for editing or print, or Copy image to paste straight into a slide. Words and counts below the cloud downloads as CSV.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I make certain words bigger in a word cloud?",
+      answer: "Open Words and counts and press Edit the sizes by hand. The cloud turns into a list such as “coffee, 12”, and changing 12 to 30 makes the word bigger. If the picture is meant to show real counts, say that you changed them.",
+    },
+    {
+      question: "How do I keep phrases together, like New York?",
+      answer: "In Words, join them with a tilde: New~York is counted and drawn as one entry. To find phrases you did not list, switch to Phrases: it shows every two- and three-word phrase that appears at least twice.",
+    },
+    {
+      question: "Can I make a word cloud from survey responses?",
+      answer: "Yes. Copy the column of answers and choose Whole lines for short answers (“pizza”, “Pizza.” and “PIZZA” count as one), or Words for long comments. If people could tick several options, turn on Split lines at commas.",
+    },
+    {
+      question: "Can I use a list with frequencies from Excel?",
+      answer: "Yes. Select two columns, word and count, copy and paste. Commas, tabs, colons and “12 x coffee” are read, a header row is skipped, and equal words are added up.",
+    },
+    {
+      question: "Are singular and plural counted together?",
+      answer: "No, product and products are two entries. To join them, press Edit the sizes by hand under Words and counts, add the two numbers together and delete the spare line.",
+    },
+    {
+      question: "Why is a word missing from the cloud?",
+      answer: "It is a common word (turn the filter off to see it), it has one letter, or it did not make the number in Max words. If a word does not fit in the picture, a line under the cloud says how many were left out.",
+    },
+    {
+      question: "Can I make a word cloud from a website or a PDF?",
+      answer: "Not by address: a page in your browser may not read other sites. Select the text on the page or in the PDF, copy it and paste it here.",
+    },
+    {
+      question: "Does it work in other languages?",
+      answer: "The common-word filter covers ten languages and detects which one the text is in. Letters with accents stay whole, and Chinese, Japanese and Thai are split into words by the browser.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Word Frequency Counter",
+      description: "Exact counts for every word, with sorting and export.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "speech-to-text",
+      category: "utility",
+      name: "Speech to Text",
+      description: "Turn a talk into text, then into a cloud.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Text Line Sorter",
+      description: "Sort lines alphabetically, by length, or numerically; remove duplicates.",
+    },
+  ]}
+>
+  <WordCloudTool lang="en" />
+
+  <div slot="lead" class="max-w-2xl">
+    <p class="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">
+      To make a word cloud, paste your text: the cloud appears at once, and the more often a word is used, the larger it is.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section class="max-w-2xl">
+      <h2 class={h2}>What to choose for your text</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead><tr class={head}><th class={th}>You have</th><th class={th}>Choose</th></tr></thead>
+          <tbody>
+            {CASES.map((c) => (
+              <tr class={row}>
+                <td class={td}>{c.have}</td>
+                <td class={td}><a href={`#${c.hash}`} class={link}>{c.use}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>The same text in three modes</h2>
+      <p class={prose}>
+        Twelve short café reviews, the sample the tool opens with. Words show the topics, phrases show what is said about them, and whole lines only help when answers repeat.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead><tr class={head}><th class={th}>Mode</th><th class={th}>Different entries</th><th class={th}>Five most frequent repeats</th></tr></thead>
+          <tbody>
+            {modes.map((m) => (
+              <tr class={row}>
+                <td class={td}>{modeNames[m.mode]}</td>
+                <td class={td}>{m.total}</td>
+                <td class={td}>{m.top || "nothing repeats"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>How a count becomes a size</h2>
+      <p class={prose}>
+        Font size in pixels on the 900 × 480 canvas when the most frequent word occurs 100 times. Balanced is the default. Proportional makes the leader stand out and the rest shrink; Even brings rare words up when one word dominates. The whole cloud is then enlarged or tightened to fit.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead><tr class={head}><th class={th}>Times</th><th class={th}>Balanced</th><th class={th}>Proportional</th><th class={th}>Even</th></tr></thead>
+          <tbody>
+            {sizes.map((s) => (
+              <tr class={row}><td class={td}>{s.count}</td><td class={td}>{s.sqrt}</td><td class={td}>{s.linear}</td><td class={td}>{s.log}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>How much room each shape leaves</h2>
+      <p class={prose}>
+        The part of the surrounding rectangle a shape can fill with words. In a star or a triangle the same 60 words come out smaller than in an ellipse, so lower Max words there.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse tabular-nums">
+          <thead><tr class={head}><th class={th}>Shape</th><th class={th}>Usable area</th></tr></thead>
+          <tbody>
+            {shapes.map((s) => (
+              <tr class={row}><td class={td}><a href={`#${s.shape}`} class={link}>{s.name}</a></td><td class={td}>{s.share}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>PNG size for print</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse tabular-nums">
+          <thead><tr class={head}><th class={th}>Long side, px</th><th class={th}>At 300 dpi, inches</th><th class={th}>cm</th></tr></thead>
+          <tbody>
+            {prints.map((p) => (
+              <tr class={row}><td class={td}>{p.px}</td><td class={td}>{p.inches}</td><td class={td}>{p.cm}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>Common words the filter drops</h2>
+      <p class={prose}>
+        {stops.map((s) => `${s.name} ${s.count}`).join(", ")}. Numbers are the words on each list. With Detect, one list for Latin letters and one for Cyrillic are used, so an English text does not lose “war” and “die” to the German list.
+      </p>
+    </section>
+    <section>
+      <h2 class={h2}>When a word cloud misleads</h2>
+      <p class={prose}>
+        Size is easy to misread. <a class={link} href="https://www.ischool.berkeley.edu/news/2019/word-clouds-we-cant-make-them-go-away-so-lets-improve-them" rel="noopener">Marti Hearst's group at Berkeley</a> writes that most people do not know word size is supposed to show frequency, and, after four experiments, that visually grouped layouts are more effective than ungrouped ones when categories have to be understood quickly. <a class={link} href="https://doi.org/10.1109/TVCG.2017.2723397" rel="noopener">Alexander and colleagues (2018)</a> found that the length of a word can bias comparisons of font size, though less than usually assumed. The <a class={link} href="https://data.europa.eu/apps/data-visualisation-guide/visualisation-of-text-word-clouds" rel="noopener">EU data visualisation guide</a> repeats the criticism that a bar chart of frequencies is much more effective and that long words draw more attention than short ones.
+      </p>
+      <p class={prose}>
+        So use a cloud to open a topic, and give numbers next to it when they matter: the table under the cloud, or the <a href="/text/word-frequency-counter/" class={link}>Word Frequency Counter</a>. A cloud also cannot show whether “queue” came from praise or from complaints; the Phrases mode gets closer (“long queue”).
+      </p>
+    </section>
+    <section>
+      <h2 class={h2}>Putting it on a slide</h2>
+      <p class={prose}>
+        In PowerPoint, insert the SVG, right-click it and choose Convert to Shape; Microsoft <a class={link} href="https://support.microsoft.com/en-us/office/edit-svg-images-in-microsoft-365-69f29d39-194a-4072-8c35-dbe5e7ea528c" rel="noopener">describes the steps</a>. Google's <a class={link} href="https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request" rel="noopener">Slides documentation</a> lists PNG, JPEG and GIF only. A transparent background comes in two versions, for light and for dark slides. Colors are adjusted so that each word keeps a contrast of 3:1 against the background, or 4.5:1 when it is small.
+      </p>
+      <p class={prose}>
+        Words in the SVG are text in a font of your computer. Where that font is missing, another one takes its place and words may collide. Tick SVG letters as outlines before the download: the letters become shapes that look the same everywhere, but can no longer be retyped.
+      </p>
+    </section>
+  </div>
+</ToolPage>

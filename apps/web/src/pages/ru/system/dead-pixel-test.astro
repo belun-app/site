@@ -1,0 +1,208 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/system/dead-pixel-test"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/system/dead-pixel-test" }]}
+  category="system"
+  categoryLabel="Системные инструменты"
+  slug="dead-pixel-test"
+  name="Тест битых пикселей"
+  heading="Тест битых пикселей — проверка экрана онлайн"
+  title="Тест битых пикселей онлайн — проверка экрана | belun.app"
+  description="Тест битых пикселей для монитора, телефона или телевизора: заливка красным, зелёным, синим, чёрным и белым плюс режим расшевеливания."
+  intro="Битый пиксель прячется почти на любой картинке и выдаёт себя только на однотонном фоне. Этот тест заливает весь экран одним цветом за раз — красным, зелёным, синим, чёрным, белым и тремя смешанными, — так что пикселю, который залип, погас или ушёл в чужой оттенок, спрятаться негде. Отметьте, что увидели, и страница скажет, какой это дефект, стоит ли пробовать мигание и сколько таких точек вообще допускает класс вашей матрицы."
+  faq={[
+    {
+      question: "Сколько битых пикселей нужно, чтобы вернуть монитор?",
+      answer: "Зависит от класса матрицы по ISO 9241-307. Класс II допускает 2 светящихся пикселя, 2 тёмных и 5 залипших субпикселей на миллион пикселей, поэтому у матрицы 1920 × 1080 допуск 4, 4 и 10 точек. Таблица на этой странице пересчитывает это для вашего разрешения.",
+    },
+    {
+      question: "Зачем так много цветов?",
+      answer: "Потому что залипший субпиксель не виден на своём же цвете: красный, застрявший на максимуме, растворяется на красном фоне и сразу виден на зелёном или синем. Чёрный фон ловит всё, что светится лишнего, белый всё, что осталось тёмным, а жёлтый, голубой и пурпурный добирают потускневшие субпиксели.",
+    },
+    {
+      question: "Можно ли вылечить залипший пиксель?",
+      answer: "Иногда. Режим мигания переключает цвета примерно пять раз в секунду, и это порой расшевеливает субпиксель, застрявший на одном значении; страница советует подождать 10 минут. Пиксель, тёмный на всех цветах, мёртвый, и его не вернуть.",
+    },
+    {
+      question: "Почему разрешение показано меньше, чем я ожидал?",
+      answer: "Первое число — в CSS-пикселях, в них работает браузер. На телефоне и на ноутбуке с HiDPI-экраном матрица укладывает в один CSS-пиксель два или три физических, так что реальное количество получается умножением на плотность. Показаны оба числа и общее количество субпикселей — по три на пиксель у обычной RGB-матрицы, и именно к ним относится допуск по залипшим субпикселям.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "Разрешение моего экрана",
+      description: "Разрешение экрана, размер окна и плотность пикселей.",
+    },
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Тест клавиатуры",
+      description: "Подсветка нажатых клавиш на схеме — ищем мёртвые и залипшие.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Проверка веб-камеры",
+      description: "Живой предпросмотр камеры, разрешение, частота кадров и снимок.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Индикатор громкости, осциллограмма и запись с прослушиванием.",
+    },
+    {
+      slug: "gamepad-tester",
+      category: "system",
+      name: "Тест геймпада",
+      description: "Кнопки, триггеры и стики в реальном времени плюс проверка дрифта.",
+    },
+  ]}
+>
+  <div
+    id="dead-pixel-test"
+    class="space-y-6"
+    data-labels='{"colors":{"red":"Красный","green":"Зелёный","blue":"Синий","black":"Чёрный","white":"Белый","yellow":"Жёлтый","cyan":"Голубой","magenta":"Пурпурный","gray":"Серый"},"hint":"Щёлкните или нажмите стрелку вправо для следующего цвета. Esc — выход.","flashTitle":"Расшевеливаем залипший пиксель","flashHint":"Идёт мигание основными цветами. Оставьте минут на десять, затем нажмите Esc.","counter":"{current} из {total}","verdictTitles":{"none":"Ничего не нашлось","dead":"Мёртвый пиксель (тёмная точка)","hot":"Горящий пиксель (яркая точка)","stuck":"Залипший субпиксель","dirt":"Это грязь или след на покрытии, а не дефект матрицы","inconclusive":"Данных пока мало"},"verdictTexts":{"none":"Точка не проявляется ни на чёрном, ни на белом — значит, пиксель переключается нормально.","dead":"Пиксель остаётся тёмным на любом цвете. Транзистор, который им управляет, в обрыве, так что мигание не поможет — сверьтесь с таблицей допусков ниже.","hot":"Пиксель светится постоянно. Сначала запустите режим мигания минут на десять: яркие точки иногда возвращаются к жизни.","stuck":"Один из трёх субпикселей застыл на фиксированном значении, поэтому пиксель отдаёт оттенком вместо нужного цвета. Мигание стоит попробовать.","dirt":"Точка, которая одинаково выглядит на чёрном, белом и всех цветах, почти никогда не бывает дефектом матрицы. Протрите экран сухой микрофиброй и прогоните тест заново.","inconclusive":"Сначала посмотрите чёрный и белый во весь экран, а потом отметьте то, что действительно увидели."}}'
+  >
+    <div class="space-y-3">
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Сначала протрите экран сухой салфеткой — пыль чаще всего и оказывается «битым пикселем».
+        Потом разворачивайте на весь экран и листайте цвета: сядьте примерно в 40 см от матрицы и
+        ведите взглядом по всей площади.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-start
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Открыть на весь экран
+        </button>
+        <button
+          data-btn-flash
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Расшевелить залипший пиксель
+        </button>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Щелчок или → — вперёд, щелчок по левой трети или ← — назад, Esc — выход. Режим мигания
+        переключает цвета несколько раз в секунду: не включайте его при светочувствительности.
+      </p>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+        Или сразу к нужному цвету
+      </h2>
+      <div data-swatches class="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9"></div>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">Ваш экран</h2>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">CSS-разрешение</div>
+          <span data-css-resolution class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Физические пиксели</div>
+          <span data-physical-resolution class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Плотность</div>
+          <span data-pixel-ratio class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Пикселей на проверку</div>
+          <span data-total-pixels class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Субпикселей</div>
+          <span data-total-subpixels class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Мегапикселей</div>
+          <span data-megapixels class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+        Нашли точку? Отметьте, что видели
+      </h2>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+        <input data-obs-black type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+        <span>Она светилась на <strong>чёрном</strong> фоне</span>
+      </label>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+        <input data-obs-white type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+        <span>Она осталась тёмной на <strong>белом</strong> фоне</span>
+      </label>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+        <input data-obs-every type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+        <span>Она выглядела одинаково на <strong>всех</strong> цветах, а не на одном-двух</span>
+      </label>
+      <div class="rounded-xl bg-zinc-50 dark:bg-zinc-800/60 p-3">
+        <div data-verdict-title class="text-base font-semibold"></div>
+        <p data-verdict-text class="mt-1 text-sm text-zinc-600 dark:text-zinc-300"></p>
+      </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+        Сколько дефектов допускает гарантия
+      </h2>
+      <label class="block text-sm text-zinc-600 dark:text-zinc-300">
+        Класс матрицы по ISO 9241-307
+        <select
+          data-pixel-class
+          class="mt-1 block w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="0">Класс 0 — дефекты не допускаются</option>
+          <option value="1">Класс I — премиальные и медицинские панели</option>
+          <option value="2" selected>Класс II — почти все бытовые экраны</option>
+          <option value="3">Класс III</option>
+          <option value="4">Класс IV</option>
+        </select>
+      </label>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Светящихся точек</div>
+          <span data-iso-bright class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Тёмных точек</div>
+          <span data-iso-dark class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Залипших субпикселей</div>
+          <span data-iso-sub class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Всего по пределам</div>
+          <span data-iso-total class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Числа посчитаны для определённого разрешения вашего экрана. Производители часто публикуют
+        свои правила поверх стандарта, так что перед обращением посмотрите гарантию на конкретную
+        модель.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/dead-pixel-test/mount";
+  const el = document.getElementById("dead-pixel-test");
+  if (el) mount(el);
+</script>

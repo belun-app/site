@@ -1,0 +1,175 @@
+---
+import FlexboxExamples from "../../../components/FlexboxExamples.astro";
+import FlexboxTool from "../../../components/FlexboxTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { justifyRows } from "../../../lib/flexbox-tables";
+
+const WHERE = {
+  "flex-start": "Всё после последнего элемента (по умолчанию)",
+  "flex-end": "Всё перед первым элементом",
+  center: "Поровну по краям, элементы в середине",
+  "space-between": "Только между элементами, крайние прижаты к краям",
+  "space-around": "Поровну с обеих сторон каждого элемента, по краям вдвое меньше",
+  "space-evenly": "Одинаково везде, включая края",
+};
+const ROWS = justifyRows(300, 3);
+const td = "py-1.5 pr-4";
+const th = "py-2 pr-4 font-medium";
+const text = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/css-flexbox-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/css-flexbox-generator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="css-flexbox-generator"
+  name="Генератор Flexbox"
+  heading="Генератор CSS Flexbox — визуальная песочница"
+  title="Генератор CSS Flexbox — визуальная песочница | belun.app"
+  description="Настройте flex-контейнер и каждый элемент: flex-grow, flex-basis, order, align-self. Результат виден сразу, можно скопировать CSS, HTML или ссылку."
+  intro="Настройте контейнер, затем нажмите на блок, чтобы задать ему свои flex-grow, flex-shrink, flex-basis, order или align-self. В CSS попадает только то, что отличается от значений по умолчанию. Если свойство в такой раскладке ни на что не влияет, рядом с кодом появится объяснение."
+  howTo={[
+    {
+      name: "Начните с готовой раскладки",
+      text: "«Меню», «Ряды карточек» и другие варианты сразу заполняют все настройки. Любую потом можно поменять.",
+    },
+    {
+      name: "Проверьте другие размеры",
+      text: "Сузьте контейнер ползунком «Ширина»: видно, когда элементы сжимаются, переносятся или выходят за край. Впишите в элемент настоящий текст, чтобы проверить длинное содержимое.",
+    },
+    {
+      name: "Заберите код",
+      text: "Классы в CSS и HTML совпадают. «Ссылка на раскладку» копирует адрес, по которому откроется ровно этот вариант; после перезагрузки страницы последняя раскладка тоже на месте.",
+    },
+  ]}
+  faq={[
+    {
+      question: "В чём разница между justify-content и align-items?",
+      answer: "justify-content расставляет элементы вдоль главной оси, то есть по направлению flex-direction: в строке по горизонтали, в колонке по вертикали. align-items работает поперёк. Если элементы встали по центру вертикали, а нужна была горизонталь, возьмите второе свойство.",
+    },
+    {
+      question: "Почему align-items: stretch как будто ничего не меняет?",
+      answer: "stretch растягивает только элементы, у которых нет своего размера по поперечной оси. У блоков в области просмотра его нет, поэтому в строке они занимают всю высоту контейнера. Элемент с заданной высотой (в строке) или шириной (в колонке) её сохранит, как и элемент с другим align-self. А если высоты нет у самого контейнера, элементы вытянутся лишь до самого высокого из них.",
+    },
+    {
+      question: "Что на самом деле меняет flex-wrap?",
+      answer: "При nowrap все элементы стоят в одной строке и сжимаются, чтобы поместиться. При wrap элемент, которому не хватило места, уходит на новую строку, и каждая строка раскладывается отдельно. wrap-reverse ставит новые строки сверху, а не снизу. Только у контейнера с переносом есть строки, которые может расставить align-content.",
+    },
+    {
+      question: "Использовать gap или margin для отступов между элементами?",
+      answer: "Используйте gap. Он делает промежутки только между элементами, поэтому у последнего не приходится убирать лишний отступ. Во flexbox его поддерживают все основные браузеры с 2021 года (последним стал Safari 14.1). Но одного gap не умеет: отодвинуть элемент к дальнему краю, для этого есть margin: auto.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Визуальная сборка линейных и радиальных градиентов с готовым кодом.",
+    },
+    {
+      slug: "css-border-radius-generator",
+      category: "dev",
+      name: "Генератор border-radius",
+      description: "Визуальный конструктор скруглённых углов с ползунком на каждый угол.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "Генератор CSS-теней",
+      description: "Визуальная сборка многослойного box-shadow с готовым кодом.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "Минификатор CSS",
+      description: "Минификация и сжатие CSS-кода для уменьшения размера файла.",
+    },
+  ]}
+>
+  <FlexboxTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Значения justify-content: куда уходит свободное место</h2>
+      <p class={text}>
+        Числа посчитаны для трёх элементов по 100px в строке 600px без gap. Свободно 300px: сколько из
+        них окажется перед первым элементом, между соседними и после последнего.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Значение</th>
+              <th class={th}>Свободное место</th>
+              <th class={th}>До / между / после</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ROWS.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.value}</td>
+                  <td class={td}>{WHERE[r.value]}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`} data-justify={r.value}>
+                    {r.before} / {r.between} / {r.after} px
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Типовые раскладки с кодом</h2>
+      <FlexboxExamples
+        lang="ru"
+        layouts={[
+          {
+            id: "center",
+            text: "Центр по обеим осям. Без высоты контейнера по вертикали центрировать негде.",
+          },
+          {
+            id: "navbar",
+            text: "margin-left: auto у второго элемента сдвигает его и всё, что после него, вправо.",
+          },
+          {
+            id: "cards",
+            text: "Карточка просит 130px, растягивается на остаток строки и переносится, когда строка занята.",
+          },
+          {
+            id: "page",
+            text: "Контент забирает всю высоту, которую оставили шапка и подвал. На странице вместо height: 300px поставьте min-height: 100vh.",
+          },
+        ]}
+        holyGrailText="Колонка на всю страницу, внутри неё строка с тремя блоками. min-width: 0 не даёт широкому содержимому main вытолкнуть боковые колонки."
+      />
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">До какого размера сжимаются элементы</h2>
+      <p class={text}>
+        По умолчанию flex-shrink равен 1: когда в строке с nowrap не хватает места, элементы сужаются.
+        Предел — ширина min-content, обычно самое длинное слово, потому что min-width во flexbox равен
+        auto. Дальше элементы выходят за край. Предел снимают min-width: 0 (в колонке min-height: 0) или
+        overflow: hidden, а flex-shrink: 0 запрещает сжатие совсем.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что меняется при flex-direction: column</h2>
+      <p class={text}>
+        Главная ось поворачивается на 90°: justify-content теперь двигает элементы по вертикали,
+        align-items по горизонтали. Ширина у блока есть всегда, а высота равна содержимому, поэтому в
+        колонке для justify-content, переноса и flex-grow контейнеру нужна высота.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/css-flexbox-generator/mount";
+  const el = document.getElementById("css-flexbox-generator");
+  if (el) mount(el);
+</script>

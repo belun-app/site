@@ -1,0 +1,576 @@
+---
+import { buildFaviconHtml, buildWebManifest } from "@belun/tool-engines/dev/favicon-generator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+/** The snippet, the .ico line and the manifest icons come from the engine that builds the ZIP. */
+const faviconSnippet = buildFaviconHtml();
+
+const tabBase =
+  "px-3 py-1.5 text-sm font-medium rounded-lg border transition-colors cursor-pointer";
+const tabActive = "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-transparent";
+const tabIdle =
+  "border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+/** Все размеры фавикона и то, кто их запрашивает. */
+const sizes = [
+  {
+    size: "16×16",
+    file: "favicon.ico, favicon-16x16.png",
+    where: "Вкладка браузера, панель закладок, история",
+    need: "Обязательный",
+  },
+  {
+    size: "32×32",
+    file: "favicon.ico, favicon-32x32.png",
+    where: "Вкладка на экране с высокой плотностью, панель задач Windows",
+    need: "Обязательный",
+  },
+  {
+    size: "48×48",
+    file: "favicon.ico, favicon-48x48.png",
+    where: "Иконка сайта в выдаче Google, ярлык на рабочем столе",
+    need: "Рекомендуется",
+  },
+  {
+    size: "64×64",
+    file: "favicon-64x64.png",
+    where: "Закреплённые сайты в Windows, старые ярлыки",
+    need: "По желанию",
+  },
+  {
+    size: "96×96",
+    file: "favicon-96x96.png",
+    where: "Google TV, старые версии Android",
+    need: "По желанию",
+  },
+  {
+    size: "120×120",
+    file: "favicon-120x120.png",
+    where: "Иконка сайта в Яндексе — рекомендованный им размер",
+    need: "Важен для Яндекса",
+  },
+  {
+    size: "128×128",
+    file: "favicon-128x128.png",
+    where: "Chrome Web Store, расширения браузера",
+    need: "По желанию",
+  },
+  {
+    size: "180×180",
+    file: "apple-touch-icon.png",
+    where: "Домашний экран iPhone и iPad (iOS 8 и новее)",
+    need: "Обязательный",
+  },
+  {
+    size: "192×192",
+    file: "android-chrome-192x192.png",
+    where: "Домашний экран Android, берётся из веб-манифеста",
+    need: "Обязателен для PWA",
+  },
+  {
+    size: "256×256",
+    file: "favicon-256x256.png",
+    where: "Плитки Windows, экраны с высокой плотностью",
+    need: "По желанию",
+  },
+  {
+    size: "512×512",
+    file: "android-chrome-512x512.png",
+    where: "Установка PWA и заставка при запуске на Android",
+    need: "Обязателен для PWA",
+  },
+  {
+    size: "Вектор",
+    file: "favicon.svg",
+    where: "Современные браузеры и Яндекс — один файл на все размеры",
+    need: "Желательно",
+  },
+];
+
+/** Что на самом деле требуют две поисковые системы. */
+const engines = [
+  {
+    engine: "Яндекс",
+    min: "16×16",
+    best: "120×120 или SVG",
+    formats: "SVG, ICO, PNG, JPEG, GIF, BMP",
+    note: "SVG — прямая рекомендация Яндекса: вектор не привязан к пикселям и остаётся чётким везде. Анимация не поддерживается. Иконка обновляется в выдаче примерно за две недели после обхода робота; ускорить можно переобходом главной страницы в Вебмастере.",
+  },
+  {
+    engine: "Google",
+    min: "8×8",
+    best: "Размер, кратный 48 — 48×48 или 96×96",
+    formats: "ICO, PNG, JPEG, GIF, BMP, PPM, TIFF",
+    note: "Одна иконка на один хост: у поддомена может быть своя, у подпапки — нет. SVG в списке форматов Google отсутствует, поэтому набор только из SVG оставит вас без иконки в выдаче.",
+  },
+];
+
+const icoSnippet = faviconSnippet.split("\n")[0];
+const pngSnippet = `<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">`;
+const yandexSnippet = `<link rel="icon" type="image/png" sizes="120x120" href="/favicon-120x120.png">`;
+const appleSnippet = `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`;
+const manifestSnippet = JSON.stringify(
+  { icons: JSON.parse(buildWebManifest("My Site")).icons },
+  null,
+  2,
+);
+const svgSnippet = `<link rel="icon" type="image/svg+xml" href="/favicon.svg">`;
+
+const pre =
+  "overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 text-xs font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/favicon-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/favicon-generator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="favicon-generator"
+  name="Генератор фавиконов"
+  heading="Размер фавикона: все размеры от 16×16 до 512×512 и генератор favicon"
+  title="Размер фавикона и генератор favicon.ico онлайн | belun.app"
+  description="Размер фавикона: 16×16 и 32×32 для вкладки, 120×120 или SVG для Яндекса, 48×48 для Google, 180×180 для iPhone. Полная таблица и генератор."
+  intro="Таблица выше — короткий ответ, генератор — всё остальное. Введите пару букв или загрузите логотип и получите весь набор одним архивом: favicon.ico, PNG от 16×16 до 512×512, иконку 120×120 для Яндекса, иконку для iPhone, веб-манифест и готовый HTML-код для вставки в head. Всё рисуется прямо в браузере, поэтому файлы никуда не загружаются."
+  faq={[
+    {
+      question: "Как сделать favicon.ico из PNG?",
+      answer: "Переключитесь на «Изображение», перетащите PNG (лучше квадратный, от 512×512) и нажмите «Скачать только .ico». В файле будут версии 16×16, 32×32 и 48×48, уменьшенные из вашей картинки. Архив .zip даст тот же .ico плюс все PNG-размеры, иконку для iPhone и манифест.",
+    },
+    {
+      question: "Почему видны только первые две буквы?",
+      answer: "Фавикон крошечный, часто всего 16 пикселей в ширину, поэтому читаемыми остаются один-два символа. Генератор берёт инициалы: «belun.app» превращается в BE, «Acme» в AC. Подпись под установленной иконкой сайта берётся из поля «Название сайта» (или из полного текста), а не из инициалов.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-to-base64",
+      category: "dev",
+      name: "Изображение в Base64",
+      description: "Преобразование картинки в data URI для HTML, CSS или письма.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Создание линейных и радиальных CSS-градиентов визуально.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Конвертер цветов",
+      description: "Конвертация цветов между HEX, RGB, HSL и HSV.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображения",
+      description: "Изменение размеров картинки прямо в браузере.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-5">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>У фавикона нет одного размера — это набор.</strong> Рабочий минимум:
+        <strong>16×16</strong> и <strong>32×32</strong> для вкладки браузера,
+        <strong>180×180</strong> для домашнего экрана iPhone, <strong>192×192</strong> и
+        <strong>512×512</strong> для Android и PWA. Версии 16, 32 и 48 складываются в один
+        <span class="font-mono text-[13px]">favicon.ico</span>, и этим закрывается всё остальное.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        У поисковиков свои числа. <strong>Яндекс</strong> поддерживает 16×16, 32×32 и 120×120, а
+        рекомендует <strong>120×120 или SVG</strong>. <strong>Google</strong> рисует иконку в выдаче
+        в <strong>48×48</strong> и просит размер, кратный 48, по неизменному адресу. Картинка в
+        любом случае должна быть квадратной — 1:1.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        Исходник для отрисовки: 512×512 · Минимум, который примет Google: 8×8 ·
+        <a
+          href="#razmery"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          полная таблица размеров ↓
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="favicon-generator"
+    data-copied-label="Скопировано!"
+    data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    data-msg-not-image="Выберите файл изображения: PNG, JPG, SVG или WebP."
+    data-msg-bad-image="Не удалось прочитать изображение. Попробуйте PNG или JPG."
+    data-msg-rendering="Рисуем все размеры…"
+    data-msg-building-ico="Собираем favicon.ico…"
+    data-msg-zip-done="Скачан favicons.zip — {count} {files}, их можно сразу класть в корень сайта."
+    data-msg-ico-done="Скачан favicon.ico (16 + 32 + 48 пикселей)."
+    data-forms-files="файл|файла|файлов"
+    class="space-y-5"
+  >
+    <div data-mode class="inline-flex gap-1.5">
+      <button type="button" data-value="text" class={`${tabBase} ${tabActive}`}>Текст</button>
+      <button type="button" data-value="image" class={`${tabBase} ${tabIdle}`}>Изображение</button>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-start">
+      <div class="space-y-4 min-w-0">
+        <div data-text-controls class="space-y-4">
+          <div>
+            <label
+              for="fav-text"
+              class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+            >
+              Буквы или текст
+            </label>
+            <input
+              id="fav-text"
+              data-text
+              type="text"
+              maxlength="24"
+              value="B"
+              placeholder="например, belun.app"
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-3">
+            <label
+              for="fav-bg"
+              class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >
+              Фон
+            </label>
+            <input
+              id="fav-bg"
+              data-bg
+              type="color"
+              value="#2563eb"
+              aria-label="Цвет фона"
+              class="h-9 w-14 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div data-image-controls class="hidden space-y-2">
+          <div
+            data-dropzone
+            tabindex="0"
+            role="button"
+            aria-describedby="fav-file-hint"
+            class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 px-4 py-8 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100 transition-colors"
+          >
+            <p class="text-sm font-medium">Перетащите изображение или нажмите для загрузки</p>
+            <p id="fav-file-hint" data-file-hint class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+              PNG, JPG, SVG или WebP — лучше всего квадратный логотип
+            </p>
+          </div>
+          <input aria-label="Выбрать файл" data-file type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div>
+          <span class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300">
+            Форма
+          </span>
+          <div data-shape class="inline-flex flex-wrap gap-1.5">
+            <button type="button" data-value="square" class={`${tabBase} ${tabIdle}`}>Квадрат</button>
+            <button type="button" data-value="rounded" class={`${tabBase} ${tabActive}`}>Скругление</button>
+            <button type="button" data-value="circle" class={`${tabBase} ${tabIdle}`}>Круг</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="fav-site-name" class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300">
+            Название сайта (для манифеста, необязательно)
+          </label>
+          <input
+            id="fav-site-name"
+            data-site-name
+            type="text"
+            maxlength="45"
+            placeholder="например, Магазин обуви"
+            autocomplete="off"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center gap-2 justify-self-center">
+        <canvas
+          data-preview
+          role="img"
+          aria-label="Превью фавикона"
+          width="256"
+          height="256"
+          class="w-40 h-40 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
+        ></canvas>
+        <span class="text-xs text-zinc-500">Живое превью</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        data-btn-generate
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Скачать набор фавиконов (.zip)
+      </button>
+      <button
+        type="button"
+        data-btn-ico
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Скачать только .ico
+      </button>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500 min-h-5"></p>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Вставьте это в свой &lt;head&gt;
+        </span>
+        <button
+          type="button"
+          data-copy-html
+          class="text-xs px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Копировать
+        </button>
+      </div>
+      <pre
+        data-html
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 text-xs font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed"
+      >{faviconSnippet}</pre>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="razmery">
+      <h2 class="text-xl font-semibold mb-2">Все размеры фавикона и где они нужны</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        «Обязательный» — значит без него что-то заметно ломается. «По желанию» — размеры, которые
+        иногда запрашивают, но ни одна массовая площадка без них не падает; в архив они входят,
+        потому что ничего не стоят.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Размер</th>
+              <th class={th}>Файл</th>
+              <th class={th}>Где показывается</th>
+              <th class="py-2 font-medium">Нужен?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sizes.map((s) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-mono whitespace-nowrap font-semibold`}>{s.size}</td>
+                  <td class={`${td} font-mono text-[13px]`}>{s.file}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{s.where}</td>
+                  <td class="py-1.5 whitespace-nowrap">{s.need}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Генератор выше делает все строки, кроме последней: одиннадцать PNG плюс многоразмерный
+        <span class="font-mono">favicon.ico</span> с версиями 16, 32 и 48. SVG-фавикон рождается
+        только из векторного логотипа — растровый генератор его не придумает, поэтому такой файл
+        готовится отдельно, а в
+        <span class="font-mono">&lt;head&gt;</span> добавляется ещё одна строка, она показана ниже.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Требования Яндекса и Google к размеру фавикона</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Это единственные две площадки, где неправильный размер стоит чего-то заметного — пустого
+        квадрата рядом со ссылкой в выдаче. Обе читают иконку с главной страницы, то есть
+        <span class="font-mono text-[13px]">&lt;link&gt;</span> должен стоять именно там, и обе хотят,
+        чтобы адрес файла больше не менялся.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Поисковик</th>
+              <th class={th}>Минимум</th>
+              <th class={th}>Рекомендуется</th>
+              <th class="py-2 font-medium">Форматы</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              engines.map((e) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{e.engine}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{e.min}</td>
+                  <td class={td}>{e.best}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.formats}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <dl class="mt-4 space-y-3 text-sm max-w-2xl">
+        {
+          engines.map((e) => (
+            <div>
+              <dt class="font-medium mb-0.5">{e.engine}</dt>
+              <dd class="text-zinc-600 dark:text-zinc-400 leading-relaxed">{e.note}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">Какие размеры нужны именно вам</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+          <h3 class="text-sm font-semibold">Блог или лендинг</h3>
+          <p class="font-mono text-[13px] text-zinc-700 dark:text-zinc-300">
+            favicon.ico (16/32/48)
+          </p>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Один файл, одна строка кода — закрыты вкладка и оба поисковика. Это нижняя планка, а не
+            компромисс.
+          </p>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+          <h3 class="text-sm font-semibold">Обычный сайт</h3>
+          <p class="font-mono text-[13px] text-zinc-700 dark:text-zinc-300">
+            + 16, 32, 120, 180 PNG
+          </p>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Добавляет чёткую вкладку на Retina, иконку для домашнего экрана iPhone и те самые
+            120×120, которые просит Яндекс. Пять строк в head.
+          </p>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+          <h3 class="text-sm font-semibold">Устанавливаемое приложение</h3>
+          <p class="font-mono text-[13px] text-zinc-700 dark:text-zinc-300">+ 192, 512 + манифест</p>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Android берёт эти два размера из манифеста для домашнего экрана и заставки. Без 512×512
+            предложение установить приложение вообще не появится.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">HTML-код для каждого размера</h2>
+      <div class="space-y-5 max-w-2xl">
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">favicon.ico — 16×16, 32×32, 48×48</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <span class="font-mono text-[13px]">sizes="32x32"</span> подсказывает браузеру, какой
+            размер брать из файла с несколькими разрешениями. Писать здесь
+            <span class="font-mono text-[13px]">sizes="any"</span> не стоит: тогда Chrome выберет .ico
+            даже при объявленном SVG-фавиконе. Браузеры всё равно
+            запрашивают <span class="font-mono text-[13px]">/favicon.ico</span> из корня сайта, так
+            что файл должен лежать именно там, даже если вы его объявили.
+          </p>
+          <pre class={pre}>{icoSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">PNG — 16×16 и 32×32</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Чётче, чем .ico, на экранах с высокой плотностью: по атрибуту sizes браузер сопоставляет
+            файл с плотностью пикселей устройства.
+          </p>
+          <pre class={pre}>{pngSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">Яндекс — 120×120</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Рекомендованный Яндексом размер. Файл должен быть доступен по стабильному адресу;
+            обновление иконки в выдаче занимает около двух недель, а переобход главной страницы
+            через Вебмастер сокращает это до трёх дней.
+          </p>
+          <pre class={pre}>{yandexSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">Иконка Apple — 180×180</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Прозрачность здесь лишняя: iOS накладывает иконку на чёрный фон, и светлый логотип
+            становится невидимым. Залейте фон сплошным цветом.
+          </p>
+          <pre class={pre}>{appleSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">Android и PWA — 192×192 и 512×512</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Эти размеры объявляются в <span class="font-mono text-[13px]">site.webmanifest</span>, а
+            не в link-тегах. Генератор собирает этот файл за вас.
+          </p>
+          <pre class={pre}>{manifestSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">SVG — любой размер</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Необязательно и добавляется поверх растрового набора, а не вместо него. Chrome и Firefox
+            предпочтут его, если он есть; Safari и Google откатятся на .ico.
+          </p>
+          <pre class={pre}>{svgSnippet}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">Четыре способа испортить фавикон</h2>
+      <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Одна большая PNG на всё.</strong> 512×512,
+          втиснутая в 16 пикселей, превращается в кашу. Каждый размер нужно рисовать отдельно —
+          поэтому в архиве одиннадцать файлов, а не один.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Неквадратный исходник.</strong> Google
+          требует соотношение 1:1 и всё остальное игнорирует. Если логотип — широкая надпись,
+          вырежьте из неё знак или положите на квадратный фон:
+          <a
+            href="/ru/image/image-cropper/"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >кадрирование изображения</a
+          > обрежет картинку, а
+          <a
+            href="/ru/math/aspect-ratio-calculator/"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >калькулятор соотношения сторон</a
+          > покажет, дотягиваете ли вы до 1:1.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Слишком много деталей.</strong> В 16
+          пикселях помещается одна фигура или две буквы. Надписи целиком, градиенты и тонкие контуры
+          исчезают. Проверяйте на файле 16×16 в его настоящем размере, а не увеличенным.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Решить, что не выложилось.</strong>
+          Браузеры кэшируют фавиконы намного жёстче страниц, Яндексу нужно около двух недель, а
+          Google может обновлять иконку месяцами. Прежде чем чинить, откройте
+          <span class="font-mono text-[13px]">/favicon.ico</span> напрямую.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/favicon-generator/mount";
+  const el = document.getElementById("favicon-generator");
+  if (el) mount(el);
+</script>

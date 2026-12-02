@@ -1,0 +1,145 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/dns-lookup"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/dns-lookup" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="dns-lookup"
+  name="DNS Lookup"
+  heading="DNS Lookup Tool — Query A, MX, TXT, CNAME, NS Records"
+  title="DNS Lookup Tool — Query DNS Records Online | belun.app"
+  description="Look up DNS records for any domain instantly. Query A, AAAA, MX, TXT, CNAME, and NS records. Free DNS checker with no signup required."
+  intro="Enter any domain name to query its DNS records in real time. Supports A, AAAA, MX, TXT, CNAME, and NS record types. Results come directly from the DNS resolver — useful for debugging email delivery, verifying domain ownership, or checking propagation."
+  faq={[
+    {
+      question: "Why does the DNS lookup return no records?",
+      answer: "Either the name has no record of that type, or the lookup failed. The tool shows both the same way: any resolver error, including a domain that does not exist, comes back as an empty result. Check the spelling, then try All records.",
+    },
+    {
+      question: "What does MX priority mean?",
+      answer: "Lower numbers are preferred: RFC 5321 says senders try the lowest MX preference first and use higher numbers as fallbacks. The tool sorts MX records by that number, so the first line, such as 10 mx1.example.com, is the server mail goes to first.",
+    },
+    {
+      question: "Does the DNS lookup show TTL values?",
+      answer: "No. The lookup returns record values only, without their TTL, so it cannot tell you how long resolvers will cache a record. To read the TTL, query the name with dig, for example dig example.com A, and look at the number after the name.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Encode and decode URL components instantly.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+  ]}
+>
+  <div id="dns-lookup" class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-domain
+        type="text"
+        placeholder="github.com"
+        aria-label="Domain name"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <select
+        data-type
+        aria-label="Record type"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="">All records</option>
+        <option value="A">A</option>
+        <option value="AAAA">AAAA</option>
+        <option value="MX">MX</option>
+        <option value="TXT">TXT</option>
+        <option value="CNAME">CNAME</option>
+        <option value="NS">NS</option>
+      </select>
+      <button
+        data-btn-lookup
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Look up
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+    <div data-results class="hidden space-y-3"></div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Email authentication TXT records and where they live</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Record</th>
+              <th class="py-2 pr-4 font-medium">Starts with</th>
+              <th class="py-2 pr-4 font-medium">Query this name</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">SPF, the list of allowed senders</td>
+              <td class="py-1.5 pr-4 font-mono">v=spf1</td>
+              <td class="py-1.5 pr-4 font-mono">example.com</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">DKIM, the signing public key</td>
+              <td class="py-1.5 pr-4 font-mono">v=DKIM1</td>
+              <td class="py-1.5 pr-4 font-mono">selector._domainkey.example.com</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">DMARC, the policy for failed checks</td>
+              <td class="py-1.5 pr-4 font-mono">v=DMARC1</td>
+              <td class="py-1.5 pr-4 font-mono">_dmarc.example.com</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">DNS TTL values and propagation</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Resolvers keep the old value until its TTL runs out. Typical settings: 60–300 seconds during a
+        migration for quick rollback, 3600 seconds for most records, 86400 seconds for records that rarely
+        change. Before a planned move, lower the TTL 24–48 hours ahead. Switching DNS providers means
+        editing the NS records at the registrar. Standard DNS forbids a CNAME on the apex domain, so it
+        works only on subdomains; Cloudflare's CNAME Flattening is a proprietary workaround.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/dns-lookup/mount";
+  const el = document.getElementById("dns-lookup");
+  if (el) mount(el);
+</script>

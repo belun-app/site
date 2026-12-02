@@ -1,0 +1,241 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/text-repeater"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/text-repeater" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="text-repeater"
+  name="Text Repeater"
+  heading="Text Repeater — Repeat Text, Words and Emoji X Times"
+  title="Text Repeater — Repeat Any Text X Times Free | belun.app"
+  description="Repeat any word, sentence or emoji as many times as you want, with a separator, line breaks or numbering."
+  intro="Type something once, set how many copies you need, and the repeated text appears instantly. Choose what goes between the copies — nothing, a space, a comma, a line break — or number each one. The result copies to your clipboard or downloads as a .txt file, and none of it leaves your browser tab."
+  faq={[
+    {
+      question: "How many times can I repeat the text?",
+      answer: "Up to 100,000 repetitions, with a total output cap of 2,000,000 characters. Whichever limit you reach first stops the output, and a notice tells you how many copies were actually produced. The caps exist so a stray extra zero in the count field cannot lock up your browser tab.",
+    },
+    {
+      question: "Does the tool add a space between copies automatically?",
+      answer: "No. The default separator is nothing at all, so ha repeated five times gives hahahahaha with no gaps. Pick the space separator if you want the copies spaced out.",
+    },
+    {
+      question: "How do I put each repetition on its own line?",
+      answer: "Choose New line as the separator, or Blank line for an empty line between copies. The Custom option also understands escapes: type \\n for a line break, \\n\\n\\n for more spacing or \\t for a tab.",
+    },
+    {
+      question: "Can I repeat emoji?",
+      answer: "Yes. Emoji are copied exactly, including multi-codepoint ones like flag sequences, skin-tone variants and the family emoji. One emoji often counts as several characters in the character total, because JavaScript measures UTF-16 code units: the family emoji alone counts as 8.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with and without spaces.",
+    },
+    {
+      slug: "find-and-replace-text",
+      category: "text",
+      name: "Find and Replace Text",
+      description: "Replace text with regex, whole-word and case options.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Text Line Sorter",
+      description: "Sort lines alphabetically, numerically, or at random.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Lorem Ipsum Generator",
+      description: "Generate placeholder paragraphs for mockups.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Remove extra spaces, tabs, and blank lines.",
+    },
+  ]}
+>
+  <div id="text-repeater" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="space-y-1">
+      <label for="tr-input" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Text to repeat
+      </label>
+      <textarea
+        id="tr-input"
+        data-input
+        rows="4"
+        placeholder="Type a word, sentence, or emoji…"
+        aria-label="Text to repeat"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-4 items-end">
+      <div class="space-y-1">
+        <label for="tr-count" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Repeat
+        </label>
+        <input
+          id="tr-count"
+          data-count
+          type="number"
+          min="1"
+          max="100000"
+          value="10"
+          aria-label="Number of repetitions"
+          class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label
+          for="tr-separator"
+          class="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          Separator
+        </label>
+        <select
+          id="tr-separator"
+          data-separator
+          aria-label="Separator between repetitions"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="">Nothing</option>
+          <option value=" ">Space</option>
+          <option value=", ">Comma + space</option>
+          <option value="\\n">New line</option>
+          <option value="\\n\\n">Blank line</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </div>
+
+      <div data-custom-wrap class="hidden space-y-1">
+        <label for="tr-custom" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Custom separator
+        </label>
+        <input
+          id="tr-custom"
+          data-custom-separator
+          type="text"
+          placeholder="e.g. | or \\n"
+          aria-label="Custom separator"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-40 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 pb-2">
+        <input
+          data-numbered
+          type="checkbox"
+          aria-label="Number each repetition"
+          class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Number each copy
+      </label>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 pb-2">
+        <input
+          data-trailing
+          type="checkbox"
+          aria-label="Add separator after the last copy"
+          class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Separator after last copy
+      </label>
+    </div>
+
+    <div
+      data-notice
+      data-truncated-msg="Output stopped at {n} copies — the 2,000,000 character limit was reached."
+      data-max-msg="The maximum is {n} repetitions."
+      aria-live="polite"
+      class="hidden rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 text-sm text-amber-800 dark:text-amber-200"
+    >
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Copies</div>
+        <div class="text-lg font-semibold"><span data-stat-repetitions>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Characters</div>
+        <div class="text-lg font-semibold"><span data-stat-characters>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Words</div>
+        <div class="text-lg font-semibold"><span data-stat-words>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Lines</div>
+        <div class="text-lg font-semibold"><span data-stat-lines>0</span></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-copy
+        data-copied-label="Copied!"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy
+      </button>
+      <button
+        data-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Download .txt
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div class="space-y-1">
+      <label for="tr-output" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Result
+      </label>
+      <textarea
+        id="tr-output"
+        data-output
+        readonly
+        rows="12"
+        placeholder="The repeated text will appear here…"
+        aria-label="Repeated text result"
+        aria-live="polite"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-repeater/mount";
+  const el = document.getElementById("text-repeater");
+  if (el) mount(el);
+</script>

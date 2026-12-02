@@ -1,0 +1,146 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/currency-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/convert/currency-converter" }]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="currency-converter"
+  name="Конвертер валют"
+  heading="Конвертер валют онлайн — актуальные курсы 160+ валют"
+  title="Конвертер валют онлайн — курсы валют бесплатно | belun.app"
+  description="Конвертируйте 160+ мировых валют по актуальным курсам. Бесплатный онлайн-конвертер валют без регистрации: курс, обратный курс и результат по мере ввода."
+  intro="Переводите любую сумму между более чем 160 мировыми валютами по ежедневно обновляемым курсам. Выберите две валюты, введите сумму — результат пересчитывается по мере ввода, а рядом показаны текущий и обратный курс для проверки. Кнопка обмена меняет направление в один клик."
+  faq={[
+    {
+      question: "Откуда берутся курсы валют?",
+      answer: "Из сервиса open.er-api.com компании ExchangeRate-API: он обновляет таблицу раз в сутки, в ней 166 валют. Если сервис недоступен, страница берёт курсы с frankfurter.dev, а там при проверке 26 ноября 2026 года было только 30 валют и не было рубля, так что списки сильно сокращаются.",
+    },
+    {
+      question: "Насколько актуальны курсы?",
+      answer: "Это суточная таблица, а не биржевые котировки. Под результатом после слов «Курсы обновлены:» показано время из самой таблицы, и по нему видно, насколько свежи цифры.",
+    },
+    {
+      question: "Получу ли я ровно эту сумму в банке или обменнике?",
+      answer: "Нет. Страница умножает сумму на справочный курс и не добавляет никакой комиссии. Банки, платёжные системы и обменники считают по своему курсу или берут комиссию, поэтому их сумма будет другой. Их курс можно сравнить с тем, что показан здесь.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Конвертация единиц длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Число прописью",
+      description: "Перевод чисел и сумм в слова для счетов и договоров.",
+    },
+    {
+      slug: "discount-calculator",
+      category: "math",
+      name: "Калькулятор скидок",
+      description: "Расчёт цены со скидкой, суммы скидки и экономии.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Расчёт процентов, процентного изменения и разницы.",
+    },
+  ]}
+>
+  <div id="currency-converter" data-lang="ru" class="space-y-4">
+    <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
+      <div>
+        <label
+          for="cc-amount"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Сумма</label
+        >
+        <input
+          id="cc-amount"
+          data-amount
+          type="text"
+          inputmode="decimal"
+          value="100"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-2">
+      <div class="flex-1 min-w-40">
+        <label
+          for="cc-from"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Из</label
+        >
+        <select
+          id="cc-from"
+          data-from
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></select>
+      </div>
+      <button
+        data-btn-swap
+        type="button"
+        aria-label="Поменять валюты местами"
+        title="Поменять валюты местами"
+        class="px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        ⇄
+      </button>
+      <div class="flex-1 min-w-40">
+        <label for="cc-to" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1"
+          >В</label
+        >
+        <select
+          id="cc-to"
+          data-to
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></select>
+      </div>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden space-y-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Результат</div>
+        <div data-result class="text-3xl font-semibold tabular-nums">—</div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Курс</div>
+          <div data-rate class="text-sm font-medium tabular-nums">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Обратный курс</div>
+          <div data-inverse class="text-sm font-medium tabular-nums">—</div>
+        </div>
+      </div>
+      <p data-updated class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+      <p data-source-primary class="hidden text-xs text-zinc-500 dark:text-zinc-400">
+        Источник: <a href="https://www.exchangerate-api.com" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >Rates By Exchange Rate API</a
+        >
+      </p>
+      <p data-source-fallback class="hidden text-xs text-zinc-500 dark:text-zinc-400">
+        Источник: <a href="https://frankfurter.dev/" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">Frankfurter</a>, справочные
+        курсы центральных банков. ExchangeRate-API не ответил, поэтому валют в списке меньше.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/currency-converter/mount";
+  const el = document.getElementById("currency-converter");
+  if (el) mount(el);
+</script>

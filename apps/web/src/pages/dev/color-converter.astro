@@ -1,0 +1,204 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/color-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/color-converter" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="color-converter"
+  name="Color Converter"
+  heading="Color Converter — HEX to RGB, HSL, and HSV"
+  title="Color Converter — HEX, RGB, HSL, HSV Online | belun.app"
+  description="Convert colors between HEX, RGB, HSL, and HSV formats instantly. Free color converter that runs in your browser."
+  intro="Paste any color value — HEX, RGB, HSL, or HSV — and instantly see it converted to all other formats. Use the color picker to choose visually, or type a value directly. Everything runs locally in your browser, so your colors stay private."
+  faq={[
+    {
+      question: "What color formats are supported?",
+      answer: "HEX (#rgb or #rrggbb) and rgb(), hsl() and hsv() written with commas. It does not read alpha (#rrggbbaa, rgba()), colour names such as red, or the space-separated CSS syntax rgb(255 0 0).",
+    },
+    {
+      question: "Why does my HEX shorthand (#abc) expand to a longer form?",
+      answer: "Three-digit HEX is a shorthand where each digit is doubled: #abc is identical to #aabbcc. The converter normalises it to the full six-digit form, which is more widely supported.",
+    },
+    {
+      question: "Are the color conversions exact?",
+      answer: "HEX and RGB are exact. HSL and HSV are rounded to whole numbers, so a round trip can shift a channel by a few units: #b109a7 becomes hsl(304, 90%, 36%), which converts back to #ae09a3.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-color-picker",
+      category: "image",
+      name: "Image Color Picker",
+      description: "Pick a color from any image: HEX, RGB, OKLCH and the closest CSS name.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Encode and decode URL components instantly.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+  ]}
+>
+  <div id="color-converter" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        data-input
+        type="text"
+        value="#3b82f6"
+        placeholder="#3b82f6 or rgb(59, 130, 246) or hsl(217, 91%, 60%)"
+        aria-label="Color value"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="flex-1 min-w-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <input
+        data-picker
+        type="color"
+        value="#3b82f6"
+        aria-label="Color picker"
+        class="h-10 w-10 cursor-pointer rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent p-0.5"
+      />
+    </div>
+
+    <div class="flex flex-wrap gap-6">
+      <div
+        data-swatch
+        style="background-color: #3b82f6;"
+        class="h-24 w-24 flex-shrink-0 rounded-xl border border-zinc-200 dark:border-zinc-700"
+      >
+      </div>
+
+      <div class="min-w-56 flex-1 space-y-3">
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >HEX</span
+          >
+          <span data-hex class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="hex"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Copy</button
+          >
+        </div>
+
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >RGB</span
+          >
+          <span data-rgb class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="rgb"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Copy</button
+          >
+        </div>
+
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >HSL</span
+          >
+          <span data-hsl class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="hsl"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Copy</button
+          >
+        </div>
+
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >HSV</span
+          >
+          <span data-hsv class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="hsv"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Copy</button
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Which color format to use where</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Task</th>
+              <th class="py-2 pr-4 font-medium">Format</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Writing CSS by hand</td>
+              <td class="py-1.5 pr-4">HEX or HSL</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Copying values out of a Figma or Sketch export</td>
+              <td class="py-1.5 pr-4">HEX</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Generating lighter and darker shades in code</td>
+              <td class="py-1.5 pr-4">HSL</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Matching a Photoshop, Figma or Affinity Designer picker</td>
+              <td class="py-1.5 pr-4">HSV (HSB)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Blending colors or working with transparency</td>
+              <td class="py-1.5 pr-4">RGB, or rgba() when alpha is needed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Reading the numbers inside each color code</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">In HEX, every pair of characters is one channel in base 16, from 00 (0) to ff (255), ordered red, green, blue. RGB mirrors the hardware itself: each LCD or OLED pixel is lit by red, green and blue sub-pixels.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Hue in HSL and HSV is an angle on the color wheel: 0° is red, 120° green, 240° blue. HSL gives the pure hue at 50% lightness, so a darker shade just needs less lightness, and a muted tone needs less saturation. In HSV, keeping value at 100% while lowering saturation slides the pure hue toward white, which is how tints are usually picked in design tools.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/color-converter/mount";
+  const el = document.getElementById("color-converter");
+  if (el) mount(el);
+</script>

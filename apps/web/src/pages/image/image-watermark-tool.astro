@@ -1,0 +1,479 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/image-watermark-tool"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/image-watermark-tool" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="image-watermark-tool"
+  name="Image Watermark Tool"
+  heading="Add a Watermark to Photos Online — Text or Logo"
+  title="Add Watermark to Photo Online | belun.app"
+  description="Add a text or logo watermark to photos online. Set position, size, opacity and rotation, batch many images, and download."
+  intro="Drop in one photo or fifty, type your name or load a logo, and the watermark appears on the preview as you drag the sliders. Position it in any of nine spots or tile it diagonally across the whole frame, then download a single file or the whole batch as a zip. Your photos are decoded and stamped inside your browser — they are never uploaded, so an unreleased shoot stays on your machine."
+  faq={[
+    {
+      question: "Can I add the same mark to several photos at once?",
+      answer: "Yes. The mark keeps the same visual weight on every photo, because its size is a percentage of each image's width: at 25% it spans a quarter of a portrait crop and of a wide landscape alike. Download all as ZIP saves the whole batch.",
+    },
+    {
+      question: "Can I use a PNG logo with a transparent background?",
+      answer: "Yes, its transparency is kept exactly as it is in the logo. Transparent areas of the photo itself are another matter: JPG has no alpha channel, so the tool fills them with white when you save as JPG. Save as PNG or WebP to keep them.",
+    },
+    {
+      question: "Does the photo lose quality?",
+      answer: "Only PNG is lossless here. JPG and WebP are re-encoded at the Quality slider value, 90% by default. Images larger than 4096 px on the longest side are scaled down to 4096 px before stamping, and the file list marks them as scaled.",
+    },
+    {
+      question: "What happens with an animated GIF?",
+      answer: "Only the first frame is used, and it exports as a still PNG. Animation is out of reach for a canvas-based tool: you would need to decode and re-encode every frame, which needs a GIF encoder the browser does not ship.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Compress JPEG, PNG, and WebP files with a quality slider.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact pixel dimensions in the browser.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "EXIF Metadata Remover",
+      description: "Strip EXIF metadata and GPS location from photos.",
+    },
+    {
+      slug: "meme-generator",
+      category: "image",
+      name: "Meme Generator",
+      description: "Add top and bottom captions to any image.",
+    },
+    {
+      slug: "online-signature",
+      category: "image",
+      name: "Online Signature",
+      description: "Draw a signature and download it as a transparent PNG.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio.",
+    },
+  ]}
+>
+  <div id="image-watermark-tool" data-lang="en" class="space-y-4">
+    <div
+      data-dropzone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-12 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors ring-zinc-900 dark:ring-zinc-100"
+    >
+      <p class="text-sm font-medium">Click to choose photos — or drag & drop them here</p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        JPG, PNG, WebP, GIF, AVIF · several files at once · stamped in your browser, never
+        uploaded
+      </p>
+      <input aria-label="Choose files" data-file-input type="file" accept="image/*" multiple class="hidden" />
+    </div>
+
+    <div
+      data-error
+      class="hidden text-xs px-3 py-2 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50"
+    >
+    </div>
+
+    <div data-workspace class="hidden space-y-4">
+      <div data-thumbs class="hidden flex gap-3 overflow-x-auto pb-2 pt-1 pr-1"></div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-zinc-900"
+      >
+        <canvas data-canvas class="block max-w-full h-auto mx-auto"></canvas>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button data-mode="text" type="button">Text</button>
+        <button data-mode="logo" type="button">Logo</button>
+      </div>
+
+      <div data-text-panel class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1 grow min-w-[16rem]">
+          <label for="wm-text" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Watermark text</label
+          >
+          <input
+            data-text
+            id="wm-text"
+            type="text"
+            value="© belun.app"
+            placeholder="© Your Name 2026"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="wm-font" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Font</label
+          >
+          <select
+            data-font
+            id="wm-font"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="'Helvetica Neue', Helvetica, Arial, sans-serif">Helvetica</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+            <option value="'Courier New', Courier, monospace">Courier New</option>
+            <option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif">Impact</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="wm-color" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Colour</label
+          >
+          <input
+            data-color
+            id="wm-color"
+            type="color"
+            value="#ffffff"
+            class="h-10 w-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+          />
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 pb-2">
+          <input
+            data-shadow
+            type="checkbox"
+            checked
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Shadow
+        </label>
+      </div>
+
+      <div data-logo-panel class="hidden flex flex-wrap items-center gap-3">
+        <button
+          data-logo-pick
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Choose logo file
+        </button>
+        <input aria-label="Choose a file" data-logo-input type="file" accept="image/*" class="hidden" />
+        <span data-logo-name class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></span>
+        <span class="text-xs text-zinc-500 dark:text-zinc-400"
+          >A PNG or SVG with a transparent background works best.</span
+        >
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-[auto_1fr]">
+        <div class="space-y-1">
+          <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Position</span>
+          <div class="grid grid-cols-3 gap-1 w-fit">
+            <button
+              data-anchor="top-left"
+              type="button"
+              title="Top left"
+              aria-label="Top left"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↖</button
+            >
+            <button
+              data-anchor="top-center"
+              type="button"
+              title="Top centre"
+              aria-label="Top centre"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↑</button
+            >
+            <button
+              data-anchor="top-right"
+              type="button"
+              title="Top right"
+              aria-label="Top right"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↗</button
+            >
+            <button
+              data-anchor="middle-left"
+              type="button"
+              title="Middle left"
+              aria-label="Middle left"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">←</button
+            >
+            <button
+              data-anchor="center"
+              type="button"
+              title="Centre"
+              aria-label="Centre"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">•</button
+            >
+            <button
+              data-anchor="middle-right"
+              type="button"
+              title="Middle right"
+              aria-label="Middle right"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">→</button
+            >
+            <button
+              data-anchor="bottom-left"
+              type="button"
+              title="Bottom left"
+              aria-label="Bottom left"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↙</button
+            >
+            <button
+              data-anchor="bottom-center"
+              type="button"
+              title="Bottom centre"
+              aria-label="Bottom centre"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↓</button
+            >
+            <button
+              data-anchor="bottom-right"
+              type="button"
+              title="Bottom right"
+              aria-label="Bottom right"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↘</button
+            >
+          </div>
+          <button
+            data-anchor="tile"
+            type="button"
+            class="mt-1 h-9 w-[7.25rem] rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >Tile</button
+          >
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 content-start">
+          <div class="space-y-1">
+            <label for="wm-size" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Size <span data-size-value class="tabular-nums">25%</span></label
+            >
+            <input
+              data-size
+              id="wm-size"
+              type="range"
+              min="3"
+              max="90"
+              step="1"
+              value="25"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div class="space-y-1">
+            <label
+              for="wm-opacity"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Opacity <span data-opacity-value class="tabular-nums">45%</span></label
+            >
+            <input
+              data-opacity
+              id="wm-opacity"
+              type="range"
+              min="2"
+              max="100"
+              step="1"
+              value="45"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div class="space-y-1">
+            <label
+              for="wm-rotation"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Rotation <span data-rotation-value class="tabular-nums">0°</span></label
+            >
+            <input
+              data-rotation
+              id="wm-rotation"
+              type="range"
+              min="-90"
+              max="90"
+              step="1"
+              value="0"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div data-margin-group class="space-y-1">
+            <label
+              for="wm-margin"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Margin <span data-margin-value class="tabular-nums">3%</span></label
+            >
+            <input
+              data-margin
+              id="wm-margin"
+              type="range"
+              min="0"
+              max="20"
+              step="1"
+              value="3"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div data-tile-gap-group class="hidden space-y-1">
+            <label
+              for="wm-gap"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Tile spacing <span data-tile-gap-value class="tabular-nums">60%</span></label
+            >
+            <input
+              data-tile-gap
+              id="wm-gap"
+              type="range"
+              min="0"
+              max="300"
+              step="5"
+              value="60"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1">
+          <label for="wm-format" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Save as</label
+          >
+          <select
+            data-format
+            id="wm-format"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="keep">Same format as the original</option>
+            <option value="jpeg">JPG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+          </select>
+        </div>
+        <div data-quality-group class="space-y-1">
+          <label for="wm-quality" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Quality <span data-quality-value class="tabular-nums">90%</span></label
+          >
+          <input
+            data-quality
+            id="wm-quality"
+            type="range"
+            min="40"
+            max="100"
+            step="1"
+            value="90"
+            class="w-40 accent-zinc-900 dark:accent-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          data-download
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Download image
+        </button>
+        <button
+          data-download-all
+          type="button"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Download all as ZIP
+        </button>
+        <button
+          data-add-more
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Add photos
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Start over
+        </button>
+        <span data-image-info class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></span>
+        <span data-output-size class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></span>
+        <span
+          data-status
+          aria-live="polite"
+          class="hidden text-xs text-zinc-600 dark:text-zinc-400"></span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Watermark settings by purpose</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A small corner mark serves attribution: it gives people who share the photo a name to
+        search for. It does little against reuse, since a crop or one content-aware fill pass
+        removes it. Deterring reuse of proofs takes a tiled mark that crosses the subject.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Setting</th>
+              <th class="py-2 pr-4 font-medium">Starting value</th>
+              <th class="py-2 pr-4 font-medium">Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Tile spacing</td>
+              <td class="py-1.5 pr-4 tabular-nums">60–100%</td>
+              <td class="py-1.5 pr-4">Pairs with 20–30% opacity and roughly 30° rotation for a tiled proof mark</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Edge margin</td>
+              <td class="py-1.5 pr-4 tabular-nums">About 3% of the shorter side</td>
+              <td class="py-1.5 pr-4">
+                Under 2% looks like a print misalignment; beyond 8% it reads as an unintended border
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Text colour</td>
+              <td class="py-1.5 pr-4">White on dark scenes, near-black on bright ones</td>
+              <td class="py-1.5 pr-4">A white mark over a blown-out sky disappears; keep the shadow on</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Export of a JPG source</td>
+              <td class="py-1.5 pr-4">JPG at about 90%</td>
+              <td class="py-1.5 pr-4">A photo saved as PNG weighs four to five times more and looks the same</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why identical watermarks across a batch are weaker</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        A 2017 Google Research paper by Tali Dekel, Michael Rubinstein, Ce Liu and William Freeman
+        showed that the weak point is the collection, not a single image. When one mark sits at
+        the same position and opacity on hundreds of photos, the mark can be estimated from the
+        set and subtracted automatically, without knowing the original logo. The authors proposed
+        varying the mark slightly from image to image. For a public, scrapeable set, changing the
+        rotation or position between uploads breaks the consistency that attack relies on. In a
+        takedown dispute, the untouched original with its EXIF and IPTC fields and a provable date
+        carries more weight than the visible mark.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/image-watermark-tool/mount";
+  const el = document.getElementById("image-watermark-tool");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,492 @@
+---
+import MarkedSpaces from "../../components/MarkedSpaces.astro";
+import PhoneFold from "../../components/PhoneFold.astro";
+import PhoneFoldScript from "../../components/PhoneFoldScript.astro";
+import WhitespaceTool from "../../components/WhitespaceTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  CHARACTERS_EN,
+  CHARACTER_COUNT_EN,
+  EXAMPLE_EN,
+  FILLERS_EN,
+  FILLER_COUNT_EN,
+  JS_ONE_LINER,
+  LEAD_MODES_EN,
+  MISSED_BY_JS,
+  MISSED_BY_PYTHON,
+  MODES_EN,
+  RECIPES_EN,
+  SYMPTOMS,
+} from "../../lib/whitespace-tables-en";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const last = "py-1.5 align-top";
+const muted = "text-zinc-600 dark:text-zinc-400";
+const head = "text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400";
+const row = "border-t border-zinc-200 dark:border-zinc-800";
+const h2 = "text-xl font-semibold mb-2";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const code = "font-mono text-[13px] [overflow-wrap:anywhere]";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/whitespace-remover"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/whitespace-remover" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="whitespace-remover"
+  name="Whitespace Remover"
+  heading="Whitespace Remover: Delete Extra or All Spaces"
+  title="Whitespace Remover: Remove Spaces from Text Online"
+  description="Paste text and the extra spaces, tabs and blank lines are gone. Or remove all spaces, keep the columns of a spreadsheet, see invisible characters."
+  intro="Ten modes for ten kinds of mess, from double spaces to a heading spelled C H A P T E R. The report under the boxes counts what was found and what is left, and one click shows where the tabs, non-breaking spaces and zero-width characters stand. Any rule can be switched on or off by itself."
+  howTo={[
+    {
+      name: "Paste the text or open a file",
+      text: "Put the text into the Original text box or drop a .txt, .csv or .md file on it. The result appears as you type. If the paste looks like a spreadsheet, code or PDF text, the page offers the mode for it.",
+    },
+    {
+      name: "Pick a mode",
+      text: "Extra spaces is on from the start. All spaces keeps the lines, All whitespace does not, One line joins everything, Spreadsheet keeps the columns, Code keeps the indentation. Single rules are in the list below, with a choice of what to put in place of the spaces.",
+    },
+    {
+      name: "Check the report and take the result",
+      text: "Each line of the report shows how many characters of that kind were in the original and how many are left. Copy the result, download it as .txt, or send it back to the first box for another pass; Undo returns the old text.",
+    },
+  ]}
+  faq={[
+    {
+      question: "What is the difference between extra spaces, all spaces and all whitespace?",
+      answer: "Extra spaces leaves one space between words and keeps the lines: a···b (a dot is a space) becomes a·b. All spaces deletes every space and tab but keeps the lines, so a column of card numbers stays a column: 4111 1111 1111 1111 becomes 4111111111111111. All whitespace deletes the line breaks too and leaves one unbroken string.",
+    },
+    {
+      question: "How do I remove spaces but keep the line breaks?",
+      answer: "Both Extra spaces and All spaces keep the lines. The first one leaves a single space between words, the second one leaves none. Runs of blank lines become one blank line; untick Merge repeated blank lines to keep them all.",
+    },
+    {
+      question: "How do I remove the empty space between lines?",
+      answer: "Choose Blank lines. Every line with nothing but spaces or tabs in it goes, and the text inside the other lines is not touched. If the gap stays, it is not an empty line but paragraph spacing: in Word select the text and set Layout, Spacing to 0 before and after.",
+    },
+    {
+      question: "How do I clean Excel cells without losing the columns?",
+      answer: "Choose Spreadsheet. Copied cells are separated by tabs, and an ordinary cleaner turns those tabs into spaces, so everything lands in one column when pasted back. This mode cleans each cell by itself, keeps tabs and empty rows, and the result pastes back into the same cells.",
+    },
+    {
+      question: "Why does Excel's TRIM leave spaces in place?",
+      answer: "TRIM removes only character 32, the ordinary space. Text from a web page or a PDF often holds character 160, the non-breaking space, and Microsoft's help says TRIM does not remove it. Use =TRIM(SUBSTITUTE(CLEAN(A1),CHAR(160),\" \")) or paste the column here: the rows stay in order.",
+    },
+    {
+      question: "How do I remove spaces between letters or between digits?",
+      answer: "Spaced letters turns C H A P T E R   O N E into CHAPTER ONE: one space separates letters, two or more separate words. If words are also one space apart, the borders cannot be recovered. Numbers closes up only groups of exactly three digits, 1 250 000.50 to 1250000.50, so phone and card numbers stay; All spaces closes up those too.",
+    },
+    {
+      question: "Does a \\s regex catch every invisible space?",
+      answer: "No. In JavaScript \\s misses U+200B, U+200C, U+200D, U+2060 and U+180E. Python's \\s misses those and the byte-order mark U+FEFF. In RE2, which Google Sheets uses, \\s means five ASCII characters, so even a non-breaking space gets through. The table above lists all of them with a working pattern below it.",
+    },
+    {
+      question: "How do I turn text copied from a PDF into normal paragraphs?",
+      answer: "Choose PDF text. A line break with text on both sides becomes a space, a word hyphenated at a line end is whole again, and blank lines stay. A compound such as well-known keeps its hyphen if the text also has it inside a line. For one line choose One line.",
+    },
+    {
+      question: "How do I remove double spaces after a period?",
+      answer: "Extra spaces does it: end.··Next (a dot is a space) becomes end.·Next. The stray space before a mark, 'word , word', is a separate rule, Remove spaces before punctuation. It acts only where the mark ends a word, so .NET, .docx and :) keep their space.",
+    },
+    {
+      question: "Can I keep non-breaking spaces?",
+      answer: "Yes. Untick Replace non-breaking and invisible spaces. A single non-breaking space, for example between a number and its unit, then survives every other rule; a run of two or more spaces still becomes one ordinary space.",
+    },
+    {
+      question: "Will cleaning invisible characters break emoji or other languages?",
+      answer: "No. Multi-part emoji such as 👩‍💻 are glued with a zero-width joiner, and a joiner between two emoji is kept. A zero-width non-joiner inside a Persian or Hindi word is spelling and stays; next to Latin letters it is deleted. Direction marks, which Arabic and Hebrew text may need, go only if you tick the rule for them.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "remove-line-breaks",
+      category: "text",
+      name: "Remove Line Breaks",
+      description: "Join hard-wrapped lines back into flowing paragraphs.",
+    },
+    {
+      slug: "find-and-replace-text",
+      category: "text",
+      name: "Find and Replace Text",
+      description: "Swap any characters or patterns, with regex if needed.",
+    },
+    {
+      slug: "ai-text-cleaner",
+      category: "text",
+      name: "AI Text Cleaner",
+      description: "Remove em dashes, curly quotes, and invisible characters from AI text.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with and without spaces.",
+    },
+    {
+      slug: "text-diff",
+      category: "text",
+      name: "Text Diff Checker",
+      description: "Compare two texts and highlight what changed.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Text Line Sorter",
+      description: "Sort the cleaned lines and drop the duplicates.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-3xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-5 py-4"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Paste the text and the extra spaces are removed at once</strong>; words and lines stay.
+      To remove all spaces or line breaks, or to clean numbers, press a mode under the boxes:
+    </p>
+    <div class="overflow-x-auto mt-2">
+      <table class="w-full text-sm border-collapse">
+        <thead class="sr-only">
+          <tr>
+            <th>Mode</th>
+            <th>Before</th>
+            <th>After</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            LEAD_MODES_EN.map((m) => (
+              <tr class={row}>
+                <td class="py-1 pr-3 align-top font-medium">{m.label}</td>
+                <td class="py-1 pr-3 align-top text-zinc-500 dark:text-zinc-400">
+                  <MarkedSpaces text={m.before} />
+                </td>
+                <td class="py-1 align-top">
+                  <MarkedSpaces text={m.after} />
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 mt-2">
+      <a href="#modes" class={link}>all ten modes ↓</a> ·
+      <a href="#whitespace-symptoms" class={link}>what hidden spaces break ↓</a> ·
+      <a href="#whitespace-characters" class={link}>every invisible character ↓</a> ·
+      <a href="#whitespace-in-code" class={link}>the same in Excel, Word and code ↓</a>
+    </p>
+  </div>
+
+  <WhitespaceTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="modes" class="scroll-mt-20">
+      <h2 class={h2}>Ten modes, before and after</h2>
+      <p class={`${p} mb-4`}>
+        A dot on a highlight is a repeated space or one at a line edge, a highlight without a dot is a
+        non-breaking space, → is a tab and ¶ a line end. The After column is produced by the same code
+        as the boxes above; Try it loads the example there.
+      </p>
+      <PhoneFold summary="Ten modes with examples">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Ten modes with examples">
+          <table class="w-full min-w-xl text-sm border-collapse" data-examples>
+            <thead>
+              <tr class={head}>
+                <th class={th}>Mode and what it is for</th>
+                <th class={th}>Before</th>
+                <th class={th}>After</th>
+                <th class="py-2 font-medium">Try</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                MODES_EN.map((m) => (
+                  <tr class={row}>
+                    <td class={`${td} w-1/3`}>
+                      <span class="font-medium">{m.label}</span>
+                      <span class={`block text-xs leading-relaxed ${muted}`}>{m.task}</span>
+                    </td>
+                    <td class={td}>
+                      <MarkedSpaces text={m.before} />
+                    </td>
+                    <td class={td} data-example-after={m.preset}>
+                      <MarkedSpaces text={m.after} />
+                    </td>
+                    <td class={last}>
+                      <button
+                        type="button"
+                        data-try={m.preset}
+                        data-try-text={encodeURIComponent(m.before)}
+                        aria-label={`Try the ${m.label} mode`}
+                        class="min-h-11 px-3 text-sm whitespace-nowrap rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        Try it
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="whitespace-gaps">
+      <h2 class={h2}>When a gap is not a space</h2>
+      <p class={`${p} mb-3`}>
+        Some gaps hold no characters, so no text tool can remove them. Wide gaps in one line of Word
+        or a web page are usually justified alignment: press Ctrl+L. Letters set apart without dots
+        between them in Show invisible characters are letter spacing, in Word Ctrl+D, Advanced,
+        Spacing: Normal. Space between paragraphs with no empty line is paragraph spacing.
+      </p>
+      <p class={p}>
+        White margins around a picture are a job for the
+        <a href="/image/image-cropper/" class={link}>image cropper</a>, and blank pages in a document
+        for <a href="/pdf/delete-pages-from-pdf/" class={link}>deleting PDF pages</a>.
+      </p>
+    </section>
+
+    <section id="whitespace-example">
+      <h2 class={h2}>Example: an invoice copied from a PDF</h2>
+      <p class={`${p} mb-4`}>
+        On screen these lines look nearly right, yet a search for “Acme Ltd” finds nothing: a
+        zero-width character stands after Acme.
+      </p>
+      <div class="grid gap-4 md:grid-cols-2 max-w-3xl">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Before</div>
+          <MarkedSpaces text={EXAMPLE_EN.before} />
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">After, Extra spaces</div>
+          <MarkedSpaces text={EXAMPLE_EN.after} />
+        </div>
+      </div>
+      <p class={`${p} mt-3`}>
+        {EXAMPLE_EN.stats.before.characters} characters in, {EXAMPLE_EN.stats.after.characters} out,
+        {" "}{EXAMPLE_EN.stats.after.words} words both times. The report (found → left):
+        {" "}{EXAMPLE_EN.found.map((f) => `${f.label} ${f.count} → ${f.left}`).join(", ")}. The space
+        before the comma is left for the rule Remove spaces before punctuation, and the one inside
+        1 240.00 for Numbers.
+      </p>
+    </section>
+
+    <section id="whitespace-symptoms" class="scroll-mt-20">
+      <h2 class={h2}>What hidden whitespace breaks</h2>
+      <p class={`${p} mb-4`}>
+        In the expressions ⍽ is a non-breaking space U+00A0. Both result columns were computed, the
+        second one on the cleaned string.
+      </p>
+      <PhoneFold summary="Five symptoms and checks">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Five symptoms and checks">
+          <table class="w-full min-w-2xl text-sm border-collapse">
+            <thead>
+              <tr class={head}>
+                <th class={th}>What you see</th>
+                <th class={th}>Check</th>
+                <th class={th}>As pasted</th>
+                <th class="py-2 font-medium">Cleaned</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                SYMPTOMS.map((s) => (
+                  <tr class={row}>
+                    <td class={td}>{s.symptom}</td>
+                    <td class={td}>
+                      <span class={code}>{s.expression}</span>
+                    </td>
+                    <td class={td}>
+                      <span class={code}>{s.before}</span>
+                    </td>
+                    <td class={last}>
+                      <span class={code}>{s.after}</span>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+      <p class={`${p} mt-3`}>
+        Two lines that look the same but show as changed in a
+        <a href="/text/text-diff/" class={link}>text diff</a> usually differ by one of these, and
+        imported CSV values stop matching for the same reason.
+      </p>
+    </section>
+
+    <section id="whitespace-characters" class="scroll-mt-20">
+      <h2 class={h2}>Every invisible character the tool knows</h2>
+      <p class={`${p} mb-4`}>
+        The default rules handle {CHARACTER_COUNT_EN} code points. A
+        <span class={code}>\s</span> regex misses {MISSED_BY_JS} of them in JavaScript and
+        {" "}{MISSED_BY_PYTHON} in Python. To check a document, put the decimal number after
+        <span class={code}>^u</span> in the Find box of Word
+        (<span class={code}>^u8203</span>), or search an Excel cell with
+        <span class={code}>=FIND(UNICHAR(8203),A1)</span>.
+      </p>
+      <PhoneFold summary="Characters handled by default">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Characters handled by default">
+          <table class="w-full min-w-3xl text-sm border-collapse">
+            <thead>
+              <tr class={head}>
+                <th class={th}>Code</th>
+                <th class={th}>Decimal</th>
+                <th class={th}>Name</th>
+                <th class={th}>Where it comes from</th>
+                <th class={th}>JS <span class="normal-case font-mono">\s</span></th>
+                <th class={th}>Python <span class="normal-case font-mono">\s</span></th>
+                <th class="py-2 font-medium">What happens</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                CHARACTERS_EN.map((c) => (
+                  <tr class={row}>
+                    <td class={`${td} font-mono text-[13px] whitespace-nowrap font-semibold`}>
+                      {c.code}
+                    </td>
+                    <td class={`${td} font-mono text-[13px] whitespace-nowrap`}>{c.decimal}</td>
+                    <td class={td}>{c.name}</td>
+                    <td class={`${td} ${muted}`}>{c.source}</td>
+                    <td class={td}>{c.js ? "yes" : "no"}</td>
+                    <td class={td}>{c.python ? "yes" : "no"}</td>
+                    <td class={`${last} ${muted}`}>{c.action}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+      <h3 class="text-base font-semibold mt-6 mb-2">Blank characters that are not spaces</h3>
+      <p class={`${p} mb-4`}>
+        {FILLER_COUNT_EN} more code points print nothing and are not whitespace to Unicode, so neither
+        <span class={code}>\s</span> nor a space remover touches them. The report counts them; the rule
+        “Delete soft hyphens, direction marks, blank fillers” removes them. It is off by default,
+        because Arabic and Hebrew text may need its direction marks.
+      </p>
+      <PhoneFold summary="Blank characters: codes and sources">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Blank characters: codes and sources">
+          <table class="w-full min-w-2xl text-sm border-collapse">
+            <thead>
+              <tr class={head}>
+                <th class={th}>Code</th>
+                <th class={th}>Decimal</th>
+                <th class={th}>Name</th>
+                <th class={th}>Where it comes from</th>
+                <th class="py-2 font-medium">What happens</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                FILLERS_EN.map((c) => (
+                  <tr class={row}>
+                    <td class={`${td} font-mono text-[13px] whitespace-nowrap font-semibold`}>
+                      {c.code}
+                    </td>
+                    <td class={`${td} font-mono text-[13px] whitespace-nowrap`}>{c.decimal}</td>
+                    <td class={td}>{c.name}</td>
+                    <td class={`${td} ${muted}`}>{c.source}</td>
+                    <td class={`${last} ${muted}`}>{c.action}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="whitespace-in-code" class="scroll-mt-20">
+      <h2 class={h2}>The same job in Excel, Word and code</h2>
+      <p class={`${p} mb-4`}>
+        For one column or one field it is easier to clean the data where it is. The third column is
+        how many of the {CHARACTER_COUNT_EN} characters above the formula handles; a dash means it
+        depends on the settings.
+      </p>
+      <PhoneFold summary="Excel, Word and code recipes">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Excel, Word and code recipes">
+          <table class="w-full min-w-2xl text-sm border-collapse">
+            <thead>
+              <tr class={head}>
+                <th class={th}>Where</th>
+                <th class={th}>What to run</th>
+                <th class={th}>Of {CHARACTER_COUNT_EN}</th>
+                <th class="py-2 font-medium">Watch for</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                RECIPES_EN.map((r) => (
+                  <tr class={row}>
+                    <td class={`${td} font-medium`}>{r.where}</td>
+                    <td class={td}>
+                      {r.code.map((line) => (
+                        <div class="font-mono text-[13px] leading-relaxed [overflow-wrap:anywhere]">
+                          {line}
+                        </div>
+                      ))}
+                    </td>
+                    <td class={td}>{r.handles ?? "—"}</td>
+                    <td class={`${last} ${muted}`}>{r.watch}</td>
+                  </tr>
+                ))
+              }
+              <tr class={row}>
+                <td class={`${td} font-medium`}>JavaScript, everything</td>
+                <td class={td}>
+                  <div class="font-mono text-[13px] leading-relaxed [overflow-wrap:anywhere]">
+                    {JS_ONE_LINER}
+                  </div>
+                </td>
+                <td class={td}>{CHARACTER_COUNT_EN}</td>
+                <td class={`${last} ${muted}`}>
+                  Also joins lines and breaks multi-part emoji, which this page keeps
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+      <p class={`${p} mt-3`}>
+        The order in the last row matters: delete the zero-width characters first, or a space appears
+        inside a word. Sources: Microsoft on
+        <a
+          href="https://support.microsoft.com/en-us/office/trim-function-410388fa-c5df-49c6-b16c-9e5630b479f9"
+          class={link}
+          target="_blank"
+          rel="noopener">TRIM and character 160</a>, the
+        <a
+          href="https://github.com/google/re2/wiki/Syntax"
+          class={link}
+          target="_blank"
+          rel="noopener">RE2 syntax</a> and
+        <a
+          href="https://docs.python.org/3/library/re.html"
+          class={link}
+          target="_blank"
+          rel="noopener">Python's re</a>. To test a pattern on your own text, use the
+        <a href="/dev/regex-tester/" class={link}>regex tester</a>.
+      </p>
+    </section>
+    <PhoneFoldScript />
+  </div>
+</ToolPage>
+
+<script>
+  import { mount, mountExamples } from "../../tools/whitespace-remover/mount";
+  const el = document.getElementById("whitespace-remover");
+  const tool = el ? mount(el) : undefined;
+  const examples = document.querySelector<HTMLElement>("[data-examples]");
+  if (tool && examples) mountExamples(examples, tool);
+</script>

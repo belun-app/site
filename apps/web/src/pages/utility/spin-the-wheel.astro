@@ -1,0 +1,385 @@
+---
+import SpinWheelTool from "../../components/SpinWheelTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { SECTOR_ROWS, SPINS_ROWS, int, knockoutRows, oddsOf, share } from "../../lib/wheel-tables";
+
+const th = "py-2 pr-4 font-medium align-bottom";
+const td = "py-1.5 pr-4";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono tabular-nums whitespace-nowrap";
+const linkCls = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const h2 = "text-xl font-semibold mb-2";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const loadCls =
+  "px-2.5 py-1 min-h-11 sm:min-h-8 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+
+const pct = (p: number, d = 1) => share(p, "en", d);
+const en = (n: number) => int(n, "en");
+const one = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 1 });
+
+const EXAMPLES = [
+  { title: "Times as likely", lines: ["T-shirt", "Mug *3", "Stickers *6"] },
+  {
+    title: "Exact percentages, the others share the rest",
+    lines: ["Grand prize | 1%", "20% off | 9%", "Sticker", "Postcard *2"],
+  },
+  { title: "Two spreadsheet columns: name and tickets", lines: ["Ava\t5", "Ben\t3", "Chloe\t2"] },
+].map((e) => ({ ...e, rows: oddsOf(e.lines) }));
+
+const PLAYERS = [
+  ["Chess", 50],
+  ["Racing", 30],
+  ["Puzzle", 15],
+  ["Trivia", 5],
+] as const;
+const ko = knockoutRows(PLAYERS);
+const leader = ko[0];
+const outsider = ko[3];
+const r1 = SPINS_ROWS.find((r) => r.chance === 0.01);
+const s30 = SECTOR_ROWS.find((r) => r.n === 30);
+if (!r1 || !s30) throw new Error("spin-the-wheel: table rows changed");
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/spin-the-wheel"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/spin-the-wheel" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="spin-the-wheel"
+  name="Spin the Wheel"
+  heading="Spin the wheel with your own entries"
+  title="Spin the Wheel — Free Random Picker Wheel | belun.app"
+  description="Spin a wheel with your own entries: odds in percent, knockout mode, prizes that run out, numbers 1 to 500. Code for your site and OBS, no sign-up."
+  intro="Type or paste one entry per line and the wheel redraws itself as you go. Equal slices by default; add *3 or | 5% to a line to change its odds. Winners can stay, drop off, use up one prize from stock, or be knocked out until one is left. The winner is drawn by the browser's cryptographic random generator before the wheel moves, and a fairness check spins it up to 100,000 times so you can compare the promised odds with what came up."
+  howTo={[
+    {
+      name: "Add your entries",
+      text: "Put one entry per line: names, prizes, chores, numbers. Paste a column from a spreadsheet, open a .txt or .csv file, fill a number range, or start from a ready-made wheel.",
+    },
+    {
+      name: "Set the odds (optional)",
+      text: "Write *3 after an entry to make it three times as likely, or | 5% for an exact share. The odds table shows the chance of every entry and lets you edit the numbers.",
+    },
+    {
+      name: "Choose what happens after a spin",
+      text: "The entry stays, is removed, loses one item of stock, or is knocked out. One button brings everyone back.",
+    },
+    {
+      name: "Spin",
+      text: "Click the wheel or the button, once or several times in a row. A spin lasts from 1 to 60 seconds and can be skipped.",
+    },
+    {
+      name: "Share",
+      text: "The link carries the list, the odds and the mode. There is also embed code for a site, a transparent link for OBS, and the history as CSV.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I weight the wheel so one entry is more likely?",
+      answer: "Add a number to the line. With Mug *3 the slice is three times as wide as a line without a number. With Grand prize | 5% the entry gets exactly 5% of the wheel, and lines without a percentage share the rest; 10% off without the bar is just a label. An entry with *0 stays in the list but off the wheel.",
+    },
+    {
+      question: "Can someone rig the wheel?",
+      answer: "Not in secret: there is no hidden setting that picks the winner. Odds change only in the list, and then the slice gets wider or narrower for everyone to see. If you doubt someone else's wheel, ask for its link, look at the odds table and run the fairness check with 10,000 spins.",
+    },
+    {
+      question: "How do I play knockout?",
+      answer: `Choose “knockout: last one standing wins” and spin: the entry under the pointer is out, the wheel is redrawn, and the last one left wins. If the players hold different numbers of tickets, the slices are sized so that the chance to win equals the share of tickets: 50 tickets out of 100 win ${pct(leader.wins)} of the games.`,
+    },
+    {
+      question: "How do I run a draw with a limited number of prizes?",
+      answer: "Choose “the number is stock” and write the quantities: “T-shirt *3”, “Stickers *20”. A prize comes up more often the more of it is left. Each spin uses up one, and a prize that has run out leaves the wheel.",
+    },
+    {
+      question: "How many entries can I put on the wheel?",
+      answer: "Up to 500. Labels are readable up to about 100 slices on a computer and 60 on a phone; past that the wheel draws just as fairly, but a name is easier to read in the result line.",
+    },
+    {
+      question: "Why does one student never come up?",
+      answer: `It happens on a fair wheel too. Spin 30 names 30 times, and each student has a ${pct(s30.silent)} chance of not being picked at all; it takes ${en(Math.round(s30.all))} spins on average until everyone has come up. To call on the whole class, choose “remove the winner”.`,
+    },
+    {
+      question: "Does the wheel remember my entries?",
+      answer: "The last list is kept in this browser, and you can save up to 50 named wheels there. The share link works differently: the list is packed into the address, so opening the link sends the list with the page request, and anyone who gets the link can read it.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "random-name-picker",
+      category: "utility",
+      name: "Random Name Picker",
+      description: "Draw winners from a list, or run Secret Santa with a private link for each person.",
+    },
+    {
+      slug: "dice-roller",
+      category: "utility",
+      name: "Dice Roller",
+      description: "Roll virtual d4 to d20 dice with fair odds, totals, and history.",
+    },
+    {
+      slug: "coin-flip",
+      category: "utility",
+      name: "Coin Flip",
+      description: "Flip a virtual coin with fair 50/50 odds, history, and statistics.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Random Number Generator",
+      description: "Generate random numbers in a custom range, with a no-repeat option.",
+    },
+  ]}
+>
+  <SpinWheelTool lang="en" />
+
+  <Fragment slot="reference">
+    <section class="mb-10">
+      <h2 class={h2}>Wheel odds: what to write and what you get</h2>
+      <p class={prose}>
+        Without numbers all slices are equal. The number after an asterisk says how many times as
+        likely the entry is, the percentage after a bar is its exact share. “10% off” without the bar
+        is only a name, and the wheel leaves that percentage alone.
+      </p>
+      <div class="grid gap-4 md:grid-cols-3">
+        {
+          EXAMPLES.map((e) => (
+            <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+              <h3 class="text-sm font-semibold mb-2">{e.title}</h3>
+              <table class="w-full text-sm">
+                <thead class="sr-only">
+                  <tr>
+                    <th scope="col">Line</th>
+                    <th scope="col">Chance</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {e.rows.map((r) => (
+                    <tr class={rowCls}>
+                      <td class="py-1 pr-2">
+                        <code class="font-sans">{r.line.replace("\t", " ⇥ ")}</code>
+                      </td>
+                      <td class={`py-1 text-right ${mono}`}>{pct(r.chance)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <button
+                type="button"
+                data-wheel-load=""
+                data-lines={e.lines.join("\n")}
+                data-mode="keep"
+                class={`${loadCls} mt-3`}
+              >
+                Open on the wheel
+              </button>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>How many spins until a prize comes up</h2>
+      <p class={prose}>
+        A chance of {pct(r1.chance)} does not mean “once in a hundred spins”. In 100 spins such a prize
+        comes up at least once with probability {pct(r1.in100)}; to be 95% sure you need {en(r1.sure)} spins.
+        Use the table to choose the odds of the grand prize when you know how many people will spin.
+      </p>
+      <div tabindex="0" role="region" aria-label="Table: spins until a prize" class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500">
+              <th scope="col" class={th}>Chance of the prize</th>
+              <th scope="col" class={th}>Comes up in 10 spins</th>
+              <th scope="col" class={th}>In 100 spins</th>
+              <th scope="col" class={th}>Spins for 50%</th>
+              <th scope="col" class={th}>Spins for 95%</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SPINS_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{pct(r.chance)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.in10, 2)}</td>
+                  <td class={`${td} ${mono}`}>
+                    {r.in100 > 0.9999 ? "> 99.99%" : pct(r.in100, 2)}
+                  </td>
+                  <td class={`${td} ${mono}`}>{en(r.half)}</td>
+                  <td class={`${td} ${mono}`}>{en(r.sure)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>Knockout with tickets: why more tickets mean a smaller slice</h2>
+      <p class={prose}>
+        Viewers vote for a game with donations, and a knockout wheel has to choose one. If the slices
+        are the tickets and whatever the pointer lands on is crossed out, the favourite drops out
+        first most often: {leader.label} with {leader.tickets} tickets out of 100 wins only {
+          pct(leader.naive)
+        } of the games, {outsider.label} with {outsider.tickets} wins {pct(outsider.naive)}.
+      </p>
+      <p class={prose}>
+        Here more tickets make the slice smaller. If an entry holds a share <i>p</i> of the tickets and
+        <i>n</i> entries are left, its chance to drop out on this spin is (1 − <i>p</i>) / (<i>n</i> − 1).
+        With that formula the chance to be the last one standing is exactly <i>p</i>, for any number
+        of entries.
+      </p>
+      <div tabindex="0" role="region" aria-label="Table: knockout odds" class="overflow-x-auto mb-3">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500">
+              <th scope="col" class={th}>Entry</th>
+              <th scope="col" class={th}>Tickets</th>
+              <th scope="col" class={th}>Out first</th>
+              <th scope="col" class={th}>Wins here</th>
+              <th scope="col" class={th}>Wins if slice = tickets</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ko.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.label}</td>
+                  <td class={`${td} ${mono}`}>{r.tickets}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.first)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.wins)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.naive)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <button
+        type="button"
+        data-wheel-load=""
+        data-lines={PLAYERS.map(([label, n]) => `${label} *${n}`).join("\n")}
+        data-mode="knockout"
+        class={loadCls}>Open this knockout on the wheel</button
+      >
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>How many slices: angle, chance and when all have come up</h2>
+      <p class={prose}>
+        For a wheel with equal slices. The fourth column is the average number of spins until every
+        entry has come up at least once. The last is the chance that a given entry never comes up if
+        you spin as many times as there are slices.
+      </p>
+      <div tabindex="0" role="region" aria-label="Table: slices and odds" class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500">
+              <th scope="col" class={th}>Slices</th>
+              <th scope="col" class={th}>Angle</th>
+              <th scope="col" class={th}>Chance</th>
+              <th scope="col" class={th}>Spins until all come up</th>
+              <th scope="col" class={th}>Entry never comes up</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SECTOR_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{r.n}</td>
+                  <td class={`${td} ${mono}`}>{one(r.angle)}°</td>
+                  <td class={`${td} ${mono}`}>{pct(r.chance)}</td>
+                  <td class={`${td} ${mono}`}>{one(r.all)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.silent)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>The wheel on a website, in a giveaway, on stream</h2>
+      <div class="grid gap-4 md:grid-cols-3 text-sm text-zinc-600 dark:text-zinc-400">
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+          <h3 class="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">On a website</h3>
+          <p class="leading-relaxed">
+            Set up the wheel, open “Wheel on your site and in OBS”, then “Code for a site”. You get an
+            iframe with your list. In WordPress paste it into a Custom HTML block, in Google Sites use
+            Insert, Embed, Embed code. The widget sets no cookies. It does not collect emails or limit
+            spins per visitor: that takes a service with a server.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+          <h3 class="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">In a giveaway</h3>
+          <p class="leading-relaxed">
+            Publish the link to the wheel before you start, so everyone can see the list and the odds.
+            Choose “remove the winner”, record the screen and spin once per prize. Afterwards download
+            the history as CSV: it has the entry, the result and the time of every spin. With hundreds
+            of entrants and people who commented more than once, the <a class={linkCls}
+              href="/utility/random-name-picker/">random name picker</a
+            > with One entry per person is quicker.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+          <h3 class="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">On stream</h3>
+          <p class="leading-relaxed">
+            Copy the OBS link and add a Browser source, 700×800 for example: the background is
+            transparent, with only the wheel, the button and the result in the scene. To spin,
+            right-click the source and choose Interact. After you change the list, paste the new link,
+            because the whole wheel is stored in it.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>How the winner is picked</h2>
+      <p class={prose}>
+        The odds become whole “tickets”: 1% and 9% are 1 and 9 tickets out of a hundred. The browser's
+        crypto.getRandomValues gives a random 32-bit number, the uneven tail of its range is thrown
+        away so that every ticket has exactly the same chance, and the ticket names the winner. Only
+        then is the angle of the turn calculated, plus a random shift inside the slice, so the pointer
+        does not stop in the middle every time. The result you see is read off the wheel after it
+        stops. The length of the spin does not affect it.
+      </p>
+      <p class={prose}>
+        “Check the fairness” runs the same generator 1,000, 10,000 or 100,000 times and shows the usual
+        spread for each entry: the limits ±1.96·√(p(1 − p)/N). About 95 cases in 100 fit inside, so one
+        entry in twenty may land outside on an honest wheel as well.
+      </p>
+      <p class={prose}>
+        Sources: <a
+          class={linkCls}
+          href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues"
+          rel="noopener">MDN, Crypto.getRandomValues</a
+        >; <a class={linkCls} href="https://www.w3.org/TR/webcrypto/" rel="noopener"
+          >W3C, Web Cryptography</a
+        >; <a class={linkCls} href="https://obsproject.com/kb/browser-source" rel="noopener"
+          >OBS, Browser Source</a
+        >; <a
+          class={linkCls}
+          href="https://wordpress.org/documentation/article/custom-html/"
+          rel="noopener">WordPress, Custom HTML</a
+        >; <a class={linkCls} href="https://support.google.com/sites/answer/90569?hl=en" rel="noopener"
+          >Google Sites, embedding</a
+        >. To draw several winners from a list at once there is the <a
+          class={linkCls}
+          href="/utility/random-name-picker/">random name picker</a
+        >, and for numbers without repeats the <a
+          class={linkCls}
+          href="/utility/random-number-generator/">random number generator</a
+        >.
+      </p>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/spin-the-wheel/mount";
+  const el = document.getElementById("spin-the-wheel");
+  if (el) mount(el);
+</script>

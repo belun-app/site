@@ -1,0 +1,501 @@
+---
+import type { NoiseBand, SnrBand } from "@belun/tool-engines/system/microphone-test";
+import MicTestTool from "../../components/MicTestTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  ACTIVE_DB,
+  BASE_CM,
+  DISTANCE_ROWS,
+  MIC_LIMITS,
+  NOISE_ROWS,
+  RATE_ROWS,
+  SNR_ROWS,
+  dbText,
+  levelRows,
+  signedDb,
+} from "../../lib/mic-tables";
+import { CHECK_SECONDS } from "../../tools/microphone-test/check-run";
+
+const levels = levelRows("en");
+const good = levels.find((row) => row.id === "good");
+if (!good || good.from === null || good.to === null) throw new Error("mic-tables: no good band");
+const goodFrom = dbText(good.from);
+const goodTo = dbText(good.to);
+const half = DISTANCE_ROWS.find((row) => row.cm === BASE_CM / 2)?.gain ?? 0;
+
+const levelText: Record<(typeof levels)[number]["id"], { name: string; todo: string }> = {
+  "very-quiet": { name: "Very quiet", todo: "Move closer, then raise the input volume" },
+  quiet: {
+    name: "Quiet but audible",
+    todo: "Fine for calls with Auto gain on; move closer to record",
+  },
+  good: { name: "Good", todo: "Leave it as it is" },
+  loud: { name: "Loud", todo: "Lower the input volume a little, or move back" },
+};
+const noiseText: Record<NoiseBand, { name: string; todo: string }> = {
+  silent: { name: "Quiet", todo: "Enough for an audiobook: ACX asks for −60 dB or lower" },
+  low: { name: "Low", todo: "Calls, streams, most podcasts" },
+  audible: { name: "Audible", todo: "Heard in pauses: turn off the fan, close the window" },
+  loud: { name: "Loud", todo: "Fights with your voice: another room, or a mic closer to you" },
+};
+const snrText: Record<SnrBand, string> = {
+  drowned: "Voice is drowned",
+  noisy: "Noisy",
+  usable: "Usable",
+  clean: "Clean",
+};
+const bandText = {
+  narrow: { name: "Telephone", note: "The check warns: “s” and “f” are hard to tell apart" },
+  wide: { name: "Call quality", note: "The check warns: clear on calls, dull in a recording" },
+  full: { name: "Full voice", note: "No warning" },
+} as const;
+
+const range = (from: number | null, to: number | null, unit: string) =>
+  from === null
+    ? `below ${dbText(to ?? 0)} ${unit}`
+    : to === null
+      ? `${dbText(from)} ${unit} and above`
+      : `${dbText(from)} to ${dbText(to)} ${unit}`;
+const int = (n: number) => n.toLocaleString("en-US");
+
+const thead = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const th = "py-2 pr-4 font-medium";
+const tr = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const td = "py-1.5 pr-4";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const h2 = "text-xl font-semibold mb-2";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/system/microphone-test"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/system/microphone-test" }]}
+  category="system"
+  categoryLabel="System Tools"
+  slug="microphone-test"
+  name="Microphone Test"
+  heading="Mic Test: Check Your Microphone Online"
+  title="Mic Test Online: Hear Yourself, Record and Play Back"
+  description="Test your mic online: live level, record and playback, hear yourself, and a 10-second check for noise, hum and clipping. Audio stays in your browser."
+  intro={`The mic test shows your level live, records a clip and plays it back, and lets you hear yourself with a delay. A ${CHECK_SECONDS}-second check measures the background noise, your voice, clipping, mains hum and the point where a Bluetooth headset cuts the sound off, then says what to fix. Two buttons test the left and right speaker and tell you whether the mic hears them.`}
+  howTo={[
+    {
+      name: "Start and speak",
+      text: "Press Start mic test and allow the microphone when the browser asks. The bar should move with your voice. If you have several microphones, pick the one to test in the list.",
+    },
+    {
+      name: "Record and play back",
+      text: "Press Record and play back and talk for 5, 10 or 30 seconds. The clip plays as soon as it ends, and you can download it, as WAV too. Up to four clips stay on the page, so you can compare two microphones or two distances.",
+    },
+    {
+      name: "Run the sound check",
+      text: `Press Check sound quality. Stay silent for three seconds, then read the sentence on the screen. After ${CHECK_SECONDS} seconds you get the numbers, the problems found and a report to copy.`,
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I know if my mic is working?",
+      answer: `Press Start mic test and say a few words. If the bar moves with your voice, the microphone and the browser permission both work. A good voice sits between ${goodFrom} and ${goodTo} dBFS on the meter. To hear what other people hear, record a clip and play it back.`,
+    },
+    {
+      question: "How can I hear myself through my mic?",
+      answer: "Start the test and press Hear yourself live with headphones on. Set a delay of 1 to 3 seconds and you hear each phrase after you have said it, which is easier to judge than your voice on top of itself. Without headphones use Record and play back, because speakers feed the sound back into the mic.",
+    },
+    {
+      question: "The mic test shows no input. What should I check?",
+      answer: "The test tells two cases apart. Only zeros means a mute before the browser: the switch on the headset, the mic key on a laptop, or the input in the sound settings. A faint signal that ignores your voice means another microphone is selected or its input volume is near zero, so pick the next one in the list.",
+    },
+    {
+      question: "How do I test a headset or headphone mic?",
+      answer: "Connect it first, start the test and choose it in the Microphone list. Scratch the mic lightly with a fingernail: if the bar does not jump, the laptop is listening to its own microphone. Then press Left speaker and Right speaker to check both earcups.",
+    },
+    {
+      question: "How do I test my mic for background noise?",
+      answer: `Turn Noise suppression and Auto gain off, then run the sound check. Its silent part gives the noise floor in dBFS, and the result says how far your voice stands above it. Under ${MIC_LIMITS.snr} dB the check warns you. Mains hum at 50 or 60 Hz is reported separately.`,
+    },
+    {
+      question: "Why does my Bluetooth headset sound muffled when the mic is on?",
+      answer: "Classic Bluetooth cannot play full stereo and use the microphone at once. Windows switches the headset to its hands-free mode, sampled at 8 or 16 kHz, as soon as an app opens the microphone. The check finds it: the sound stops at about 4 or 8 kHz. A USB dongle, a cable or the laptop's own mic avoids it.",
+    },
+    {
+      question: "Why is my mic so quiet and how do I boost it?",
+      answer: `Move closer first: half the distance adds ${half} dB. Then raise the input volume (Windows 11: Settings → System → Sound → Input; Mac: System Settings → Sound → Input). Switch Auto gain off here to see the real level; with it on, the browser lifts a quiet mic and the noise with it.`,
+    },
+    {
+      question: "The mic works here but not in Zoom, Teams or Discord. Why?",
+      answer: "The app has its own microphone choice, and it is often a webcam or a headset that is switched off. Open the app's audio settings and pick the device named here under Input device. On a Mac each app also needs its own switch in System Settings → Privacy & Security → Microphone.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Keyboard Tester",
+      description: "Test every key, ghosting and double presses on any layout.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Online Voice Recorder",
+      description: "Record your mic with a live waveform and download WebM or WAV.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Webcam Test",
+      description: "A verdict on the picture, real FPS, every resolution and a call preview.",
+    },
+    {
+      slug: "online-tone-generator",
+      category: "media",
+      name: "Online Tone Generator",
+      description: "Play a test tone to check speakers and headphones.",
+    },
+    {
+      slug: "speech-to-text",
+      category: "utility",
+      name: "Speech to Text",
+      description: "Dictate into the microphone and get the text.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Screen Recorder",
+      description: "Record your screen with microphone audio in the browser.",
+    },
+  ]}
+>
+  <div slot="lead" class="max-w-2xl space-y-3">
+    <p class="leading-relaxed text-zinc-700 dark:text-zinc-300">
+      Is your mic working? Press <strong>Start mic test</strong> and speak. If the bar moves with
+      your voice, it is. Then record a clip and play it back to hear what others hear.
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class={thead}>
+            <th class={th}>The bar</th>
+            <th class={th}>It means</th>
+            <th class="py-2 font-medium">Do this</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class={tr}>
+            <td class={td}>Green, up to the middle or beyond</td>
+            <td class={td}>Works: {goodFrom} to {goodTo} dBFS</td>
+            <td class="py-1.5">Record and play back</td>
+          </tr>
+          <tr class={tr}>
+            <td class={td}>Barely moves</td>
+            <td class={td}>Wrong mic, or low input volume</td>
+            <td class="py-1.5">Pick another mic in the list</td>
+          </tr>
+          <tr class={tr}>
+            <td class={td}>Stays empty</td>
+            <td class={td}>Muted before the browser</td>
+            <td class="py-1.5">Headset switch, mic key, sound settings</td>
+          </tr>
+          <tr class={tr}>
+            <td class={td}>Turns red</td>
+            <td class={td}>Clipping</td>
+            <td class="py-1.5">Lower the input volume</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <MicTestTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class={h2}>Is my microphone loud enough? Levels in dBFS</h2>
+      <p class={`${prose} mb-4`}>
+        dBFS counts down from the loudest value digital sound can hold, 0. The meter shows the RMS
+        level of the last 43 milliseconds at 48 kHz. These are the borders it uses: under
+        {dbText(ACTIVE_DB)} dBFS it says there is no signal, and a peak at 98.5% of full scale turns
+        it red.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Level while speaking</th>
+              <th class={th}>The meter says</th>
+              <th class={th}>Top of the range, share of full scale</th>
+              <th class="py-2 font-medium">What to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              levels.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{range(row.from, row.to, "dBFS")}</td>
+                  <td class={td}>{levelText[row.id].name}</td>
+                  <td class={td}>{row.share}</td>
+                  <td class="py-1.5">{levelText[row.id].todo}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Distance to the mic, in decibels</h2>
+      <p class={`${prose} mb-4`}>
+        The input volume raises your voice and the noise together. Moving closer raises only the
+        voice, so it is the first thing to try. Compared with {BASE_CM} cm, about arm's length, in
+        a room without strong echo:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Distance</th>
+              <th class="py-2 font-medium">Voice level</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DISTANCE_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{row.cm} cm ({Math.round(row.cm / 2.54)} in)</td>
+                  <td class="py-1.5">{signedDb(row.gain)} dB</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Below about 10 cm a directional mic booms on low notes and pops on “p” and “b”. Speak past
+        it, not into it.
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>How the {CHECK_SECONDS}-second check decides</h2>
+      <p class={`${prose} mb-4`}>
+        The noise floor is taken from the silent part, with short sounds ignored. The voice level
+        counts only moments that stand above that floor. The check passes when nothing in the list
+        below happens. It gives no score out of ten, because one number would hide which of these
+        went wrong.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Noise floor</th>
+              <th class={th}>Label</th>
+              <th class="py-2 font-medium">Good for, or what to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NOISE_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{range(row.from, row.to, "dBFS")}</td>
+                  <td class={td}>{noiseText[row.id].name}</td>
+                  <td class="py-1.5">{noiseText[row.id].todo}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="overflow-x-auto mb-4">
+        <table class="text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Voice above the noise</th>
+              <th class="py-2 font-medium">Label</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SNR_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{range(row.from, row.to, "dB")}</td>
+                  <td class="py-1.5">{snrText[row.id]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class={`${prose} list-disc pl-5 space-y-1`}>
+        <li>Muted: every sample of the whole check is exactly zero.</li>
+        <li>
+          No speech: less than {MIC_LIMITS.speechShare * 100}% of the spoken part rises above the
+          noise.
+        </li>
+        <li>
+          Clipping: more than {MIC_LIMITS.clippedShare * 100}% of the spoken part touches the
+          ceiling.
+        </li>
+        <li>
+          Voice outside {dbText(MIC_LIMITS.quiet)} to {dbText(MIC_LIMITS.loud)} dBFS, or less than
+          {MIC_LIMITS.snr} dB above the noise.
+        </li>
+        <li>
+          Hum: at least two harmonics of 50 or 60 Hz stand 12 dB above the sound next to them.
+        </li>
+        <li>The sound ends at a wall at 8.3 kHz or lower, or one channel is 30 dB under the other.</li>
+      </ul>
+      <p class={`${prose} mt-4`}>
+        The limits are ours, except the −60 dB row, which is the noise limit of the audiobook
+        platform <a href="https://help.acx.com/s/article/acx-audio-submission-requirements" class={link} rel="noopener">ACX</a>.
+        Browser filters change the result: with Noise suppression on, pauses may turn into exact
+        zeros and no noise can be measured. Switch the three filters off to judge the microphone,
+        and leave them on to judge a call.
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>Sample rate and why a headset sounds dull</h2>
+      <p class={`${prose} mb-4`}>
+        A sample rate carries sound up to half of itself. According to
+        <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/bluetooth/bluetooth-classic-audio" class={link} rel="noopener">Microsoft</a>,
+        classic Bluetooth hands-free mode runs at 8 or 16 kHz, and Windows 11 enters it when an app
+        opens the microphone. The browser may still report 48,000 Hz after resampling, so the check
+        looks at the sound itself and reports where it stops.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Device rate</th>
+              <th class={th}>Highest sound</th>
+              <th class={th}>For a voice</th>
+              <th class="py-2 font-medium">The check</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RATE_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{int(row.rate)} Hz</td>
+                  <td class={td}>{int(row.top)} Hz</td>
+                  <td class={td}>{bandText[row.band].name}</td>
+                  <td class="py-1.5">{bandText[row.band].note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Microphone works but sounds wrong</h2>
+      <p class={`${prose} mb-4`}>
+        Plugging in a webcam or USB headset often changes the default input, so the system may be
+        listening to a different mic. Some apps also lower the input volume on their own. Recheck
+        both after new hardware arrives.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Symptom</th>
+              <th class={th}>Usual cause</th>
+              <th class="py-2 font-medium">Test it here, then fix it</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={tr}>
+              <td class={td}>Others hear an echo of themselves</td>
+              <td class={td}>Your speakers leak into the mic</td>
+              <td class="py-1.5">Left / Right speaker with Echo cancellation off. If the mic hears the tone, wear headphones</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Steady low hum</td>
+              <td class={td}>Mains noise through a charger, cable or analog input</td>
+              <td class="py-1.5">Sound check reports 50 or 60 Hz. Try battery power or a USB mic</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Harsh crackle on loud words</td>
+              <td class={td}>Input volume too high</td>
+              <td class="py-1.5">Watch Times clipped; lower the volume until it stays at 0</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Volume goes up and down by itself</td>
+              <td class={td}>Auto gain</td>
+              <td class="py-1.5">Compare with and without filters, then switch it off in your app</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Word endings disappear</td>
+              <td class={td}>Noise suppression or a gate</td>
+              <td class="py-1.5">Compare the two clips. In <a href="https://support.microsoft.com/en-us/teams/meetings/reduce-background-noise-in-microsoft-teams-meetings" class={link} rel="noopener">Teams</a> it is on by default: Settings → Devices → Noise suppression</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Sound on one side only</td>
+              <td class={td}>Mono mic on a stereo input</td>
+              <td class="py-1.5">Filters off and run the check; set the input to mono</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Where to allow the microphone</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Where</th>
+              <th class="py-2 font-medium">Path</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={tr}>
+              <td class={td}><a href="https://support.microsoft.com/en-us/windows/fix-microphone-problems-5f230348-106d-bfa4-1db5-336f35576011" class={link} rel="noopener">Windows 11</a></td>
+              <td class="py-1.5">Settings → Privacy &amp; security → Microphone: Microphone access, Let apps access your microphone and Let desktop apps access your microphone. Level: Settings → System → Sound → Input</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}><a href="https://support.apple.com/guide/mac-help/control-access-to-your-microphone-on-mac-mchla1b1e1fe/mac" class={link} rel="noopener">macOS</a></td>
+              <td class="py-1.5">System Settings → Privacy &amp; Security → Microphone, one switch per app. Level: System Settings → Sound → Input</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}><a href="https://support.google.com/chrome/answer/2693767" class={link} rel="noopener">Chrome, computer</a></td>
+              <td class="py-1.5">More → Settings → Privacy and security → Site settings → Microphone</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}><a href="https://support.google.com/chrome/answer/2693767?co=GENIE.Platform%3DAndroid" class={link} rel="noopener">Chrome, Android</a></td>
+              <td class="py-1.5">More → Settings → Site settings → Microphone</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}><a href="https://support.mozilla.org/en-US/kb/how-manage-your-camera-and-microphone-permissions" class={link} rel="noopener">Firefox</a></td>
+              <td class="py-1.5">Permissions icon left of the address, or Settings → Privacy &amp; Security → Permissions → Microphone</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}><a href="https://support.apple.com/guide/iphone/control-access-to-hardware-features-iph168c4bbd5/ios" class={link} rel="noopener">iPhone</a></td>
+              <td class="py-1.5">Settings → Privacy &amp; Security → Microphone, then the browser</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        A page gets silence, not an error, while the system mutes the source: the
+        <a href="https://www.w3.org/TR/mediacapture-streams/" class={link} rel="noopener">W3C specification</a>
+        says a muted audio track delivers silence. That is why the test looks for exact zeros. If
+        the camera is dead too, run the <a href="/system/webcam-test/" class={link}>webcam test</a>:
+        one blocked permission page or one bad dock often takes both.
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>What a browser test cannot tell</h2>
+      <p class={prose}>
+        It cannot measure loudness in the room (dB SPL) or the frequency response of the
+        microphone: both need a calibrated source. It cannot rank two microphones fairly while the
+        filters are on. And it hears the mic after the system and the driver, so their effects,
+        such as a vendor's noise removal, are part of the result.
+      </p>
+    </section>
+  </div>
+</ToolPage>

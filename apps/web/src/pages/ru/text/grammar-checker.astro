@@ -1,0 +1,127 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/grammar-checker"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/grammar-checker" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="grammar-checker"
+  name="Проверка грамматики"
+  heading="Проверка грамматики английского — профессиональный движок онлайн"
+  title="Проверка грамматики английского — Harper | belun.app"
+  description="Проверка грамматики английского текста движком Harper с открытым кодом: находит 100+ типов ошибок и выдаёт исправленный текст."
+  intro="Вставьте текст, нажмите Проверить текст — и получите профессиональный анализ на основе Harper, open-source движка для грамматики на Rust. Он находит более ста ошибок в английском тексте: артикли, повторяющиеся слова, капитализация, орфография, пунктуация и многое другое. После проверки инструмент автоматически применяет все исправления и показывает готовый текст. Данные отправляются по HTTPS на собственный сервер belun.app и никогда не сохраняются."
+  faq={[
+    {
+      question: "Как работает исправленный текст?",
+      answer: "Для каждой ошибки, к которой у Harper есть замена, страница берёт первый вариант и подставляет его в текст, а ошибки без замены остаются как были. Первый вариант не всегда подходит к вашему предложению, поэтому перечитайте «Исправленный текст» перед копированием.",
+    },
+    {
+      question: "Почему проверка отмечает британское написание вроде centre?",
+      answer: "Сервер запускает Harper с американским вариантом английского, поэтому британские написания вроде centre, grey, honour и analyse он считает орфографическими ошибками. Переключателя варианта языка на странице нет.",
+    },
+    {
+      question: "Работает ли инструмент для других языков?",
+      answer: "Нет. Harper разработан специально для английского языка. Для русского текста на сайте есть отдельная проверка орфографии: опечатки, тся/ться и часть запятых.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Проверка орфографии",
+      description: "Русский и английский текст: опечатки, тся/ться, запятые, пробелы.",
+    },
+    {
+      slug: "ai-text-cleaner",
+      category: "text",
+      name: "Очистка текста после ИИ",
+      description: "Убрать тире, кривые кавычки и невидимые символы из текста нейросети.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов с пробелами и без.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+  ]}
+>
+  <div
+    id="grammar-checker" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-4"
+    data-msg-check="Проверить текст"
+    data-msg-checking="Проверяем…"
+    data-msg-error="Сервис проверки недоступен. Попробуйте ещё раз."
+    data-msg-none="Ошибок не найдено."
+    data-msg-found="Найдено: {n} {issues}"
+    data-issue-forms="замечание|замечания|замечаний"
+    data-cat-grammar="Грамматика"
+    data-cat-style="Стиль"
+    data-cat-punctuation="Пунктуация"
+  >
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Вставьте или введите английский текст для проверки…"
+      aria-label="Текст для проверки грамматики"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="flex items-center gap-3">
+      <button
+        data-check-btn
+        type="button"
+        class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium hover:bg-zinc-700 dark:hover:bg-zinc-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      >
+        Проверить текст
+      </button>
+      <span class="text-xs text-zinc-400">или Ctrl+Enter</span>
+      <p data-summary class="text-sm text-zinc-500 min-h-[1.25rem] ml-auto"></p>
+    </div>
+
+    <ul
+      data-issues
+      class="hidden space-y-2"
+      role="list"
+      aria-label="Грамматические ошибки"
+    ></ul>
+
+    <div data-fixed-section class="hidden space-y-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Исправленный текст</p>
+        <button
+          data-copy-btn
+          type="button"
+          class="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 transition-colors"
+        >
+          Копировать
+        </button>
+      </div>
+      <pre
+        data-fixed-text
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 text-sm whitespace-pre-wrap break-words text-zinc-800 dark:text-zinc-200 leading-relaxed font-[inherit]"
+      ></pre>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/grammar-checker/mount";
+  const el = document.getElementById("grammar-checker");
+  if (el) mount(el);
+</script>

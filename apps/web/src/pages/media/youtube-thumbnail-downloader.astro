@@ -1,0 +1,294 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const labels = {
+  idle: "Paste a YouTube link above to see every thumbnail it has.",
+  found: "Video ID {id} — checking which sizes exist…",
+  ready: "{n} of {total} sizes available for {id}.",
+  errorNoId:
+    "That does not look like a YouTube link. Paste a watch, youtu.be, Shorts or embed URL.",
+  errorBadId: "The link contains something in place of a video ID — IDs are exactly 11 characters.",
+  errorPlaylist: "That is a playlist link. Open one video from it and paste that URL instead.",
+  errorChannel: "That is a channel link, not a video. Open a video and paste its URL.",
+  checking: "Checking…",
+  available: "{w}×{h}",
+  missing: "Not uploaded at this size",
+  download: "Download",
+  copy: "Copy URL",
+  copied: "Copied",
+  open: "Open",
+  saving: "Saving…",
+  blocked: "Opened in a new tab — right-click the image and choose Save image as.",
+  saved: "Saved {name}",
+  copiedAll: "Copied {n} URLs",
+  frameNote: "storyboard frame",
+  sizes: {
+    maxres: "Max resolution (HD)",
+    sd: "Standard definition",
+    hq: "High quality",
+    mq: "Medium quality",
+    default: "Thumbnail (smallest)",
+    hq1: "Frame 1 — around 25% in",
+    hq2: "Frame 2 — around halfway",
+    hq3: "Frame 3 — around 75% in",
+  },
+};
+
+const sizeTable = [
+  {
+    name: "maxresdefault",
+    px: "1280×720",
+    ratio: "16:9",
+    note: "Only exists if the video was uploaded at 720p or higher. This is the file the uploader supplied.",
+  },
+  {
+    name: "sddefault",
+    px: "640×480",
+    ratio: "4:3",
+    note: "Letterboxed with black bars on a widescreen video. Present from 480p sources upwards.",
+  },
+  {
+    name: "hqdefault",
+    px: "480×360",
+    ratio: "4:3",
+    note: "Always exists, for every video ever uploaded. Also black-barred.",
+  },
+  { name: "mqdefault", px: "320×180", ratio: "16:9", note: "Always exists, no bars." },
+  { name: "default", px: "120×90", ratio: "4:3", note: "The tiny sidebar thumbnail." },
+  {
+    name: "hq1 / hq2 / hq3",
+    px: "480×360",
+    ratio: "4:3",
+    note: "Auto-generated stills from roughly 25%, 50% and 75% of the running time — the three options YouTube offered the uploader.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/media/youtube-thumbnail-downloader"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/media/youtube-thumbnail-downloader" },
+  ]}
+  category="media"
+  categoryLabel="Media Tools"
+  slug="youtube-thumbnail-downloader"
+  name="YouTube Thumbnail Downloader"
+  heading="YouTube Thumbnail Downloader — Full HD"
+  title="YouTube Thumbnail Downloader — 1280×720 HD | belun.app"
+  description="Download any YouTube or Shorts thumbnail in full 1280×720 HD, plus every smaller size and the three storyboard frames. No API key, no signup, no watermark."
+  intro="Paste a YouTube link and get every thumbnail the video has: the full-resolution 1280×720 image, the standard and medium sizes, and the three auto-generated frames YouTube picked from the timeline. The page works out the thumbnail addresses from the video ID in your link, so nothing is sent to a server here — your browser loads the images straight from YouTube's own CDN. Shorts, youtu.be links, embed URLs and bare video IDs all work."
+  faq={[
+    {
+      question: "Why is the HD thumbnail missing for some videos?",
+      answer: "maxresdefault exists only when the video was uploaded at 720p or higher. For other videos YouTube answers that address with a 120×90 grey placeholder or an error, and the page marks the card as not available instead of handing you the grey image.",
+    },
+    {
+      question: "The download opened a new tab instead of saving. Why?",
+      answer: "The page first fetches the image into memory so it can give your browser a file with a proper name. If an extension, a content blocker or a corporate proxy blocks that cross-origin request, the tool opens the image in a new tab instead. Right-click it and choose Save image as to get the same file.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize a downloaded thumbnail to exact pixel dimensions.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert the saved thumbnail between JPG, PNG, and WebP.",
+    },
+    {
+      slug: "meme-generator",
+      category: "image",
+      name: "Meme Generator",
+      description: "Add top and bottom captions to any image and download a PNG.",
+    },
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Aspect Ratio Calculator",
+      description: "Work out the 16:9 dimensions before you crop or scale.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Screen Recorder",
+      description: "Capture your screen, window, or tab with audio and download the WebM.",
+    },
+  ]}
+>
+  <div id="youtube-thumbnail-downloader" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-6" data-labels={JSON.stringify(labels)}>
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4"
+    >
+      <label class="block space-y-1">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400"
+          >YouTube video, Shorts or youtu.be link</span
+        >
+        <input
+          data-url-input
+          type="url"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          aria-label="YouTube video URL or video ID"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Format</span>
+          <select
+            data-format
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="jpg">JPG — original</option>
+            <option value="webp">WebP — smaller file</option>
+          </select>
+        </label>
+
+        <button
+          data-btn-copy-all
+          type="button"
+          disabled
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Copy all URLs
+        </button>
+
+        <button
+          data-btn-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Clear
+        </button>
+      </div>
+
+      <div data-video-box class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+        Video ID <span data-video-id class="font-mono font-medium">—</span>
+        <span class="mx-1 text-zinc-300 dark:text-zinc-600">·</span>
+        <a
+          data-watch-link
+          href="https://www.youtube.com/"
+          target="_blank"
+          rel="noopener nofollow"
+          class="underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900 dark:hover:decoration-zinc-100">open on YouTube</a
+        >
+      </div>
+
+      <p data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400">
+        Paste a YouTube link above to see every thumbnail it has.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="text-xs text-zinc-400 dark:text-zinc-500">Try a link shape:</span>
+        <button
+          data-demo="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+          type="button"
+          class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >watch?v=</button
+        >
+        <button
+          data-demo="https://youtu.be/jNQXAC9IVRw"
+          type="button"
+          class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >youtu.be</button
+        >
+        <button
+          data-demo="9bZkp7q19f0"
+          type="button"
+          class="px-3 py-1 text-xs font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >bare ID</button
+        >
+      </div>
+    </div>
+
+    <div data-grid class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+    <section id="thumbnail-sizes" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Every YouTube thumbnail size and address
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        All of them sit under <code class="font-mono text-xs">https://i.ytimg.com/vi/VIDEOID/</code
+        >. Swap <code class="font-mono text-xs">/vi/</code> for
+        <code class="font-mono text-xs">/vi_webp/</code> and the extension for
+        <code class="font-mono text-xs">.webp</code> to get the WebP copy.
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-left">
+            <tr>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">File</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Pixels</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Ratio</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Notes</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            {
+              sizeTable.map((row) => (
+                <tr>
+                  <td class="px-4 py-2 font-mono text-xs text-zinc-900 dark:text-zinc-100">
+                    {row.name}
+                  </td>
+                  <td class="px-4 py-2 tabular-nums text-zinc-700 dark:text-zinc-200">{row.px}</td>
+                  <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">{row.ratio}</td>
+                  <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="link-shapes" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Link shapes the parser accepts
+      </h2>
+      <ul class="space-y-2 text-sm text-zinc-600 dark:text-zinc-300">
+        <li>
+          <code class="font-mono text-xs">youtube.com/watch?v=ID</code> — including anything after
+          it: <code class="font-mono text-xs">&amp;t=90</code>,
+          <code class="font-mono text-xs">&amp;list=…</code>, campaign parameters.
+        </li>
+        <li>
+          <code class="font-mono text-xs">youtu.be/ID?si=…</code> — the share-sheet link, with or
+          without the tracking suffix.
+        </li>
+        <li>
+          <code class="font-mono text-xs">youtube.com/shorts/ID</code> and
+          <code class="font-mono text-xs">youtube.com/live/ID</code>.
+        </li>
+        <li>
+          <code class="font-mono text-xs">youtube.com/embed/ID</code>,
+          <code class="font-mono text-xs">youtube-nocookie.com/embed/ID</code> and the old
+          <code class="font-mono text-xs">/v/ID</code> player path.
+        </li>
+        <li>
+          <code class="font-mono text-xs">m.youtube.com</code> and
+          <code class="font-mono text-xs">music.youtube.com</code> hosts.
+        </li>
+        <li>The bare 11-character ID on its own, if that is all you have.</li>
+      </ul>
+      <p class="text-sm text-zinc-500 dark:text-zinc-400">
+        A playlist or channel link has no single video behind it, so the tool says so rather than
+        guessing.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/youtube-thumbnail-downloader/mount";
+  const el = document.getElementById("youtube-thumbnail-downloader");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,285 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/seo/keyword-density-checker"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/seo/keyword-density-checker" }]}
+  category="seo"
+  categoryLabel="SEO-инструменты"
+  slug="keyword-density-checker"
+  name="Проверка плотности ключевых слов"
+  heading="Плотность ключевых слов — анализ текста онлайн"
+  title="Проверка плотности ключевых слов онлайн | belun.app"
+  description="Проверка плотности ключевых слов: фразы из одного, двух и трёх слов, всего и уникальных слов, фильтр стоп-слов и оценка главного ключа."
+  intro="Вставьте статью, текст посадочной страницы или черновик — и увидите, какие слова и фразы вы на самом деле повторяете и как часто. Инструмент считает плотность для отдельных слов и для фраз из двух и трёх слов, убирает стоп-слова вроде «и», «для», «что», а главный ключ оценивает по диапазону 0,5–2,5%, который обычно советуют в руководствах по внутренней оптимизации. Ничего никуда не отправляется: расчёт идёт прямо в браузере."
+  faq={[
+    {
+      question: "Какую плотность ключевых слов проверка считает нормальной?",
+      answer: "От 0,5% до 2,5% для введённого ключа: ниже инструмент считает упоминаний мало, выше слишком много. Это его собственные пороги, а не правило Google, так что считайте их проверкой текста. Ниже 0,5% страница может быть не про эту тему, выше 2,5% её обычно уже неприятно читать.",
+    },
+    {
+      question: "Как считается процент плотности?",
+      answer: "Количество вхождений делится на число позиций, которые фраза такой длины может занять в тексте, и умножается на 100. Для одного слова это вхождения, делённые на число слов. Для фразы из двух слов знаменатель равен числу слов минус один, для трёх минус два, поэтому проценты на трёх вкладках сопоставимы.",
+    },
+    {
+      question: "Что убирает фильтр стоп-слов?",
+      answer: "Фильтр скрывает 436 частых русских и английских слов, например «и», «в», «для», «что», the и of, а фразы отбрасывает, если они начинаются или заканчиваются таким словом. «Плотность ключевых слов» останется, а «для этой страницы» уйдёт. Общее число слов считается полностью, поэтому проценты не завышаются.",
+    },
+    {
+      question: "Считает ли проверка плотности русский текст?",
+      answer: "Да. Слова разбираются по юникодным классам букв, поэтому кириллица, латиница с диакритикой, греческий и смешанные тексты разбиваются правильно, а список стоп-слов охватывает русский и английский. Есть нюанс словоизменения: ключ размазывается по формам, и «плотность», «плотности», «плотностью» считаются тремя разными словами.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "Генератор XML-карты сайта",
+      description: "Соберите sitemap.xml из списка адресов: lastmod, приоритеты, разбивка на индекс.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Счётчик частоты слов",
+      description: "Подсчёт того, как часто каждое слово встречается в тексте.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Генератор мета-тегов",
+      description: "Генерация SEO, Open Graph и Twitter Card мета-тегов с предпросмотром.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Проверка читабельности",
+      description: "Оценка читабельности текста по шкале Флеша и уровню школьного класса.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "word-cloud-generator",
+      category: "utility",
+      name: "Генератор облака слов",
+      description: "Самые частые слова текста на одной картинке.",
+    },
+  ]}
+>
+  <div
+    id="keyword-density-checker" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-6"
+    data-labels='{"missing":"В тексте не найдено","low":"Меньше 0,5% — можно упомянуть чаще","good":"0,5–2,5% — естественный диапазон","high":"Больше 2,5% — похоже на переспам","copied":"Скопировано!"}'
+  >
+    <div class="space-y-1.5">
+      <label for="kdc-text" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Ваш текст
+      </label>
+      <textarea
+        data-textarea
+        id="kdc-text"
+        rows="10"
+        placeholder="Вставьте статью, текст страницы или черновик для анализа…"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="space-y-1.5 sm:col-span-2">
+        <label
+          for="kdc-target"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Главный ключ (необязательно)
+        </label>
+        <input
+          data-target
+          id="kdc-target"
+          type="text"
+          placeholder="плотность ключевых слов"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label for="kdc-min" class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Минимум вхождений
+        </label>
+        <input
+          data-min-count
+          id="kdc-min"
+          type="number"
+          min="1"
+          max="50"
+          value="2"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+        <input
+          data-ignore-stop-words
+          type="checkbox"
+          checked
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600"
+        />
+        Игнорировать стоп-слова (и, в, для, что, the, of…)
+      </label>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Всего слов</div>
+        <div data-total-words class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Уникальных слов</div>
+        <div data-unique-words class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Символов</div>
+        <div data-characters class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs uppercase tracking-wide text-zinc-500">Предложений</div>
+        <div data-sentences class="text-xl font-semibold tabular-nums">0</div>
+      </div>
+    </div>
+
+    <div
+      data-target-card
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+    >
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-2">
+        Главный ключ
+      </div>
+      <div class="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+        <div class="text-sm text-zinc-600 dark:text-zinc-300">
+          Вхождений: <span data-target-count class="font-semibold tabular-nums">0</span>
+        </div>
+        <div class="text-sm text-zinc-600 dark:text-zinc-300">
+          Плотность: <span data-target-density class="font-semibold tabular-nums">0%</span>
+        </div>
+        <div data-target-verdict class="text-sm font-medium"></div>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2">
+          <button
+            data-tab="1"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+          >
+            1 слово
+          </button>
+          <button
+            data-tab="2"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+          >
+            2 слова
+          </button>
+          <button
+            data-tab="3"
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300"
+          >
+            3 слова
+          </button>
+        </div>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Копировать CSV
+        </button>
+      </div>
+
+      <p data-empty class="text-sm text-zinc-500">
+        Вставьте текст выше — и здесь появится разбор по ключевым словам.
+      </p>
+
+      <div data-panel="1">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-700 text-zinc-500">
+              <th class="py-1.5 pr-4 text-left font-medium">Слово</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Вхождений</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Плотность</th>
+              <th class="py-1.5 w-24"></th>
+            </tr>
+          </thead>
+          <tbody data-rows="1"></tbody>
+        </table>
+        <p data-none="1" class="hidden pt-2 text-sm text-zinc-500">
+          Ни одно слово не набирает нужного числа вхождений.
+        </p>
+      </div>
+
+      <div data-panel="2" class="hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-700 text-zinc-500">
+              <th class="py-1.5 pr-4 text-left font-medium">Фраза</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Вхождений</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Плотность</th>
+              <th class="py-1.5 w-24"></th>
+            </tr>
+          </thead>
+          <tbody data-rows="2"></tbody>
+        </table>
+        <p data-none="2" class="hidden pt-2 text-sm text-zinc-500">
+          Ни одна фраза из двух слов не набирает нужного числа вхождений.
+        </p>
+      </div>
+
+      <div data-panel="3" class="hidden">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-700 text-zinc-500">
+              <th class="py-1.5 pr-4 text-left font-medium">Фраза</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Вхождений</th>
+              <th class="py-1.5 pr-4 text-right font-medium">Плотность</th>
+              <th class="py-1.5 w-24"></th>
+            </tr>
+          </thead>
+          <tbody data-rows="3"></tbody>
+        </table>
+        <p data-none="3" class="hidden pt-2 text-sm text-zinc-500">
+          Ни одна фраза из трёх слов не набирает нужного числа вхождений.
+        </p>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/keyword-density-checker/mount";
+  const el = document.getElementById("keyword-density-checker");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,197 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/random-number-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/random-number-generator" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="random-number-generator"
+  name="Генератор случайных чисел"
+  heading="Генератор случайных чисел — выбор чисел в диапазоне"
+  title="Генератор случайных чисел онлайн — без повторов | belun.app"
+  description="Генератор случайных чисел в любом диапазоне: задайте количество, включите режим без повторов и отсортируйте результат."
+  intro="Выбирайте случайные числа между любыми двумя значениями прямо в браузере. Задайте минимум и максимум, укажите, сколько чисел нужно, и решите, должны ли они быть уникальными (без повторов) — удобно для розыгрышей, лотерей, выборок и тестовых данных. Числа берутся из криптографического источника случайности браузера, поэтому они действительно непредсказуемы."
+  faq={[
+    {
+      question: "Минимум и максимум входят в диапазон?",
+      answer: "Да, обе границы могут выпасть: диапазон от 1 до 100 вернёт и 1, и 100. Выбираются только целые числа, а дробные границы округляются внутрь, поэтому от 1,5 до 4,5 выпадут 2, 3 или 4.",
+    },
+    {
+      question: "Почему нельзя получить 10 уникальных чисел из диапазона 1–5?",
+      answer: "Между 1 и 5 всего пять разных значений, поэтому нельзя выбрать десять разных. Расширьте диапазон или отключите режим «Без повторов» — и генератор заработает.",
+    },
+    {
+      question: "Сколько случайных чисел можно получить за раз?",
+      answer: "До 10 000 за один розыгрыш. В режиме «Без повторов» их не может быть больше, чем целых чисел в диапазоне.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spin-the-wheel",
+      category: "utility",
+      name: "Колесо фортуны",
+      description: "Своё колесо: шансы в процентах, игра на вылет, призы с остатком.",
+    },
+    {
+      slug: "random-password-generator",
+      category: "utility",
+      name: "Генератор паролей",
+      description: "Генерация надёжных случайных паролей с настройкой длины и наборов символов.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "Генератор QR-кодов",
+      description: "Создание QR-кодов из любого URL или текста в браузере.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "Генератор UUID",
+      description: "Генерация случайных идентификаторов UUID v4 для разработки и тестирования.",
+    },
+  ]}
+>
+  <div id="random-number-generator" data-msg-min-max="Минимум должен быть не больше максимума." data-msg-too-many="За один раз можно получить не больше {max} чисел." data-msg-unsafe="Минимум и максимум должны быть в пределах от −9 007 199 254 740 991 до 9 007 199 254 740 991." data-msg-too-wide="Слишком широкий диапазон: в нём может быть не больше 2^53 разных значений." data-msg-not-enough="Запрошено неповторяющихся чисел: {count}, а в диапазоне всего: {range}." data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-5">
+    <!-- Output -->
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 flex items-start gap-3"
+    >
+      <code
+        data-output
+        class="flex-1 font-mono text-base break-all text-zinc-900 dark:text-zinc-100 min-h-[1.5em] leading-relaxed"
+      >
+        Нажмите «Сгенерировать», чтобы получить числа
+      </code>
+      <button
+        data-btn-copy
+        type="button"
+        class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Копировать
+      </button>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400"></p>
+
+    <!-- Range -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300" for="rng-min">
+          Минимум
+        </label>
+        <input
+          data-min
+          id="rng-min"
+          type="number"
+          value="1"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-2">
+        <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300" for="rng-max">
+          Максимум
+        </label>
+        <input
+          data-max
+          id="rng-max"
+          type="number"
+          value="100"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <!-- Count -->
+    <div class="space-y-2">
+      <label class="text-sm font-medium text-zinc-700 dark:text-zinc-300" for="rng-count">
+        Сколько чисел
+      </label>
+      <input
+        data-count
+        id="rng-count"
+        type="number"
+        min="1"
+        value="1"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+    </div>
+
+    <!-- Options -->
+    <div class="flex flex-wrap items-center gap-4">
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer">
+        <input data-unique type="checkbox" class="accent-zinc-900 dark:accent-zinc-100 w-4 h-4" />
+        Без повторов
+      </label>
+      <div class="flex items-center gap-2">
+        <label class="text-sm text-zinc-700 dark:text-zinc-300" for="rng-sort">Сортировка</label>
+        <select
+          data-sort
+          id="rng-sort"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none">Как сгенерировано</option>
+          <option value="asc">По возрастанию</option>
+          <option value="desc">По убыванию</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Generate button -->
+    <button
+      data-btn-generate
+      type="button"
+      class="w-full px-5 py-2.5 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+    >
+      Сгенерировать
+    </button>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Псевдослучайные и криптографические числа</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Число, загаданное человеком, случайным не бывает: люди тянутся к семёрке, обходят края диапазона и повторяют любимые значения. Math.random() свободен от этих привычек, но это всё равно формула. Вся её последовательность вытекает из скрытого начального значения, и тот, кто его узнал, предскажет следующие числа. Для викторины или анимации этого хватает. Генератор на этой странице берёт числа из криптографического источника операционной системы, который питается аппаратным шумом, и повторить его выдачу по начальному значению нельзя.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Когда включать режим «Без повторов»</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Задача</th>
+              <th class="py-2 pr-4 font-medium">Без повторов</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Победители среди участников с номерами от 1 до N</td>
+              <td class="py-1.5 pr-4">Включить</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Выборочная проверка: 40 счетов из 2000</td>
+              <td class="py-1.5 pr-4">Включить</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Броски кубика, моделирование независимых событий</td>
+              <td class="py-1.5 pr-4">Выключить</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Если результату должны поверить другие, заранее договоритесь о диапазоне и количестве чисел, покажите экран и нажмите кнопку один раз.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/random-number-generator/mount";
+  const el = document.getElementById("random-number-generator");
+  if (el) mount(el);
+</script>

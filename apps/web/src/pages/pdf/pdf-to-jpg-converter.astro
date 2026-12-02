@@ -1,0 +1,185 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/pdf-to-jpg-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/pdf-to-jpg-converter" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="pdf-to-jpg-converter"
+  name="PDF to JPG Converter"
+  heading="PDF to JPG Converter"
+  title="PDF to JPG Converter | belun.app"
+  description="Convert PDF pages to JPG or PNG in your browser at 72, 150, or 300 DPI. Download pages one by one or as a ZIP."
+  intro="Turn every page of a PDF into a JPG or PNG image without sending the file anywhere. The pages are drawn by your own browser, so a confidential contract or a scanned passport never leaves your device. Pick the resolution, convert, and download single pages or the whole set as a ZIP."
+  faq={[
+    {
+      question: "What resolution should I choose?",
+      answer: "150 DPI is the default and suits screens: an A4 page becomes 1240×1754 pixels. Use 300 DPI when the image will be printed or run through OCR. 72 DPI gives small previews and thumbnails.",
+    },
+    {
+      question: "Can I convert a PDF to JPG at 600 DPI?",
+      answer: "No. The highest setting here is 300 DPI, which turns an A4 page into 2480×3508 pixels, enough for print and OCR. A 600 DPI render of the same page would be four times the pixels and needs another tool.",
+    },
+    {
+      question: "How many pages can I turn into images at once?",
+      answer: "Only the first 100 pages of a document are converted, and the status line says so when a file is longer. There is no file-size limit beyond your device's memory.",
+    },
+    {
+      question: "Why does a page look different from Adobe Reader?",
+      answer: "Embedded font programs are not rasterised. Each glyph is drawn with the closest system font, serif, sans or monospace, and placed using the width table from the PDF itself, so line breaks, columns and page geometry match. Letter shapes can differ slightly with an unusual typeface. Scanned pages, which are just images, come out pixel for pixel.",
+    },
+    {
+      question: "Can it convert a password-protected PDF?",
+      answer: "No. Encrypted documents are rejected with a message rather than silently producing blank pages. Remove the password in whatever application created the file, then convert the unlocked copy.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "PDF Splitter",
+      description: "Split a PDF into separate files or extract page ranges, no upload.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Image to PDF",
+      description: "Combine JPG, PNG, or WebP images into a single PDF file.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Compress PDF",
+      description: "Shrink a PDF by re-compressing its images, no upload.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+  ]}
+>
+  <div id="pdf-to-jpg-converter" class="space-y-4">
+    <div
+      data-drop-zone
+      data-reading-text="Reading PDF…"
+      data-rendering-text="Rendering page"
+      data-of-text="of"
+      data-not-pdf-text="Please choose a PDF file."
+      data-loaded-text="pages ready to convert"
+      data-page-text="Page"
+      data-download-text="Download"
+      data-failed-text="Could not read this PDF."
+      data-capped-text="only the first 100 pages are converted"
+      data-done-text="Converted"
+      data-blank-text="Every page came out blank — this PDF may use an image format the browser cannot decode (JPEG 2000 or CCITT fax)."
+      data-damaged-text="Part of the content is damaged and missing from the pictures of pages:"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">Drop a PDF file here, or</p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files stay on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <div
+      data-options
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-4"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label
+            for="p2j-format"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Image format
+          </label>
+          <select
+            data-format
+            id="p2j-format"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="jpeg">JPG — smaller files, best for scans</option>
+            <option value="png">PNG — lossless, best for text</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="p2j-dpi"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Resolution
+          </label>
+          <select
+            data-dpi
+            id="p2j-dpi"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="72">72 DPI — preview</option>
+            <option value="150" selected>150 DPI — screen</option>
+            <option value="300">300 DPI — print</option>
+          </select>
+        </div>
+      </div>
+
+      <div data-quality-row class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label
+            for="p2j-quality"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            JPG quality
+          </label>
+          <span data-quality-value class="text-xs font-mono text-zinc-400">85%</span>
+        </div>
+        <input
+          data-quality
+          id="p2j-quality"
+          type="range"
+          min="40"
+          max="100"
+          step="5"
+          value="85"
+          class="w-full accent-zinc-900 dark:accent-zinc-100"
+        />
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-convert
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Convert to images
+        </button>
+        <a
+          data-btn-zip
+          href="#"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Download all as ZIP
+        </a>
+      </div>
+    </div>
+
+    <div data-results class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pdf-to-jpg-converter/mount";
+  const el = document.getElementById("pdf-to-jpg-converter");
+  if (el) mount(el);
+</script>

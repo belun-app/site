@@ -1,0 +1,187 @@
+---
+import { langPath } from "@belun/seo";
+import BrandMark from "../components/BrandMark.astro";
+import HeadIcons from "../components/HeadIcons.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import { categories } from "../data/categories";
+import "../styles/global.css";
+
+/**
+ * What the service worker (src/sw/) shows when a page is asked for offline and it has
+ * no stored copy: /offline/ for English paths, /ru/offline/ for /ru/… paths. Cached at
+ * install with its own stylesheet, and served under the URL the visitor asked for, so
+ * it has no canonical and stays out of the index and the sitemap.
+ *
+ * The list of pages that do work offline is read from the worker's page cache in the
+ * browser: tools first, then other pages, in the page's language.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const isRu = lang === "ru";
+const t = isRu
+  ? {
+      title: "Нет подключения | belun.app",
+      heading: "Нет подключения к интернету",
+      missing: "Страница {path} ещё не сохранена на этом устройстве.",
+      lead: "Инструменты, которые вы уже открывали, работают и без сети:",
+      other: "Другие сохранённые страницы",
+      empty:
+        "Сохранённых инструментов пока нет. Откройте инструмент, пока есть подключение, и в следующий раз он заработает и офлайн.",
+      retry: "Попробовать снова",
+      theme: "Переключить тёмную / светлую тему",
+    }
+  : {
+      title: "You are offline | belun.app",
+      heading: "You are offline",
+      missing: "The page {path} is not saved on this device yet.",
+      lead: "The tools you have opened before still work without a connection:",
+      other: "Other saved pages",
+      empty:
+        "No tools are saved yet. Open a tool while you are online, and next time it will work offline too.",
+      retry: "Try again",
+      theme: "Toggle light / dark theme",
+    };
+const linkClass =
+  "text-zinc-700 dark:text-zinc-300 underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <ThemeScript />
+    <HeadIcons />
+    <title>{t.title}</title>
+  </head>
+  <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col">
+    <header class="border-b border-zinc-200 dark:border-zinc-800">
+      <div class="max-w-4xl mx-auto px-4 h-14 flex items-center gap-3">
+        <a
+          href={langPath(lang)}
+          class="inline-flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-75 transition-opacity"
+        >
+          <BrandMark />
+          belun.app
+        </a>
+        <div class="ml-auto">
+          <ThemeToggle label={t.theme} />
+        </div>
+      </div>
+    </header>
+
+    <main
+      class="max-w-2xl mx-auto px-4 py-12 flex-1 w-full"
+      data-offline-page
+      data-lang={lang}
+      data-categories={categories.map((c) => c.slug).join(" ")}
+    >
+      <h1 class="text-3xl font-bold mb-4">{t.heading}</h1>
+      <p class="text-zinc-600 dark:text-zinc-400 mb-2" data-offline-missing hidden data-template={t.missing}></p>
+      <p class="text-zinc-600 dark:text-zinc-400 mb-6" data-offline-lead hidden>{t.lead}</p>
+      <ul class="space-y-2 mb-8" data-offline-tools></ul>
+      <h2 class="text-lg font-semibold mb-3" data-offline-other-heading hidden>{t.other}</h2>
+      <ul class="space-y-2 mb-8 text-sm" data-offline-other></ul>
+      <p class="text-zinc-600 dark:text-zinc-400 mb-6" data-offline-empty hidden>{t.empty}</p>
+      <button
+        type="button"
+        class="inline-flex items-center min-h-11 px-4 rounded-lg border border-zinc-300 dark:border-zinc-700 text-sm font-medium hover:border-zinc-500 transition-colors"
+        data-offline-retry
+      >
+        {t.retry}
+      </button>
+      <template data-offline-item>
+        <li><a href="/" class={linkClass}></a></li>
+      </template>
+    </main>
+
+    <SiteFooter lang={lang} />
+    <script>
+      import { OFFLINE_PAGES, pageTitle } from "../sw/routes.mjs";
+
+      const main = document.querySelector<HTMLElement>("[data-offline-page]");
+      const ru = main?.dataset.lang === "ru";
+      const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel);
+      // A tool page is /{category}/{slug}/ (or under /ru/) with a real category.
+      const cats = (main?.dataset.categories ?? "").split(" ").filter(Boolean).join("|");
+      const TOOL = new RegExp(`^/(?:ru/)?(?:${cats || "-"})/[a-z0-9-]+/$`);
+      const ownPath = ru ? OFFLINE_PAGES.ru : OFFLINE_PAGES.en;
+
+      $("[data-offline-retry]")?.addEventListener("click", () => location.reload());
+      // Back online: show the page the visitor asked for. The "online" event alone can be
+      // wrong (it fires on any network change), so a HEAD request proves the connection
+      // first; the worker passes non-GET requests straight to the network.
+      addEventListener("online", async () => {
+        if (location.pathname === ownPath) return;
+        try {
+          const res = await fetch(location.href, { method: "HEAD", cache: "no-store" });
+          if (res.ok) location.reload();
+        } catch {
+          // still offline
+        }
+      });
+
+      const missing = $("[data-offline-missing]");
+      if (missing && location.pathname !== ownPath) {
+        missing.textContent = (missing.dataset.template ?? "").replace("{path}", location.pathname);
+        missing.hidden = false;
+      }
+
+      async function savedPages() {
+        const out: { path: string; title: string }[] = [];
+        if (!("caches" in self)) return out;
+        for (const name of await caches.keys()) {
+          if (!name.startsWith("belun-pages-")) continue;
+          const cache = await caches.open(name);
+          for (const req of await cache.keys()) {
+            const path = new URL(req.url).pathname;
+            // Pages only (their keys end in "/"), in this page's language.
+            if (!path.endsWith("/") || path.endsWith("/offline/")) continue;
+            if ((path === "/ru/" || path.startsWith("/ru/")) !== ru) continue;
+            const res = await cache.match(req);
+            if (!res) continue;
+            out.push({ path, title: pageTitle(await res.text()) || path });
+          }
+        }
+        return out.sort((a, b) => a.title.localeCompare(b.title, ru ? "ru" : "en"));
+      }
+
+      function fill(list: HTMLElement | null, pages: { path: string; title: string }[]) {
+        const tpl = $<HTMLTemplateElement>("[data-offline-item]");
+        if (!list || !tpl) return;
+        for (const p of pages) {
+          const li = tpl.content.firstElementChild?.cloneNode(true) as HTMLElement;
+          const a = li.querySelector("a");
+          if (!a) continue;
+          a.href = p.path;
+          a.textContent = p.title;
+          list.append(li);
+        }
+      }
+
+      savedPages()
+        .catch(() => [])
+        .then((pages) => {
+          const tools = pages.filter((p) => TOOL.test(p.path));
+          const other = pages.filter((p) => !TOOL.test(p.path));
+          fill($("[data-offline-tools]"), tools);
+          fill($("[data-offline-other]"), other);
+          const lead = $("[data-offline-lead]");
+          if (lead) lead.hidden = tools.length === 0;
+          const otherHeading = $("[data-offline-other-heading]");
+          if (otherHeading) otherHeading.hidden = other.length === 0;
+          const empty = $("[data-offline-empty]");
+          if (empty) empty.hidden = tools.length > 0;
+          main?.setAttribute("data-ready", "");
+        });
+    </script>
+  </body>
+</html>

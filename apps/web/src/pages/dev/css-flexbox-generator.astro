@@ -1,0 +1,168 @@
+---
+import FlexboxExamples from "../../components/FlexboxExamples.astro";
+import FlexboxTool from "../../components/FlexboxTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { justifyRows } from "../../lib/flexbox-tables";
+
+const WHERE = {
+  "flex-start": "After the last item (the default)",
+  "flex-end": "Before the first item",
+  center: "Half before, half after",
+  "space-between": "Only between items; the first and last touch the edges",
+  "space-around": "Equal on both sides of every item, so the edges get half",
+  "space-evenly": "Equal everywhere, edges included",
+};
+const ROWS = justifyRows(300, 3);
+const td = "py-1.5 pr-4";
+const th = "py-2 pr-4 font-medium";
+const text = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/css-flexbox-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/css-flexbox-generator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="css-flexbox-generator"
+  name="CSS Flexbox Generator"
+  heading="CSS Flexbox Generator — Visual Flexbox Playground"
+  title="CSS Flexbox Generator — Visual Flexbox Playground | belun.app"
+  description="Set flexbox container and item properties (flex-grow, shrink, basis, order, align-self), watch the live preview and copy the CSS, HTML or a link."
+  intro="Set the container, then click a box in the preview to give it its own flex-grow, flex-shrink, flex-basis, order or align-self. The CSS lists only what differs from the defaults, and a note appears when a property can do nothing in the current layout."
+  howTo={[
+    {
+      name: "Start from a layout",
+      text: "Navbar, Card rows and the other starting layouts fill in every setting. All of them can be changed.",
+    },
+    {
+      name: "Test it at other sizes",
+      text: "Narrow the container with the Width slider to see when items shrink, wrap or overflow. Type real text into an item to see how long content behaves.",
+    },
+    {
+      name: "Take the code",
+      text: "CSS and HTML use the same class names. Copy link gives an address that opens this exact layout; your last layout is also there after a reload.",
+    },
+  ]}
+  faq={[
+    {
+      question: "What is the difference between justify-content and align-items?",
+      answer: "justify-content works along the main axis, the direction set by flex-direction: horizontal in a row, vertical in a column. align-items works across it. If items are centered vertically but you wanted horizontal centering, you need the other property.",
+    },
+    {
+      question: "Why does align-items: stretch not seem to do anything?",
+      answer: "stretch only acts on items without a size of their own on the cross axis. The boxes in the preview have none, so in a row they fill the container's height. An item with an explicit height (in a row) or width (in a column) keeps it, and so does one whose align-self says something else. And if the container has no height, stretch can only make items as tall as the tallest one.",
+    },
+    {
+      question: "What does flex-wrap actually change?",
+      answer: "With nowrap all items stay on one line and shrink to fit. With wrap an item that no longer fits moves to a new line, and each line is laid out like a flex container of its own. wrap-reverse stacks the new lines above instead of below. Only a wrapping container has lines for align-content to place.",
+    },
+    {
+      question: "Should I use gap or margin to space flex items?",
+      answer: "Use gap. It puts space only between items, not at the outer edges, so there is no extra margin to remove from the last item. Every major browser has supported gap in flexbox since 2021 (Safari 14.1 was the last). Margins still have one job gap cannot do: an auto margin pushes an item to the far end.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial gradients visually and copy the CSS.",
+    },
+    {
+      slug: "css-border-radius-generator",
+      category: "dev",
+      name: "CSS Border Radius Generator",
+      description: "Build border-radius code visually with per-corner sliders.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "CSS Box Shadow Generator",
+      description: "Build box-shadow code visually with offset, blur, spread, and layers.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS code to reduce file size.",
+    },
+  ]}
+>
+  <FlexboxTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">justify-content values compared</h2>
+      <p class={text}>
+        The numbers are for three 100px items in a 600px row without a gap, so 300px are free: how much of
+        them ends up before the first item, between two items and after the last one.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Value</th>
+              <th class={th}>Where the free space goes</th>
+              <th class={th}>Before / between / after</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ROWS.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.value}</td>
+                  <td class={td}>{WHERE[r.value]}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`} data-justify={r.value}>
+                    {r.before} / {r.between} / {r.after} px
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Layouts with code</h2>
+      <FlexboxExamples
+        lang="en"
+        layouts={[
+          {
+            id: "center",
+            text: "Both axes centered. The height is what makes the vertical half work.",
+          },
+          {
+            id: "navbar",
+            text: "The auto margin on the second item pushes it and the links after it to the right.",
+          },
+        ]}
+        holyGrailText="A column container for the page and a row container inside it. The middle row takes the height left by the header and footer; min-width: 0 stops wide content in main from pushing the side columns out."
+      />
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How far items shrink</h2>
+      <p class={text}>
+        flex-shrink is 1 by default, so items in a nowrap row get narrower when space runs out. They
+        stop at their min-content width, usually the longest word, because min-width is auto in
+        flexbox; after that they overflow. min-width: 0 (min-height: 0 in a column) or overflow: hidden
+        lifts that floor, and flex-shrink: 0 forbids shrinking.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What changes when flex-direction becomes column</h2>
+      <p class={text}>
+        The main axis turns 90 degrees. A justify-content: center that centered items horizontally in a
+        row now centers them vertically, while align-items takes over the horizontal direction. A block
+        is as wide as its parent but only as tall as its content, so in a column justify-content,
+        wrapping and flex-grow need a height on the container.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/css-flexbox-generator/mount";
+  const el = document.getElementById("css-flexbox-generator");
+  if (el) mount(el);
+</script>

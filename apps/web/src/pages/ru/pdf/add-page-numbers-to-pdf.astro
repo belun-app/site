@@ -1,0 +1,293 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/add-page-numbers-to-pdf"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/add-page-numbers-to-pdf" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="add-page-numbers-to-pdf"
+  name="Нумерация страниц PDF"
+  heading="Нумерация страниц PDF онлайн"
+  title="Нумерация страниц PDF онлайн бесплатно | belun.app"
+  description="Пронумеровать страницы PDF в браузере: позиция, шрифт, размер, стартовый номер и формат «Страница 3 из 12». Без загрузки на сервер и водяных знаков."
+  intro="Проставьте номера страниц в PDF, не отдавая файл никому. Выберите угол, размер, текст номера и страницы, которые его получат, — и скачайте результат. Нумерацию делает собственный PDF-движок на JavaScript, поэтому документ не покидает вкладку, в которой вы его открыли."
+  faq={[
+    {
+      question: "Как не нумеровать титульный лист?",
+      answer: "Впишите 2- в поле «Страницы». Отсчёт начнётся со второй страницы, и, поскольку стартовый номер относится к первой пронумерованной странице, тело документа получит 1, 2, 3. Если номера должны совпадать с физическими страницами, поставьте стартовый номер 2.",
+    },
+    {
+      question: "Номера остаются текстом или превращаются в картинку?",
+      answer: "Остаются текстом. Каждый номер рисуется одним из 14 шрифтов, встроенных в любую читалку PDF. Его можно выделить, скопировать и найти через Ctrl+F. Растеризации нет, содержимое исходных страниц копируется побайтово, качество не меняется.",
+    },
+    {
+      question: "Что будет с альбомными и перевёрнутыми сканами?",
+      answer: "Инструмент читает флаг поворота каждой страницы и применяет соответствующее преобразование, поэтому «Снизу по центру» означает низ и центр с точки зрения читателя, а не край повёрнутого скана.",
+    },
+    {
+      question: "Можно ли пронумеровать предисловие римскими цифрами?",
+      answer: "Да, в два прохода. Выберите тип «i, ii, iii» и диапазон страниц предисловия, затем прогоните результат второй раз с арабскими цифрами и диапазоном основной части.",
+    },
+    {
+      question: "Почему в поле формата не работает кириллица?",
+      answer: "Номер печатается стандартными шрифтами PDF, а в них есть только латиница и её акцентированные варианты. Всё остальное пропускается, и вы получаете предупреждение вместо ряда квадратиков. «Página 3 de 12» и «Seite 3 von 12» напечатаются, «Страница 3» — нет.",
+    },
+    {
+      question: "Можно ли пронумеровать PDF с паролем?",
+      answer: "Напрямую — нет. Зашифрованные файлы отклоняются с понятным сообщением. Откройте PDF в читалке, сохраните копию без защиты и пронумеруйте её.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "Поворот страниц PDF",
+      description: "Разверните боковые страницы правильно, без загрузки.",
+    },
+    {
+      slug: "delete-pages-from-pdf",
+      category: "pdf",
+      name: "Удаление страниц из PDF",
+      description: "Уберите страницы или диапазоны, остальное сохраните.",
+    },
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "Разделение PDF",
+      description: "Разделите PDF или извлеките диапазон страниц.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Соедините несколько PDF в один файл.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Сжатие PDF",
+      description: "Уменьшите PDF, чтобы он прошёл лимит загрузки.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Подписать PDF",
+      description: "Поставить нарисованную или набранную подпись прямо на страницу PDF.",
+    },
+  ]}
+>
+  <div id="add-page-numbers-to-pdf" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Читаем…"
+      data-numbering-text="Проставляем номера…"
+      data-not-pdf-text="Выберите файл PDF."
+      data-pages-text="стр."
+      data-page-text="стр."
+      data-done-text="Пронумеровано"
+      data-need-file-text="Сначала добавьте PDF."
+      data-preview-text="На первой странице будет"
+      data-failed-text="Не удалось пронумеровать."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файл
+        <input aria-label="Выбрать файл" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файлы остаются на вашем устройстве — ничего не загружается.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div data-controls class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label class="block text-sm mb-1" for="pgnum-preset">Шаблон</label>
+          <select
+            id="pgnum-preset"
+            data-preset
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="{n}">3</option>
+            <option value="Page {n}">Page 3</option>
+            <option value="Page {n} of {total}">Page 3 of 12</option>
+            <option value="{n} / {total}">3 / 12</option>
+            <option value="- {n} -">- 3 -</option>
+            <option value="">Свой…</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1" for="pgnum-format">Формат</label>
+          <input
+            id="pgnum-format"
+            data-format
+            type="text"
+            value="{n}"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+            {"{n}"} — номер страницы, {"{total}"} — последний номер. Только латиница.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1" for="pgnum-position">Позиция</label>
+          <select
+            id="pgnum-position"
+            data-position
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="bottom-center" selected>Снизу по центру</option>
+            <option value="bottom-left">Снизу слева</option>
+            <option value="bottom-right">Снизу справа</option>
+            <option value="top-center">Сверху по центру</option>
+            <option value="top-left">Сверху слева</option>
+            <option value="top-right">Сверху справа</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1" for="pgnum-style">Тип нумерации</label>
+          <select
+            id="pgnum-style"
+            data-style
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="arabic" selected>1, 2, 3</option>
+            <option value="roman-lower">i, ii, iii</option>
+            <option value="roman-upper">I, II, III</option>
+            <option value="alpha-lower">a, b, c</option>
+            <option value="alpha-upper">A, B, C</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1" for="pgnum-font">Шрифт</label>
+          <select
+            id="pgnum-font"
+            data-font
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="helvetica" selected>Helvetica</option>
+            <option value="helvetica-bold">Helvetica Bold</option>
+            <option value="times">Times</option>
+            <option value="times-bold">Times Bold</option>
+            <option value="courier">Courier</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm mb-1" for="pgnum-size">Кегль (пт)</label>
+            <input
+              id="pgnum-size"
+              data-size
+              type="number"
+              value="11"
+              min="4"
+              max="72"
+              step="1"
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div>
+            <label class="block text-sm mb-1" for="pgnum-margin">Отступ (пт)</label>
+            <input
+              id="pgnum-margin"
+              data-margin
+              type="number"
+              value="36"
+              min="0"
+              max="200"
+              step="1"
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1" for="pgnum-start">Первый номер</label>
+          <input
+            id="pgnum-start"
+            data-start
+            type="number"
+            value="1"
+            min="0"
+            step="1"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm mb-1" for="pgnum-ranges">Какие страницы нумеровать</label>
+          <input
+            id="pgnum-ranges"
+            data-ranges-input
+            type="text"
+            placeholder="все страницы"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+            Пусто — все страницы. 2- пропустит титульный лист.
+          </p>
+        </div>
+      </div>
+
+      <p data-preview class="text-sm text-zinc-500 dark:text-zinc-400"></p>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-run
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Пронумеровать
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать PDF
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/add-page-numbers-to-pdf/mount";
+  const el = document.getElementById("add-page-numbers-to-pdf");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,474 @@
+---
+import UtmBuilderTool from "../../../components/UtmBuilderTool.astro";
+import UtmFold from "../../../components/UtmFold.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  BROKEN_LINKS,
+  CAMPAIGN_TRAPS,
+  DIRECT_PARAMS,
+  GA4_PAID_REGEX,
+  GA4_SOURCE_COUNT,
+  MEDIUM_CHANNELS,
+  METRICA_ROWS,
+  RECIPES,
+  UNASSIGNED_MEDIUMS,
+  UTM_PARAMS,
+  adTemplates,
+} from "../../../lib/utm-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono font-semibold tracking-wide";
+const jump =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap";
+
+const NEED_LABEL: Record<string, string> = {
+  required: "Обязательный",
+  recommended: "Рекомендуется",
+  optional: "Необязательный",
+};
+
+const TEMPLATES = adTemplates("ru");
+const DIRECT_TEMPLATE = `?${TEMPLATES.find((t) => t.preset.id === "yandex-direct")?.query ?? ""}`;
+
+const loadBtn =
+  "min-h-11 px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap";
+
+const EXAMPLE_URL =
+  "https://example.com/sale?utm_id=vesna_2026_01&utm_source=vk.com&utm_medium=cpc&utm_campaign=vesna_rasprodazha";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/seo/utm-campaign-url-builder"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/seo/utm-campaign-url-builder" }]}
+  category="seo"
+  categoryLabel="SEO-инструменты"
+  slug="utm-campaign-url-builder"
+  name="Генератор UTM-меток"
+  heading="Генератор UTM-меток для Яндекс Метрики и GA4"
+  title="Генератор UTM-меток онлайн — конструктор ссылок для Метрики"
+  description="Соберите одну UTM-ссылку или целый список, проверьте готовую и исправьте ошибки. Шаблоны для Яндекс.Директа, VK, Google и Meta, канал GA4 сразу."
+  intro="Одна ссылка или список из таблицы: метки для Яндекс Метрики, Google Analytics 4 и любой системы, которая читает utm_. Параметры, которые уже есть в адресе, остаются как были, а подстановки рекламных кабинетов вроде {campaign_id} не кодируются процентами."
+  howTo={[
+    {
+      name: "Вставьте адрес страницы",
+      text: "Укажите полный адрес страницы, на которую ведёт кампания. Параметры в адресе сохранятся, а старые UTM-метки перейдут в поля формы.",
+    },
+    {
+      name: "Выберите площадку или впишите метки",
+      text: "Список «Заполнить для» подставит источник, канал и подстановки рекламного кабинета. Источник, канал и название кампании нужны всегда; строка под каналом покажет, куда визит попадёт в GA4.",
+    },
+    {
+      name: "Посмотрите проверку",
+      text: "Заглавные буквы, пробелы, кириллица, перепутанные поля, почта в метке, неизвестный GA4 канал: у большинства замечаний есть кнопка «Исправить».",
+    },
+    {
+      name: "Скопируйте результат",
+      text: "«Копировать» даёт всю ссылку, «Копировать метки» — часть для рекламного кабинета. Ссылку можно превратить в QR-код, сохранить в список или отправить коллеге как заполненную форму.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Чем utm_source отличается от utm_medium?",
+      answer: "utm_source — конкретная площадка, откуда идёт трафик (yandex, vk.com, telegram, newsletter). utm_medium — тип канала (cpc, email, social). Реклама в VK: source=vk.com, medium=cpc; ссылка в рассылке: source=newsletter, medium=email. И Метрика, и GA4 смотрят на пару: cpc с источником yandex в GA4 станет Paid Search, а cpc с источником vk.com станет Paid Social.",
+    },
+    {
+      question: "Какие параметры обязательны?",
+      answer: "GA4 примет ссылку с любой одной меткой, но Google советует всегда указывать utm_source, utm_medium и utm_campaign: пропущенная метка попадёт в отчёт как (not set). Ещё Google настоятельно рекомендует utm_id и utm_source_platform. Метрике для рекламы и соцсетей нужен utm_source, для соцсетей, мессенджеров, рассылок и QR-кодов — utm_medium. utm_term и utm_content необязательны.",
+    },
+    {
+      question: "Почему размеченный трафик попадает в Unassigned?",
+      answer: `Почти всегда потому, что в utm_medium стоит значение, для которого у GA4 нет правила. GA4 сверяет канал с фиксированным списком: регулярное выражение ${GA4_PAID_REGEX} для платного трафика плюс точные значения email, social, display, affiliate, referral. Логично выглядящие qr, newsletter или telegram не совпадают ни с чем, и визит остаётся без канала. У Метрики список свой: qr она знает, а любые другие значения показывает в отчёте «Метки UTM» как есть.`,
+    },
+    {
+      question: "Нужно ли писать значения строчными буквами?",
+      answer: "Да, используйте только строчные. Значения параметров регистрозависимы: для аналитики utm_source=VK и utm_source=vk — два разных источника, и данные расползаются по двум строкам отчёта. Выберите одно правило, например строчные буквы с подчёркиванием или дефисом, и применяйте его везде.",
+    },
+    {
+      question: "Как проверить готовую UTM-ссылку?",
+      answer: "Откройте вкладку «Проверить ссылку» и вставьте её целиком. Инструмент найдёт второй «?» вместо «&», метки после «#», опечатку вроде utm_sourse, &amp; из HTML-кода, закодированные подстановки и повторы, а рядом покажет исправленную ссылку и ту же ссылку без меток.",
+    },
+    {
+      question: "Можно ли разметить сразу много ссылок?",
+      answer: "Да, до 5000 строк. На вкладке «Много ссылок» вставьте адреса по одному в строке или строки из таблицы: url, source, medium, campaign, term, content, id. Готовый список копируется целиком или скачивается в CSV. Если одно и то же название записано по-разному (Vesna и vesna), инструмент это покажет и может объединить написания.",
+    },
+    {
+      question: "Как посмотреть UTM-метки в Яндекс Метрике?",
+      answer: "Откройте «Отчёты → Источники → Метки UTM». Отчёт раскладывает визиты по utm_source, затем по utm_medium, utm_campaign, utm_content и utm_term — группировки можно менять. Чтобы увидеть, сколько заявок принесла конкретная ссылка, добавьте в отчёт цель. Метрика различает регистр, поэтому «VK» и «vk» окажутся разными строками.",
+    },
+    {
+      question: "Как сделать UTM-метку для VK Рекламы или Telegram?",
+      answer: "Для VK Рекламы укажите utm_source=vk.com и utm_medium=cpc: Метрика отнесёт визиты к рекламе ВКонтакте, GA4 — к Paid Social. Короткое vk понимает только Метрика: в списке соцсетей Google его нет, и GA4 покажет Paid Other. Название кампании кабинет подставит сам, список динамических параметров есть в настройках ссылки объявления. Для поста в Telegram-канале подойдут utm_source=telegram и utm_medium=social: в Метрике это отчёт «Мессенджеры», в GA4 — Organic Social.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Генератор мета-тегов",
+      description: "Генерация SEO, Open Graph и Twitter Card мета-тегов с предпросмотром.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "Генератор URL-слагов",
+      description: "Превратите любой заголовок в чистый SEO-слаг для URL.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "Кодировщик URL",
+      description: "Кодирование и декодирование URL-строк.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "Генератор QR-кодов",
+      description: "Создание QR-кодов из любой ссылки или текста в браузере.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    <strong>Нужны три метки:</strong>
+    <span class={mono}>utm_source</span> — где стоит ссылка,
+    <span class={mono}>utm_medium</span> — тип канала,
+    <span class={mono}>utm_campaign</span> — название кампании. Их читают и Метрика, и GA4.
+  </p>
+
+  <div slot="lead">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Чтобы реклама ВКонтакте попала в нужную строку в обеих системах, пишите
+        <span class={mono}>vk.com</span> и <span class={mono}>cpc</span>: Метрика покажет её в
+        «Рекламных системах», GA4 — в Paid Social. С коротким <span class={mono}>vk</span> в GA4
+        получится Paid Other.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <a href="#metrika" class={jump}>метки в Метрике ↓</a> ·
+        <a href="#yandex-direct" class={jump}>Яндекс.Директ ↓</a> ·
+        <a href="#ad-templates" class={jump}>шаблоны для кабинетов ↓</a> ·
+        <a href="#broken-utm-links" class={jump}>сломанные ссылки ↓</a> ·
+        <a href="#utm-parameters" class={jump}>все девять параметров ↓</a> ·
+        <a href="#ga4" class={jump}>каналы GA4 ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <UtmBuilderTool lang="ru" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="metrika">
+      <h2 class="text-xl font-semibold mb-2">Как метки читает Яндекс Метрика</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Отчёт «Источники → Метки UTM» показывает пять меток: <span class={mono}>utm_source</span>,
+        <span class={mono}>utm_medium</span>, <span class={mono}>utm_campaign</span>,
+        <span class={mono}>utm_content</span> и <span class={mono}>utm_term</span>. Ещё Метрика читает
+        <span class={mono}>utm_referrer</span> — адрес сайта, если переход идёт через редирект.
+        <span class={mono}>utm_id</span> и три новых параметра GA4 в этот отчёт не попадают.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        По тем же меткам собираются отчёты «Рекламные системы», «Социальные сети» и «Мессенджеры».
+        Площадку Метрика узнаёт по
+        <a href="https://yandex.ru/support/metrica/ru/general/source-tags" rel="noopener nofollow" target="_blank" class="underline underline-offset-2">списку из своей справки</a>,
+        тип перехода — по <span class={mono}>utm_medium</span>. Для рекламы это cpc, cpm, cpa, cpv, cpp, ppc, banner, display и paidsearch;
+        <span class={mono}>paid_social</span> там нет, и Метрика смотрит только на источник.
+      </p>
+      <UtmFold summary="Какие метки в какой отчёт Метрики попадут" wide table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>Где стоит ссылка</th>
+              <th class={th}>utm_source</th>
+              <th class={th}>utm_medium</th>
+              <th class={th}>Отчёт Метрики</th>
+              <th class={th}>Канал GA4</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              METRICA_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.where}</td>
+                  <td class={`${td} ${mono}`}>{r.source}</td>
+                  <td class={`${td} ${mono}`}>{r.medium}</td>
+                  <td class={td}>{r.report}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{r.ga4}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+    </section>
+
+    <section id="yandex-direct">
+      <h2 class="text-xl font-semibold mb-2">Яндекс.Директ: подставляйте метки автоматически</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Директ подставляет значения сам: допишите к ссылке объявления шаблон, и система заменит
+        фигурные скобки на реальные данные при переходе.
+      </p>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 text-sm font-mono break-all leading-relaxed mb-4 max-w-2xl"
+      >
+        {DIRECT_TEMPLATE}
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Название кампании берите из <span class={mono}>{"{campaign_name_lat}"}</span>: латиница не
+        превращается в ссылке в коды с процентами. Метку <span class={mono}>yclid</span> Директ
+        ставит сам, по ней работает группа отчётов «Директ». UTM-метки её не заменяют и ей не мешают.
+      </p>
+      <UtmFold summary="Подстановки Директа" wide table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Подстановка</th>
+              <th class={th}>Чем заменяется при переходе</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DIRECT_PARAMS.map((v) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{v.token}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{v.holds.ru}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+    </section>
+
+    <section id="ad-templates">
+      <h2 class="text-xl font-semibold mb-2">Шаблоны UTM для рекламных кабинетов</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Вставляйте как есть: площадка заменит подстановки при клике. У каждой свои скобки, поэтому
+        шаблон Директа в Meta не сработает. «В форму» загрузит шаблон в инструмент.
+      </p>
+      <UtmFold summary={`Шаблоны для рекламных кабинетов: ${TEMPLATES.length}`} wide>
+        {
+          TEMPLATES.map((t) => (
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2">
+              <div class="flex items-center justify-between gap-4">
+                <h3 class="text-sm font-semibold">{t.preset.name.ru}</h3>
+                <button type="button" data-load-preset={t.preset.id} class={loadBtn}>
+                  В форму<span class="sr-only">: {t.preset.name.ru}</span>
+                </button>
+              </div>
+              <div class="rounded-lg bg-zinc-50 dark:bg-zinc-900 p-3 text-sm font-mono break-all leading-relaxed">
+                {t.query}
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Поле: {t.preset.paste?.ru}. Канал GA4: {t.channel}. {t.preset.note?.ru}{" "}
+                {t.preset.docs && (
+                  <a href={t.preset.docs} rel="noopener nofollow" target="_blank" class="underline underline-offset-2">
+                    {t.preset.official ? "Документация площадки" : "Источник"}
+                  </a>
+                )}
+              </p>
+            </div>
+          ))
+        }
+      </UtmFold>
+    </section>
+
+    <section id="broken-utm-links">
+      <h2 class="text-xl font-semibold mb-2">Сломанные UTM-ссылки и как их исправить</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Такая ссылка часто открывается, поэтому ошибку замечают только в отчёте. Исправленную строку
+        выдаёт вкладка «Проверить ссылку».
+      </p>
+      <UtmFold summary={`Сломанные ссылки с исправлением: ${BROKEN_LINKS.length}`} wide>
+        {
+          BROKEN_LINKS.map((b) => (
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-2 text-sm">
+              <div class="flex items-start justify-between gap-4">
+                <p class="text-zinc-700 dark:text-zinc-300 leading-relaxed">{b.why.ru}</p>
+                <button type="button" data-load-check={b.url} class={`${loadBtn} flex-none`}>
+                  Проверить<span class="sr-only"> ссылку: {b.why.ru}</span>
+                </button>
+              </div>
+              <p class="font-mono break-all text-red-700 dark:text-red-400">{b.url}</p>
+              <p class="font-mono break-all text-emerald-700 dark:text-emerald-400">{b.fixed}</p>
+            </div>
+          ))
+        }
+      </UtmFold>
+    </section>
+
+    <section id="utm-parameters">
+      <h2 class="text-xl font-semibold mb-2">Все девять параметров, которые читает GA4</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        К пяти исходным меткам GA4 добавил четыре: <span class={mono}>utm_id</span> и
+        <span class={mono}>utm_source_platform</span> Google называет настоятельно рекомендуемыми,
+        ещё двух нет в стандартных отчётах. Метрика читает пять исходных; добавочные она не
+        показывает в отчёте «Метки UTM».
+      </p>
+      <UtmFold summary="Девять параметров" wide table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Параметр</th>
+              <th class={th}>Статус</th>
+              <th class={th}>Что в нём</th>
+              <th class={th}>Пример</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              UTM_PARAMS.map((p) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{p.name}</td>
+                  <td class={`${td} text-zinc-500 whitespace-nowrap`}>{NEED_LABEL[p.need]}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{p.holds.ru}</td>
+                  <td class={`${td} font-mono text-zinc-500`}>{p.example}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Полностью размеченная ссылка с идентификатором выглядит так:
+        <span class="font-mono break-all">{EXAMPLE_URL}</span>
+      </p>
+    </section>
+
+    <section id="ga4" class="space-y-8">
+      <div>
+        <h2 class="text-xl font-semibold mb-2">Если вы смотрите отчёты в Google Analytics 4</h2>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+          Группы каналов ниже есть только в GA4. Для Метрики эти таблицы не нужны. Правила и список
+          источников взяты из
+          <a href="https://support.google.com/analytics/answer/9756891" rel="noopener nofollow" target="_blank" class="underline underline-offset-2">справки Google</a>
+          (список датирован февралём 2023 года), прочитано в ноябре 2026 года.
+        </p>
+      </div>
+
+    <section id="utm-medium-channels">
+      <h3 class="text-base font-semibold mb-2">Какое значение utm_medium в какой канал GA4 попадёт</h3>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        GA4 не читает канал как произвольный текст. Он проверяет значение по фиксированному набору
+        правил и присваивает группу каналов по первому совпадению. Платные каналы определяются
+        регулярным выражением <span class="font-mono">{GA4_PAID_REGEX}</span>, а какой именно
+        платный канал, решает utm_source: поисковик даёт Paid Search, соцсеть — Paid Social, любой
+        другой источник — Paid Other. Остальные каналы задаются точными значениями, регистр не
+        важен. Источник сверяется со списком Google из {GA4_SOURCE_COUNT} сайтов: vk.com, t.me и
+        odnoklassniki.ru в нём есть, vk, telegram и ok нет.
+      </p>
+      <UtmFold summary="utm_medium и группы каналов" table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>utm_medium</th>
+              <th class={th}>Группа каналов GA4</th>
+              <th class={th}>Условие</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              MEDIUM_CHANNELS.map((m) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{m.medium}</td>
+                  <td class={`${td} whitespace-nowrap`}>{m.channel.ru}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{m.note.ru}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+      <div
+        class="mt-5 max-w-2xl rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 p-5"
+      >
+        <h4 class="text-sm font-semibold mb-1.5">Значения, которые тихо уходят в Unassigned</h4>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+          Все они выглядят как разумный канал и не совпадают ни с одним правилом, поэтому GA4 не
+          может отнести визит ни к одной группе:
+          {
+            UNASSIGNED_MEDIUMS.map((v, i) => (
+              <Fragment>
+                <span class={mono}>{v}</span>
+                {i < UNASSIGNED_MEDIUMS.length - 1 ? ", " : "."}
+              </Fragment>
+            ))
+          }
+          Две частые ловушки: <span class={mono}>affiliates</span> во множественном числе (правило
+          требует единственного) и подстановка <em>источника</em> вместо канала —
+          <span class={mono}>telegram</span> и <span class={mono}>newsletter</span> это источники, а
+          канал у них <span class={mono}>social</span> и <span class={mono}>email</span>. У печатных
+          QR-кодов отдельного канала нет: ставьте <span class={mono}>referral</span>, а саму
+          поверхность пишите в <span class={mono}>utm_source</span>.
+        </p>
+      </div>
+    </section>
+
+    <section id="utm-recipes">
+      <h3 class="text-base font-semibold mb-2">Готовые метки для каждой площадки</h3>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Пары ниже попадают в GA4 туда, куда вы ожидаете. Закрепите их как внутреннее правило, чтобы
+        два человека не размечали один канал по-разному.
+      </p>
+      <UtmFold summary="Метки по площадкам" table>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Где стоит ссылка</th>
+              <th class={th}>utm_source</th>
+              <th class={th}>utm_medium</th>
+              <th class={th}>Канал GA4</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RECIPES.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.where.ru}</td>
+                  <td class={`${td} ${mono}`}>{r.source}</td>
+                  <td class={`${td} ${mono}`}>{r.medium}</td>
+                  <td class={`${td} text-zinc-500 whitespace-nowrap`}>{r.channel}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+    </section>
+
+    <section id="campaign-name-channel">
+      <h3 class="text-base font-semibold mb-2">Названия кампаний, которые меняют канал в GA4</h3>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        GA4 читает <span class={mono}>utm_campaign</span> раньше, чем email или referral. Слово
+        shopping или shop в начале слова переводит визит в Shopping, чем бы ни была ссылка. Яндекс
+        Метрика так не делает.
+      </p>
+      <UtmFold summary="Названия и каналы" table>
+        <table class="w-full text-sm border-collapse" data-campaign-traps>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>utm_campaign</th>
+              <th class={th}>newsletter / email</th>
+              <th class={th}>google / cpc</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CAMPAIGN_TRAPS.map((c) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{c.campaign}</td>
+                  <td class={`${td} ${c.email === "Email" ? "" : "text-amber-700 dark:text-amber-400"}`}>{c.email}</td>
+                  <td class={`${td} ${c.cpc === "Paid Search" ? "" : "text-amber-700 dark:text-amber-400"}`}>{c.cpc}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </UtmFold>
+    </section>
+    </section>
+  </div>
+</ToolPage>

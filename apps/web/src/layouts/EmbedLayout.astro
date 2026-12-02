@@ -1,0 +1,120 @@
+---
+import HeadIcons from "../components/HeadIcons.astro";
+import { widgetLinkUrl } from "../lib/embed-snippet.mjs";
+import "../styles/global.css";
+
+/**
+ * The widget version of a tool page, served at /embed/{category}/{slug}/ and
+ * /ru/embed/… and meant to live in an <iframe> on other sites.
+ *
+ * Rendered by layouts/ToolPage.astro when the embed route sets
+ * `Astro.locals.belunEmbed` (src/pages/embed/[category]/[slug].astro), so the
+ * markup and the mount script are exactly the tool page's: one source, no copy.
+ *
+ * Only the tool: no header, nav, lead, FAQ, related tools, cookie banner or
+ * analytics. Third-party iframes plus cookies would hand the host site a consent
+ * problem, and the widget stays private and fast. `noindex,follow` with the
+ * canonical on the full tool page; the routes are out of the sitemap.
+ *
+ * Query parameters: `theme=light|dark|auto` (default auto) and `compact=1`
+ * (tighter padding). Every link opens in a new tab; nothing navigates the top
+ * frame. The widget posts its height to the parent page as
+ * `{type: "belun:height", height}` for the optional auto-height snippet.
+ */
+interface Props {
+  lang: string;
+  /** Short tool name, e.g. "Stopwatch / Timer" */
+  name: string;
+  category: string;
+  slug: string;
+  /** Absolute URL of the full tool page (canonical of the widget) */
+  canonicalUrl: string;
+}
+
+const { lang, name, category, slug, canonicalUrl } = Astro.props;
+const isRu = lang === "ru";
+const linkUrl = widgetLinkUrl({ lang, category, slug });
+const linkText = isRu ? "открыть на belun.app" : "belun.app";
+---
+
+<html lang={lang} data-embed data-tool-url={canonicalUrl} class="bg-white dark:bg-zinc-950">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,follow" />
+    <link rel="canonical" href={canonicalUrl} />
+    <HeadIcons />
+    <title>{`${name} — belun.app`}</title>
+    <script is:inline>
+      // Theme from ?theme=light|dark|auto (auto follows the OS and keeps following it).
+      // Never reads localStorage: in a third-party iframe it may throw or be partitioned.
+      (() => {
+        const root = document.documentElement;
+        let params;
+        try {
+          params = new URLSearchParams(location.search);
+        } catch {
+          params = new URLSearchParams();
+        }
+        const theme = params.get("theme");
+        if (params.get("compact") === "1") root.setAttribute("data-compact", "");
+        const apply = (dark) => {
+          root.classList.toggle("dark", dark);
+          root.style.colorScheme = dark ? "dark" : "light";
+        };
+        if (theme === "dark" || theme === "light") {
+          apply(theme === "dark");
+          return;
+        }
+        const mq = matchMedia("(prefers-color-scheme: dark)");
+        apply(mq.matches);
+        mq.addEventListener?.("change", (e) => apply(e.matches));
+      })();
+    </script>
+    <style is:global>
+      /* Static reference content on a tool page (tables that do not react to the
+         tool) stays on belun.app; the widget is the tool only. */
+      html[data-embed] [data-embed-hide] {
+        display: none !important;
+      }
+      html[data-compact] [data-embed-main] {
+        padding: 0.5rem;
+      }
+      html[data-compact] [data-embed-footer] {
+        padding-top: 0.25rem;
+        padding-bottom: 0.25rem;
+      }
+    </style>
+  </head>
+
+  <body
+    class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-800"
+  >
+    <main data-embed-main class="p-4 min-w-0">
+      <section aria-label={isRu ? `Инструмент: ${name}` : `${name} tool`} class="min-w-0" data-tool>
+        <slot />
+      </section>
+    </main>
+    <footer
+      data-embed-footer
+      class="border-t border-zinc-200 dark:border-zinc-800 px-4 py-2 text-xs text-zinc-500 dark:text-zinc-400 flex justify-end"
+    >
+      <a
+        href={linkUrl}
+        target="_blank"
+        rel="noopener"
+        data-embed-home
+        class="inline-flex items-center min-h-6 hover:text-zinc-900 dark:hover:text-zinc-100 underline-offset-2 hover:underline"
+      >
+        {name} · {linkText} <span aria-hidden="true">&nbsp;↗</span><span class="sr-only">
+          {isRu ? " (в новой вкладке)" : " (opens in a new tab)"}</span
+        >
+      </a>
+    </footer>
+  </body>
+</html>
+
+<script>
+  import { initEmbed } from "../lib/embed-runtime";
+  initEmbed();
+</script>

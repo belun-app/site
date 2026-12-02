@@ -1,0 +1,248 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const rows = [
+  { key: "owner", label: "Owner (user)" },
+  { key: "group", label: "Group" },
+  { key: "others", label: "Others" },
+];
+const cols = [
+  { key: "read", label: "Read", value: "4" },
+  { key: "write", label: "Write", value: "2" },
+  { key: "execute", label: "Execute", value: "1" },
+];
+const special = [
+  { key: "setuid", label: "Setuid (4000)" },
+  { key: "setgid", label: "Setgid (2000)" },
+  { key: "sticky", label: "Sticky (1000)" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/chmod-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/chmod-calculator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="chmod-calculator"
+  name="Chmod Calculator"
+  heading="Chmod Calculator — Convert Numeric & Symbolic Permissions"
+  title="Chmod Calculator — 755 to rwxr-xr-x Online | belun.app"
+  description="Free chmod calculator: convert Unix file permissions between numeric (755) and symbolic (rwxr-xr-x) formats, with a plain-English explanation of every bit."
+  intro="Tick the read, write, and execute boxes for owner, group, and others — or type a numeric mode like 755 — and this chmod calculator shows the matching symbolic string, the ls -l line, the exact chmod command, and what each permission actually allows. It handles the setuid, setgid, and sticky bits too, and runs entirely in your browser."
+  faq={[
+    {
+      question: "What does chmod 755 mean?",
+      answer: "The owner can read, write and execute (7 = 4+2+1); the group and others can read and execute (5 = 4+1). In symbolic form that is rwxr-xr-x, the mode the table above lists for scripts and directories.",
+    },
+    {
+      question: "Why does the symbolic chmod mode show a capital S or T?",
+      answer: "A capital letter means the special bit is set while execute is off in that triad. 4644 gives rwSr--r--, while 4755 gives rwsr-xr-x with a lowercase s. The sticky bit works the same way with t and T in the others triad.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Number Base Converter",
+      description: "Convert numbers between binary, octal, decimal, and hexadecimal.",
+    },
+    {
+      slug: "text-to-binary",
+      category: "dev",
+      name: "Text to Binary",
+      description: "Convert text to binary (UTF-8 bytes) and back.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text.",
+    },
+    {
+      slug: "cron-expression-generator",
+      category: "dev",
+      name: "Cron Expression Generator",
+      description: "Build and explain cron schedules with next run times.",
+    },
+  ]}
+>
+  <div id="chmod-calculator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-5">
+    <div class="space-y-1">
+      <label for="chmod-numeric" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Numeric or symbolic mode
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <input
+          id="chmod-numeric"
+          data-numeric
+          type="text"
+          value="755"
+          placeholder="755 or rwxr-xr-x"
+          aria-label="Permission mode"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          class="flex-1 min-w-40 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-400"
+        />
+        <button
+          data-copy-numeric
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+        >
+          Copy
+        </button>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-zinc-500 dark:text-zinc-400">
+            <th class="py-2 pr-4 font-medium"></th>
+            {cols.map((c) => <th class="py-2 px-3 font-medium text-center">{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((row) => (
+              <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                <th class="py-2 pr-4 font-medium text-left text-zinc-700 dark:text-zinc-300">
+                  {row.label}
+                </th>
+                {cols.map((col) => (
+                  <td class="py-2 px-3 text-center">
+                    <input
+                      type="checkbox"
+                      data-cb={`${row.key}-${col.key}`}
+                      aria-label={`${row.label} ${col.label}`}
+                      class="h-5 w-5 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <fieldset class="flex flex-wrap gap-x-6 gap-y-2">
+      <legend class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+        Special bits
+      </legend>
+      {
+        special.map((s) => (
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 cursor-pointer">
+            <input
+              type="checkbox"
+              data-cb={s.key}
+              class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100 cursor-pointer"
+            />
+            {s.label}
+          </label>
+        ))
+      }
+    </fieldset>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4">
+        <div class="text-xs uppercase tracking-wide text-zinc-400 mb-1">Symbolic</div>
+        <div class="flex items-center justify-between gap-2">
+          <span data-symbolic class="font-mono text-base text-zinc-900 dark:text-zinc-100">rwxr-xr-x</span>
+          <button
+            data-copy-symbolic
+            type="button"
+            class="px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4">
+        <div class="text-xs uppercase tracking-wide text-zinc-400 mb-1">ls -l</div>
+        <span data-ls class="font-mono text-base text-zinc-900 dark:text-zinc-100">-rwxr-xr-x</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4">
+        <div class="text-xs uppercase tracking-wide text-zinc-400 mb-1">Command</div>
+        <div class="flex items-center justify-between gap-2">
+          <span data-command class="font-mono text-sm text-zinc-900 dark:text-zinc-100">chmod 755 file</span>
+          <button
+            data-copy-command
+            type="button"
+            class="px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-500 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-2">What this allows</div>
+      <ul data-explanation class="space-y-1 text-sm text-zinc-600 dark:text-zinc-400 list-disc pl-5"></ul>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Common chmod modes and where they are used</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Mode</th>
+              <th class="py-2 pr-4 font-medium">Symbolic</th>
+              <th class="py-2 pr-4 font-medium">Typical use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">644</td>
+              <td class="py-1.5 pr-4 font-mono">rw-r--r--</td>
+              <td class="py-1.5 pr-4">Config files, HTML pages, images</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">755</td>
+              <td class="py-1.5 pr-4 font-mono">rwxr-xr-x</td>
+              <td class="py-1.5 pr-4">Scripts, binaries, ordinary directories</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">600</td>
+              <td class="py-1.5 pr-4 font-mono">rw-------</td>
+              <td class="py-1.5 pr-4">An SSH private key; <code>ssh</code> rejects a key that other users can read</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">700</td>
+              <td class="py-1.5 pr-4 font-mono">rwx------</td>
+              <td class="py-1.5 pr-4">A directory that only its owner may open</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">1777</td>
+              <td class="py-1.5 pr-4 font-mono">rwxrwxrwt</td>
+              <td class="py-1.5 pr-4"><code>/tmp</code>: anyone can create files, but each user deletes only their own</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">4755</td>
+              <td class="py-1.5 pr-4 font-mono">rwsr-xr-x</td>
+              <td class="py-1.5 pr-4">Setuid programs such as <code>passwd</code>, which updates <code>/etc/shadow</code> on a regular user's behalf</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Directory execute bit and symbolic chmod</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">On a directory, execute means traverse. A folder set to 644 still shows its file names, yet <code>cd</code> into it fails and nothing inside can be opened. Adding <code>+x</code> to the folder clears that error.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">A numeric mode such as <code>chmod 700</code> overwrites all nine bits at once. Symbolic mode touches only the bits it names: <code>chmod +x script.sh</code> adds execute, <code>chmod u+w file</code> lets the owner write, and <code>chmod go-r secret.txt</code> removes read from group and others. On a shared file, nudging one bit is the safer habit.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Special bits deserve the same care. A setuid bit left on the wrong binary lets any user run it with the owner's rights, which is a real security hole.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/chmod-calculator/mount";
+  const el = document.getElementById("chmod-calculator");
+  if (el) mount(el);
+</script>

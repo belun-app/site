@@ -1,0 +1,276 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/css-border-radius-generator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/dev/css-border-radius-generator" },
+  ]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="css-border-radius-generator"
+  name="CSS Border Radius Generator"
+  heading="CSS Border Radius Generator — Copy-Paste Rounded Corners"
+  title="CSS Border Radius Generator — Visual Corner Builder | belun.app"
+  description="Build CSS border-radius code visually. Drag a slider per corner, switch px and %, watch the live preview, and copy the shorthand."
+  intro="A visual builder for the CSS border-radius property. Drag one slider per corner — or link all four and shape them together — switch between px and % units, and copy the ready-to-paste declaration. The preview updates live, and the output always uses the shortest valid shorthand, so equal corners collapse to a single value instead of four."
+  faq={[
+    {
+      question: "Why does the output sometimes show fewer than four values?",
+      answer: "border-radius follows the same shorthand rules as margin and padding: if the bottom-left equals the top-right it can be dropped, then bottom-right against top-left, then top-right against top-left. Four equal corners collapse to a single value like border-radius: 24px. The generator always emits the shortest form.",
+    },
+    {
+      question: "What is the difference between px and % radii?",
+      answer: "A px radius is absolute: 16px looks identical on a button and on a full-width card. A % radius is relative to the element's own size, computed separately per axis, the horizontal radius from the width and the vertical from the height. That is why 50% on a non-square element gives an elliptical corner, not a circular one.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "CSS Box Shadow Generator",
+      description: "Build layered box-shadow code visually and copy the CSS.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial gradients visually and copy the CSS.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS code to reduce file size.",
+    },
+    {
+      slug: "color-contrast-checker",
+      category: "dev",
+      name: "Color Contrast Checker",
+      description: "Check color contrast ratios against WCAG AA and AAA standards.",
+    },
+  ]}
+>
+  <div id="css-border-radius-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-5">
+    <div
+      class="flex h-56 sm:h-64 w-full items-center justify-center rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-700/40"
+    >
+      <div
+        data-preview-box
+        aria-label="Rounded corner preview"
+        style="border-radius: 24px;"
+        class="h-32 w-48 sm:h-40 sm:w-64 bg-zinc-900 dark:bg-zinc-100"
+      >
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+      <label class="flex cursor-pointer items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-link type="checkbox" checked class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" />
+        Link corners
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        Unit
+        <select
+          data-unit
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="px" selected>px</option>
+          <option value="%">%</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Top left</span>
+        <input
+          data-corner="topLeft"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Top left radius"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-corner-value="topLeft" class="w-14 flex-none text-right font-mono text-xs text-zinc-500"
+          >24px</span
+        >
+      </div>
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Top right</span>
+        <input
+          data-corner="topRight"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Top right radius"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-corner-value="topRight" class="w-14 flex-none text-right font-mono text-xs text-zinc-500"
+          >24px</span
+        >
+      </div>
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Bottom left</span>
+        <input
+          data-corner="bottomLeft"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Bottom left radius"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span
+          data-corner-value="bottomLeft"
+          class="w-14 flex-none text-right font-mono text-xs text-zinc-500">24px</span
+        >
+      </div>
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-24 flex-none text-xs text-zinc-500">Bottom right</span>
+        <input
+          data-corner="bottomRight"
+          type="range"
+          min="0"
+          max="150"
+          value="24"
+          aria-label="Bottom right radius"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span
+          data-corner-value="bottomRight"
+          class="w-14 flex-none text-right font-mono text-xs text-zinc-500">24px</span
+        >
+      </div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >border-radius: 24px;</code
+      >
+      <button
+        data-copy
+        data-copied-label="Copied!"
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Copy</button
+      >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Border-radius shape recipes</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Shape</th>
+              <th class="py-2 pr-4 font-medium">Declaration</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Left edge rounded</td>
+              <td class="py-1.5 pr-4 font-mono">border-radius: 12px 0 0 12px</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Speech bubble, one sharp corner</td>
+              <td class="py-1.5 pr-4 font-mono">border-radius: 16px 16px 16px 4px</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Leaf</td>
+              <td class="py-1.5 pr-4 font-mono">border-radius: 0 32px 0 32px</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Egg</td>
+              <td class="py-1.5 pr-4 font-mono">border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Blob</td>
+              <td class="py-1.5 pr-4 font-mono">border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Inner radius for nested rounded boxes</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A rounded box inside another rounded box looks off when both share one radius: the inner curve
+        reads as too tight. Take the outer radius and subtract the distance separating both edges
+        (padding or border width). A container with a 16px radius and 8px padding wants an 8px radius on its child,
+        which CSS can compute as calc(var(--radius) - var(--pad)). When the subtraction gives a negative
+        number, a square inner corner (0) looks cleaner.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How the browser scales an oversized radius</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        For each side, divide its length by the sum of the two radii touching it. The smallest of the
+        four ratios becomes a single factor applied to every corner, so an uneven shape shrinks without
+        losing its proportions. On a button 40px tall, 9999px ends up as 20px per corner: exactly half
+        the height, a pill at any size.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What else follows border-radius</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Feature</th>
+              <th class="py-2 pr-4 font-medium">Behavior with rounded corners</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">box-shadow</td>
+              <td class="py-1.5 pr-4">Traces the curve, both inset and outer shadows</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">outline</td>
+              <td class="py-1.5 pr-4">Curves too since Chrome 94 (late 2021)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">overflow: clip</td>
+              <td class="py-1.5 pr-4">Clips children to the curve like hidden, without making a scroll container</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Table cells</td>
+              <td class="py-1.5 pr-4">Stay square unless the table uses border-collapse: separate</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Negative values</td>
+              <td class="py-1.5 pr-4">Invalid, so the browser drops the whole declaration</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">border-start-start-radius</td>
+              <td class="py-1.5 pr-4">Logical longhand: top-left in left-to-right text, top-right in RTL</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/css-border-radius-generator/mount";
+  const el = document.getElementById("css-border-radius-generator");
+  if (el) mount(el);
+</script>

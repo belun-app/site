@@ -1,0 +1,50 @@
+---
+/** Layouts with their code on the flexbox generator pages (code from lib/flexbox-tables.ts). */
+import type { PresetId } from "@belun/tool-engines/dev/css-flexbox-generator";
+import { holyGrail, layoutExample } from "../lib/flexbox-tables";
+import { PRESET_TEXT } from "../tools/css-flexbox-generator/strings";
+
+interface Props {
+  lang: "en" | "ru";
+  /** Layouts in page order, with the sentence under the heading. */
+  layouts: readonly { id: PresetId; text: string }[];
+  holyGrailText: string;
+}
+
+const { lang, layouts, holyGrailText } = Astro.props;
+const examples = layouts.map((l) => ({ ...l, ...layoutExample(lang, l.id) }));
+const grail = holyGrail();
+const t =
+  lang === "ru"
+    ? { open: "Открыть в генераторе", grail: "Holy grail: шапка, три колонки, подвал" }
+    : { open: "Open in the generator", grail: "Holy grail: header, three columns, footer" };
+
+const pre =
+  "overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-3 font-mono text-xs leading-relaxed text-zinc-800 dark:text-zinc-200";
+const text = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-2";
+---
+
+<div class="grid gap-6 sm:grid-cols-2">
+  {
+    examples.map((e) => (
+      <div>
+        <h3 class="mb-1 font-medium">{PRESET_TEXT[lang][e.id].label}</h3>
+        <p class={text}>
+          {e.text}{" "}
+          <a href={e.href} data-flex-example={e.id} class="underline underline-offset-2">
+            {t.open}
+          </a>
+        </p>
+        <pre class={pre} tabindex="0" data-example-code={e.id}>{e.css}</pre>
+      </div>
+    ))
+  }
+</div>
+<div class="mt-6">
+  <h3 class="mb-1 font-medium">{t.grail}</h3>
+  <p class={`${text} max-w-2xl`}>{holyGrailText}</p>
+  <div class="grid gap-3 sm:grid-cols-2">
+    <pre class={pre} tabindex="0">{grail.css}</pre>
+    <pre class={pre} tabindex="0">{grail.html}</pre>
+  </div>
+</div>

@@ -1,0 +1,474 @@
+---
+/**
+ * The keyboard tester widget, one markup for EN and RU. Behaviour lives in
+ * tools/keyboard-tester/mount.ts; every sentence it shows comes from here.
+ */
+import { KEY_COMBOS } from "@belun/tool-engines/system/keyboard-tester";
+import { COMBO_NAMES } from "../lib/keyboard-tables";
+
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const comboNames = COMBO_NAMES[lang];
+
+const labels = ru
+  ? {
+      start:
+        "Нажмите любую клавишу, чтобы начать. Ничего не записывается и никуда не отправляется.",
+      pressed: "Последняя клавиша: ",
+      offLayout: " — этой клавиши нет на схеме",
+      complete: "Все клавиши на схеме отозвались.",
+      reset: "Тест сброшен. Нажмите любую клавишу, чтобы начать заново.",
+      none: "—",
+      remainingNone: "Ничего не осталось — проверены все клавиши.",
+      paused:
+        "Фокус стоит на элементе страницы, поэтому нажатия не считаются. Кликните по схеме клавиатуры, чтобы продолжить.",
+      chatter: "Двойное срабатывание {key}: через {ms} мс после отпускания.",
+      logChatter: "двойное срабатывание",
+      ms: "мс",
+      perSec: "в секунду",
+      locations: ["Обычная", "Левая", "Правая", "Цифровой блок"],
+      left: "Левый",
+      right: "Правый",
+      num: "Num",
+      names: { Comma: "Запятая", Period: "Точка", NumLock: "Num Lock" },
+      on: "вкл.",
+      off: "выкл.",
+      typing: {
+        qwerty: "QWERTY",
+        azerty: "AZERTY",
+        qwertz: "QWERTZ",
+        dvorak: "Dvorak",
+        colemak: "Colemak",
+        russian: "Русская ЙЦУКЕН",
+        ukrainian: "Украинская",
+        belarusian: "Белорусская",
+      },
+      rollover: {
+        none: "Зажмите несколько клавиш сразу.",
+        low: "Пока две. Добавляйте по одной.",
+        mid: "Не меньше {n} без учёта Shift, Ctrl, Alt и Win. Добавьте ещё.",
+        six: "Шесть: столько помещается в базовый отчёт USB. Седьмая клавиша покажет, предел ли это.",
+        many: "{n} без модификаторов: больше базового отчёта USB, клавиатура шлёт расширенный (NKRO).",
+      },
+      comboHold: "Зажмите вместе: {keys}.",
+      comboPart: "Дошли {n} из {total}. Не хватает: {missing}.",
+      comboDone: "Все {total} дошли одновременно.",
+      comboExtra: " Ещё пришла {extra}: если вы её не держите, это гостинг.",
+      suggestIso:
+        "Пришла клавиша IntlBackslash: она стоит справа от короткого левого Shift на клавиатурах ISO.",
+      suggestIsoBtn: "Переключить на ISO",
+      suggestNumlock:
+        "Пришёл код цифрового блока. Если вы нажали букву, на ноутбуке включён Num Lock поверх букв: выключите его (NumLk или Fn+NumLk). Если блок есть, выберите полную схему.",
+      suggestFull: "Этой клавиши нет на выбранной схеме, но есть на полной.",
+      suggestFullBtn: "Показать полную схему",
+      editOn: "Кликайте по клавишам, которых у вас нет: они уйдут из подсчёта.",
+      excluded: "Исключено клавиш: {n}",
+      verdictEmpty: "Нажмите несколько клавиш, и здесь появится вывод.",
+      verdictPartial: "Работает {tested} из {total}. Ещё не нажаты: {left}.",
+      verdictChatter:
+        "{key}: двойные срабатывания — {count} из {presses}, самый короткий промежуток {ms} мс.",
+      verdictStuck: "{key} зажата дольше 10 секунд. Если вы её не держите, она залипла.",
+      verdictCombo: "{name}: дошли {n} из {total}, не хватало {missing}.",
+      copied: "Скопировано",
+      copyFailed: "Не скопировалось",
+      reportTitle: "Проверка клавиатуры — belun.app/ru/system/keyboard-tester/",
+      reportLayout: "Схема",
+      reportTested: "Проверено",
+      reportUntested: "Не отозвались",
+      reportMax: "Максимум одновременно",
+      reportRepeat: "Автоповтор",
+      reportNone: "нет",
+      csvName: "klaviatura",
+      lockOn: "Захвачены и системные клавиши. Выход: удерживайте Esc две секунды.",
+      fullscreenOn: "Полный экран. Выход: Esc.",
+      comboNames,
+    }
+  : {
+      start: "Press any key to start. Nothing is recorded or sent anywhere.",
+      pressed: "Last key: ",
+      offLayout: " — not on the on-screen layout",
+      complete: "Every key on the layout has registered.",
+      reset: "Test reset. Press any key to start again.",
+      none: "—",
+      remainingNone: "None — all keys tested.",
+      paused:
+        "Focus is on a page control, so keys are not counted. Click the keyboard to continue.",
+      chatter: "Double press on {key}: {ms} ms after release.",
+      logChatter: "double press",
+      ms: "ms",
+      perSec: "per second",
+      locations: ["Standard", "Left", "Right", "Numpad"],
+      left: "Left",
+      right: "Right",
+      num: "Num",
+      names: {},
+      on: "on",
+      off: "off",
+      typing: {
+        qwerty: "QWERTY",
+        azerty: "AZERTY",
+        qwertz: "QWERTZ",
+        dvorak: "Dvorak",
+        colemak: "Colemak",
+        russian: "Russian",
+        ukrainian: "Ukrainian",
+        belarusian: "Belarusian",
+      },
+      rollover: {
+        none: "Hold several keys at once.",
+        low: "Two so far. Add keys one by one.",
+        mid: "At least {n}, not counting Shift, Ctrl, Alt and Win. Add more.",
+        six: "Six is what a basic USB report carries. A seventh key shows whether it stops here.",
+        many: "{n} without modifiers: more than a basic USB report, so it sends a longer one (NKRO).",
+      },
+      comboHold: "Hold together: {keys}.",
+      comboPart: "{n} of {total} arrived. Missing: {missing}.",
+      comboDone: "All {total} arrived together.",
+      comboExtra: " {extra} came too: if you are not holding it, that is ghosting.",
+      suggestIso: "IntlBackslash arrived: the key right of the short left Shift on ISO keyboards.",
+      suggestIsoBtn: "Switch to ISO",
+      suggestNumlock:
+        "A numpad code arrived. If you pressed a letter, the laptop has Num Lock on over its letters: turn it off (NumLk or Fn+NumLk). If you do have a numpad, pick the full layout.",
+      suggestFull: "That key is not on the chosen layout, but it is on the full one.",
+      suggestFullBtn: "Show the full layout",
+      editOn: "Click the keys your keyboard does not have: they leave the count.",
+      excluded: "Keys left out: {n}",
+      verdictEmpty: "Press a few keys and the result appears here.",
+      verdictPartial: "{tested} of {total} keys work. Not pressed yet: {left}.",
+      verdictChatter: "{key}: double presses {count} of {presses}, shortest gap {ms} ms.",
+      verdictStuck:
+        "{key} has been down for over 10 seconds. If you are not holding it, it is stuck.",
+      verdictCombo: "{name}: {n} of {total} arrived, missing {missing}.",
+      copied: "Copied",
+      copyFailed: "Copy failed",
+      reportTitle: "Keyboard test — belun.app/system/keyboard-tester/",
+      reportLayout: "Layout",
+      reportTested: "Tested",
+      reportUntested: "No response",
+      reportMax: "Most keys at once",
+      reportRepeat: "Auto-repeat",
+      reportNone: "none",
+      csvName: "keyboard-test",
+      lockOn: "System keys are captured too. To leave, hold Esc for two seconds.",
+      fullscreenOn: "Full screen. Esc leaves it.",
+      comboNames,
+    };
+
+const t = ru
+  ? {
+      board:
+        "Схема клавиатуры. Нажимайте клавиши, чтобы проверить их; Tab засчитывается один раз, повторное нажатие уводит фокус.",
+      touch:
+        "Тест проверяет физическую клавиатуру. К телефону или планшету подключите её по Bluetooth или USB.",
+      size: "Клавиатура",
+      sizes: {
+        full: "Полная",
+        tkl: "Без цифрового блока (TKL)",
+        laptop: "Ноутбук",
+        "75": "75%",
+        "65": "65%",
+        "60": "60%",
+      },
+      standard: "Стандарт",
+      ansi: "ANSI (Enter в одну строку)",
+      iso: "ISO (высокий Enter)",
+      system: "Система",
+      resetBtn: "Сбросить тест",
+      full: "На весь экран",
+      sound: "Звук",
+      counts: "Счётчики на клавишах",
+      which: "Какая клавиша нажата",
+      location: "Расположение",
+      char: "Символ",
+      hid: "USB HID",
+      scan: "Скан-код",
+      locks: "Индикаторы",
+      typing: "Раскладка ввода",
+      copyKey: "Скопировать коды",
+      heldNow: "Зажато сейчас",
+      max: "Максимум одновременно",
+      chatter: "Двойные срабатывания (дребезг)",
+      faster: "Быстрее",
+      after: "после отпускания",
+      ms: "мс",
+      repeat: "Автоповтор",
+      repeatHint: "Подержите букву 2 секунды.",
+      combos: "Сочетания: все ли клавиши доходят вместе",
+      combosHint: "Выберите сочетание и зажмите все его клавиши.",
+      progress: ["Проверено", "из", "клавиш"],
+      untested: "Ещё не проверены",
+      edit: "Убрать лишние клавиши",
+      dropRest: "Этих клавиш у меня нет",
+      restore: "Вернуть",
+      extras: "Клавиши вне схемы",
+      result: "Итог",
+      copyReport: "Скопировать отчёт",
+      csv: "Скачать журнал CSV",
+      log: "Последние нажатия (клавиша · время удержания)",
+    }
+  : {
+      board:
+        "On-screen keyboard. Press keys to test them; Tab counts once, press it again to leave.",
+      touch:
+        "This tests a physical keyboard. On a phone or tablet, connect one over Bluetooth or USB.",
+      size: "Keyboard",
+      sizes: {
+        full: "Full size",
+        tkl: "Tenkeyless (no numpad)",
+        laptop: "Laptop",
+        "75": "75%",
+        "65": "65%",
+        "60": "60%",
+      },
+      standard: "Standard",
+      ansi: "ANSI (wide Enter)",
+      iso: "ISO (tall Enter)",
+      system: "System",
+      resetBtn: "Reset test",
+      full: "Full screen",
+      sound: "Sound",
+      counts: "Press counts on keys",
+      which: "Which key is pressed",
+      location: "Location",
+      char: "Character",
+      hid: "USB HID",
+      scan: "Scan code",
+      locks: "Lock keys",
+      typing: "Typing layout",
+      copyKey: "Copy codes",
+      heldNow: "Held now",
+      max: "Most at once (rollover)",
+      chatter: "Double presses (chatter)",
+      faster: "Faster than",
+      after: "after release",
+      ms: "ms",
+      repeat: "Auto-repeat",
+      repeatHint: "Hold a letter for two seconds.",
+      combos: "Combinations: do all keys arrive together",
+      combosHint: "Pick a combination, then hold all of its keys.",
+      progress: ["Tested", "of", "keys"],
+      untested: "Not yet tested",
+      edit: "Remove keys I lack",
+      dropRest: "I do not have these keys",
+      restore: "Put them back",
+      extras: "Keys outside the picture",
+      result: "Result",
+      copyReport: "Copy report",
+      csv: "Download CSV log",
+      log: "Last presses (key · time held)",
+    };
+
+const sizeOrder = ["full", "tkl", "laptop", "75", "65", "60"] as const;
+const card = "rounded-xl border border-zinc-200 dark:border-zinc-700 p-3 min-w-0";
+const cap = "text-xs text-zinc-500 dark:text-zinc-400";
+const value = "text-lg font-semibold break-words";
+const select =
+  "min-h-11 max-w-full rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 text-sm";
+const primary =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const secondary =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors aria-pressed:border-emerald-500 aria-pressed:bg-emerald-500/15 disabled:opacity-50 disabled:cursor-not-allowed";
+const check = "inline-flex min-h-11 items-center gap-2 text-sm text-zinc-700 dark:text-zinc-200";
+const note = "text-sm text-zinc-600 dark:text-zinc-300";
+---
+
+<div
+  id="keyboard-tester"
+  class="space-y-4 [&:fullscreen]:overflow-auto [&:fullscreen]:bg-white [&:fullscreen]:p-6 dark:[&:fullscreen]:bg-zinc-950"
+  data-labels={JSON.stringify(labels)}
+>
+  <div class="space-y-4">
+    <div data-status aria-live="polite" class={note}>{labels.start}</div>
+
+    <div
+      data-board
+      data-first-control
+      tabindex="0"
+      role="application"
+      aria-label={t.board}
+      class="rounded-md outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+    ></div>
+
+    <p data-touch-hint hidden class={note}>{t.touch}</p>
+
+    <div
+      data-suggest
+      hidden
+      class="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-3 text-sm text-zinc-700 dark:text-zinc-200"
+    >
+      <p data-suggest-text></p>
+      <div class="mt-2" data-suggest-action>
+        <button data-btn-suggest type="button" class={secondary}></button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="text-sm">
+        <span class={`block mb-1 ${cap}`}>{t.size}</span>
+        <select data-layout-size class={select}>
+          {sizeOrder.map((s) => <option value={s}>{t.sizes[s]}</option>)}
+        </select>
+      </label>
+      <label class="text-sm">
+        <span class={`block mb-1 ${cap}`}>{t.standard}</span>
+        <select data-layout-standard class={select}>
+          <option value="ansi">{t.ansi}</option>
+          <option value="iso">{t.iso}</option>
+        </select>
+      </label>
+      <label class="text-sm">
+        <span class={`block mb-1 ${cap}`}>{t.system}</span>
+        <select data-layout-os class={select}>
+          <option value="win">Windows</option>
+          <option value="mac">Mac</option>
+        </select>
+      </label>
+      <button data-btn-reset type="button" class={primary}>{t.resetBtn}</button>
+      <button data-btn-fullscreen type="button" hidden class={secondary}>{t.full}</button>
+    </div>
+
+    <div class="flex flex-wrap gap-x-5 gap-y-1">
+      <label class={check}><input data-opt-sound type="checkbox" class="size-5" />{t.sound}</label>
+      <label class={check}><input data-opt-counts type="checkbox" class="size-5" />{t.counts}</label>
+    </div>
+  </div>
+
+  <section class="space-y-2" aria-label={t.which}>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="text-base font-semibold">{t.which}</h2>
+      <button data-btn-copy-key type="button" disabled class={secondary}>{t.copyKey}</button>
+    </div>
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class={card}>
+        <div class={cap}>code</div>
+        <span data-code class={value}>—</span>
+      </div>
+      <div class={card}>
+        <div class={cap}>key</div>
+        <span data-key class={value}>—</span>
+      </div>
+      <div class={card}>
+        <div class={cap}>keyCode</div>
+        <span data-keycode class={`tabular-nums ${value}`}>—</span>
+      </div>
+      <div class={card}>
+        <div class={cap}>{t.location}</div>
+        <span data-location class={value}>—</span>
+      </div>
+      <div class={card}>
+        <div class={cap}>{t.char}</div>
+        <span data-char class={value}>—</span>
+      </div>
+      <div class={card}>
+        <div class={cap}>{t.hid}</div>
+        <span data-hid class={`tabular-nums ${value}`}>—</span>
+      </div>
+      <div class={card}>
+        <div class={cap}>{t.scan}</div>
+        <span data-scan class={`tabular-nums ${value}`}>—</span>
+      </div>
+      <div class={card}>
+        <div class={cap}>{t.typing}</div>
+        <span data-typing class={value}>—</span>
+      </div>
+    </div>
+    <p class={note}>{t.locks}: <span data-locks>—</span></p>
+  </section>
+
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div class={card}>
+      <div class={cap}>{t.heldNow}</div>
+      <div class="text-lg font-semibold tabular-nums"><span data-held-count>0</span></div>
+      <div data-held-now class="text-sm text-zinc-600 dark:text-zinc-300 break-words">—</div>
+    </div>
+    <div class={card}>
+      <div class={cap}>{t.max}</div>
+      <div data-held-max class="text-lg font-semibold tabular-nums">0</div>
+      <div data-rollover class="text-sm text-zinc-600 dark:text-zinc-300">{labels.rollover.none}</div>
+    </div>
+    <div class={card}>
+      <div class={cap}>{t.chatter}</div>
+      <div data-chatter-count class="text-lg font-semibold tabular-nums">0</div>
+      <label class={`mt-1 flex flex-wrap items-center gap-2 ${cap}`}>
+        {t.faster}
+        <select
+          data-chatter-threshold
+          class="min-h-11 rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-2 text-sm text-zinc-800 dark:text-zinc-200"
+        >
+          {[30, 50, 80].map((n) => <option value={n} selected={n === 50}>{n} {t.ms}</option>)}
+        </select>
+        {t.after}
+      </label>
+    </div>
+    <div class={card}>
+      <div class={cap}>{t.repeat}</div>
+      <div data-repeat class="text-lg font-semibold tabular-nums">—</div>
+      <div class="text-sm text-zinc-600 dark:text-zinc-300">{t.repeatHint}</div>
+    </div>
+  </div>
+
+  <section class={`space-y-3 ${card}`} aria-label={t.combos}>
+    <h2 class="text-base font-semibold">{t.combos}</h2>
+    <div class="flex flex-wrap gap-2">
+      {
+        KEY_COMBOS.map((c) => (
+          <button data-combo={c.id} type="button" aria-pressed="false" class={secondary}>
+            {comboNames[c.id]}
+            <span data-combo-mark class="ml-1 tabular-nums empty:hidden" />
+          </button>
+        ))
+      }
+    </div>
+    <p data-combo-status aria-live="polite" class={note}>{t.combosHint}</p>
+  </section>
+
+  <div class="space-y-2">
+    <div class="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-300">
+      <span>
+        {t.progress[0]} <span data-tested class="font-semibold tabular-nums">0</span> {t.progress[1]}
+        <span data-total class="font-semibold tabular-nums">0</span> {t.progress[2]}
+      </span>
+      <span data-percent class="font-semibold tabular-nums">0%</span>
+    </div>
+    <div class="h-3 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+      <div data-bar class="h-full w-0 rounded-full bg-emerald-500 transition-[width]"></div>
+    </div>
+  </div>
+
+  <div class={card}>
+    <div class={cap}>{t.untested}</div>
+    <div data-remaining class="mt-1 text-sm text-zinc-700 dark:text-zinc-200"></div>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <button data-btn-edit type="button" aria-pressed="false" class={secondary}>{t.edit}</button>
+      <button data-btn-drop type="button" class={secondary}>{t.dropRest}</button>
+      <span data-excluded hidden class="inline-flex flex-wrap items-center gap-2 text-sm">
+        <span data-excluded-text></span>
+        <button data-btn-restore type="button" class={secondary}>{t.restore}</button>
+      </span>
+    </div>
+    <div data-extras hidden class="mt-3 text-sm text-zinc-700 dark:text-zinc-200">
+      {t.extras}: <span data-extras-list></span>
+    </div>
+  </div>
+
+  <section class={`space-y-3 ${card}`} aria-label={t.result}>
+    <h2 class="text-base font-semibold">{t.result}</h2>
+    <ul data-verdict class="space-y-1 text-sm text-zinc-700 dark:text-zinc-200">
+      <li>{labels.verdictEmpty}</li>
+    </ul>
+    <div class="flex flex-wrap gap-2">
+      <button data-btn-copy-report type="button" class={secondary}>{t.copyReport}</button>
+      <button data-btn-csv type="button" disabled class={secondary}>{t.csv}</button>
+    </div>
+  </section>
+
+  <div class={card}>
+    <div class={cap}>{t.log}</div>
+    <ol data-log class="mt-1 text-sm font-mono text-zinc-700 dark:text-zinc-200 space-y-0.5"></ol>
+  </div>
+</div>

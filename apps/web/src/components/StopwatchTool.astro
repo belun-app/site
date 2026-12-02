@@ -1,0 +1,275 @@
+---
+/**
+ * The stopwatch and timer widget, one markup for EN and RU. Behaviour lives in
+ * tools/stopwatch-timer/mount.ts; every sentence it shows comes from here. The settings and
+ * the export row are `data-embed-hide`: the embedded widget stays the clock only.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const t = ru
+  ? {
+      tabs: "Секундомер или таймер",
+      stopwatch: "Секундомер",
+      timer: "Таймер",
+      start: "Старт",
+      pause: "Пауза",
+      resume: "Продолжить",
+      lap: "Круг",
+      reset: "Сброс",
+      enter: "На весь экран",
+      exit: "Выйти из полноэкранного режима",
+      swKeys: "Клавиши: пробел — старт и пауза, L — круг, R — сброс, F — полный экран.",
+      tmKeys: "Клавиши: пробел — старт и пауза, R — сброс, F — полный экран.",
+      savedRunning: "Незаконченный замер всё ещё идёт: {time}.",
+      savedPaused: "Сохранился замер на паузе: {time}.",
+      savedContinue: "Продолжить его",
+      savedDelete: "Удалить",
+      laps: "круг|круга|кругов",
+      signal: "Сигнал каждые",
+      signalOff: "выключен",
+      signalOwn: "свой интервал",
+      signalOwnLabel: "Секунд, 5–3600",
+      metres: "Длина круга, м",
+      fastest: "Самый быстрый круг",
+      slowest: "Самый медленный круг",
+      split: "Отрезок",
+      total: "Всего",
+      pace: "Мин/км",
+      average: "средний",
+      spread: "разброс",
+      perKm: "мин/км",
+      kmh: "км/ч",
+      headers: "Круг|Отрезок|Всего|Отрезок, с|Темп, мин/км|Скорость, км/ч",
+      copy: "Скопировать таблицу",
+      copied: "Скопировано",
+      copyFailed: "Не удалось скопировать. Выделите таблицу и нажмите Ctrl+C",
+      csv: "Скачать CSV",
+      csvName: "krugi",
+      hours: "Часы",
+      minutes: "Минуты",
+      seconds: "Секунды",
+      sec: "с",
+      min: "мин",
+      done: "Время вышло!",
+      zero: "Сначала задайте время.",
+      badLink: "В ссылке нет подходящего времени, задайте его здесь.",
+      longest: "Самый длинный отсчёт — 99:59:59.",
+      sound: "Отсчёт продолжается. Нажмите в любом месте страницы, чтобы вернуть звук.",
+    }
+  : {
+      tabs: "Stopwatch or timer",
+      stopwatch: "Stopwatch",
+      timer: "Timer",
+      start: "Start",
+      pause: "Pause",
+      resume: "Resume",
+      lap: "Lap",
+      reset: "Reset",
+      enter: "Full screen",
+      exit: "Exit full screen",
+      swKeys: "Keys: Space start/pause, L lap, R reset, F full screen.",
+      tmKeys: "Keys: Space start/pause, R reset, F full screen.",
+      savedRunning: "An unfinished measurement is still running: {time}.",
+      savedPaused: "A paused measurement was saved: {time}.",
+      savedContinue: "Continue it",
+      savedDelete: "Delete",
+      laps: "lap|laps",
+      signal: "Beep every",
+      signalOff: "off",
+      signalOwn: "custom",
+      signalOwnLabel: "Seconds, 5–3600",
+      metres: "Lap length, m",
+      fastest: "Fastest lap",
+      slowest: "Slowest lap",
+      split: "Split",
+      total: "Total",
+      pace: "Min/km",
+      average: "average",
+      spread: "spread",
+      perKm: "min/km",
+      kmh: "km/h",
+      headers: "Lap|Split|Total|Split, s|Pace, min/km|Speed, km/h",
+      copy: "Copy table",
+      copied: "Copied",
+      copyFailed: "Copy failed. Select the table and press Ctrl+C",
+      csv: "Download CSV",
+      csvName: "laps",
+      hours: "Hours",
+      minutes: "Minutes",
+      seconds: "Seconds",
+      sec: "s",
+      min: "min",
+      done: "Time's up!",
+      zero: "Set a time first.",
+      badLink: "The link has no valid time, set it here.",
+      longest: "The longest countdown is 99:59:59.",
+      sound: "The countdown goes on. Click anywhere on the page to bring the sound back.",
+    };
+
+const signals = [10, 15, 30, 60, 120, 300, 600].map((s) => ({
+  value: s,
+  label: s < 60 ? `${s} ${t.sec}` : `${s / 60} ${t.min}`,
+}));
+const presets = [1, 3, 5, 10, 15, 25, 30];
+
+const tabBtn =
+  "flex-1 px-4 py-2 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400";
+const ctrlBtn =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const ghostBtn =
+  "px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const smallBtn =
+  "px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const numInput =
+  "w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-center text-lg font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const field =
+  "w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const fieldLabel = "flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400";
+const stage =
+  "rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex flex-col items-center justify-center gap-5 px-4 py-8 min-h-[12rem]";
+// Shrinks with the screen so "1:00:00.00" fits a 320 px phone.
+const display =
+  "text-[clamp(2.25rem,12vw,4.5rem)] leading-none font-mono tabular-nums font-semibold tracking-tight";
+const hint = "text-xs text-zinc-500 dark:text-zinc-400";
+const lapTh = "py-2 px-2 sm:px-4 font-medium";
+---
+
+<div id="stopwatch-timer" class="space-y-5">
+  <div
+    role="tablist"
+    aria-label={t.tabs}
+    class="flex gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 max-w-xs"
+  >
+    <button data-tab="stopwatch" id="sw-tab-stopwatch" aria-controls="sw-panel-stopwatch" type="button" role="tab" class={tabBtn}>{t.stopwatch}</button>
+    <button data-tab="timer" id="sw-tab-timer" aria-controls="sw-panel-timer" type="button" role="tab" tabindex="-1" class={tabBtn}>{t.timer}</button>
+  </div>
+
+  <div data-panel="stopwatch" id="sw-panel-stopwatch" role="tabpanel" aria-labelledby="sw-tab-stopwatch" class="space-y-4">
+    <div data-sw-stage class={stage}>
+      <span data-sw-display class={display}>{ru ? "00:00,00" : "00:00.00"}</span>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button
+          data-sw-start
+          data-label-start={t.start}
+          data-label-pause={t.pause}
+          data-label-resume={t.resume}
+          type="button"
+          class={ctrlBtn}>{t.start}</button
+        >
+        <button data-sw-lap type="button" class={ghostBtn}>{t.lap}</button>
+        <button data-sw-reset type="button" class={ghostBtn}>{t.reset}</button>
+        <button data-sw-fullscreen data-label-enter={t.enter} data-label-exit={t.exit} type="button" class={ghostBtn}>{t.enter}</button>
+      </div>
+    </div>
+    <p data-sw-hint class={hint}>{t.swKeys}</p>
+    <div data-sw-saved class="hidden flex flex-wrap items-center gap-2 text-sm">
+      <span
+        data-sw-saved-text
+        data-running={t.savedRunning}
+        data-paused={t.savedPaused}
+        data-laps={t.laps}></span>
+      <button data-sw-saved-continue type="button" class={smallBtn}>{t.savedContinue}</button>
+      <button data-sw-saved-delete type="button" class={smallBtn}>{t.savedDelete}</button>
+    </div>
+    <div data-embed-hide class="flex flex-wrap items-end gap-3">
+      <label class={fieldLabel}>
+        {t.signal}
+        <select data-sw-signal class={field} autocomplete="off">
+          <option value="0" selected>{t.signalOff}</option>
+          {signals.map((s) => <option value={s.value}>{s.label}</option>)}
+          <option value="own">{t.signalOwn}</option>
+        </select>
+      </label>
+      <label data-sw-signal-own-wrap class={`hidden ${fieldLabel}`}>
+        {t.signalOwnLabel}
+        <input data-sw-signal-own type="number" min="5" max="3600" value="45" inputmode="numeric" autocomplete="off" class={field} />
+      </label>
+      <label class={fieldLabel}>
+        {t.metres}
+        <input data-sw-metres type="text" inputmode="decimal" placeholder="400" autocomplete="off" class={field} />
+      </label>
+    </div>
+    <div
+      data-sw-laps-wrap
+      data-label-fastest={t.fastest}
+      data-label-slowest={t.slowest}
+      class="hidden space-y-3"
+    >
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+        <table class="w-full text-sm">
+          <thead class="bg-zinc-50 dark:bg-zinc-900 text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            <tr>
+              <th scope="col" class={lapTh}>{t.lap}</th>
+              <th scope="col" class={lapTh}>{t.split}</th>
+              <th scope="col" class={lapTh}>{t.total}</th>
+              <th scope="col" data-sw-pace-head class={`hidden ${lapTh}`}>{t.pace}</th>
+            </tr>
+          </thead>
+          <tbody data-sw-laps></tbody>
+        </table>
+      </div>
+      <p
+        data-sw-summary
+        data-laps={t.laps}
+        data-average={t.average}
+        data-spread={t.spread}
+        data-per-km={t.perKm}
+        data-kmh={t.kmh}
+        data-headers={t.headers}
+        class="text-sm text-zinc-700 dark:text-zinc-300 tabular-nums"
+      ></p>
+      <div
+        data-embed-hide
+        data-copied-label={t.copied}
+        data-copy-failed-label={t.copyFailed}
+        class="flex flex-wrap gap-2"
+      >
+        <button data-sw-copy type="button" class={smallBtn}>{t.copy}</button>
+        <button data-sw-csv data-filename={t.csvName} type="button" class={smallBtn}>{t.csv}</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-panel="timer" id="sw-panel-timer" role="tabpanel" aria-labelledby="sw-tab-timer" class="hidden space-y-4">
+    <div class="flex flex-wrap items-end gap-3">
+      <label class={fieldLabel}>
+        {t.hours}
+        <input data-tm-hours type="number" min="0" max="99" value="0" inputmode="numeric" autocomplete="off" class={numInput} />
+      </label>
+      <label class={fieldLabel}>
+        {t.minutes}
+        <input data-tm-minutes type="number" min="0" max="59" value="5" inputmode="numeric" autocomplete="off" class={numInput} />
+      </label>
+      <label class={fieldLabel}>
+        {t.seconds}
+        <input data-tm-seconds type="number" min="0" max="59" value="0" inputmode="numeric" autocomplete="off" class={numInput} />
+      </label>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {presets.map((m) => <button data-tm-preset={m * 60} type="button" class={smallBtn}>{`${m} ${t.min}`}</button>)}
+    </div>
+    <div data-tm-stage class={stage}>
+      <span data-tm-display class={display}>05:00</span>
+      <span data-tm-status data-done-text={t.done} data-sound-text={t.sound} data-zero-text={t.zero} data-link-text={t.badLink} role="alert" class="hidden text-center text-sm font-semibold text-rose-600 dark:text-rose-400"></span>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button
+          data-tm-start
+          data-label-start={t.start}
+          data-label-pause={t.pause}
+          data-label-resume={t.resume}
+          type="button"
+          class={ctrlBtn}>{t.start}</button
+        >
+        <button data-tm-reset type="button" class={ghostBtn}>{t.reset}</button>
+        <button data-tm-fullscreen data-label-enter={t.enter} data-label-exit={t.exit} type="button" class={ghostBtn}>{t.enter}</button>
+      </div>
+    </div>
+    <p data-tm-note role="status" class={`hidden ${hint}`}>{t.longest}</p>
+    <p class={hint}>{t.tmKeys}</p>
+  </div>
+</div>

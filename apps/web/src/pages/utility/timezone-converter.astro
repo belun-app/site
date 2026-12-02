@@ -1,0 +1,189 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/timezone-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/timezone-converter" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="timezone-converter"
+  name="Timezone Converter"
+  heading="Timezone Converter — Compare World Clock Times"
+  title="Timezone Converter — World Clock & Time Zone Comparison | belun.app"
+  description="Free timezone converter and world clock. Compare the current time across cities, or convert a specific date and time between any two time zones."
+  intro="Add the cities you care about and see their current time side by side, updating every second. Need to schedule a call? Pin a specific date and time in one zone and read off the matching time everywhere else — daylight saving is handled automatically."
+  faq={[
+    {
+      question: "Does it handle daylight saving time?",
+      answer: "Yes. Offsets are calculated for the exact date you enter from the browser's IANA time zone data, so spring-forward and fall-back changes are applied, and a past or future date uses the rules in force on that day, not today's.",
+    },
+    {
+      question: "Why does a city show +1 or -1 day?",
+      answer: "Time zones far east or west of your source can already be on the next calendar day, or still on the previous one, at the same instant. The day badge tells you when a converted time crosses midnight relative to your source zone.",
+    },
+    {
+      question: "How many time zones can I add?",
+      answer: "As many as you like. Your selected zones and 12/24-hour preference are saved in your browser, so they're still there the next time you open the tool.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Stopwatch with lap times and a countdown timer.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Timestamp Converter",
+      description: "Convert Unix timestamps to human-readable dates and back.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Calculate exact age in years, months, and days.",
+    },
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "What Is My IP",
+      description: "See your public IP, city, country, and time zone.",
+    },
+  ]}
+>
+  <div
+    id="timezone-converter"
+    class="space-y-5"
+    data-locale="en-US"
+    data-day-next="Next day"
+    data-day-prev="Previous day"
+    data-remove-label="Remove"
+  >
+    <!-- Source controls -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-3">
+      <div class="flex flex-wrap items-end gap-3">
+        <label class="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Date
+          <input
+            data-date
+            type="date"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Time
+          <input
+            data-time
+            type="time"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <label class="flex flex-col gap-1 text-xs font-medium text-zinc-600 dark:text-zinc-400 flex-1 min-w-48">
+          Source time zone
+          <select
+            data-source-zone
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+          </select>
+        </label>
+        <button
+          data-now
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Now
+        </button>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 select-none">
+        <input data-hour12 type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        12-hour clock (AM/PM)
+      </label>
+    </div>
+
+    <!-- Add a zone -->
+    <div class="flex flex-wrap gap-2">
+      <select
+        data-add-zone
+        aria-label="Add a time zone"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+      </select>
+      <button
+        data-add-btn
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Add zone
+      </button>
+    </div>
+
+    <!-- Zone cards -->
+    <div data-zones class="space-y-2"></div>
+    <p data-empty class="hidden text-sm text-zinc-500 dark:text-zinc-400">
+      No time zones yet — add one above to start comparing.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why a fixed time zone gap is unreliable</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        An offset is a rule that can change twice a year, not a constant. London and New York are
+        usually five hours apart. The US moves its clocks forward on the second Sunday of March, while
+        the UK and the EU wait for the last Sunday of March. During the two or three weeks between
+        those dates, the gap shrinks to four hours. That is why every conversion here uses the real
+        date you enter. The offsets come from the IANA time zone database, the same data Linux and
+        macOS rely on, which browsers expose through the built-in <code>Intl</code> API.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Place</th>
+              <th class="py-2 pr-4 font-medium">UTC offset</th>
+              <th class="py-2 pr-4 font-medium">Why it stands out</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">India</td>
+              <td class="py-1.5 pr-4">UTC+05:30</td>
+              <td class="py-1.5 pr-4">a half-hour offset covering the whole country</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Nepal</td>
+              <td class="py-1.5 pr-4">UTC+05:45</td>
+              <td class="py-1.5 pr-4">a 45-minute step past the hour</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Line Islands, Kiribati</td>
+              <td class="py-1.5 pr-4">UTC+14</td>
+              <td class="py-1.5 pr-4">the furthest ahead of any zone</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Baker Island</td>
+              <td class="py-1.5 pr-4">UTC−12</td>
+              <td class="py-1.5 pr-4">the furthest behind; 26 hours from the Line Islands</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        For a meeting spread over three zones, anchor on the participant with the least room to move,
+        usually the one furthest ahead. Find the slot that is still daytime for them, set their city as
+        the source, and read the other cards. The goal is a time when everyone is awake, not a perfect
+        one.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/timezone-converter/mount";
+  const el = document.getElementById("timezone-converter");
+  if (el) mount(el);
+</script>

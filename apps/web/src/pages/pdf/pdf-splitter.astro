@@ -1,0 +1,182 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/pdf-splitter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/pdf-splitter" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="pdf-splitter"
+  name="PDF Splitter"
+  heading="Split PDF Online"
+  title="Split PDF Online | belun.app"
+  description="Split a PDF into separate files or extract selected page ranges in your browser. No upload, no signup, no watermark — your file stays on your device."
+  intro="Pull a few pages out of a PDF, cut one document into single pages, or break it into fixed-size chunks — then download the result. The split runs on a PDF engine written from scratch and executed in your browser, so contracts, statements, and scanned records never leave your machine."
+  faq={[
+    {
+      question: "How do I enter a page range?",
+      answer: "Besides lists like 1-3, 7, 10-12, open-ended forms work: 5- means page 5 to the end and -3 the first three pages. Pages are always output in document order with duplicates removed, so 7, 2, 2 gives pages 2 and 7, and numbers past the last page are ignored.",
+    },
+    {
+      question: "Can I split into individual pages?",
+      answer: "Yes. With one file per page every page becomes its own PDF, and the results are packed into one split.zip so you download them with a single click.",
+    },
+    {
+      question: "Will splitting lose quality?",
+      answer: "No. Each page's content streams and embedded images are copied byte-for-byte with their original compression. Nothing is re-encoded, so a scanned page comes out exactly as sharp as it went in.",
+    },
+    {
+      question: "Can I split a password-protected PDF?",
+      answer: "Not directly. Encrypted files are rejected with a clear message. Open the PDF in a reader, save an unprotected copy, then split that.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-page-rotator",
+      category: "pdf",
+      name: "PDF Page Rotator",
+      description: "Rotate pages 90°, 180°, or 270°, no upload.",
+    },
+    {
+      slug: "pdf-to-word-converter",
+      category: "pdf",
+      name: "PDF to Word Converter",
+      description: "Convert PDF files to editable Word documents.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine several PDFs into one file, no upload.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Shrink JPEG, PNG, and WebP files in the browser.",
+    },
+  ]}
+>
+  <div id="pdf-splitter" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Reading…"
+      data-splitting-text="Splitting…"
+      data-not-pdf-text="Please choose a PDF file."
+      data-pages-text="pages"
+      data-page-text="page"
+      data-files-text="file|files"
+      data-file-text="file"
+      data-done-text="Done"
+      data-download-pdf-text="Download PDF"
+      data-download-zip-text="Download .zip"
+      data-need-file-text="Add a PDF first."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop a PDF file here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files stay on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div data-controls class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-semibold mb-1">How to split</legend>
+        <label class="flex items-center gap-2 text-sm cursor-pointer">
+          <input data-mode type="radio" name="split-mode" value="extract" checked class="accent-zinc-900 dark:accent-zinc-100" />
+          Extract selected pages into one PDF
+        </label>
+        <label class="flex items-center gap-2 text-sm cursor-pointer">
+          <input data-mode type="radio" name="split-mode" value="each" class="accent-zinc-900 dark:accent-zinc-100" />
+          Split into one file per page
+        </label>
+        <label class="flex items-center gap-2 text-sm cursor-pointer">
+          <input data-mode type="radio" name="split-mode" value="every" class="accent-zinc-900 dark:accent-zinc-100" />
+          Split into chunks of N pages
+        </label>
+      </fieldset>
+
+      <div data-extract-field>
+        <label class="block text-sm mb-1" for="pdf-split-ranges">Pages to extract</label>
+        <input
+          id="pdf-split-ranges"
+          data-ranges-input
+          type="text"
+          placeholder="1-3, 7, 10-12"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Use commas and hyphens, e.g. 1-3, 7, 10-12.
+        </p>
+      </div>
+
+      <div data-every-field class="hidden">
+        <label class="block text-sm mb-1" for="pdf-split-every">Pages per file</label>
+        <input
+          id="pdf-split-every"
+          data-every-input
+          type="number"
+          min="1"
+          step="1"
+          value="1"
+          class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-split
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Split PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pdf-splitter/mount";
+  const el = document.getElementById("pdf-splitter");
+  if (el) mount(el);
+</script>

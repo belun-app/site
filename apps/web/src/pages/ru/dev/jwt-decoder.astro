@@ -1,0 +1,164 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/jwt-decoder"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/jwt-decoder" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="jwt-decoder"
+  name="JWT-декодер"
+  heading="JWT-декодер — расшифровка и разбор JSON Web Token онлайн"
+  title="JWT-декодер — расшифровка заголовка и payload токена | belun.app"
+  description="Декодер JWT: разберите JSON Web Token в браузере — заголовок, payload, подпись, алгоритм и срок действия."
+  intro="Вставьте JSON Web Token, чтобы мгновенно увидеть его декодированный заголовок и payload. Инструмент разбивает токен на три части, декодирует сегменты Base64URL, форматирует JSON и показывает стандартные claim'ы — например exp и iat — в виде понятных дат. Всё работает в браузере: токен никуда не отправляется."
+  faq={[
+    {
+      question: "Что означает claim exp?",
+      answer: "exp означает время истечения в секундах с 1 января 1970 года (RFC 7519). Декодер показывает его датой по UTC и сравнивает с часами вашего устройства для значка Expired или Not expired, поэтому при неверных часах значок тоже будет неверным.",
+    },
+    {
+      question: "Расшифрует ли декодер зашифрованный токен JWE?",
+      answer: "Нет. У JWE пять частей через точку и зашифрованный payload. Декодер принимает только подписанный токен из трёх частей, а на всё остальное отвечает ошибкой A JWT must have three parts separated by dots.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Конвертер временных меток",
+      description: "Перевод Unix-timestamp (например, exp) в читаемую дату.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512.",
+    },
+  ]}
+>
+  <div id="jwt-decoder" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-6">
+    <div class="space-y-3">
+      <textarea
+        data-input
+        rows="5"
+        placeholder="Вставьте JWT сюда, например eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0...."
+        aria-label="JSON Web Token"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono break-all focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-sample
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+        >
+          Загрузить пример токена
+        </button>
+        <button
+          data-btn-clear
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+        >
+          Очистить
+        </button>
+      </div>
+      <p data-error aria-live="polite" class="hidden text-sm text-red-600 dark:text-red-400"></p>
+    </div>
+
+    <div data-results class="hidden space-y-5">
+      <!-- Summary -->
+      <div class="flex flex-wrap items-center gap-2">
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Алгоритм <span data-alg class="font-mono">—</span>
+        </span>
+        <span
+          class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Тип <span data-typ class="font-mono">—</span>
+        </span>
+        <span data-expiry class="hidden"></span>
+      </div>
+
+      <!-- Header -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Заголовок</span>
+          <button
+            data-copy-target="data-header"
+            type="button"
+            class="text-xs px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+        <pre
+          data-header
+          class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono text-zinc-900 dark:text-zinc-100"></pre>
+      </div>
+
+      <!-- Payload -->
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Payload</span>
+          <button
+            data-copy-target="data-payload"
+            type="button"
+            class="text-xs px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+          >
+            Копировать
+          </button>
+        </div>
+        <pre
+          data-payload
+          class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono text-zinc-900 dark:text-zinc-100"></pre>
+      </div>
+
+      <!-- Registered claims -->
+      <div data-claims-wrap class="hidden space-y-1.5">
+        <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Стандартные claim'ы</span>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+          <table class="w-full text-sm">
+            <tbody data-claims></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Signature -->
+      <div class="space-y-1.5">
+        <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Подпись</span>
+        <code
+          data-signature
+          class="block break-all rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono text-zinc-900 dark:text-zinc-100"></code>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          Подпись показана, но не проверяется — для проверки нужен ключ подписи, который не покидает
+          ваш сервер. Само по себе декодирование не подтверждает подлинность токена.
+        </p>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/jwt-decoder/mount";
+  const el = document.getElementById("jwt-decoder");
+  if (el) mount(el);
+</script>

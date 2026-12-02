@@ -1,0 +1,479 @@
+---
+import { OCR_LANGUAGES } from "@belun/tool-engines/image/image-to-text-ocr";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const languages = OCR_LANGUAGES.map((l) => ({ code: l.code, label: l.ru }));
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/image-to-text-ocr"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/image-to-text-ocr" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="image-to-text-ocr"
+  name="Картинка в текст (OCR)"
+  heading="Распознать текст с картинки онлайн — OCR"
+  title="Распознать текст с картинки онлайн — бесплатный OCR | belun.app"
+  description="Распознавание текста с фото, скриншота или сканa бесплатно: 34 языка, без регистрации и лимита страниц. OCR работает прямо в браузере, файл не загружается."
+  intro="Перетащите скриншот, фотографию страницы или сканированный чек — и текст вернётся в виде, который можно выделить и скопировать. Распознавание делает Tesseract, собранный в WebAssembly и запущенный в этой же вкладке, поэтому картинка никуда не уходит: нет лимита страниц, водяных знаков и поля для электронной почты. Выберите один или два языка из 34, укажите тип вёрстки — а переключатели очистки превратят рваный построчный вывод в нормальные абзацы."
+  faq={[
+    {
+      question: "Почему из скриншота получается бессмыслица?",
+      answer: "Почти всегда потому, что текст слишком мелкий в пикселях. С включённым «Увеличивать мелкие картинки» инструмент увеличивает всё, у чего короткая сторона меньше 1400 px, но деталей, которых не было на скриншоте, увеличение не добавит. Снимайте при масштабе браузера 200%, выберите вёрстку «Разреженный текст», а для светлого текста на тёмном включите инверсию.",
+    },
+    {
+      question: "Почему после каждой строки стоит перенос?",
+      answer: "Потому что OCR выдаёт по строке на каждую строку страницы и не отличает авторские переносы от правого поля. Включите «Склеить перенесённые строки»: строка приклеивается к следующей, если не кончилась точкой, двоеточием или закрывающей кавычкой и если следующая не начинается с маркера или номера. «Убрать переносы» собирает слово, разорванное как «распозна-» / «вание».",
+    },
+    {
+      question: "Можно ли распознать PDF?",
+      answer: "Напрямую нет, инструмент принимает только изображения. Сканированный PDF сначала отрендерите в PNG и перетащите страницы сюда, до 25 за раз: на выходе получится один текстовый файл с заголовком на каждую страницу. В PDF из Word или браузера уже есть текстовый слой, и текст можно просто выделить и скопировать.",
+    },
+    {
+      question: "Есть ли ограничение на число страниц или размер файла?",
+      answer: "До 25 изображений за проход, и каждое перед распознаванием уменьшается так, чтобы длинная сторона была не больше 3500 px: дальше Tesseract только замедляется. Ограничения на размер файла нет, кроме того, что способен декодировать браузер, ведь каждая страница хранится во вкладке как пиксели.",
+    },
+    {
+      question: "Что означает цифра уверенности?",
+      answer: "Это собственная средняя уверенность Tesseract по словам, от 0 до 100, усреднённая по страницам с учётом объёма текста. Подсказка под ней использует два порога этого инструмента: от 88 результат можно брать, пробежав глазами, от 75 до 88 проверяйте цифры и имена, ниже 75 перед вами черновик.",
+    },
+    {
+      question: "Остаётся ли структура таблицы после распознавания?",
+      answer: "Частично. Пробелы между словами сохраняются, поэтому колонки чека или простой таблицы в выводе обычно остаются визуально выровненными. Ячеек, табуляции и CSV не будет, только обычный текст с пробелами.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Убрать двойные пробелы и пробелы между буквами после распознавания.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Конвертация изображений между JPG, PNG и WebP.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрежьте картинку до нужного блока текста перед распознаванием.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Посчитайте слова и знаки в только что распознанном тексте.",
+    },
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Проверка орфографии",
+      description: "Найдите опечатки, которые оставил после себя OCR.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Изменение регистра текста",
+      description: "Уберите КАПС, которым распознался заголовок со скана.",
+    },
+  ]}
+>
+  <div id="image-to-text-ocr" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-lang="ru" class="space-y-4">
+    <div
+      data-dropzone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-12 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <p class="text-sm font-medium">
+        Нажмите, чтобы выбрать изображение — или перетащите его сюда, или нажмите Ctrl+V
+      </p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        JPG, PNG, WebP, GIF, BMP, AVIF · до 25 страниц за раз · распознаётся в браузере, не
+        загружается на сервер
+      </p>
+      <input aria-label="Выбрать файлы" data-file-input type="file" accept="image/*" multiple class="hidden" />
+    </div>
+
+    <div
+      data-error
+      class="hidden text-xs px-3 py-2 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50"
+    >
+    </div>
+
+    <div
+      data-notice
+      class="hidden text-xs px-3 py-2 rounded-lg text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40"
+    >
+    </div>
+
+    <div data-workspace class="hidden space-y-4">
+      <div data-thumbs class="hidden flex gap-3 overflow-x-auto pb-2 pt-1 pr-1"></div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-zinc-900 max-h-[28rem] overflow-y-auto"
+      >
+        <canvas data-canvas class="block max-w-full h-auto mx-auto"></canvas>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="space-y-1">
+          <label for="ocr-lang-1" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Язык текста</label
+          >
+          <select
+            data-lang-primary
+            id="ocr-lang-1"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            {languages.map((l) => <option value={l.code} selected={l.code === "rus"}>{l.label}</option>)}
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="ocr-lang-2" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Второй язык (необязательно)</label
+          >
+          <select
+            data-lang-secondary
+            id="ocr-lang-2"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="">Нет</option>
+            {languages.map((l) => <option value={l.code}>{l.label}</option>)}
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="ocr-layout" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Вёрстка страницы</label
+          >
+          <select
+            data-layout
+            id="ocr-layout"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="auto">Автоматически — обычная страница</option>
+            <option value="sparse">Разреженный текст — скриншоты, интерфейс, подписи</option>
+            <option value="block">Один блок — один абзац</option>
+            <option value="column">Одна колонка — узкая колонка</option>
+            <option value="line">Одна строка — одна строка текста</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <input
+            data-upscale
+            type="checkbox"
+            checked
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Увеличивать мелкие картинки
+        </label>
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <input
+            data-boost
+            type="checkbox"
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Поднять контраст
+        </label>
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <input
+            data-invert
+            type="checkbox"
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Инверсия (светлый текст на тёмном)
+        </label>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-run
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50"
+        >
+          Распознать текст
+        </button>
+        <button
+          data-add-more
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Добавить страницы
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Начать заново
+        </button>
+      </div>
+
+      <div data-progress class="hidden space-y-1.5">
+        <p data-progress-label class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+          <div
+            data-progress-bar
+            class="h-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-200"
+            style="width:0%"
+          >
+          </div>
+        </div>
+      </div>
+
+      <div data-result class="hidden space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Слов</span>
+            <span data-stat-words class="block text-lg font-semibold tabular-nums">0</span>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Знаков</span>
+            <span data-stat-chars class="block text-lg font-semibold tabular-nums">0</span>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Строк</span>
+            <span data-stat-lines class="block text-lg font-semibold tabular-nums">0</span>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Уверенность</span>
+            <span data-stat-confidence class="block text-lg font-semibold tabular-nums">0%</span>
+          </div>
+        </div>
+
+        <p data-confidence-note class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <input
+              data-unwrap
+              type="checkbox"
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            Склеить перенесённые строки
+          </label>
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <input
+              data-dehyphenate
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            Убрать переносы
+          </label>
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <input
+              data-tidy
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            Причесать пробелы
+          </label>
+        </div>
+
+        <label for="ocr-output" class="sr-only">Распознанный текст</label>
+        <textarea
+          data-output
+          id="ocr-output"
+          rows="14"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Копировать текст
+          </button>
+          <button
+            data-download
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Скачать .txt
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-8">
+    <section id="accuracy">
+      <h2 class="text-xl font-semibold mb-3">Какой точности ждать</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed max-w-2xl">
+        Точность по символам почти целиком зависит от того, сколько пикселей приходится на букву и
+        насколько чисто она отделяется от фона. Вот диапазоны, в которые обычно попадает движок
+        LSTM Tesseract, и во что каждый из них обходится при вычитке.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-left">
+              <th class="py-2 pr-4 font-semibold">Источник</th>
+              <th class="py-2 pr-4 font-semibold">Обычная точность</th>
+              <th class="py-2 font-semibold">Что это значит на практике</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-400">
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Скан печатной страницы, 300 dpi</td>
+              <td class="py-2 pr-4 tabular-nums">98–99%</td>
+              <td class="py-2">Ошибка раз в две-три строки</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Резкое фото книги, ровно и при свете</td>
+              <td class="py-2 pr-4 tabular-nums">95–98%</td>
+              <td class="py-2">Несколько слов на абзац надо глянуть</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Скриншот при масштабе 2× или на retina-экране</td>
+              <td class="py-2 pr-4 tabular-nums">95–99%</td>
+              <td class="py-2">Обычно чисто, слабое место — пунктуация</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Скриншот интерфейса с кеглем 11 px при 100%</td>
+              <td class="py-2 pr-4 tabular-nums">70–90%</td>
+              <td class="py-2">Лечится увеличением или повторным снимком</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Выцветший чек на термобумаге</td>
+              <td class="py-2 pr-4 tabular-nums">60–85%</td>
+              <td class="py-2">Суммы и даты приходится проверять вручную</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Снимок под углом или в тени</td>
+              <td class="py-2 pr-4 tabular-nums">50–80%</td>
+              <td class="py-2">Проще переснять страницу фронтально</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4">Рукописный курсив</td>
+              <td class="py-2 pr-4 tabular-nums">почти ноль</td>
+              <td class="py-2">Модель на этом не обучалась</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="layout">
+      <h2 class="text-xl font-semibold mb-3">Какую вёрстку выбрать</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed max-w-2xl">
+        Эта настройка — режим сегментации страницы Tesseract, и именно она меняет результат сильнее
+        всего. «Автоматически» запускает полный анализ вёрстки: для документа это правильно, а для
+        скриншота с шестью словами — нет. Там Tesseract ищет колонки, которых не существует, и
+        выбрасывает текст.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-left">
+              <th class="py-2 pr-4 font-semibold">Вариант</th>
+              <th class="py-2 pr-4 font-semibold">PSM Tesseract</th>
+              <th class="py-2 font-semibold">Для чего</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-400">
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Автоматически</td>
+              <td class="py-2 pr-4 tabular-nums">3</td>
+              <td class="py-2">Книжные страницы, письма, статьи — всё страничное</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Разреженный текст</td>
+              <td class="py-2 pr-4 tabular-nums">11</td>
+              <td class="py-2">Скриншоты приложений, окна ошибок, вывески, мемы</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Один блок</td>
+              <td class="py-2 pr-4 tabular-nums">6</td>
+              <td class="py-2">Обрезанный абзац, цитата, фрагмент кода</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Одна колонка</td>
+              <td class="py-2 pr-4 tabular-nums">4</td>
+              <td class="py-2">Чеки, счета, узкая колонка с разным кеглем</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4">Одна строка</td>
+              <td class="py-2 pr-4 tabular-nums">7</td>
+              <td class="py-2">Серийный номер, автомобильный номер, заголовок</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2 class="text-xl font-semibold mb-3">Если результат неверный</h2>
+      <ul class="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Не вернулось вообще ничего.</strong>
+          Переключите вёрстку на «Разреженный текст». В автоматическом режиме Tesseract может решить,
+          что весь скриншот — это картинка, и вернуть пустую строку.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Буквы верные, а диакритики нет.</strong>
+          Загружен не тот язык. В английских traineddata нет модели для ä, ş или я, поэтому движок
+          подставляет ближайшую знакомую латинскую форму.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Случайная пунктуация между буквами.</strong>
+          Это артефакты JPEG по краям глифов. Включите «Поднять контраст», а если оригинал ещё
+          под рукой — сохраните его в PNG вместо повторного пересжатия в JPEG.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Скриншот из тёмной темы не читается.</strong>
+          Включите инверсию. Инструмент пытается угадать это по первой картинке, но угадывает только
+          один раз.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">0 и O, 1 и l перепутаны.</strong>
+          В многих шрифтах без засечек эти пары выглядят одинаково, и без словарного слова рядом
+          модели не на что опереться. Серийные номера и коды проверяйте всегда.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Колонки перемешались.</strong>
+          Обрежьте страницу по одной колонке и распознайте их по отдельности. Анализ вёрстки в две
+          колонки ломается, когда средник узкий или текст с перекосом.
+        </li>
+      </ul>
+    </section>
+
+    <section id="prepare">
+      <h2 class="text-xl font-semibold mb-3">Как подготовить снимок для OCR</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Страницу снимайте строго спереди, и пусть в кадре будет она одна, а не весь разворот
+        книги. Увеличение готовой картинки частично восстанавливает форму штриха, но деталей,
+        которых не было в кадре, оно не добавит. Ручная настройка контраста выручает реже, чем
+        кажется: Tesseract сам переводит изображение в чёрно-белое. Исключение составляет
+        выцветшая термобумага, где краска и фон почти одного серого тона. В этом случае
+        только растяжение диапазона отделяет буквы от бумаги.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/image-to-text-ocr/mount";
+  const el = document.getElementById("image-to-text-ocr");
+  if (el) mount(el);
+</script>

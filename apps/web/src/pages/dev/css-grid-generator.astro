@@ -1,0 +1,294 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/css-grid-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/css-grid-generator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="css-grid-generator"
+  name="CSS Grid Generator"
+  heading="CSS Grid Generator — Visual Grid Layout Builder"
+  title="CSS Grid Generator — Visual Layout Builder | belun.app"
+  description="Build a CSS Grid layout visually: set columns, rows, gaps and item spans, watch the live preview, and copy the grid-template CSS."
+  intro="A visual builder for CSS Grid. Set how many columns and rows you want, size each track in fr, px, %, or auto, adjust the row and column gaps, and click any cell to make it span several columns or rows. The preview updates as you go, and the generated grid-template CSS is ready to paste into your stylesheet."
+  faq={[
+    {
+      question: "How do I make an item span two columns?",
+      answer: "Click that cell in the preview and set its column span to 2. The generated CSS uses grid-column: span 2, which spans two tracks from wherever the item is auto-placed. If you set a start line as well, the output becomes grid-column: 2 / span 2, pinning it to a specific column.",
+    },
+    {
+      question: "Why does the generated CSS use repeat()?",
+      answer: "When every track in a row or column list is the same size, repeat(n, size) says the same thing in less code and is easier to change later. The tool collapses identical tracks automatically; as soon as you give one track a different size, the full explicit list is written out instead.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-flexbox-generator",
+      category: "dev",
+      name: "CSS Flexbox Generator",
+      description: "Build flexbox layouts visually and copy the container CSS.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial gradients visually and copy the CSS.",
+    },
+    {
+      slug: "css-border-radius-generator",
+      category: "dev",
+      name: "CSS Border Radius Generator",
+      description: "Build border-radius code visually with per-corner sliders.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS code to reduce file size.",
+    },
+  ]}
+>
+  <div id="css-grid-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-5">
+    <div
+      class="min-h-56 sm:min-h-64 w-full overflow-auto rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-700/40 p-4"
+    >
+      <div data-preview aria-label="CSS Grid preview" class="w-full"></div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+        <div class="flex items-center gap-3">
+          <span class="w-20 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+            >Columns</span
+          >
+          <input
+            data-col-count
+            type="range"
+            min="1"
+            max="8"
+            value="3"
+            aria-label="Number of columns"
+            class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span data-col-count-value class="w-8 flex-none text-right font-mono text-xs text-zinc-500"
+            >3</span
+          >
+        </div>
+        <div data-col-tracks class="space-y-2"></div>
+      </div>
+
+      <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+        <div class="flex items-center gap-3">
+          <span class="w-20 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+            >Rows</span
+          >
+          <input
+            data-row-count
+            type="range"
+            min="1"
+            max="6"
+            value="2"
+            aria-label="Number of rows"
+            class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span data-row-count-value class="w-8 flex-none text-right font-mono text-xs text-zinc-500"
+            >2</span
+          >
+        </div>
+        <div data-row-tracks class="space-y-2"></div>
+      </div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-20 flex-none text-xs text-zinc-500">column-gap</span>
+        <input
+          data-col-gap
+          type="range"
+          min="0"
+          max="60"
+          value="12"
+          aria-label="Column gap"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-col-gap-value class="w-12 flex-none text-right font-mono text-xs text-zinc-500"
+          >12px</span
+        >
+      </div>
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <span class="w-20 flex-none text-xs text-zinc-500">row-gap</span>
+        <input
+          data-row-gap
+          type="range"
+          min="0"
+          max="60"
+          value="12"
+          aria-label="Row gap"
+          class="flex-1 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-row-gap-value class="w-12 flex-none text-right font-mono text-xs text-zinc-500"
+          >12px</span
+        >
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="w-28 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >justify-items</span
+        >
+        <div
+          class="inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1"
+        >
+          <button
+            data-justify-btn="stretch"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+            >stretch</button
+          >
+          <button
+            data-justify-btn="start"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >start</button
+          >
+          <button
+            data-justify-btn="center"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >center</button
+          >
+          <button
+            data-justify-btn="end"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >end</button
+          >
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="w-28 flex-none text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >align-items</span
+        >
+        <div
+          class="inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1"
+        >
+          <button
+            data-align-btn="stretch"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+            >stretch</button
+          >
+          <button
+            data-align-btn="start"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >start</button
+          >
+          <button
+            data-align-btn="center"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >center</button
+          >
+          <button
+            data-align-btn="end"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400"
+            >end</button
+          >
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span data-selected-label class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >Click a cell to place it</span
+        >
+        <button
+          data-reset-item
+          type="button"
+          hidden
+          class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+          >Reset item</button
+        >
+      </div>
+      <div data-item-fields hidden class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <label class="block">
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">Column start (0 = auto)</span>
+          <input
+            data-item-col-start
+            type="number"
+            min="0"
+            step="1"
+            value="0"
+            class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <label class="block">
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">Column span</span>
+          <input
+            data-item-col-span
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+            class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <label class="block">
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">Row start (0 = auto)</span>
+          <input
+            data-item-row-start
+            type="number"
+            min="0"
+            step="1"
+            value="0"
+            class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+        <label class="block">
+          <span class="text-xs text-zinc-500 dark:text-zinc-400">Row span</span>
+          <input
+            data-item-row-span
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+            class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </label>
+      </div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <pre
+        data-output
+        class="flex-1 whitespace-pre-wrap break-all font-mono text-sm text-zinc-800 dark:text-zinc-200">display: grid;</pre>
+      <button
+        data-copy
+        data-copied-label="Copied!"
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Copy</button
+      >
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/css-grid-generator/mount";
+  const el = document.getElementById("css-grid-generator");
+  if (el) mount(el);
+</script>

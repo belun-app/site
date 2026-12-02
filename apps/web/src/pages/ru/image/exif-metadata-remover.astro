@@ -1,0 +1,170 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/exif-metadata-remover"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/image/exif-metadata-remover" },
+  ]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="exif-metadata-remover"
+  name="Удаление EXIF-метаданных"
+  heading="Удаление EXIF-метаданных и GPS из фото онлайн"
+  title="Удаление EXIF из фото — стереть метаданные и GPS | belun.app"
+  description="Удалите EXIF-метаданные и GPS-координаты из JPEG и PNG прямо в браузере. Без потери качества и без загрузки на сервер. Сначала видно, что хранит фото."
+  intro="Фотографии несут скрытые метаданные: GPS-координаты места съёмки, модель камеры, дату и программу обработки. Инструмент показывает, что именно хранит ваше фото, и удаляет это без перекодирования — качество изображения не меняется. Файл не покидает браузер."
+  faq={[
+    {
+      question: "Какие форматы и типы метаданных поддерживаются?",
+      answer: "JPEG и PNG. Из JPEG удаляются EXIF (включая GPS), XMP, блоки IPTC/Photoshop и комментарии. Из PNG — текстовые чанки (tEXt, zTXt, iTXt), чанк eXIf и метка времени tIME. Цветовые профили сохраняются, чтобы цвета не поплыли.",
+    },
+    {
+      question: "Не перевернётся ли фото после очистки?",
+      answer: "Нет. Телефоны часто хранят вертикальные снимки «лёжа» плюс EXIF-флаг ориентации. Если просто стереть весь EXIF, такие фото начинают показываться боком, поэтому инструмент записывает обратно минимальную запись только с ориентацией: это единственное полезное и безобидное значение EXIF.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Поворот и отражение изображений",
+      description: "Поворот фото на 90°, 180° или любой угол и зеркальное отражение.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Сжатие JPG, PNG и WebP с ползунком качества.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображений",
+      description: "Изменение размера до точных пикселей.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Конвертация между JPG, PNG и WebP.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрезка по рамке или фиксированному соотношению.",
+    },
+  ]}
+>
+  <div
+    id="exif-metadata-remover"
+    class="space-y-4"
+    data-labels='{"make":"Марка камеры","model":"Модель камеры","software":"Программа","dateTime":"Дата файла","dateTimeOriginal":"Дата съёмки","gps":"GPS-координаты","exif":"EXIF","xmp":"XMP","iptc":"IPTC / Photoshop","comment":"Комментарий JPEG","text":"Текст PNG","time":"Метка времени PNG"}'
+  >
+    <div
+      data-dropzone
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Выбрать файл" type="file" data-file-input accept="image/jpeg,image/png,.jpg,.jpeg,.png" class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        <circle cx="9" cy="9" r="2"></circle>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Перетащите JPEG или PNG сюда или <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >выберите файл</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          Обработка локальная — фото не покидает устройство
+        </p>
+      </div>
+    </div>
+
+    <p data-error class="hidden text-sm text-amber-600 dark:text-amber-400"
+      data-msg-unsupported="Это не JPEG и не PNG. Сначала конвертируйте файл или выберите другой."
+      data-msg-corrupt="Не удалось разобрать файл — похоже, он повреждён или обрезан.">
+    </p>
+
+    <div data-workspace class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p data-filename class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100"></p>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">
+            Оригинал: <span data-original-size></span>
+          </p>
+        </div>
+        <button
+          data-change-btn
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Выбрать другой файл
+        </button>
+      </div>
+
+      <div
+        data-gps-warning
+        class="hidden rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-300"
+      >
+        В этом фото есть GPS-координаты — любой, кому вы его отправите, увидит точное место
+        съёмки. В очищенной копии ниже они удалены.
+      </div>
+
+      <div data-fields-wrap class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-2">
+          Метаданные, найденные в фото
+        </h2>
+        <div data-fields class="divide-y divide-zinc-100 dark:divide-zinc-800 text-sm"></div>
+      </div>
+
+      <div data-removed-wrap class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400 mb-2">
+          Удалённые блоки метаданных
+        </h2>
+        <div data-removed class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <p data-none class="hidden text-sm text-emerald-600 dark:text-emerald-400">
+        Метаданные не найдены — файл уже чистый.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          data-download-link
+          href="#"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Скачать чистую копию
+        </a>
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">
+          Чистый файл: <span data-saved class="font-medium text-zinc-900 dark:text-zinc-100"></span>
+        </span>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/exif-metadata-remover/mount";
+  const el = document.getElementById("exif-metadata-remover");
+  if (el) mount(el);
+</script>

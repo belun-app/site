@@ -1,0 +1,119 @@
+---
+import { getCollection } from "astro:content";
+import BrandMark from "../../components/BrandMark.astro";
+import HeadIcons from "../../components/HeadIcons.astro";
+import "../../styles/global.css";
+import CloudflareAnalytics from "../../components/CloudflareAnalytics.astro";
+import CookieBanner from "../../components/CookieBanner.astro";
+import GTM from "../../components/GTM.astro";
+import HeaderSearch from "../../components/HeaderSearch.astro";
+import SiteFooter from "../../components/SiteFooter.astro";
+import ThemeScript from "../../components/ThemeScript.astro";
+import ThemeToggle from "../../components/ThemeToggle.astro";
+
+const allPosts = await getCollection("blog");
+const posts = allPosts
+  .filter((p) => p.id.startsWith("en/"))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.id.localeCompare(b.id));
+
+const toSlug = (id: string) => id.replace(/^en\//, "").replace(/\.md$/, "");
+---
+
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <HeadIcons />
+    <!-- noindex,follow until the blog has 10+ real articles -->
+    <meta name="robots" content="noindex,follow" />
+    <title>Blog — Reference Articles | belun.app</title>
+    <meta
+      name="description"
+      content="Reference articles from belun.app: tables, benchmarks and sources behind the tools."
+    />
+    <link rel="canonical" href="https://belun.app/blog/" />
+    <link rel="alternate" hreflang="en" href="https://belun.app/blog/" />
+    <link rel="alternate" hreflang="ru" href="https://belun.app/ru/blog/" />
+    <link rel="alternate" hreflang="x-default" href="https://belun.app/blog/" />
+    <GTM />
+    <CloudflareAnalytics />
+  </head>
+
+  <body
+    class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col"
+  >
+    <CookieBanner lang="en" />
+    <header
+      class="border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-10 bg-white/90 dark:bg-zinc-950/90 backdrop-blur"
+    >
+      <div class="max-w-4xl mx-auto px-4 h-14 flex items-center gap-3 sm:gap-6">
+        <a href="/" class="inline-flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-75 transition-opacity">
+          <BrandMark />
+          belun.app
+        </a>
+        <span class="text-sm text-zinc-900 dark:text-zinc-100 font-medium">Blog</span>
+        <HeaderSearch lang="en" />
+        <div class="ml-auto flex items-center gap-2">
+          <a
+            href="/ru/blog/"
+            hreflang="ru"
+            class="inline-flex items-center min-h-11 sm:min-h-8 text-sm px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 transition-colors"
+          >
+            RU
+          </a>
+          <ThemeToggle label="Toggle light / dark theme" />
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-10 flex-1 w-full">
+      <nav aria-label="Breadcrumb" class="mb-6">
+        <ol class="flex items-center gap-1.5 text-sm text-zinc-500">
+          <li>
+            <a href="/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+              Home
+            </a>
+          </li>
+          <li aria-hidden="true">›</li>
+          <li class="text-zinc-700 dark:text-zinc-300" aria-current="page">Blog</li>
+        </ol>
+      </nav>
+
+      <h1 class="text-3xl font-bold mb-2">Blog</h1>
+      <p class="text-zinc-500 mb-10">Reference articles with tables and sources. How-to notes for each tool live on the tool page itself.</p>
+
+      <div class="space-y-4">
+        {
+          posts.map((post) => {
+            const slug = toSlug(post.id);
+            return (
+              <a
+                href={`/blog/${slug}/`}
+                class="group flex flex-col gap-1 p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+              >
+                <time
+                  datetime={post.data.pubDate.toISOString()}
+                  class="text-xs text-zinc-600 dark:text-zinc-400 uppercase tracking-wider"
+                >
+                  {post.data.pubDate.toLocaleDateString("en-US", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </time>
+                <span class="font-semibold group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors">
+                  {post.data.title}
+                </span>
+                <span class="text-sm text-zinc-500 leading-relaxed">{post.data.description}</span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </main>
+
+    <SiteFooter lang="en" />
+  </body>
+</html>

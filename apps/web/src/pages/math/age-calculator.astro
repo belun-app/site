@@ -1,0 +1,158 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/age-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/age-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="age-calculator"
+  name="Age Calculator"
+  heading="Age Calculator — Find Your Exact Age in Years, Months, Days"
+  title="Age Calculator — Exact Age in Years, Months & Days | belun.app"
+  description="Calculate your exact age in years, months, and days from any birthdate. See total days lived, a next-birthday countdown, and your birth weekday."
+  intro="Enter a date of birth to find the exact age in years, months, and days. You can also set a custom reference date to calculate age at any point in time. The calculator also shows your total days lived, how many days until your next birthday, and which day of the week you were born. All calculations run in your browser — nothing is sent anywhere."
+  faq={[
+    {
+      question: "How is the exact age calculated?",
+      answer: "The calculator counts complete years, then complete months within the remaining period, then the remaining days. For example, someone born on May 15, 1990 is exactly 36 years, 0 months, and 7 days old on May 22, 2026.",
+    },
+    {
+      question: "What happens with leap day birthdays (February 29)?",
+      answer: "In non-leap years, February 29 birthdays are treated as February 28 for the monthly anniversary. So on February 28 of any non-leap year, a leap-day birthday person completes a full year (or month).",
+    },
+    {
+      question: "How is 'total days lived' calculated?",
+      answer: "It counts calendar days from the birthdate to the reference date, not counting the birth day itself. Someone born on 1 January has lived 1 day on 2 January. Leap days in between are counted.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "BMI Calculator",
+      description: "Calculate Body Mass Index from height and weight.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Sleep Calculator",
+      description: "Best bedtimes or wake-up times based on 90-minute sleep cycles.",
+    },
+  ]}
+>
+  <div id="age-calculator" class="space-y-5">
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label
+          for="age-birthdate"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+        >Date of birth</label>
+        <input
+          id="age-birthdate"
+          data-birthdate
+          type="date"
+          aria-label="Date of birth"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1">
+        <label
+          for="age-as-of"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+        >Age as of</label>
+        <input
+          id="age-as-of"
+          data-as-of
+          type="date"
+          aria-label="Calculate age as of"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <!-- Result -->
+    <div data-result class="hidden space-y-4">
+      <!-- Main age display -->
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class="flex flex-wrap gap-6">
+          <div class="text-center min-w-16">
+            <div
+              data-years
+              class="text-5xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+            >0</div>
+            <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">years</div>
+          </div>
+          <div class="text-center min-w-16">
+            <div
+              data-months
+              class="text-5xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+            >0</div>
+            <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">months</div>
+          </div>
+          <div class="text-center min-w-16">
+            <div
+              data-days
+              class="text-5xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+            >0</div>
+            <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">days</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extra stats -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+        >
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Total days lived</div>
+          <div
+            data-total-days
+            class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100"
+          >0</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+        >
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Next birthday in</div>
+          <div
+            data-next-birthday
+            class="text-xl font-semibold tabular-nums text-zinc-900 dark:text-zinc-100"
+          ></div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+        >
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Born on a</div>
+          <div
+            data-weekday
+            class="text-xl font-semibold text-zinc-900 dark:text-zinc-100"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/age-calculator/mount";
+  const el = document.getElementById("age-calculator");
+  if (el) mount(el);
+</script>

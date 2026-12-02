@@ -1,0 +1,448 @@
+---
+import type { NoiseBand, SnrBand } from "@belun/tool-engines/system/microphone-test";
+import MicTestTool from "../../../components/MicTestTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  ACTIVE_DB,
+  BASE_CM,
+  DISTANCE_ROWS,
+  MIC_LIMITS,
+  NOISE_ROWS,
+  RATE_ROWS,
+  SNR_ROWS,
+  dbText,
+  levelRows,
+  signedDb,
+} from "../../../lib/mic-tables";
+import { CHECK_SECONDS } from "../../../tools/microphone-test/check-run";
+
+const levels = levelRows("ru");
+const levelText: Record<(typeof levels)[number]["id"], { name: string; todo: string }> = {
+  "very-quiet": { name: "Очень тихо", todo: "Сесть ближе, потом прибавить громкость входа" },
+  quiet: {
+    name: "Тихо, но слышно",
+    todo: "Для звонка с автоусилением хватит, для записи сядьте ближе",
+  },
+  good: { name: "Хорошо", todo: "Ничего не менять" },
+  loud: { name: "Громко", todo: "Чуть убавить громкость входа" },
+};
+const noiseText: Record<NoiseBand, { name: string; todo: string }> = {
+  silent: { name: "Тихо", todo: "Хватит даже для аудиокниги: ACX просит −60 дБ или ниже" },
+  low: { name: "Слабый фон", todo: "Звонки, стримы, большинство подкастов" },
+  audible: { name: "Слышен", todo: "Заметен в паузах: выключите вентилятор, закройте окно" },
+  loud: { name: "Громкий", todo: "Спорит с голосом: другая комната или микрофон ближе" },
+};
+const snrText: Record<SnrBand, string> = {
+  drowned: "Голос тонет",
+  noisy: "Шумно",
+  usable: "Годится",
+  clean: "Чисто",
+};
+const bandText = {
+  narrow: { name: "Телефон", note: "Предупредит: «с» и «ф» трудно различить" },
+  wide: { name: "Звонок", note: "Предупредит: в разговоре внятно, в записи глухо" },
+  full: { name: "Полный голос", note: "Без предупреждения" },
+} as const;
+const range = (from: number | null, to: number | null, unit: string) =>
+  from === null
+    ? `ниже ${dbText(to ?? 0, "ru")} ${unit}`
+    : to === null
+      ? `${dbText(from, "ru")} ${unit} и выше`
+      : `от ${dbText(from, "ru")} до ${dbText(to, "ru")} ${unit}`;
+const good = levels.find((row) => row.id === "good");
+const goodRange = good ? range(good.from, good.to, "dBFS") : "";
+const int = (n: number) => n.toLocaleString("ru-RU");
+
+const thead = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const th = "py-2 pr-4 font-medium";
+const tr = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const td = "py-1.5 pr-4";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const h2 = "text-xl font-semibold mb-2";
+
+const msMic =
+  "https://support.microsoft.com/ru-ru/windows/fix-microphone-problems-5f230348-106d-bfa4-1db5-336f35576011";
+const access = [
+  {
+    place: "Windows 11",
+    href: msMic,
+    path: "Параметры → Конфиденциальность и защита → Микрофон: «Доступ к микрофону», «Разрешить приложениям доступ к микрофону» и «Разрешить классическим приложениям доступ к микрофону» (браузер считается классическим). Громкость: Параметры → Система → Звук → Ввод",
+  },
+  {
+    place: "Windows 10",
+    href: msMic,
+    path: "Параметры → Конфиденциальность → Микрофон: кнопка «Изменить» и те же переключатели для приложений и классических приложений. Громкость: Параметры → Система → Звук → Ввод → Свойства устройства",
+  },
+  {
+    place: "macOS",
+    href: "https://support.apple.com/ru-ru/guide/mac-help/mchla1b1e1fe/mac",
+    path: "Системные настройки → Конфиденциальность и безопасность → Микрофон, у каждого приложения свой переключатель. Громкость: Системные настройки → Звук → Вход",
+  },
+  {
+    place: "Яндекс Браузер",
+    href: "https://yandex.ru/support/browser/ru/personal-data-protection/do-not-follow",
+    path: "Значок соединения в Умной строке → Микрофон → Обновить страницу. Список сайтов: Настройки → Сайты → Расширенные настройки сайтов → Доступ к микрофону",
+  },
+  {
+    place: "Chrome, компьютер",
+    href: "https://support.google.com/chrome/answer/2693767?hl=ru",
+    path: "Меню ⋮ → Настройки → Конфиденциальность и безопасность → Настройки сайта → Микрофон",
+  },
+  {
+    place: "Chrome, Android",
+    href: "https://support.google.com/chrome/answer/2693767?hl=ru&co=GENIE.Platform%3DAndroid",
+    path: "Меню ⋮ → Настройки → Настройки сайта → Микрофон",
+  },
+  {
+    place: "Firefox",
+    href: "https://support.mozilla.org/kb/how-manage-your-camera-and-microphone-permissions",
+    path: "Значок разрешений слева от адреса или Настройки → Приватность и Защита → Разрешения → Микрофон → Параметры",
+  },
+  {
+    place: "iPhone",
+    href: "https://support.apple.com/ru-ru/guide/iphone/iph168c4bbd5/ios",
+    path: "Настройки → Конфиденциальность и безопасность → Микрофон, затем браузер",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/system/microphone-test"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/system/microphone-test" }]}
+  category="system"
+  categoryLabel="Системные инструменты"
+  slug="microphone-test"
+  name="Проверка микрофона"
+  heading="Проверка микрофона онлайн — тест с индикатором громкости"
+  title="Проверка микрофона онлайн — уровень, запись и прослушивание"
+  description="Проверка микрофона онлайн: индикатор громкости, запись с прослушиванием, выбор микрофона, эхо- и шумоподавление. Без регистрации и загрузки звука."
+  intro={`Нажмите «Начать проверку», разрешите доступ к микрофону и скажите что-нибудь. Вы увидите индикатор громкости и осциллограмму, запишете фрагмент и сразу его прослушаете. Можно слышать себя вживую с задержкой, сравнить звук с обработкой браузера и без неё и за ${CHECK_SECONDS} секунд измерить фоновый шум, уровень голоса, перегрузку и гул электросети.`}
+  howTo={[
+    {
+      name: "Начните проверку",
+      text: "Нажмите «Начать проверку» и разрешите доступ к микрофону, когда браузер спросит. Запрос появится рядом с адресной строкой.",
+    },
+    {
+      name: "Говорите и следите за индикатором",
+      text: "Говорите с обычной громкостью. Индикатор должен доходить до зелёной зоны, а осциллограмма — колебаться в такт речи. Если микрофонов несколько, выберите нужный в списке; строка под переключателями показывает, что применил браузер. Если ничего не двигается, загляните в советы в разделе вопросов.",
+    },
+    {
+      name: "Запишите и прослушайте фрагмент",
+      text: "Нажмите «Записать и прослушать» и говорите 5, 10 или 30 секунд: запись включится сама. На странице остаются четыре последние записи, их можно сравнить и скачать, в том числе в WAV.",
+    },
+    {
+      name: "Проверьте качество звука",
+      text: `Нажмите «Проверить качество», три секунды помолчите и прочитайте фразу с экрана. Через ${CHECK_SECONDS} секунд появятся измерения, найденные проблемы и отчёт, который можно скопировать.`,
+    },
+  ]}
+  faq={[
+    {
+      question: "Индикатор не двигается — что проверить?",
+      answer: "Сначала проверьте физическую кнопку отключения звука на гарнитуре или микрофоне. Затем убедитесь, что в настройках звука операционной системы выбрано нужное устройство ввода и громкость входа не на нуле. В Windows также проверьте доступ к микрофону в настройках конфиденциальности, на macOS — в «Системные настройки → Конфиденциальность и безопасность → Микрофон».",
+    },
+    {
+      question: "Как услышать себя через микрофон?",
+      answer: "Наденьте наушники, начните проверку и нажмите «Слышать себя». С задержкой 1–3 секунды вы услышите каждую фразу уже после того, как её сказали. Без наушников лучше записать фрагмент: через колонки звук вернётся в микрофон, и тест отключит его, чтобы не загудело.",
+    },
+    {
+      question: "Почему Bluetooth-гарнитура с микрофоном звучит глухо?",
+      answer: "Обычный Bluetooth не умеет одновременно передавать стереозвук и голос. Когда программа включает микрофон, гарнитура переходит в режим звонка с частотой 8 или 16 кГц, и звук обрывается около 4 или 8 кГц. Проверка качества это замечает. Помогает USB-адаптер, кабель или встроенный микрофон ноутбука.",
+    },
+    {
+      question: "Почему микрофон тихий и как его усилить?",
+      answer: "Выключите «Автоусиление» и посмотрите на индикатор — это настоящий уровень входа. Если он держится в зоне «Очень тихо», прибавьте громкость входа (Windows: Параметры → Система → Звук → Ввод → Громкость; Mac: Системные настройки → Звук → Вход) или говорите ближе. С включённым автоусилением браузер сам вытягивает тихий микрофон и прячет проблему до следующего звонка.",
+    },
+    {
+      question: "Почему громкость микрофона меняется сама?",
+      answer: "Это автоусиление (AGC): браузер или программа для звонков подстраивает уровень под голос, и тишина в паузах «вытягивается» вместе с шумом. Выключите «Автоусиление» здесь и сравните запись; в Zoom и Teams похожий пункт называется автоматической настройкой громкости микрофона.",
+    },
+    {
+      question: "Как проверить микрофон на телефоне?",
+      answer: "Откройте эту страницу в Safari на iPhone или в Chrome на Android и нажмите «Начать проверку». При первом запуске телефон спросит разрешение; если доступ запрещён, верните его в настройках сайта (Android) или в «Настройки → Приложения → Safari → Микрофон» (iPhone).",
+    },
+    {
+      question: "Как проверить микрофон в наушниках?",
+      answer: "Подключите гарнитуру, нажмите «Начать проверку» и выберите её в списке «Микрофон», если он появился. Слегка поскребите по микрофону ногтем: если индикатор не прыгнул, ноутбук слушает собственный микрофон. Кнопки «Левый динамик» и «Правый динамик» проверят оба наушника.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Тест клавиатуры",
+      description: "Все клавиши, гостинг и дребезг на любой раскладке.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Диктофон онлайн",
+      description: "Запись с микрофона с осциллограммой и скачиванием в WebM или WAV.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Проверка веб-камеры",
+      description: "Проверьте камеру: живой предпросмотр и данные о разрешении.",
+    },
+    {
+      slug: "online-tone-generator",
+      category: "media",
+      name: "Генератор звука онлайн",
+      description: "Тестовый тон для проверки колонок и наушников.",
+    },
+    {
+      slug: "speech-to-text",
+      category: "utility",
+      name: "Речь в текст",
+      description: "Диктуйте в микрофон и получайте текст.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Запись экрана",
+      description: "Запись экрана со звуком микрофона прямо в браузере.",
+    },
+  ]}
+>
+  <MicTestTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class={h2}>Уровень микрофона в dBFS: как читать</h2>
+      <p class={`${prose} mb-4`}>
+        Нормальный уровень на индикаторе ещё не значит, что звук хороший: шум вентилятора и эхо комнаты тоже дают ровную полоску. Поэтому стоит прослушать запись. Звукорежиссёры держат запас 6–12 дБ до нуля, чтобы громкие слоги не хрипели. Ниже {dbText(ACTIVE_DB, "ru")} dBFS тест пишет, что сигнала нет.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Показание</th>
+              <th class={th}>Что значит</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              levels.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{range(row.from, row.to, "dBFS")}</td>
+                  <td class={td}>
+                    {levelText[row.id].name}: {levelText[row.id].todo.toLowerCase()}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Расстояние до микрофона в децибелах</h2>
+      <p class={`${prose} mb-4`}>
+        Громкость входа поднимает голос вместе с шумом. Если сесть ближе, громче станет только голос, поэтому начните с этого. Сравнение с {BASE_CM} см, примерно вытянутой рукой, в комнате без сильного эха:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Расстояние</th>
+              <th class="py-2 font-medium">Уровень голоса</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DISTANCE_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{row.cm} см</td>
+                  <td class="py-1.5">{signedDb(row.gain, "ru")} дБ</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Ближе 10 см направленный микрофон бубнит на низах и хлопает на «п» и «б». Говорите мимо него, а не прямо в капсюль.
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>Как решает {CHECK_SECONDS}-секундная проверка</h2>
+      <p class={`${prose} mb-4`}>
+        Фоновый шум берётся из тихой части, короткие звуки в ней не считаются. Уровень голоса считается только там, где звук выше этого фона. Проверка пройдена, если не сработало ни одно условие из списка под таблицами. Оценки по десятибалльной шкале нет: одно число спрятало бы, что именно не так.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Фоновый шум</th>
+              <th class={th}>Оценка</th>
+              <th class="py-2 font-medium">Для чего хватит или что сделать</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NOISE_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{range(row.from, row.to, "dBFS")}</td>
+                  <td class={td}>{noiseText[row.id].name}</td>
+                  <td class="py-1.5">{noiseText[row.id].todo}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="overflow-x-auto mb-4">
+        <table class="text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Голос над шумом</th>
+              <th class="py-2 font-medium">Оценка</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SNR_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{range(row.from, row.to, "дБ")}</td>
+                  <td class="py-1.5">{snrText[row.id]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class={`${prose} list-disc pl-5 space-y-1`}>
+        <li>Звук выключен: за всю проверку пришли одни точные нули.</li>
+        <li>Нет речи: над шумом поднимается меньше {int(MIC_LIMITS.speechShare * 100)}% части с голосом.</li>
+        <li>Перегрузка: потолка касается больше {int(MIC_LIMITS.clippedShare * 100)}% части с голосом.</li>
+        <li>
+          Голос вне диапазона от {dbText(MIC_LIMITS.quiet, "ru")} до {dbText(MIC_LIMITS.loud, "ru")} dBFS или меньше чем на {MIC_LIMITS.snr} дБ выше шума.
+        </li>
+        <li>Гул: хотя бы две гармоники 50 или 60 Гц на 12 дБ громче соседних частот.</li>
+        <li>Звук обрывается на 8,3 кГц или ниже, либо один канал на 30 дБ тише другого.</li>
+      </ul>
+      <p class={`${prose} mt-4`}>
+        Пороги наши, кроме строки −60 дБ: это предел шума на платформе аудиокниг <a href="https://help.acx.com/s/article/acx-audio-submission-requirements" class={link} rel="noopener">ACX</a>. Обработка браузера меняет результат: с шумоподавлением паузы превращаются в точные нули, и фон измерить нельзя. Чтобы оценить сам микрофон, выключите все три переключателя. Чтобы оценить звонок, оставьте их включёнными.
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>Частота дискретизации и глухой звук Bluetooth-гарнитуры</h2>
+      <p class={`${prose} mb-4`}>
+        Частота дискретизации передаёт звук до половины своего значения. По данным <a href="https://learn.microsoft.com/ru-ru/windows-hardware/drivers/bluetooth/bluetooth-classic-audio" class={link} rel="noopener">Microsoft</a>, режим звонка классического Bluetooth (HFP) работает на 8 или 16 кГц, и гарнитура переходит в него, когда программа включает микрофон. Браузер после пересчёта может по-прежнему показывать 48 000 Гц, поэтому проверка смотрит на сам звук и пишет, где он обрывается.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Частота устройства</th>
+              <th class={th}>Верхняя граница звука</th>
+              <th class={th}>Для голоса</th>
+              <th class="py-2 font-medium">Проверка</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RATE_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={td}>{int(row.rate)} Гц</td>
+                  <td class={td}>{int(row.top)} Гц</td>
+                  <td class={td}>{bandText[row.band].name}</td>
+                  <td class="py-1.5">{bandText[row.band].note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Микрофон работает, но звучит плохо</h2>
+      <p class={`${prose} mb-4`}>
+        После подключения веб-камеры или USB-гарнитуры система часто сама меняет устройство ввода по умолчанию. Некоторые программы ещё и убавляют громкость входа без спроса. Если камера на том же порту тоже сбоит (её видно в <a href="/ru/system/webcam-test/" class={link}>проверке веб-камеры</a>), виноват может быть порт или док-станция.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Симптом</th>
+              <th class={th}>Причина</th>
+              <th class="py-2 font-medium">Как проверить здесь и что сделать</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={tr}>
+              <td class={td}>Собеседники слышат эхо</td>
+              <td class={td}>Звук из колонок попадает обратно в микрофон</td>
+              <td class="py-1.5">«Левый динамик» и «Правый динамик» без эхоподавления. Если микрофон слышит тон, наденьте наушники</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Ровное шипение или гул</td>
+              <td class={td}>Наводка от зарядки, кабеля или аналогового входа 3,5 мм</td>
+              <td class="py-1.5">Гул 50 или 60 Гц назовёт проверка качества. Попробуйте питание от батареи или USB-микрофон: он идёт мимо звуковой карты</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Хрип на громких словах</td>
+              <td class={td}>Слишком большая громкость входа</td>
+              <td class="py-1.5">Следите за счётчиком «Перегрузок» и убавляйте громкость, пока он не останется на нуле</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Громкость плавает сама</td>
+              <td class={td}>Автоусиление</td>
+              <td class="py-1.5">«Сравнить с обработкой и без», потом выключите его в программе для звонков</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Пропадают концы слов</td>
+              <td class={td}>Шумоподавление или шумовой порог</td>
+              <td class="py-1.5">Сравните две записи. В <a href="https://support.microsoft.com/ru-ru/teams/meetings/reduce-background-noise-in-microsoft-teams-meetings" class={link} rel="noopener">Teams</a> шумоподавление включено по умолчанию: Параметры → Устройства</td>
+            </tr>
+            <tr class={tr}>
+              <td class={td}>Звук только с одной стороны</td>
+              <td class={td}>Моно-микрофон на стереовходе</td>
+              <td class="py-1.5">Выключите обработку и запустите проверку качества. Переключите вход в моно</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Где разрешить доступ к микрофону</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Где</th>
+              <th class="py-2 font-medium">Путь</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              access.map((row) => (
+                <tr class={tr}>
+                  <td class={td}><a href={row.href} class={link} rel="noopener">{row.place}</a></td>
+                  <td class="py-1.5">{row.path}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Пока система глушит источник, страница получает тишину, а не ошибку: так устроено в <a href="https://www.w3.org/TR/mediacapture-streams/" class={link} rel="noopener">спецификации W3C</a>. Поэтому тест ищет точные нули.
+      </p>
+    </section>
+
+    <section>
+      <h2 class={h2}>Чего проверка в браузере не покажет</h2>
+      <p class={prose}>
+        Громкость в комнате (дБ SPL) и частотную характеристику микрофона: для них нужен калиброванный источник звука. Честно сравнить два микрофона нельзя, пока включена обработка. И тест слышит микрофон после системы и драйвера, так что шумодав производителя входит в результат.
+      </p>
+    </section>
+  </div>
+</ToolPage>

@@ -1,0 +1,276 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/image-resizer"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/image-resizer" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="image-resizer"
+  name="Изменение размера изображений"
+  heading="Изменение размера изображений — точные пиксели онлайн"
+  title="Изменение размера изображений онлайн | belun.app"
+  description="Изменить размер изображения до точных пикселей в браузере: JPEG, PNG и WebP с блокировкой пропорций."
+  intro="Перетащите изображение, укажите нужные ширину и высоту — и сразу скачайте готовый файл. Блокировка пропорций автоматически пересчитывает второй размер, чтобы фотография не деформировалась. Всё работает локально в браузере — файл никуда не отправляется."
+  faq={[
+    {
+      question: "С каким качеством сохраняются JPEG и WebP?",
+      answer: "С постоянным качеством 0,92 по шкале браузера от 0 до 1, ползунка для него нет. PNG сохраняется без потерь. Чтобы уменьшить вес готовой картинки, пропустите её потом через сжатие изображений.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Поворот и отражение изображений",
+      description: "Поворот фото на 90°, 180° или любой угол и зеркальное отражение.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста или данных в Base64 и обратно.",
+    },
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Калькулятор соотношения сторон",
+      description: "Соотношение сторон разрешения и пересчёт размеров без искажений.",
+    },
+    {
+      slug: "youtube-thumbnail-downloader",
+      category: "media",
+      name: "Скачать обложку видео с YouTube",
+      description: "Превью любого видео и Shorts в полном размере 1280x720.",
+    },
+  ]}
+>
+  <div
+    id="image-resizer"
+    class="space-y-5"
+    data-msg-not-image="Выберите файл изображения."
+    data-msg-failed="Не удалось изменить размер изображения. Попробуйте другой файл."
+    data-label-working="Изменение размера…"
+    data-label-download="Скачать {format}"
+  >
+    <!-- Drop zone -->
+    <div
+      data-dropzone
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Выбрать файл" type="file" data-file-input accept="image/*" class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        <circle cx="9" cy="9" r="2"></circle>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Перетащите изображение сюда или <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >нажмите для выбора</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">JPG · PNG · WebP · GIF · BMP · AVIF</p>
+      </div>
+    </div>
+
+    <!-- Workspace (shown after file is loaded) -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- File bar -->
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-2.5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0 text-zinc-400"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+          <circle cx="9" cy="9" r="2"></circle>
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+        </svg>
+        <span data-filename class="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300"
+        ></span>
+        <button
+          data-change-btn
+          type="button"
+          class="shrink-0 text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Изменить файл
+        </button>
+      </div>
+
+      <!-- Original info -->
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-500">
+        <span>Оригинал:</span>
+        <span data-orig-dims class="font-medium text-zinc-700 dark:text-zinc-300">0 × 0 пикс.</span>
+        <span>·</span>
+        <span data-orig-size></span>
+      </div>
+
+      <!-- Controls -->
+      <div class="space-y-4">
+        <!-- Dimension inputs -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label class="text-sm text-zinc-500 w-16 shrink-0">Ширина</label>
+            <input
+              type="number"
+              data-width
+              min="1"
+              max="16000"
+              placeholder="пикс."
+              aria-label="Ширина в пикселях"
+              class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <span class="text-zinc-400 text-sm select-none">×</span>
+          <div class="flex items-center gap-2">
+            <label class="text-sm text-zinc-500 w-16 shrink-0">Высота</label>
+            <input
+              type="number"
+              data-height
+              min="1"
+              max="16000"
+              placeholder="пикс."
+              aria-label="Высота в пикселях"
+              class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <label class="flex items-center gap-1.5 text-sm text-zinc-500 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              data-lock-aspect
+              checked
+              class="w-4 h-4 rounded accent-zinc-900 dark:accent-zinc-100"
+            />
+            Пропорции
+          </label>
+        </div>
+
+        <!-- Format buttons -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1">В</span>
+          <button data-format="jpeg" type="button">JPEG</button>
+          <button data-format="png" type="button">PNG</button>
+          <button data-format="webp" type="button">WebP</button>
+        </div>
+
+        <!-- Resize button -->
+        <button
+          data-resize-btn
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Изменить размер
+        </button>
+      </div>
+
+      <!-- Output area -->
+      <div data-output-area class="hidden space-y-3">
+        <p class="text-xs font-medium uppercase tracking-wide text-zinc-400">Результат</p>
+        <img
+          data-output-img
+          alt="Изображение с изменённым размером"
+          class="rounded-lg border border-zinc-200 dark:border-zinc-700 object-contain max-h-64 bg-zinc-100 dark:bg-zinc-800"
+        />
+        <p data-output-size class="text-xs text-zinc-400"></p>
+        <a
+          data-download-link
+          class="inline-block px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors cursor-pointer"
+        >
+          Скачать JPEG
+        </a>
+      </div>
+
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Размеры изображений под частые задачи</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Картинку шириной 4000 пикселей в блоке на 800 пикселей браузер всё равно скачивает
+        целиком. С блокировкой пропорций кадр 1920 × 1080 при ширине 960 получается ровно
+        960 × 540. Сменить формат кадра, например 4:3 на 16:9, масштабом нельзя: нужна обрезка или
+        поля. Сколько пикселей при этом уйдёт, посчитает <a
+          href="/ru/math/aspect-ratio-calculator/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >калькулятор соотношения сторон</a
+        >.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Назначение</th>
+              <th class="py-2 pr-4 font-medium">Пиксели</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Вложение в письмо для просмотра на экране</td>
+              <td class="py-1.5 pr-4 tabular-nums">1200 × 900</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Фото в ленте Twitter/X</td>
+              <td class="py-1.5 pr-4 tabular-nums">1600 × 900</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Обложка профиля LinkedIn</td>
+              <td class="py-1.5 pr-4 tabular-nums">1584 × 396</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Instagram, квадрат / портрет</td>
+              <td class="py-1.5 pr-4 tabular-nums">1080 × 1080 / 1080 × 1350</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Обои Full HD / 4K</td>
+              <td class="py-1.5 pr-4 tabular-nums">1920 × 1080 / 3840 × 2160</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Исходник для фавикона</td>
+              <td class="py-1.5 pr-4 tabular-nums">512 × 512</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/image-resizer/mount";
+  const el = document.getElementById("image-resizer");
+  if (el) mount(el);
+</script>

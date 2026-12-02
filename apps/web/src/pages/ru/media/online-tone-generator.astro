@@ -1,0 +1,568 @@
+---
+import { tuningPresets } from "@belun/tool-engines/media/online-tone-generator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const presets = [
+  { hz: 10, label: "10 Гц", note: "Инфразвук — ощущается, но не слышен" },
+  { hz: 20, label: "20 Гц", note: "Нижняя граница слышимого диапазона" },
+  { hz: 30, label: "30 Гц", note: "Проверка глубины басов сабвуфера" },
+  { hz: 50, label: "50 Гц", note: "Гул сети в Европе и Азии" },
+  { hz: 60, label: "60 Гц", note: "Гул сети в Северной Америке" },
+  { hz: 100, label: "100 Гц", note: "Низкий бас, настройка фазоинвертора" },
+  { hz: 200, label: "200 Гц", note: "Верхний бас, гудение комнаты" },
+  { hz: 440, label: "440 Гц", note: "Нота ля первой октавы, стандарт ISO 16" },
+  { hz: 1000, label: "1 кГц", note: "Опорная частота аудиометрии и настройки" },
+  { hz: 2000, label: "2 кГц", note: "Полоса разборчивости речи" },
+  { hz: 3000, label: "3 кГц", note: "Максимум чувствительности слуха" },
+  { hz: 4000, label: "4 кГц", note: "Провал при шумовой травме" },
+  { hz: 8000, label: "8 кГц", note: "Шипящие согласные, блеск тарелок" },
+  { hz: 12000, label: "12 кГц", note: "Полоса «воздуха»" },
+  { hz: 15000, label: "15 кГц", note: "Писк строчного трансформатора ЭЛТ" },
+  { hz: 17400, label: "17,4 кГц", note: "Тон отпугивателя подростков Mosquito" },
+  { hz: 19000, label: "19 кГц", note: "Почти никто из взрослых не слышит" },
+  { hz: 20000, label: "20 кГц", note: "Верхняя граница слышимого диапазона" },
+];
+
+const instrumentNames: Record<string, string> = {
+  "Guitar (standard EADGBE)": "Гитара (стандартный строй EADGBE)",
+  "Bass guitar (EADG)": "Бас-гитара (EADG)",
+  "Violin (GDAE)": "Скрипка (GDAE)",
+  "Ukulele (gCEA)": "Укулеле (gCEA)",
+  "Cello (CGDA)": "Виолончель (CGDA)",
+};
+
+const stringLabels: Record<string, string> = {
+  "1st": "1-я",
+  "2nd": "2-я",
+  "3rd": "3-я",
+  "4th": "4-я",
+  "5th": "5-я",
+  "6th": "6-я",
+};
+
+const tunings = tuningPresets().map((t) => ({
+  instrument: instrumentNames[t.instrument] ?? t.instrument,
+  notes: t.notes.map((n) => ({ ...n, label: stringLabels[n.label] ?? n.label })),
+}));
+
+const hearing = [
+  { ageLabel: "До 18 лет", upperHz: 20000 },
+  { ageLabel: "18–24", upperHz: 17500 },
+  { ageLabel: "25–29", upperHz: 16500 },
+  { ageLabel: "30–39", upperHz: 15500 },
+  { ageLabel: "40–49", upperHz: 14000 },
+  { ageLabel: "50–59", upperHz: 12000 },
+  { ageLabel: "60 и старше", upperHz: 10000 },
+];
+
+const bands = [
+  {
+    range: "20–60 Гц",
+    name: "Суббас",
+    note: "Ощущается грудью. Динамики ноутбуков и телефонов здесь не выдают почти ничего.",
+  },
+  {
+    range: "60–250 Гц",
+    name: "Бас",
+    note: "Бочка, бас-гитара, нижняя половина мужского голоса. Здесь же живут моды комнаты.",
+  },
+  {
+    range: "250–500 Гц",
+    name: "Нижняя середина",
+    note: "Тело большинства инструментов. Перебор в этой полосе звучит «коробкой».",
+  },
+  {
+    range: "500 Гц – 2 кГц",
+    name: "Середина",
+    note: "Здесь решается разборчивость речи, и слух тут уже очень чувствителен.",
+  },
+  {
+    range: "2–4 кГц",
+    name: "Верхняя середина",
+    note: "Пик чувствительности уха. Плач ребёнка и пожарная сирена попадают сюда не случайно.",
+  },
+  {
+    range: "4–6 кГц",
+    name: "Присутствие",
+    note: "Согласные, атака, ясность. Отсюда начинается провал от шумовой травмы на 4 кГц.",
+  },
+  {
+    range: "6–20 кГц",
+    name: "Верх и «воздух»",
+    note: "Тарелки, шипящие, шум. Первая полоса, которая уходит с возрастом.",
+  },
+];
+
+const labels = {
+  unsupported: "Этот браузер не поддерживает Web Audio, поэтому тон воспроизвести нельзя.",
+  idle: "Нажмите «Играть» или пробел. Сначала убавьте громкость.",
+  playing: "Играет. Пробел останавливает, стрелки меняют частоту.",
+  stopped: "Остановлено.",
+  sweeping: "Развёртка от {from} до {to} за {seconds} с.",
+  sweepDone: "Развёртка завершена.",
+  play: "Играть",
+  stop: "Стоп",
+  sweep: "Запустить развёртку",
+  invalid: "Введите частоту в герцах (1–20000) или название ноты, например A4.",
+  centsSharp: "выше {note} на {cents} цент.",
+  centsFlat: "ниже {note} на {cents} цент.",
+  inTune: "{note}, точно в строй",
+  left: "Л",
+  right: "П",
+  silent: "тишина",
+  unitHz: "Гц",
+  unitKHz: "кГц",
+  unitMeters: "м",
+  unitCentimeters: "см",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const ghostButton =
+  "px-3 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/media/online-tone-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/media/online-tone-generator" }]}
+  category="media"
+  categoryLabel="Медиаинструменты"
+  slug="online-tone-generator"
+  name="Генератор звука онлайн"
+  heading="Генератор звука онлайн — синус от 1 Гц до 20 кГц"
+  title="Генератор звука онлайн — тон 1 Гц – 20 кГц | belun.app"
+  description="Генератор частот онлайн: любой тон от 1 Гц до 20 кГц — синус, прямоугольник, пила, треугольник. Громкость, баланс каналов и развёртка."
+  intro="Генератор частот, который работает на звуковом движке самого браузера: ничего не нужно скачивать и никакой звуковой файл не загружается. Введите частоту в герцах или название ноты вроде A4, выберите форму волны и направьте тон в оба канала или только в один. Ползунок логарифмический, поэтому музыкально полезный участок от 100 Гц до 2 кГц занимает середину хода, а не первые пару миллиметров. Встроенная развёртка проходит от 20 Гц до 20 кГц с равным временем на октаву — для проверки слуха и колонок."
+  faq={[
+    {
+      question: "Почему на 20 Гц ничего не слышно?",
+      answer: "Потому что маленькие динамики не могут сдвинуть столько воздуха. Волна 20 Гц в воздухе при 20 °C длиной около 17 метров, и динамики ноутбуков, телефонов и большинства полочных колонок почти её не воспроизводят. То, что слышно внизу диапазона, часто гармоника, а не сам тон 20 Гц.",
+    },
+    {
+      question: "Что означает отклонение в центах?",
+      answer: "Насколько ваша частота отстоит от ближайшей ноты равномерного строя, в сотых долях полутона. Всё, что укладывается в 5 центов, показано как точное попадание. Ноты считаются от A4 = 440 Гц, стандарта ISO 16, поэтому инструмент, настроенный на ля = 415 или 442 Гц, покажет занижение или завышение.",
+    },
+    {
+      question: "Чем отличаются формы волны?",
+      answer: "В синусе ровно одна частота. Прямоугольник добавляет все нечётные гармоники, пила все гармоники подряд, поэтому прямоугольник на 10 кГц звучит ещё и на 30 и 50 кГц и для поиска верхней границы слуха не годится. Для проверок берите синус. Уровень каждой формы скорректирован, и громкость при переключении не прыгает.",
+    },
+    {
+      question: "Почему развёртка к верху как будто ускоряется?",
+      answer: "Она не ускоряется: на каждую октаву уходит одинаковое время, а в каждой следующей октаве вдвое больше герц. Развёртка от 20 Гц до 20 кГц занимает 9,97 октавы, поэтому за 30 секунд участкам 20–40 Гц и 10–20 кГц достаётся примерно по три секунды. Линейная отдала бы трём нижним октавам около 0,2 секунды на все.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Метроном онлайн",
+      description: "Клик с тап-темпом, размерами и акцентом на любой доле.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Проверить уровень сигнала и задержку микрофона перед записью.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Диктофон онлайн",
+      description: "Запись с микрофона с живой осциллограммой, выгрузка в WebM или WAV.",
+    },
+    {
+      slug: "audio-trimmer",
+      category: "media",
+      name: "Обрезка аудио (MP3-каттер)",
+      description: "Обрезать MP3, WAV и M4A по осциллограмме — без загрузки на сервер.",
+    },
+  ]}
+>
+  <div id="online-tone-generator" class="space-y-6" data-labels={JSON.stringify(labels)}>
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-5"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span
+              data-freq-display
+              class="text-6xl font-semibold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100"
+              >440</span
+            >
+            <span data-freq-unit class="text-sm font-medium text-zinc-500 dark:text-zinc-400"
+              >Гц</span
+            >
+          </div>
+          <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <span data-note class="font-medium text-zinc-700 dark:text-zinc-300"
+              >A4, точно в строй</span
+            >
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            data-btn-play
+            type="button"
+            aria-pressed="false"
+            class="px-7 py-3 text-base font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Играть
+          </button>
+          <button
+            data-btn-sweep
+            type="button"
+            class="px-5 py-3 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+          >
+            Запустить развёртку
+          </button>
+        </div>
+      </div>
+
+      <canvas
+        data-scope
+        width="900"
+        height="130"
+        aria-hidden="true"
+        class="w-full h-[130px] rounded-xl bg-zinc-50 dark:bg-zinc-800/60"></canvas>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          data-freq-step="-1"
+          type="button"
+          aria-label="Понизить частоту на 1 Гц"
+          class={ghostButton}>−1 Гц</button
+        >
+        <input
+          data-freq-slider
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          value="615"
+          aria-label="Частота, логарифмическая шкала от 1 Гц до 20 кГц"
+          class="flex-1 min-w-48 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <button
+          data-freq-step="1"
+          type="button"
+          aria-label="Повысить частоту на 1 Гц"
+          class={ghostButton}>+1 Гц</button
+        >
+        <input
+          data-freq-input
+          type="text"
+          inputmode="decimal"
+          value="440"
+          aria-label="Частота в герцах или название ноты, например A4"
+          class={`w-24 tabular-nums ${inputClass}`}
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Транспонировать</span>
+        <button data-semitone="-12" type="button" class={ghostButton}>−1 окт.</button>
+        <button data-semitone="-1" type="button" class={ghostButton}>−1 полутон</button>
+        <button data-semitone="1" type="button" class={ghostButton}>+1 полутон</button>
+        <button data-semitone="12" type="button" class={ghostButton}>+1 окт.</button>
+      </div>
+
+      <p data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400">
+        Нажмите «Играть» или пробел. Сначала убавьте громкость.
+      </p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <label class="block space-y-1">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Форма волны</span>
+        <select data-waveform class={`w-full ${inputClass}`}>
+          <option value="sine">Синус (чистый тон)</option>
+          <option value="square">Прямоугольник</option>
+          <option value="sawtooth">Пила</option>
+          <option value="triangle">Треугольник</option>
+        </select>
+      </label>
+
+      <label class="block space-y-1">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Канал</span>
+        <select data-channel class={`w-full ${inputClass}`}>
+          <option value="both">Оба динамика</option>
+          <option value="left">Только левый</option>
+          <option value="right">Только правый</option>
+        </select>
+      </label>
+
+      <label class="block space-y-1">
+        <span class="flex items-baseline justify-between gap-2">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Громкость</span>
+          <span data-volume-display class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
+            >40%</span
+          >
+        </span>
+        <input
+          data-volume
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+          class="w-full h-10 accent-zinc-900 dark:accent-zinc-100"
+        />
+      </label>
+
+      <label class="block space-y-1">
+        <span class="flex items-baseline justify-between gap-2">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Баланс</span>
+          <span data-balance-display class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
+            >0</span
+          >
+        </span>
+        <input
+          data-balance
+          type="range"
+          min="-100"
+          max="100"
+          step="1"
+          value="0"
+          aria-label="Баланс между левым и правым каналом"
+          class="w-full h-10 accent-zinc-900 dark:accent-zinc-100"
+        />
+      </label>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Период</div>
+        <div class="text-lg tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-period>2.27</span><span class="text-sm text-zinc-400 dark:text-zinc-500 ml-1"
+            >мс</span
+          >
+        </div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Длина волны в воздухе (20 °C)
+        </div>
+        <div class="text-lg tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-wavelength>0.78 м</span>
+        </div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Уровень на выходе</div>
+        <div class="text-lg tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-level>−36.0 dBFS</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Готовые частоты</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Один клик задаёт частоту. 1 кГц — опорная частота аудиометрии и настройки аппаратуры, на 4
+        кГц шумовая травма прорезает провал, а 17,4 кГц использует отпугиватель подростков
+        Mosquito: большинство людей старше тридцати там уже ничего не слышит.
+      </p>
+      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          presets.map((p) => (
+            <button
+              data-preset={p.hz}
+              type="button"
+              class="text-left rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >
+              <span class="block text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                {p.label}
+              </span>
+              <span class="block text-xs text-zinc-500 dark:text-zinc-400">{p.note}</span>
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Частотная развёртка</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Логарифмическая развёртка отдаёт каждой октаве одинаковое время — именно это нужно при
+        проверке слуха или колонок. От 20 Гц до 20 кГц это <span
+          data-sweep-octaves
+          class="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">9.97</span
+        > октавы.
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">От (Гц)</span>
+          <input
+            data-sweep-from
+            type="number"
+            min="1"
+            max="20000"
+            step="1"
+            value="20"
+            class={`w-full tabular-nums ${inputClass}`}
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">До (Гц)</span>
+          <input
+            data-sweep-to
+            type="number"
+            min="1"
+            max="20000"
+            step="1"
+            value="20000"
+            class={`w-full tabular-nums ${inputClass}`}
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Длительность (с)
+          </span>
+          <input
+            data-sweep-seconds
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="20"
+            class={`w-full tabular-nums ${inputClass}`}
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Шкала</span>
+          <select data-sweep-mode class={`w-full ${inputClass}`}>
+            <option value="logarithmic">Логарифмическая</option>
+            <option value="linear">Линейная</option>
+          </select>
+        </label>
+      </div>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500">
+        Пробел включает и выключает · стрелки меняют частоту · стрелка с Shift — шаг на полутон
+      </p>
+    </section>
+
+    <section id="tuning" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Частоты открытых струн
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Равномерный строй при A4 = 440 Гц. Нажмите на частоту, чтобы её услышать, и слушайте
+        биения со своей струной: когда пульсация пропадает, струна настроена.
+      </p>
+      <div class="space-y-4">
+        {
+          tunings.map((t) => (
+            <div>
+              <h3 class="text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-2">
+                {t.instrument}
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                {t.notes.map((n) => (
+                  <button
+                    data-preset={n.hz}
+                    type="button"
+                    class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                  >
+                    <span class="font-medium text-zinc-900 dark:text-zinc-100">{n.note}</span>
+                    <span class="text-zinc-400 dark:text-zinc-500 mx-1">·</span>
+                    <span class="tabular-nums text-zinc-600 dark:text-zinc-300">{n.hz} Гц</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="hearing-range" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Верхняя граница слуха по возрасту
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Это средние значения с большим разбросом. Потеря высоких частот начинается после двадцати
+        и считается нормой, а шумовая нагрузка сдвигает эти цифры куда сильнее, чем возраст.
+        Проверяйте в проводных наушниках: Bluetooth-кодеки выбрасывают верхнюю полосу.
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-left">
+            <tr>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Возраст</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">
+                Самая высокая слышимая частота
+              </th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Проверить</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            {
+              hearing.map((row) => (
+                <tr>
+                  <td class="px-4 py-2 font-medium text-zinc-900 dark:text-zinc-100">
+                    {row.ageLabel}
+                  </td>
+                  <td class="px-4 py-2 tabular-nums text-zinc-700 dark:text-zinc-200">
+                    примерно {(row.upperHz / 1000).toFixed(1)} кГц
+                  </td>
+                  <td class="px-4 py-2">
+                    <button
+                      data-preset={row.upperHz}
+                      type="button"
+                      class="text-sm font-medium text-zinc-600 dark:text-zinc-300 underline decoration-zinc-300 dark:decoration-zinc-600 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    >
+                      Задать {(row.upperHz / 1000).toFixed(1)} кГц
+                    </button>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="frequency-bands" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Как звучит каждая полоса частот
+      </h2>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-left">
+            <tr>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Диапазон</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Название</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Что там живёт</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            {
+              bands.map((b) => (
+                <tr>
+                  <td class="px-4 py-2 tabular-nums font-medium text-zinc-900 dark:text-zinc-100">
+                    {b.range}
+                  </td>
+                  <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{b.name}</td>
+                  <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{b.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/online-tone-generator/mount";
+  const el = document.getElementById("online-tone-generator");
+  if (el) mount(el);
+</script>

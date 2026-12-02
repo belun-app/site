@@ -1,0 +1,321 @@
+---
+import { reverseText } from "@belun/tool-engines/text/text-reverser";
+import TextReverserTool from "../../components/TextReverserTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+/** Run every letter through the real engine, so the printed table cannot drift from the tool. */
+const flip = (s: string) => reverseText(s, "flip").output;
+const mirror = (s: string) => reverseText(s, "mirror").output;
+
+const EN_LOWER = "abcdefghijklmnopqrstuvwxyz";
+const DIGITS = "0123456789";
+
+/** The upside-down alphabet: each character with its glyph under it. */
+const flipCells = [
+  ...[...EN_LOWER].map((c) => [c.toUpperCase(), c]),
+  ...[...DIGITS].map((c) => [c]),
+].map((chars) => ({ from: chars.join(" "), to: chars.map(flip).join(" ") }));
+
+/** Worked examples, computed rather than typed in by hand. */
+const SAMPLE = "Hello, world!";
+const examples: { mode: string; what: string; out: string }[] = [
+  {
+    mode: "Letters",
+    what: "character order is reversed",
+    out: reverseText(SAMPLE, "letter").output,
+  },
+  {
+    mode: "Upside down",
+    what: "every glyph is rotated 180° and the order is reversed",
+    out: reverseText(SAMPLE, "flip").output,
+  },
+  {
+    mode: "Mirror",
+    what: "mirrored look-alike letters in reverse order, as seen in a mirror",
+    out: reverseText(SAMPLE, "mirror").output,
+  },
+  {
+    mode: "Words",
+    what: "word order is reversed, each word stays intact",
+    out: reverseText(SAMPLE, "word").output,
+  },
+  {
+    mode: "Each word",
+    what: "letters inside every word are reversed, word order stays",
+    out: reverseText(SAMPLE, "eachWord").output,
+  },
+];
+
+/** Letters that have a mirrored look-alike in Unicode; the rest stay as they are. */
+const mirrorRows = [..."abcefghjkprstyzBCDEFGJKLNPRSZ3?"].map((c) => ({ from: c, to: mirror(c) }));
+
+const MODES = [
+  { id: "letter", label: "Letters" },
+  { id: "flip", label: "Upside down" },
+  { id: "word", label: "Words" },
+  { id: "mirror", label: "Mirror" },
+  { id: "eachWord", label: "Each word" },
+  { id: "line", label: "Lines" },
+  { id: "decode", label: "Decode" },
+] as const;
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+const card = "rounded-xl border border-zinc-200 dark:border-zinc-800 px-1 py-1.5 text-center";
+const cardFrom = "text-sm text-zinc-600 dark:text-zinc-400";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/text-reverser"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/text-reverser" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="text-reverser"
+  name="Text Reverser"
+  heading="Text Reverser — Reverse, Flip Upside Down, Mirror or Swap Words"
+  title="Reverse Text Backwards & Upside Down Online | belun.app"
+  description="Reverse text backwards, flip it upside down (uʍop ǝpᴉsdn), mirror it (ɿoɿɿim) or reverse word order."
+  intro="Paste any text to get it backwards, upside down or mirrored as ordinary characters for usernames, bios and captions, or as an exact mirror image to download as PNG or SVG or print at a size in millimetres."
+  howTo={[
+    {
+      name: "Paste or type your text",
+      text: "Click the input area and paste or type the text you want to reverse. The output updates as you type.",
+    },
+    {
+      name: "Choose a mode",
+      text: "The examples on this page show what the first five modes do to one line. 'Lines' puts the last line first, 'Decode' turns upside-down, mirrored or backwards text back into normal text.",
+    },
+    {
+      name: "Copy the result",
+      text: "Click 'Copy' to send the result to your clipboard. It is plain Unicode text, so it pastes anywhere — social bios, chat messages, documents, or form fields. 'Use as input' feeds the result back in to combine two modes.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I reverse the words, or each word on its own?",
+      answer:
+        "'Words' turns 'Hello world' into 'world Hello', line by line. 'Each word' turns it into 'olleH dlrow': words, spaces and lines stay where they are, and two checkboxes keep punctuation and capitals in place. 'Letters' reverses everything, 'dlrow olleH'.",
+    },
+    {
+      question: "How do I make upside down text?",
+      answer: "Click the 'Upside down' mode. Each letter is swapped for the Unicode character that looks like it rotated 180°, and the character order is reversed, so the line reads correctly when you turn your phone over. 'Hello' becomes 'ollǝH'.",
+    },
+    {
+      question: "How do I check whether a phrase is a palindrome?",
+      answer:
+        "Type or paste it into the box. When the phrase reads the same in both directions, a note appears under the result. Case, spaces and punctuation are ignored, so 'A man, a plan, a canal: Panama' counts.",
+    },
+    {
+      question: "Is upside down text a font or an image?",
+      answer: "Neither: it is ordinary Unicode characters. That is why it pastes into a Twitter bio, a Discord message or a YouTube comment and survives copy-paste. It also means screen readers announce it as a string of unrelated symbols, so avoid it where the text has to be read aloud or indexed.",
+    },
+    {
+      question: "Can I flip upside down text back to normal?",
+      answer: "Yes for Latin letters and digits: run the same mode again, because every rotation pair maps both ways. Cyrillic shares rotated glyphs with Latin, so a second flip returns Latin look-alikes; use 'Decode' instead, and set 'Alphabet' by hand when a word fits both ('ɐɯ' is 'ma' or 'та'). Characters with no rotated counterpart pass through unchanged.",
+    },
+    {
+      question: "How do I write in mirror text?",
+      answer: "Choose 'Mirror'. Letters with a mirrored look-alike in Unicode are swapped for it (b and d, p and q, e → ɘ, r → ɿ, N → И, R → Я) and the order is reversed, so 'Hello world' becomes 'blɿow ollɘH'. Letters without a twin stay as they are; for an exact reflection use the image block under the tool.",
+    },
+    {
+      question: "Does it handle Unicode and emoji correctly?",
+      answer:
+        "Yes. The tool splits text into the characters a reader sees (grapheme clusters), not bytes or code points, so emoji with a skin tone (👍🏽), flags (🇧🇬), family emoji and letters with an accent mark stay whole and keep their meaning when reversed.",
+    },
+    {
+      question: "Why does a naive reversal break accented letters and emoji?",
+      answer: "Reversing raw bytes splits characters that take several bytes. Reversing by code point still breaks characters built from several code points: the skin tone falls off 👍🏽 and the flag 🇧🇬 turns into 🇬🇧. This tool reverses whole grapheme clusters, so 'café' turns into 'éfac' whichever way the é is encoded.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, snake_case, and more.",
+    },
+    {
+      slug: "fancy-text-generator",
+      category: "text",
+      name: "Fancy Text Generator",
+      description: "Bold, script, bubble and other Unicode letter styles for bios and posts.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Text Line Sorter",
+      description: "Reverse the order of lines, sort them A–Z or by length.",
+    },
+    {
+      slug: "text-repeater",
+      category: "text",
+      name: "Text Repeater",
+      description: "Repeat any string as many times as you need, with any separator.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      "Reverse text" means several different things. Here are five of the modes, applied to <span
+        class="font-mono text-[13px]">{SAMPLE}</span
+      >:
+    </p>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <tbody>
+          {
+            examples.map((e) => (
+              <tr class="block sm:table-row border-t border-zinc-200 dark:border-zinc-800 first:border-t-0 py-1.5 sm:py-0">
+                <td class="block sm:table-cell sm:py-1.5 sm:pr-4 font-medium sm:whitespace-nowrap">{e.mode}</td>
+                <td class="block sm:table-cell sm:py-1.5 sm:pr-4 text-zinc-600 dark:text-zinc-400">{e.what}</td>
+                <td class="block sm:table-cell sm:py-1.5 font-mono text-[13px] [overflow-wrap:anywhere]">{e.out}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      Letters mode is on by default. Need an exact left-to-right mirror image of every letter, as PNG, SVG or print?
+      <a
+        href="#text-reverser-picture"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+      >
+        See the image block under the tool
+      </a>
+    </p>
+  </div>
+
+  <TextReverserTool lang="en" modes={MODES} />
+
+  <div slot="reference" class="space-y-10">
+    <section id="alphabet">
+      <h2 class="text-xl font-semibold mb-2">The upside-down alphabet</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Upside-down mode is not a font or an image — it substitutes each letter for a real Unicode
+        character that happens to look like that letter rotated 180°. Below, each character has its
+        rotated glyph under it, generated by the same code the tool runs. Symmetric
+        letters (<span class="font-mono">l, o, s, x, z, H, I, N, O, S, X, Z</span>) stay as
+        themselves.
+      </p>
+      <div class="grid grid-cols-6 sm:grid-cols-12 gap-1.5" data-letter-grid>
+        {
+          flipCells.map((c) => (
+            <div class={card}>
+              <div class={cardFrom}>{c.from}</div>
+              <div class="text-lg">{c.to}</div>
+            </div>
+          ))
+        }
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Punctuation rotates too: <span class="font-mono">. → ˙</span>,
+        <span class="font-mono">? → ¿</span>, <span class="font-mono">! → ¡</span>,
+        <span class="font-mono">( → )</span>, <span class="font-mono">&amp; → ⅋</span>. Cyrillic is
+        covered as well — see the <a
+          href="/ru/text/text-reverser/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >Russian version of this page</a
+        > for that table.
+      </p>
+    </section>
+
+    <section id="mirror-alphabet">
+      <h2 class="text-xl font-semibold mb-2">The mirror alphabet</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Mirror mode swaps a letter for its reflection only when Unicode has a look-alike for it. These
+        are the swaps, generated by the same code the tool runs; every other letter (and symmetric
+        ones such as <span class="font-mono">A, H, M, O, T, X, o, x</span>) stays as it is.
+      </p>
+      <div class="grid grid-cols-8 sm:grid-cols-[repeat(16,minmax(0,1fr))] gap-1.5" data-letter-grid>
+        {
+          mirrorRows.map((r) => (
+            <div class={card}>
+              <div class={cardFrom}>{r.from}</div>
+              <div class="text-lg">{r.to}</div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="mirror-for-real">
+      <h2 class="text-xl font-semibold mb-2">Mirroring text for real</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Mirror mode gets close, but only part of the alphabet has a mirrored look-alike in Unicode, so
+        letters such as <span class="font-mono">z, t, f</span> only get a rough look-alike. If you need text that
+        reads only in a mirror, exactly — for an iron-on transfer, a tattoo mock-up, or lettering on
+        the inside of a window — use the exact mirror image block under the tool, or do it in another program:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Where</th>
+              <th class="py-2 font-medium">What to do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} whitespace-nowrap`}>Web, CSS</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                <span class="font-mono text-[13px]">transform: scaleX(-1)</span> on the element mirrors
+                horizontally; <span class="font-mono text-[13px]">scaleY(-1)</span> mirrors vertically
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} whitespace-nowrap`}>Word</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Insert → Text Box, then Format Shape → 3-D Rotation → X rotation = 180°
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} whitespace-nowrap`}>Photoshop, GIMP</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Text layer → Transform → Flip Horizontal
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={`${td} whitespace-nowrap`}>Iron-on transfer paper</td>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Turn on "Mirror image" in the printer driver — then do not mirror the artwork itself
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="where-used">
+      <h2 class="text-xl font-semibold mb-2">Where reversed text is actually used</h2>
+      <ul
+        class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 max-w-2xl list-disc pl-5"
+      >
+        <li>
+          <strong>Usernames and bios.</strong> Upside-down text is plain Unicode, so it pastes into X,
+          Discord, Instagram captions and profile descriptions unchanged.
+        </li>
+        <li>
+          <strong>Puzzles and quizzes.</strong> An answer written backwards is readable in a second but
+          does not give itself away at a glance.
+        </li>
+        <li>
+          <strong>UI testing.</strong> A line of rotated glyphs is a fast way to check how a layout copes
+          with unusual characters and whether alignment breaks.
+        </li>
+        <li>
+          <strong>Reversing a list, not a string.</strong> If you need the order of lines flipped rather
+          than the letters, use the <a
+            href="/text/text-line-sorter/"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >text line sorter</a
+          >.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>

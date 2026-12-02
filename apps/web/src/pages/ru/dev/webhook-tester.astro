@@ -1,0 +1,155 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/webhook-tester"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/webhook-tester" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="webhook-tester"
+  name="Тестер вебхуков"
+  heading="Тестер вебхуков — URL для приёма HTTP-запросов"
+  title="Тестер вебхуков — приём и разбор HTTP-запросов онлайн | belun.app"
+  description="Получите уникальный URL, который принимает вебхуки в реальном времени. Метод, заголовки, параметры и тело запроса — сразу на экране."
+  intro="Одноразовый адрес выдаётся сразу при открытии страницы. Направьте на него любой вебхук — Stripe, GitHub, «Битрикс24», Zapier, собственный cron — и каждый пришедший запрос появится ниже за несколько секунд: метод, заголовки, строка запроса и тело в удобочитаемом виде. Ничего не нужно устанавливать, аккаунт и почта не требуются."
+  faq={[
+    {
+      question: "Есть ли ограничение на размер принятого запроса?",
+      answer: "Да. Тело больше 8 КБ сохраняется обрезанным до первых 8 КБ, запрос тяжелее 256 КБ отклоняется, а из заголовков остаются первые 40, каждый не длиннее 1024 символов. Поэтому большой payload может прийти неполным: прежде чем верить ошибке разбора, проверьте длину.",
+    },
+    {
+      question: "Какие HTTP-методы принимает адрес?",
+      answer: "GET, POST, PUT, PATCH и DELETE. Каждый получает ответ HTTP 200 с коротким JSON-подтверждением, и провайдеры, которые повторяют доставку при любом ответе кроме 2xx, не шлют повторов. Строка запроса, произвольные заголовки и любой content-type записываются.",
+    },
+    {
+      question: "Можно ли увидеть сырое тело, а не только форматированное?",
+      answer: "Фактически да. JSON выводится с отступом в два пробела, тело формы раскладывается на пары ключ и значение, XML получает отступы. Если тело объявлено как JSON, но не разбирается, инструмент прямо об этом пишет и показывает байты ровно так, как они пришли: обычно именно эту ошибку вы и ищете.",
+    },
+    {
+      question: "Можно ли так тестировать вебхуки на localhost?",
+      answer: "Увидеть, что отправляет провайдер, можно, а переслать запрос на вашу машину инструмент не умеет: для этого нужен туннель вроде ngrok или cloudflared. Обычно используют оба: сначала перехватывают запрос здесь, чтобы узнать точную структуру payload и заголовков, пишут под неё обработчик, а потом переключают провайдера на адрес туннеля.",
+    },
+    {
+      question: "Почему вебхук от провайдера не появляется?",
+      answer: "Чаще всего адрес неверный или истёк. На обрезанный идентификатор или приёмник, простоявший без активности два часа, сервер отвечает HTTP 404 с текстом «Unknown or expired request bin.», а панели провайдеров показывают это как невнятную ошибку доставки. Посмотрите код ответа в журнале доставки провайдера и при 404 нажмите «Новый адрес».",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Отформатировать и проверить перехваченный payload.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Запрос записей A, AAAA, MX, TXT, CNAME и NS.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "MD5, SHA-1, SHA-256 и SHA-512 — для проверки подписей.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик",
+      description: "Кодирование и декодирование значений строки запроса.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64-кодировщик",
+      description: "Декодирование Base64 в теле и заголовке Authorization.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Конвертер timestamp",
+      description: "Unix-время из payload в читаемую дату.",
+    },
+  ]}
+>
+  <div id="webhook-tester" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-lang="ru" class="space-y-4">
+    <div class="space-y-2">
+      <label
+        for="webhook-url"
+        class="block text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+      >
+        Ваш адрес для приёма
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <input
+          data-url
+          id="webhook-url"
+          type="text"
+          readonly
+          aria-label="Ваш адрес для приёма вебхуков"
+          spellcheck="false"
+          class="flex-1 min-w-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-btn-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Копировать URL
+        </button>
+      </div>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span data-count class="text-sm font-medium text-zinc-700 dark:text-zinc-300"></span>
+        <div class="flex gap-2">
+          <button
+            data-btn-clear
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Очистить
+          </button>
+          <button
+            data-btn-new
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Новый адрес
+          </button>
+        </div>
+      </div>
+      <div data-requests aria-live="polite" class="space-y-2"></div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          Проверка из терминала
+        </h3>
+        <button
+          data-btn-curl
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Копировать curl
+        </button>
+      </div>
+      <pre
+        data-curl
+        class="text-xs font-mono whitespace-pre-wrap break-all bg-zinc-50 dark:bg-zinc-900 rounded-xl p-4 border border-zinc-200 dark:border-zinc-700"></pre>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/webhook-tester/mount";
+  const el = document.getElementById("webhook-tester");
+  if (el) mount(el);
+</script>

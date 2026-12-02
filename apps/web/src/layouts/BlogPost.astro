@@ -1,0 +1,318 @@
+---
+import { buildOrganizationSchema, ensureSlash, langPath, pageTitle } from "@belun/seo";
+import BrandMark from "../components/BrandMark.astro";
+import CloudflareAnalytics from "../components/CloudflareAnalytics.astro";
+import CookieBanner from "../components/CookieBanner.astro";
+import GTM from "../components/GTM.astro";
+import HeadIcons from "../components/HeadIcons.astro";
+import HeaderSearch from "../components/HeaderSearch.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import YandexMetrika from "../components/YandexMetrika.astro";
+import { publicFileExists } from "../lib/blog-images";
+import "../styles/global.css";
+
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+interface Props {
+  lang: string;
+  title: string;
+  description: string;
+  pubDate: Date;
+  updatedDate?: Date;
+  canonicalUrl: string;
+  altLangUrl?: string;
+  relatedTool?: string;
+  relatedToolCategory?: string;
+  relatedToolName?: string;
+  image?: string;
+  imageWebp?: string;
+  imageAlt?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  faq?: FAQItem[];
+}
+
+const {
+  lang,
+  title,
+  description,
+  pubDate,
+  updatedDate,
+  canonicalUrl: rawCanonical,
+  altLangUrl: rawAltLangUrl,
+  relatedTool,
+  relatedToolCategory,
+  relatedToolName,
+  image: rawImage,
+  imageWebp: rawImageWebp,
+  imageAlt,
+  imageWidth = 1200,
+  imageHeight = 627,
+  faq,
+} = Astro.props;
+
+// An image file that is not in this checkout is left out of the page and the metadata.
+const image = rawImage && publicFileExists(rawImage) ? rawImage : undefined;
+const imageWebp =
+  image && rawImageWebp && publicFileExists(rawImageWebp) ? rawImageWebp : undefined;
+const canonicalUrl = ensureSlash(rawCanonical);
+const altLangUrl = rawAltLangUrl ? ensureSlash(rawAltLangUrl) : undefined;
+
+const isRu = lang === "ru";
+const homeUrl = langPath(lang);
+const blogUrl = langPath(lang, "blog");
+const toolUrl =
+  relatedTool && relatedToolCategory ? langPath(lang, relatedToolCategory, relatedTool) : null;
+
+const formatDate = (d: Date) =>
+  d.toLocaleDateString(isRu ? "ru-RU" : "en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+const dateStr = formatDate(pubDate);
+const updatedStr = updatedDate ? formatDate(updatedDate) : null;
+
+const ogImage = image ? `https://belun.app${image}` : "https://belun.app/og.png";
+
+const articleSchema: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  dateModified: (updatedDate ?? pubDate).toISOString(),
+  url: canonicalUrl,
+  mainEntityOfPage: canonicalUrl,
+  inLanguage: isRu ? "ru" : "en",
+  author: {
+    "@type": "Person",
+    name: isRu ? "Дмитрий Семенкевич (dimhold)" : "Dmitriy Semenkevich (dimhold)",
+    url: isRu ? "https://dimhold.by/ru/" : "https://dimhold.by/",
+  },
+  publisher: { "@id": "https://belun.app/#organization" },
+};
+
+if (image) {
+  articleSchema.image = {
+    "@type": "ImageObject",
+    url: ogImage,
+    width: imageWidth,
+    height: imageHeight,
+  };
+}
+
+const faqSchema =
+  faq && faq.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
+        })),
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <ThemeScript />
+    <HeadIcons />
+    <title>{pageTitle(title)}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {altLangUrl && <link rel="alternate" hreflang={isRu ? "en" : "ru"} href={altLangUrl} />}
+    <link rel="alternate" hreflang={lang} href={canonicalUrl} />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={isRu ? (altLangUrl ?? canonicalUrl) : canonicalUrl}
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content={String(imageWidth)} />
+    <meta property="og:image:height" content={String(imageHeight)} />
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="belun.app" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+    {faqSchema && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
+    <script type="application/ld+json" set:html={JSON.stringify(buildOrganizationSchema({ lang }))} />
+    <GTM />
+    <CloudflareAnalytics />
+    <YandexMetrika />
+  </head>
+
+  <body
+    class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col"
+  >
+    <CookieBanner lang={lang} />
+    <header
+      class="border-b border-zinc-200 dark:border-zinc-800 sticky top-0 z-10 bg-white/90 dark:bg-zinc-950/90 backdrop-blur"
+    >
+      <div class="max-w-4xl mx-auto px-4 h-14 flex items-center gap-3 sm:gap-6">
+        <a href={homeUrl} class="inline-flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-75 transition-opacity">
+          <BrandMark />
+          belun.app
+        </a>
+        <a
+          href={blogUrl}
+          class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          {isRu ? "Блог" : "Blog"}
+        </a>
+        <HeaderSearch lang={lang} />
+        <div class="ml-auto flex items-center gap-2">
+          {
+            altLangUrl && (
+              <a
+                href={altLangUrl}
+                hreflang={isRu ? "en" : "ru"}
+                class="inline-flex items-center min-h-11 sm:min-h-8 text-sm px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 transition-colors"
+              >
+                {isRu ? "EN" : "RU"}
+              </a>
+            )
+          }
+          <ThemeToggle label={isRu ? "Переключить тёмную / светлую тему" : "Toggle light / dark theme"} />
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 py-10 flex-1 w-full">
+      <!-- Breadcrumb -->
+      <nav aria-label={isRu ? "Хлебные крошки" : "Breadcrumb"} class="mb-6">
+        <ol class="flex flex-wrap items-center gap-1.5 text-sm text-zinc-500">
+          <li>
+            <a href={homeUrl} class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+              {isRu ? "Главная" : "Home"}
+            </a>
+          </li>
+          <li aria-hidden="true">›</li>
+          <li>
+            <a
+              href={blogUrl}
+              class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+            >
+              {isRu ? "Блог" : "Blog"}
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <article>
+        <header class="mb-8">
+          <time
+            datetime={pubDate.toISOString()}
+            class="text-xs text-zinc-500 uppercase tracking-wider"
+          >
+            {dateStr}
+          </time>
+          {
+            updatedStr && (
+              <span class="text-xs text-zinc-500 uppercase tracking-wider">
+                {" · "}
+                {isRu ? "обновлено" : "updated"}{" "}
+                <time datetime={updatedDate?.toISOString()}>{updatedStr}</time>
+              </span>
+            )
+          }
+          <h1 class="text-3xl font-bold mt-2 leading-tight">{title}</h1>
+          <p class="text-zinc-500 mt-3 text-base leading-relaxed">{description}</p>
+        </header>
+
+        <!-- Hero image -->
+        {
+          image && (
+            <figure class="mb-8 -mx-4 sm:mx-0 sm:rounded-xl overflow-hidden">
+              <picture>
+                <source type="image/avif" srcset={image} width={imageWidth} height={imageHeight} />
+                {imageWebp && (
+                  <source
+                    type="image/webp"
+                    srcset={imageWebp}
+                    width={imageWidth}
+                    height={imageHeight}
+                  />
+                )}
+                <img
+                  src={imageWebp ?? image}
+                  alt={imageAlt ?? title}
+                  width={imageWidth}
+                  height={imageHeight}
+                  loading="eager"
+                  fetchpriority="high"
+                  decoding="async"
+                  class="w-full object-cover"
+                  style={`aspect-ratio: ${imageWidth} / ${imageHeight}`}
+                />
+              </picture>
+            </figure>
+          )
+        }
+
+        <!-- Article content -->
+        <div
+          class="prose prose-zinc dark:prose-invert max-w-none prose-headings:font-bold prose-a:text-zinc-900 dark:prose-a:text-zinc-100 prose-a:underline prose-a:underline-offset-2 blog-prose prose-code:before:content-none prose-code:after:content-none"
+        >
+          <slot />
+        </div>
+
+        <!-- FAQ: rendered visibly — FAQPage markup must describe content the reader can see -->
+        {
+          faq && faq.length > 0 && (
+            <section class="mt-12">
+              <h2 class="text-2xl font-bold mb-5">
+                {isRu ? "Часто задаваемые вопросы" : "Frequently asked questions"}
+              </h2>
+              <dl class="space-y-5">
+                {faq.map((item) => (
+                  <div>
+                    <dt class="font-semibold mb-1">{item.question}</dt>
+                    <dd class="text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.answer}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )
+        }
+      </article>
+
+      <!-- Related tool CTA -->
+      {
+        toolUrl && relatedToolName && (
+          <div class="mt-12 p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900">
+            <p class="text-sm font-medium mb-1">
+              {isRu ? "Попробуйте инструмент" : "Try the tool"}
+            </p>
+            <a
+              href={toolUrl}
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              {relatedToolName} →
+            </a>
+          </div>
+        )
+      }
+    </main>
+
+    <SiteFooter lang={lang} />
+  </body>
+</html>

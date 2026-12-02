@@ -1,0 +1,46 @@
+---
+import HeadIcons from "../components/HeadIcons.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import ThemeScript from "../components/ThemeScript.astro";
+import "../styles/global.css";
+
+/*
+ * Cloudflare Pages serves `404.html` with a real 404 status for any path that
+ * has no file. Without this page Pages falls back to SPA mode and answers every
+ * unknown URL with the home page and a 200 — an endless supply of soft-404
+ * duplicates of `/`. Bilingual because the path alone does not say which
+ * language the visitor expects.
+ */
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <ThemeScript />
+    <HeadIcons />
+    <title>Page not found | belun.app</title>
+  </head>
+  <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col">
+    <main class="max-w-2xl mx-auto px-4 py-20 flex-1 w-full">
+      <p class="text-sm text-zinc-500 mb-2">404</p>
+      <h1 class="text-3xl font-bold mb-4">Page not found</h1>
+      <p class="text-zinc-600 dark:text-zinc-400 mb-6">
+        This page does not exist or has moved. Every tool is listed on the
+        <a href="/" class="underline underline-offset-2">home page</a>; former guides now live on
+        the page of their tool.
+      </p>
+      <div lang="ru">
+        <h2 class="text-xl font-semibold mb-2">Страница не найдена</h2>
+        <p class="text-zinc-600 dark:text-zinc-400">
+          Такой страницы нет или она переехала. Все инструменты — на
+          <a href="/ru/" class="underline underline-offset-2">главной</a>, а бывшие статьи
+          перенесены на страницы своих инструментов.
+        </p>
+      </div>
+    </main>
+    <SiteFooter lang="en" />
+  </body>
+</html>

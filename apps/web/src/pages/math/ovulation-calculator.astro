@@ -1,0 +1,418 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statValue = "text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+const phases = [
+  {
+    key: "menstrual",
+    text: "You are bleeding — the start of a new cycle. Day 1 is the first day of full flow, not spotting the evening before.",
+  },
+  {
+    key: "follicular",
+    text: "Follicular phase. A follicle is maturing and oestrogen is climbing; the fertile window has not opened yet.",
+  },
+  {
+    key: "fertile",
+    text: "You are inside the fertile window. Sperm can survive here long enough to meet the egg when it is released.",
+  },
+  {
+    key: "ovulation",
+    text: "Estimated ovulation day. The egg is viable for roughly 12 to 24 hours from here.",
+  },
+  {
+    key: "luteal",
+    text: "Luteal phase. Ovulation has passed, progesterone is high, and this stretch stays close to the same length every cycle.",
+  },
+];
+
+/** Wilcox, Weinberg and Baird, NEJM 1995: estimated conception rate by day. */
+const chances = [
+  {
+    day: "5 days before ovulation",
+    chance: "10%",
+    note: "The earliest day that led to a pregnancy in the study.",
+  },
+  {
+    day: "4 days before",
+    chance: "16%",
+    note: "Cervical mucus starts to turn clear and stretchy.",
+  },
+  {
+    day: "3 days before",
+    chance: "14%",
+    note: "The dip from 16% is within the study's margin of error.",
+  },
+  { day: "2 days before", chance: "27%", note: "The start of the three best days." },
+  { day: "1 day before", chance: "31%", note: "An LH test has usually turned positive by now." },
+  { day: "Ovulation day", chance: "33%", note: "The highest estimate in the study." },
+  {
+    day: "1 day after",
+    chance: "0%",
+    note: "No pregnancy in the study came from intercourse after ovulation day.",
+  },
+];
+
+const signs = [
+  {
+    sign: "LH surge on an ovulation test",
+    timing: "24–36 hours before",
+    note: "The most practical confirmation at home. Test in the early afternoon, not first thing — LH rises later in the day for most people.",
+  },
+  {
+    sign: "Egg-white cervical mucus",
+    timing: "2–4 days before",
+    note: "Clear, slippery and stretchy. This is the texture that keeps sperm alive for days rather than hours.",
+  },
+  {
+    sign: "Basal body temperature rise",
+    timing: "1–2 days after",
+    note: "Confirms ovulation happened but cannot predict it. Useful for learning your luteal-phase length, which this calculator asks for.",
+  },
+  {
+    sign: "One-sided twinge (mittelschmerz)",
+    timing: "Around the day itself",
+    note: "Only about one person in five notices it, and it is not reliable enough to plan around on its own.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/ovulation-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/ovulation-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="ovulation-calculator"
+  name="Ovulation Calculator"
+  heading="Ovulation Calculator — Fertile Window & Cycle Dates"
+  title="Ovulation Calculator — Fertile Window Dates | belun.app"
+  description="Free ovulation calculator. Enter your last period and cycle length to get your fertile window, ovulation date, and next periods."
+  intro="Enter the first day of your last period and your average cycle length to see when you ovulate, the six-day fertile window that ends on it, and the dates of your next few periods. Ovulation is counted back from your next expected period by the length of the luteal phase (14 days unless you change it), not fixed to one cycle day: on a 28-day cycle it falls 14 days after your period starts (cycle day 15), on a 35-day cycle 21 days after. Everything runs in your browser: no account is needed and your cycle dates never leave your device."
+  faq={[
+    {
+      question: "Can ovulation dates be used to avoid pregnancy?",
+      answer: "No. The dates are a calendar estimate from your average cycle, not a contraceptive method. The CDC gives a 24% first-year pregnancy rate with typical use of fertility awareness-based methods, and those methods also track mucus and temperature, not the calendar alone.",
+    },
+    {
+      question: "What if my menstrual cycles are irregular?",
+      answer: "Then each later date is less reliable. The calculator projects every future cycle at the one average length you enter, from 20 to 45 days, so a cycle that runs four days long moves that month's ovulation four days later. An LH test or a basal temperature rise reports the current cycle instead.",
+    },
+    {
+      question: "How soon after ovulation can I take a pregnancy test?",
+      answer: "The calculator dates the earliest useful test 14 days after the estimated ovulation, the day your next period is due with the default 14-day luteal phase. In the study by Wilcox and colleagues (NEJM, 1999), hCG first appeared 6 to 12 days after ovulation, so a test at 9 or 10 days can still read negative.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pregnancy-due-date-calculator",
+      category: "math",
+      name: "Pregnancy Due Date Calculator",
+      description: "Due date, current week and trimester from your last period or an IVF transfer.",
+    },
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Days Between Dates",
+      description: "Count days, weeks, and working days between two dates.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Calculate exact age in years, months, and days from a birthdate.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Sleep Calculator",
+      description: "Find the best bedtime or wake-up time using 90-minute sleep cycles.",
+    },
+  ]}
+>
+  <div id="ovulation-calculator" class="space-y-6" data-locale="en-GB">
+    <!-- Inputs -->
+    <div class="flex flex-wrap items-end gap-5">
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-period">First day of your last period</label>
+        <input id="ovu-period" data-last-period type="date" class={`w-44 ${inputClass}`} />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-cycle">Average cycle length</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ovu-cycle"
+            data-cycle
+            type="number"
+            min="20"
+            max="45"
+            step="1"
+            value="28"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">days</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-luteal">Luteal phase</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ovu-luteal"
+            data-luteal
+            type="number"
+            min="9"
+            max="17"
+            step="1"
+            value="14"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">days</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-period-length">Period length</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ovu-period-length"
+            data-period-length
+            type="number"
+            min="1"
+            max="10"
+            step="1"
+            value="5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">days</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-cycles">Cycles to show</label>
+        <select id="ovu-cycles" data-cycles class={selectClass}>
+          <option value="3">3</option>
+          <option value="6" selected>6</option>
+          <option value="9">9</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div data-result class="hidden space-y-6">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5 space-y-3"
+      >
+        <div class={statLabel}>Next ovulation</div>
+        <div
+          data-ovulation
+          class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 tabular-nums"
+        >
+          —
+        </div>
+        <p data-fertile-state="before" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          Your fertile window opens in <span data-days-to-fertile class="font-semibold tabular-nums"
+            >0</span
+          > days and ovulation follows <span data-days-to-ovulation class="font-semibold tabular-nums"
+            >0</span
+          > days from today.
+        </p>
+        <p data-fertile-state="in" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          You are in the fertile window right now — ovulation is estimated in <span
+            data-days-to-ovulation
+            class="font-semibold tabular-nums">0</span
+          > days.
+        </p>
+        <p data-fertile-state="after" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          This cycle's window has closed. The next one is dated above, <span
+            data-days-to-ovulation
+            class="font-semibold tabular-nums">0</span
+          > days away.
+        </p>
+        {
+          phases.map((p) => (
+            <p
+              data-phase={p.key}
+              class="hidden text-sm text-zinc-500 dark:text-zinc-400 border-l-2 border-zinc-300 dark:border-zinc-600 pl-3"
+            >
+              <strong class="font-medium text-zinc-700 dark:text-zinc-200">
+                Cycle day <span data-cycle-day class="tabular-nums" />:
+              </strong>{" "}
+              {p.text}
+            </p>
+          ))
+        }
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class={cardClass}>
+          <div class={statLabel}>Fertile window</div>
+          <div class={statValue} data-fertile-window>—</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">six days</div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Ovulation falls on</div>
+          <div class={statValue}>
+            cycle day <span data-ovulation-day>0</span>
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Next period</div>
+          <div class={statValue} data-next-period>—</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            in <span data-days-to-period class="tabular-nums">0</span> days
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Earliest useful test</div>
+          <div class={statValue} data-test-date>—</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">14 days past ovulation</div>
+        </div>
+      </div>
+
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        If conception happens in the upcoming cycle, implantation would fall around <span
+          data-implantation
+          class="font-medium tabular-nums">—</span
+        > and the estimated due date would be <span data-due-date class="font-medium tabular-nums"
+          >—</span
+        >.
+      </p>
+
+      <!-- Cycle calendar -->
+      <div class="space-y-2">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Your next cycles</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead
+              class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+            >
+              <tr>
+                <th class={th}>Period</th>
+                <th class={th}>Fertile window</th>
+                <th class={th}>Peak days</th>
+                <th class={th}>Ovulation</th>
+                <th class={th}>Test from</th>
+                <th class={th}>Due date</th>
+              </tr>
+            </thead>
+            <tbody
+              data-cycle-rows
+              class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+            >
+            </tbody>
+          </table>
+        </div>
+        <template data-row-template>
+          <tr>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-period></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-fertile></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-peak></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-ovulation></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-test></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-due></td>
+          </tr>
+        </template>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+          Peak days are the three with the highest conception odds. The due date column assumes
+          birth 266 days after ovulation, the same 40-week figure a clinic would use.
+        </p>
+      </div>
+    </div>
+
+    <!-- Day-by-day odds -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Conception odds, day by day
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        The chance of pregnancy from intercourse on that one day, as estimated by Wilcox, Weinberg
+        and Baird (<a class="underline underline-offset-2" href="https://doi.org/10.1056/NEJM199512073332301" rel="noopener">New England Journal of Medicine, 1995</a>) from 625 cycles of 221 women trying to
+        conceive, with ovulation dated by hormones in daily urine samples. Every pregnancy in the
+        study began in the six days ending on ovulation day, and the odds rose towards that day.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Timing</th>
+              <th class={th}>Chance</th>
+              <th class={th}>Notes</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              chances.map((c) => (
+                <tr>
+                  <td class={`${td} whitespace-nowrap`}>{c.day}</td>
+                  <td class={`${td} tabular-nums`}>{c.chance}</td>
+                  <td class={td}>{c.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Signs -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Signs that confirm the prediction
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        A calendar predicts; your body reports. Use both — the prediction tells you when to start
+        paying attention, and the signs tell you whether this cycle is behaving as expected.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Sign</th>
+              <th class={th}>When</th>
+              <th class={th}>What it tells you</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              signs.map((s) => (
+                <tr>
+                  <td class={td}>{s.sign}</td>
+                  <td class={`${td} whitespace-nowrap`}>{s.timing}</td>
+                  <td class={td}>{s.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        This calculator is a planning aid, not medical advice, and it is not a contraceptive method.
+        If you have been trying for a year without success — six months over the age of 35 — that is
+        the point at which guidelines suggest getting checked.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/ovulation-calculator/mount";
+  const el = document.getElementById("ovulation-calculator");
+  if (el) mount(el);
+</script>

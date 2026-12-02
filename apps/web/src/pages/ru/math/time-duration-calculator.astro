@@ -1,0 +1,364 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/time-duration-calculator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/math/time-duration-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="time-duration-calculator"
+  name="Калькулятор времени"
+  heading="Калькулятор времени: сложение часов и минут и разница между временем"
+  title="Калькулятор времени: сложение и разница часов | belun.app"
+  description="Калькулятор времени онлайн: сколько часов и минут между двумя временами, сложение и вычитание времени, ночные смены, перерыв, десятичные часы."
+  intro="Укажите время начала и конца — и получите длительность в часах и минутах, общее число минут и десятичные часы, то есть формат, который ждут расчётные системы. Ночные смены через полночь учитываются автоматически, а поле перерыва превращает инструмент в готовый калькулятор табеля. Вторая панель прибавляет или вычитает длительность из любого времени суток."
+  faq={[
+    {
+      question: "Сколько часов между 8:00 и 17:00?",
+      answer: "9 часов, или 540 минут. Если в это время входит обеденный перерыв на час, отработано 8 часов: впишите 60 в поле «Перерыв», и калькулятор вычтет его.",
+    },
+    {
+      question: "Как посчитать суточную смену с 8:00 до 8:00?",
+      answer: "Сутки — это 24 часа. Поля с одинаковым временем начала и конца калькулятор читает как нулевой интервал, поэтому суточную смену удобнее сложить из частей: в блоке «Сложение времени» впишите 16:00 и 8:00 (день и ночь) — получится 24:00, а перерывы вычтите строками со знаком «−».",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Калькулятор дней между датами",
+      description: "Точное число дней, недель и месяцев между двумя датами.",
+    },
+    {
+      slug: "timezone-converter",
+      category: "utility",
+      name: "Конвертер часовых поясов",
+      description: "Текущее время в разных часовых поясах мира рядом друг с другом.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / Таймер",
+      description: "Таймер обратного отсчёта и секундомер с кругами в браузере.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Рассчитайте точный возраст в годах, месяцах и днях по дате рождения.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Калькулятор сна",
+      description: "Когда лечь и когда встать: расчёт по 90-минутным циклам сна.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Таймер Помодоро",
+      description: "Таймер работы и отдыха со списком задач и планом дня.",
+    },
+  ]}
+>
+  <div id="time-duration-calculator" class="space-y-6">
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Длительность между двумя временами
+      </div>
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="tdc-start"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Начало
+          </label>
+          <input
+            data-start
+            id="tdc-start"
+            type="time"
+            value="09:00"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-end"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Конец
+          </label>
+          <input
+            data-end
+            id="tdc-end"
+            type="time"
+            value="17:30"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-break"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Перерыв (минуты)
+          </label>
+          <input
+            data-break
+            id="tdc-break"
+            type="text" inputmode="decimal"
+            min="0"
+            value="0"
+            class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-dur-hm>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">часы : минуты</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-dur-decimal>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">десятичные часы</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-dur-minutes>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">всего минут</div>
+        </div>
+      </div>
+      <p data-overnight class="hidden text-sm text-zinc-500">
+        Время конца раньше времени начала, поэтому интервал считается ночным — через полночь.
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Прибавить или вычесть длительность
+      </div>
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-start"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Время
+          </label>
+          <input
+            data-shift-start
+            id="tdc-shift-start"
+            type="time"
+            value="09:00"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-dir"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Операция
+          </label>
+          <select
+            data-shift-dir
+            id="tdc-shift-dir"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="add" selected>Прибавить (+)</option>
+            <option value="subtract">Вычесть (−)</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-hours"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Часы
+          </label>
+          <input
+            data-shift-hours
+            id="tdc-shift-hours"
+            type="text" inputmode="decimal"
+            min="0"
+            value="7"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="tdc-shift-minutes"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Минуты
+          </label>
+          <input
+            data-shift-minutes
+            id="tdc-shift-minutes"
+            type="text" inputmode="decimal"
+            min="0"
+            value="30"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center"
+      >
+        <div class="text-3xl font-bold tabular-nums">
+          <span data-shift-result>—</span>
+          <span data-shift-day-wrap class="hidden text-base font-medium text-zinc-500">
+            (<span data-shift-day>+1</span> дн.)
+          </span>
+        </div>
+        <div class="mt-1 text-xs text-zinc-500">итоговое время</div>
+      </div>
+    </div>
+  </div>
+
+  <section
+    id="time-sum-calculator"
+    class="mt-6 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-4"
+    aria-labelledby="time-sum-title"
+    data-forms-hour="час|часа|часов"
+    data-forms-minute="минута|минуты|минут"
+    data-forms-second="секунда|секунды|секунд"
+    data-label-minus="минус"
+    data-msg-invalid="Не удалось прочитать строку {n}. Пишите 1:45, 1:45:30, 2ч 30м или 90 мин."
+  >
+    <h2 id="time-sum-title" class="text-xs font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+      Сложение времени
+    </h2>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">По одной длительности в строке: 1:45, 1:45:30, 2ч 30м или 90 мин (число без единиц — минуты). Знак «−» вычитает строку. Минуты переходят в часы, итог может быть больше 24 часов.</p>
+    <div data-sum-rows class="space-y-2 max-w-md"></div>
+    <template data-sum-template>
+      <div data-sum-row class="flex items-center gap-2">
+        <select data-sum-sign aria-label="Прибавить или вычесть" class="w-16 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="1">+</option>
+          <option value="-1">−</option>
+        </select>
+        <input
+          data-sum-value
+          type="text"
+          autocomplete="off"
+          placeholder="1:45"
+          aria-label="Длительность"
+          class="flex-1 min-w-0 tabular-nums rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-sum-remove
+          type="button"
+          aria-label="Удалить строку"
+          class="w-11 h-11 shrink-0 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          ×
+        </button>
+      </div>
+    </template>
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-sum-add
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Добавить строку
+      </button>
+      <button
+        data-sum-clear
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+    <p data-sum-error class="hidden text-sm text-red-600 dark:text-red-400" role="status"></p>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-live="polite">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center min-w-0">
+        <div class="text-3xl font-bold tabular-nums"><span data-sum-total>—</span></div>
+        <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">итого (ч:мм)</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center min-w-0">
+        <div class="text-2xl font-bold tabular-nums"><span data-sum-decimal>—</span></div>
+        <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">десятичные часы</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4 text-center min-w-0">
+        <div class="text-2xl font-bold tabular-nums"><span data-sum-minutes>—</span></div>
+        <div class="mt-1 text-xs text-zinc-600 dark:text-zinc-400">всего минут</div>
+      </div>
+    </div>
+    <p class="text-sm text-zinc-700 dark:text-zinc-300" data-sum-words></p>
+  </section>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Перевод часов и минут в десятичные часы для табеля</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Минуты делятся на 60, а полученная доля прибавляется к целым часам. Хранить итог стоит с двумя
+        знаками после запятой: столько держат расчётные программы. Если вписать 8,15 вместо 8,25, при
+        ставке 2000 рублей в час теряется 200 рублей за каждый такой день.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">На часах</th>
+              <th class="py-2 pr-4 font-medium">Десятичные часы</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:15</td>
+              <td class="py-1.5 pr-4">8,25</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:20</td>
+              <td class="py-1.5 pr-4">8,33</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:30</td>
+              <td class="py-1.5 pr-4">8,5</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">8:45</td>
+              <td class="py-1.5 pr-4">8,75</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        При подсчёте вручную перерыв сначала вычитают из минут и только потом переводят в десятичный
+        вид. Иначе легко снять 0,30 за получасовой обед вместо правильных 0,5. Для ночной смены к
+        времени конца добавляют сутки: с 23:30 до 07:15 выходит 7 часов 45 минут. Пометка о ночном
+        интервале у дневной смены почти всегда означает опечатку в одном из времён. Если нужно узнать,
+        сколько часов сна остаётся между отбоем и будильником, удобнее
+        <a href="/ru/math/sleep-calculator/" class="underline underline-offset-2">калькулятор сна</a>: он
+        вычитает время на засыпание.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В США федеральные правила разрешают работодателю округлять отметки до ближайшей четверти часа.
+        По «правилу семи минут» приход в любой момент с 7:53 до 8:07 записывается как 8:00. Округлять
+        при этом нужно в обе стороны, а не только в пользу работодателя.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount, mountSum } from "../../../tools/time-duration-calculator/mount";
+  const el = document.getElementById("time-duration-calculator");
+  if (el) mount(el);
+  const sum = document.getElementById("time-sum-calculator");
+  if (sum) mountSum(sum);
+</script>

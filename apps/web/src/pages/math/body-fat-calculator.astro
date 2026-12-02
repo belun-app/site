@@ -1,0 +1,484 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const labels = {
+  essential: "Essential fat",
+  athletes: "Athletic",
+  fitness: "Fitness",
+  average: "Average",
+  obese: "Obese",
+  kg: "kg",
+  lbs: "lbs",
+  needTape: "Add your neck and waist measurements to get the tape-method figure.",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const unitClass = "text-sm text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const cardLabelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardValueClass = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+const bands = [
+  {
+    band: "Essential fat",
+    men: "2–5%",
+    women: "10–13%",
+    note: "The minimum the body needs to run. Not a target.",
+  },
+  {
+    band: "Athletic",
+    men: "6–13%",
+    women: "14–20%",
+    note: "Typical of competitive athletes in lean sports.",
+  },
+  { band: "Fitness", men: "14–17%", women: "21–24%", note: "Visibly fit, sustainable year-round." },
+  {
+    band: "Average",
+    men: "18–24%",
+    women: "25–31%",
+    note: "Where most adults who exercise occasionally land.",
+  },
+  {
+    band: "Obese",
+    men: "25%+",
+    women: "32%+",
+    note: "Associated with higher cardiometabolic risk.",
+  },
+];
+
+const tapeRows = [
+  {
+    site: "Neck",
+    where: "Just below the larynx, tape sloping slightly down at the front",
+    watch: "Don't flex or tuck the chin — both shrink the reading and inflate your result",
+  },
+  {
+    site: "Waist (men)",
+    where: "Horizontally at the navel",
+    watch: "Measure at the end of a normal exhale, not while holding your stomach in",
+  },
+  {
+    site: "Waist (women)",
+    where: "At the narrowest point of the torso, usually an inch above the navel",
+    watch: "If there's no obvious narrow point, use the midpoint between ribs and hip bone",
+  },
+  {
+    site: "Hips (women)",
+    where: "Horizontally at the widest part of the buttocks",
+    watch: "Feet together — a wide stance adds a centimetre or two",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/body-fat-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/body-fat-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="body-fat-calculator"
+  name="Body Fat Calculator"
+  heading="Body Fat Calculator — U.S. Navy Tape Method"
+  title="Body Fat Calculator — U.S. Navy Method | belun.app"
+  description="Free body fat calculator using the U.S. Navy tape method. Enter neck, waist and height for body fat percentage, fat and lean mass, plus a BMI comparison."
+  intro="Measure your neck and waist with a tape, type the numbers in, and this calculator returns your body fat percentage using the U.S. Navy circumference formula — the same method the Navy uses for its own fitness assessments. It also prints the Deurenberg BMI-based estimate side by side, so you can see how far apart the two methods land, along with your fat mass and lean mass. Nothing is uploaded; the arithmetic happens in your browser."
+  faq={[
+    {
+      question: "Which is better, the tape method or the BMI method?",
+      answer: "Neither is exact, and they measure different things. The BMI estimate is Deurenberg's adult formula (Br J Nutr, 1991), which uses only BMI, age and sex; its authors report a standard error of 4.1 points and a slight overestimate in obese people. The tape result also uses your neck, waist and, for women, hips.",
+    },
+    {
+      question: "Why does the tape method need my neck measurement?",
+      answer: "The Navy formula subtracts the neck from the waist (from waist plus hips for women) before taking the logarithm, so it reads the difference, not the waist alone. At the same waist a thicker neck gives a lower percentage, and a waist no larger than the neck gives no result.",
+    },
+    {
+      question: "Can I use this if I'm pregnant or under 18?",
+      answer: "No. The BMI estimate here is Deurenberg's adult formula, and its authors give a different one for children aged 15 and younger. The Navy equations were fitted on adult naval personnel, 602 men in the 1984 report for men, so neither result describes a child, a teenager or a pregnancy.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "BMI Calculator",
+      description: "Calculate Body Mass Index from height and weight.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Calorie Calculator",
+      description: "Daily calorie needs (TDEE) and BMR from age, height, and weight.",
+    },
+    {
+      slug: "pace-calculator",
+      category: "math",
+      name: "Pace Calculator",
+      description: "Running pace, time, and distance from any two of the three.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert length, weight, temperature, and volume units.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Sleep Calculator",
+      description: "Best bedtimes or wake-up times based on 90-minute sleep cycles.",
+    },
+  ]}
+>
+  <div
+    id="body-fat-calculator"
+    class="space-y-6"
+    data-locale="en"
+    data-labels={JSON.stringify(labels)}
+  >
+    <!-- Unit toggle -->
+    <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button
+        data-btn-metric
+        type="button"
+        aria-pressed="true"
+        class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+      >Metric</button>
+      <button
+        data-btn-imperial
+        type="button"
+        aria-pressed="false"
+        class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+      >Imperial</button>
+    </div>
+
+    <!-- Shared inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label for="bf-sex" class={labelClass}>Sex</label>
+        <select
+          id="bf-sex"
+          data-sex
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-age" class={labelClass}>Age</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-age"
+            data-age
+            type="text" inputmode="decimal"
+            min="18"
+            max="110"
+            placeholder="35"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>years</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Metric measurements -->
+    <div data-metric-inputs class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label for="bf-height-cm" class={labelClass}>Height</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-height-cm"
+            data-height-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="180"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>cm</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-weight-kg" class={labelClass}>Weight</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-weight-kg"
+            data-weight-kg
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="85"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>kg</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-neck-cm" class={labelClass}>Neck</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-neck-cm"
+            data-neck-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="39"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>cm</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-waist-cm" class={labelClass}>Waist</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-waist-cm"
+            data-waist-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="94"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>cm</span>
+        </div>
+      </div>
+      <div data-hip-field class="space-y-1 hidden">
+        <label for="bf-hip-cm" class={labelClass}>Hips</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-hip-cm"
+            data-hip-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="98"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>cm</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Imperial measurements -->
+    <div data-imperial-inputs class="flex flex-wrap gap-5 hidden">
+      <div class="space-y-1">
+        <label for="bf-height-ft" class={labelClass}>Height</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-height-ft"
+            data-height-ft
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="5"
+            aria-label="Height, feet"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>ft</span>
+          <input
+            data-height-in
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="11"
+            aria-label="Height, inches"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>in</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-weight-lbs" class={labelClass}>Weight</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-weight-lbs"
+            data-weight-lbs
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="187"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>lbs</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-neck-in" class={labelClass}>Neck</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-neck-in"
+            data-neck-in
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="15.5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>in</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-waist-in" class={labelClass}>Waist</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-waist-in"
+            data-waist-in
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="37"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>in</span>
+        </div>
+      </div>
+      <div data-hip-field class="space-y-1 hidden">
+        <label for="bf-hip-in" class={labelClass}>Hips</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-hip-in"
+            data-hip-in
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="38.5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>in</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Headline result -->
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+    >
+      <div class={cardLabelClass}>Body fat (U.S. Navy tape method)</div>
+      <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+        <span data-navy>—</span>
+      </div>
+      <p data-category class="text-sm font-semibold"></p>
+      <p data-note class="text-sm text-zinc-500 dark:text-zinc-400 mt-1"></p>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Fat mass</div>
+        <div class={cardValueClass}><span data-fat-mass>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Lean body mass</div>
+        <div class={cardValueClass}><span data-lean-mass>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>BMI-method estimate (Deurenberg)</div>
+        <div class={cardValueClass}><span data-bmi-method>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>BMI</div>
+        <div class={cardValueClass}><span data-bmi>—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Body fat categories</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        These bands come from the American Council on Exercise. They're descriptive, not
+        prescriptive — plenty of healthy people sit in the "average" column and stay there for
+        decades.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Category</th>
+              <th class={th}>Men</th>
+              <th class={th}>Women</th>
+              <th class="py-2 font-medium">What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              bands.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.band}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.men}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.women}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Where to put the tape</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Measurement error dominates this method. A centimetre off at the waist shifts the result by
+        about half a percentage point, and the neck is even more sensitive — so the habits in the
+        right-hand column matter more than the formula does. Pull the tape snug without compressing
+        the skin.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Site</th>
+              <th class={th}>Where</th>
+              <th class="py-2 font-medium">Common mistake</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tapeRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.site}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{row.where}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.watch}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">A worked example</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Take a 35-year-old man, 180 cm and 85 kg, neck 39 cm, waist 94 cm at the navel. The Navy
+        formula subtracts neck from waist to get 55 cm of girth, then scales it by height:
+      </p>
+      <pre
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 text-xs leading-relaxed"><code>495 / (1.0324 − 0.19077 × log10(55) + 0.15456 × log10(180)) − 450 = 21.9%</code></pre>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        That puts him in the "average" band, with 18.6 kg of fat and 66.4 kg of lean mass. His BMI is
+        26.2, which on its own reads as overweight, and the Deurenberg BMI formula estimates 23.3% —
+        about a point and a half higher than the tape. The
+        <a
+          href="/math/bmi-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >BMI Calculator</a
+        > explains the 26.2, and the <a
+          href="/math/calorie-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Calorie Calculator</a
+        > turns a fat-loss plan into a daily intake.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        <a
+          href="/methodology/#body-fat-calculator"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >How we calculate this</a
+        >: both formulas, their sources and their limits.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/body-fat-calculator/mount";
+  const el = document.getElementById("body-fat-calculator");
+  if (el) mount(el);
+</script>

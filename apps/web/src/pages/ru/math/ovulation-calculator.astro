@@ -1,0 +1,411 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statValue = "text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+const phases = [
+  {
+    key: "menstrual",
+    text: "Идут месячные — начало нового цикла. Первый день — это день полноценных выделений, а не мажущих выделений накануне вечером.",
+  },
+  {
+    key: "follicular",
+    text: "Фолликулярная фаза. Созревает фолликул, эстроген растёт, но фертильное окно ещё не открылось.",
+  },
+  {
+    key: "fertile",
+    text: "Вы внутри фертильного окна. Сперматозоиды успевают дожить до выхода яйцеклетки.",
+  },
+  {
+    key: "ovulation",
+    text: "Расчётный день овуляции. Яйцеклетка живёт примерно 12–24 часа.",
+  },
+  {
+    key: "luteal",
+    text: "Лютеиновая фаза. Овуляция прошла, прогестерон высокий, и эта часть цикла почти не меняется по длине.",
+  },
+];
+
+/** Wilcox, Weinberg, Baird, NEJM 1995: вероятность зачатия по дням. */
+const chances = [
+  {
+    day: "За 5 дней до овуляции",
+    chance: "10%",
+    note: "Самый ранний день, после которого в исследовании наступала беременность.",
+  },
+  { day: "За 4 дня", chance: "16%", note: "Слизь начинает становиться прозрачной и тянущейся." },
+  {
+    day: "За 3 дня",
+    chance: "14%",
+    note: "Спад после 16% укладывается в погрешность исследования.",
+  },
+  { day: "За 2 дня", chance: "27%", note: "Начало трёх самых удачных дней." },
+  { day: "За 1 день", chance: "31%", note: "Тест на ЛГ к этому дню обычно уже положительный." },
+  { day: "День овуляции", chance: "33%", note: "Самая высокая оценка в исследовании." },
+  {
+    day: "Через 1 день",
+    chance: "0%",
+    note: "После дня овуляции в исследовании не зачала ни одна пара.",
+  },
+];
+
+const signs = [
+  {
+    sign: "Пик ЛГ на тесте на овуляцию",
+    timing: "за 24–36 часов",
+    note: "Самое практичное домашнее подтверждение. Делайте тест после обеда, а не сразу после сна: у большинства ЛГ поднимается во второй половине дня.",
+  },
+  {
+    sign: "Слизь как сырой белок",
+    timing: "за 2–4 дня",
+    note: "Прозрачная, скользкая, тянется между пальцами. Именно в такой среде сперматозоиды живут днями, а не часами.",
+  },
+  {
+    sign: "Скачок базальной температуры",
+    timing: "через 1–2 дня",
+    note: "Подтверждает, что овуляция была, но не предсказывает её. Зато помогает узнать длину лютеиновой фазы, которую спрашивает калькулятор.",
+  },
+  {
+    sign: "Тянущая боль с одной стороны",
+    timing: "примерно в сам день",
+    note: "Её замечает лишь каждая пятая, и полагаться только на это ощущение не стоит.",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/ovulation-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/ovulation-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="ovulation-calculator"
+  name="Калькулятор овуляции"
+  heading="Калькулятор овуляции — фертильное окно и даты цикла"
+  title="Калькулятор овуляции — рассчитать фертильные дни | belun.app"
+  description="Калькулятор овуляции: укажите дату последних месячных и длину цикла — получите фертильное окно, дату овуляции и следующих месячных."
+  intro="Укажите первый день последних месячных и среднюю длину цикла — калькулятор покажет день овуляции, шестидневное фертильное окно, которое заканчивается в этот день, и даты следующих месячных. Овуляция отсчитывается назад от ожидаемых месячных на длину лютеиновой фазы (по умолчанию 14 дней), а не ставится на один и тот же день цикла: при цикле 28 дней она наступает через 14 дней после начала месячных (на 15-й день цикла), при 35 днях — через 21 день. Всё считается в браузере: ни регистрации, ни трекеров, ни отправки дат на сервер."
+  faq={[
+    {
+      question: "Можно ли по датам овуляции предохраняться?",
+      answer: "Нет. Даты — календарная оценка по средней длине цикла, а не способ контрацепции. По данным CDC, при обычном использовании методов распознавания фертильности за первый год беременеют 24% женщин, хотя эти методы учитывают ещё слизь и температуру, а не только календарь.",
+    },
+    {
+      question: "Что делать, если цикл нерегулярный?",
+      answer: "Каждая следующая дата тогда надёжна всё меньше. Калькулятор считает все будущие циклы одной средней длиной, которую вы ввели (от 20 до 45 дней), и если цикл затянулся на четыре дня, овуляция в нём сдвигается на те же четыре дня. Текущий цикл точнее покажут тест на ЛГ или подъём базальной температуры.",
+    },
+    {
+      question: "Когда после овуляции можно делать тест на беременность?",
+      answer: "Калькулятор ставит дату «Тест имеет смысл с» через 14 дней после расчётной овуляции: при лютеиновой фазе 14 дней это день ожидаемых месячных. В исследовании Уилкокса и соавторов (NEJM, 1999) ХГЧ впервые появлялся через 6–12 дней после овуляции, поэтому тест на 9–10-й день может ещё быть отрицательным.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pregnancy-due-date-calculator",
+      category: "math",
+      name: "Калькулятор даты родов",
+      description: "Дата родов, текущая неделя и триместр по месячным или переносу при ЭКО.",
+    },
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Дней между датами",
+      description: "Сколько дней, недель и рабочих дней между двумя датами.",
+    },
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Калькулятор возраста",
+      description: "Точный возраст в годах, месяцах и днях по дате рождения.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Калькулятор сна",
+      description: "Когда лечь и когда встать — расчёт по 90-минутным циклам сна.",
+    },
+  ]}
+>
+  <div id="ovulation-calculator" class="space-y-6" data-locale="ru-RU">
+    <!-- Поля ввода -->
+    <div class="flex flex-wrap items-end gap-5">
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-period">Первый день последних месячных</label>
+        <input id="ovu-period" data-last-period type="date" class={`w-44 ${inputClass}`} />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-cycle">Средняя длина цикла</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ovu-cycle"
+            data-cycle
+            type="number"
+            min="20"
+            max="45"
+            value="28"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">дней</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-luteal">Лютеиновая фаза</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ovu-luteal"
+            data-luteal
+            type="number"
+            min="9"
+            max="17"
+            value="14"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">дней</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-period-length">Длительность месячных</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="ovu-period-length"
+            data-period-length
+            type="number"
+            min="1"
+            max="10"
+            value="5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">дней</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="ovu-cycles">Сколько циклов показать</label>
+        <select id="ovu-cycles" data-cycles class={selectClass}>
+          <option value="3">3</option>
+          <option value="6" selected>6</option>
+          <option value="9">9</option>
+          <option value="12">12</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Результат -->
+    <div data-result class="hidden space-y-6">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5 space-y-3"
+      >
+        <div class={statLabel}>Следующая овуляция</div>
+        <div
+          data-ovulation
+          class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 tabular-nums"
+        >
+          —
+        </div>
+        <p data-fertile-state="before" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          Фертильное окно откроется через <span data-days-to-fertile
+            class="font-semibold tabular-nums">0</span
+          > дн., а овуляция — через <span data-days-to-ovulation class="font-semibold tabular-nums"
+            >0</span
+          > дн.
+        </p>
+        <p data-fertile-state="in" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          Вы сейчас внутри фертильного окна — овуляция ожидается через <span
+            data-days-to-ovulation
+            class="font-semibold tabular-nums">0</span
+          > дн.
+        </p>
+        <p data-fertile-state="after" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          Окно этого цикла закрылось. Следующее указано выше, до него <span
+            data-days-to-ovulation
+            class="font-semibold tabular-nums">0</span
+          > дн.
+        </p>
+        {
+          phases.map((p) => (
+            <p
+              data-phase={p.key}
+              class="hidden text-sm text-zinc-500 dark:text-zinc-400 border-l-2 border-zinc-300 dark:border-zinc-600 pl-3"
+            >
+              <strong class="font-medium text-zinc-700 dark:text-zinc-200">
+                День цикла <span data-cycle-day class="tabular-nums" />:
+              </strong>{" "}
+              {p.text}
+            </p>
+          ))
+        }
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class={cardClass}>
+          <div class={statLabel}>Фертильное окно</div>
+          <div class={statValue} data-fertile-window>—</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">шесть дней</div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Овуляция приходится на</div>
+          <div class={statValue}>
+            день цикла <span data-ovulation-day>0</span>
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Следующие месячные</div>
+          <div class={statValue} data-next-period>—</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            через <span data-days-to-period class="tabular-nums">0</span> дн.
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Тест имеет смысл с</div>
+          <div class={statValue} data-test-date>—</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">14 дней после овуляции</div>
+        </div>
+      </div>
+
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Если зачатие произойдёт в ближайшем цикле, имплантация придётся примерно на <span
+          data-implantation
+          class="font-medium tabular-nums">—</span
+        >, а предполагаемая дата родов — <span data-due-date class="font-medium tabular-nums">—</span
+        >.
+      </p>
+
+      <!-- Календарь циклов -->
+      <div class="space-y-2">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Ваши ближайшие циклы</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead
+              class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+            >
+              <tr>
+                <th class={th}>Месячные</th>
+                <th class={th}>Фертильное окно</th>
+                <th class={th}>Пиковые дни</th>
+                <th class={th}>Овуляция</th>
+                <th class={th}>Тест с</th>
+                <th class={th}>Дата родов</th>
+              </tr>
+            </thead>
+            <tbody
+              data-cycle-rows
+              class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+            >
+            </tbody>
+          </table>
+        </div>
+        <template data-row-template>
+          <tr>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-period></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-fertile></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-peak></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-ovulation></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-test></td>
+            <td class={`${td} tabular-nums whitespace-nowrap`} data-cell-due></td>
+          </tr>
+        </template>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+          Пиковые дни — три дня с самой высокой вероятностью зачатия. Столбец с датой родов считает
+          266 дней от овуляции: те же 40 недель, которыми пользуется врач.
+        </p>
+      </div>
+    </div>
+
+    <!-- Вероятность по дням -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Вероятность зачатия по дням
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Шанс забеременеть, если близость была только в этот день. Цифры — из исследования Уилкокса,
+        Вайнберг и Бэрд (<a class="underline underline-offset-2" href="https://doi.org/10.1056/NEJM199512073332301" rel="noopener">New England Journal of Medicine, 1995</a>): 221 женщина, 625 циклов, день
+        овуляции определяли по гормонам в ежедневных анализах мочи. Все беременности в исследовании
+        начались после близости в те шесть дней, что заканчиваются днём овуляции, и шанс рос к
+        этому дню.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Когда</th>
+              <th class={th}>Шанс</th>
+              <th class={th}>Пояснение</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              chances.map((c) => (
+                <tr>
+                  <td class={`${td} whitespace-nowrap`}>{c.day}</td>
+                  <td class={`${td} tabular-nums`}>{c.chance}</td>
+                  <td class={td}>{c.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Признаки -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Признаки, которые подтверждают прогноз
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Календарь предсказывает, тело сообщает. Нужны оба: прогноз говорит, когда начинать
+        присматриваться, а признаки — ведёт ли себя цикл так, как ожидалось.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Признак</th>
+              <th class={th}>Когда</th>
+              <th class={th}>Что говорит</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              signs.map((s) => (
+                <tr>
+                  <td class={td}>{s.sign}</td>
+                  <td class={`${td} whitespace-nowrap`}>{s.timing}</td>
+                  <td class={td}>{s.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Калькулятор помогает планировать, но не заменяет врача и не является методом контрацепции.
+        Если беременность не наступает год — а после 35 лет полгода, — это тот момент, когда стоит
+        пройти обследование.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/ovulation-calculator/mount";
+  const el = document.getElementById("ovulation-calculator");
+  if (el) mount(el);
+</script>

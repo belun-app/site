@@ -1,0 +1,379 @@
+---
+import UaReference from "../../../components/UaReference.astro";
+import UserAgentTool from "../../../components/UserAgentTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { WINDOWS_HINT_ROWS, partRows } from "../../../lib/ua-tables";
+
+const parts = partRows("chrome-windows", "ru");
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-2 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const headCls = "text-left text-xs text-zinc-600 dark:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const link = "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900";
+
+const FIND = [
+  {
+    browser: "Яндекс Браузер",
+    where: "Наберите browser://version в адресной строке и найдите строку User Agent.",
+  },
+  {
+    browser: "Chrome, Edge, Opera, Brave",
+    where:
+      "Адрес chrome://version (edge://version, opera://about, brave://version), строка User Agent. В Chrome на Android работает тоже.",
+  },
+  {
+    browser: "Firefox",
+    where: "Откройте about:support. User Agent — в первой таблице, «Сведения о приложении».",
+  },
+  {
+    browser: "Safari на Mac",
+    where:
+      "«Настройки» → «Дополнения» → «Показывать функции для веб-разработчиков», затем в меню «Разработка» откройте консоль JavaScript и введите navigator.userAgent.",
+  },
+  {
+    browser: "iPhone и iPad",
+    where: "В настройках его нет. Откройте эту страницу в нужном браузере.",
+  },
+  {
+    browser: "Приложение (Telegram, ВКонтакте, почта)",
+    where:
+      "Отправьте себе ссылку на эту страницу и откройте её внутри приложения: у встроенного браузера своя строка.",
+  },
+  {
+    browser: "Любой браузер на компьютере",
+    where:
+      "F12 → Network («Сеть»), обновите страницу, нажмите первый запрос и найдите User-Agent в заголовках запроса. Это сам заголовок, а не копия для скриптов.",
+  },
+];
+
+const CHANGE = [
+  {
+    browser: "Chrome, Edge, Яндекс Браузер",
+    how: "Ctrl+Shift+I → три точки → More tools → Network conditions (по-русски «Другие инструменты» → «Условия работы сети»). Снимите галочку Use browser default, выберите браузер или впишите строку. Действует, пока открыты инструменты разработчика.",
+  },
+  {
+    browser: "Firefox",
+    how: "Ctrl+Shift+M — режим адаптивного дизайна с полем user agent. Для всего браузера добавьте в about:config строковый параметр general.useragent.override; чтобы вернуть как было, удалите его.",
+  },
+  {
+    browser: "Safari на Mac",
+    how: "Меню «Разработка», список агентов пользователя (User Agent): готовый браузер или своя строка.",
+  },
+  {
+    browser: "Телефон",
+    how: "«Версия для ПК» в меню Chrome, «Запросить версию для компьютера» в Safari. Браузер начнёт присылать строку компьютера.",
+  },
+  {
+    browser: "Командная строка",
+    how: 'curl -A "MyClient/1.0" https://example.com или chrome --user-agent="…" на весь сеанс.',
+  },
+];
+
+const CODE = [
+  { place: "JavaScript на странице", code: "navigator.userAgent" },
+  { place: "Node.js", code: 'req.headers["user-agent"]' },
+  { place: "PHP", code: "$_SERVER['HTTP_USER_AGENT']" },
+  { place: "Python, Flask", code: 'request.headers.get("User-Agent")' },
+  { place: "Формат лога nginx", code: "$http_user_agent" },
+  { place: "Формат лога Apache", code: "%{User-Agent}i" },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/what-is-my-user-agent"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/utility/what-is-my-user-agent" },
+  ]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="what-is-my-user-agent"
+  name="Какой у меня User Agent"
+  heading="Какой у меня User Agent: узнать и расшифровать"
+  title="Мой User Agent: узнать и расшифровать строку"
+  description="Страница сразу показывает ваш user agent, браузер и настоящую версию Windows, macOS или Android. Вставьте чужую строку, чтобы узнать, чья она."
+  intro="В то же поле можно вставить чужую строку: из лога, баг-репорта или с другого устройства. Каждая её часть объясняется по мере ввода, а у роботов видно владельца и способ отличить настоящего от подделки. Список до 5000 строк или лог Apache либо nginx разбирается в последнем блоке: сколько каких браузеров и устройств, с выгрузкой в CSV."
+  howTo={[
+    {
+      name: "Прочитайте свой user agent",
+      text: "Он уже в поле, под ним браузер, система, движок и устройство. «Копировать» берёт саму строку, «Копировать отчёт» добавляет экран, языки, часовой пояс и Client Hints — то, что обычно просит поддержка.",
+    },
+    {
+      name: "Посмотрите, что значит каждая часть",
+      text: "Таблица под результатом проходит строку по кускам и отмечает те, что у всех одинаковы.",
+    },
+    {
+      name: "Разберите чужую строку",
+      text: "Вставьте её вместо своей или нажмите один из примеров. «Копировать ссылку» даёт адрес, который открывается с этой строкой; она стоит после #, поэтому на сервер не уходит. «Мой User Agent» вернёт вашу.",
+    },
+    {
+      name: "Проверьте, настоящая ли ваша",
+      text: "Блок «Настоящий ли ваш user agent» сравнивает её с заголовком, который получил сервер, с Client Hints, платформой и работающим движком. Если строку подменило расширение или DevTools, это будет видно.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Почему разные сайты видят разный user agent?",
+      answer: "Обычно все сайты получают одну строку. Она меняется, когда её подменяет расширение, DevTools или включённая версия сайта для компьютера; у браузера внутри приложения строка своя. VPN меняет IP-адрес, а не user agent. Client Hints — отдельный канал: они дополняют строку и ничего в ней не заменяют.",
+    },
+    {
+      question: "Почему user agent начинается с Mozilla, если у меня Chrome?",
+      answer: "Ранние сайты отдавали лучшую версию только Netscape с кодовым именем Mozilla, поэтому остальные браузеры тоже назвались Mozilla. По той же причине в Chrome есть AppleWebKit и Safari. Настоящее имя — в части Chrome или в YaBrowser, Edg, OPR, SamsungBrowser после неё.",
+    },
+    {
+      question: "Почему в строке Windows NT 10.0, если у меня Windows 11?",
+      answer: "Windows 11 оставила прежнее число, а браузеры его заморозили. Chrome, Edge, Opera и Яндекс Браузер отдают версию платформы через Client Hints: 13 и выше — Windows 11, от 1 до 10 — Windows 10. Инструмент её читает. Firefox не отвечает, поэтому там останется «Windows 10 / 11».",
+    },
+    {
+      question: "Почему на Mac всегда 10.15.7 и Intel?",
+      answer: "Все браузеры на macOS 11 и новее остались на 10_15_7, Firefox — на 10.15, а Mac на Apple silicon по-прежнему пишет Intel. Сайты ждали версию, которая начинается с 10, и ломались на 11. Настоящую версию и процессор сообщают Chrome и Edge через Client Hints, Safari и Firefox — нет.",
+    },
+    {
+      question: "Настоящий ли user agent на iPhone?",
+      answer: "Отчасти. С iOS 26 Safari держит номер системы на 18, а свою версию пишет после Version/: Version/27.2 значит iOS 27.2. Chrome на iPhone берёт номер работающей системы, Firefox всегда пишет 18_7. iPad выдаёт себя за Mac, пока вы не запросите мобильную версию сайта.",
+    },
+    {
+      question: "Почему вместо Brave показан Chrome?",
+      answer: "Brave намеренно присылает строку Chrome, поэтому по ней их не различить. Имя есть в списке брендов Client Hints, и для вашего браузера инструмент берёт его оттуда. У вставленной строки подсказок нет: Brave из лога останется Chrome. Яндекс Браузер пишет YaBrowser прямо в строке.",
+    },
+    {
+      question: "Могут ли сайты опознать меня по user agent?",
+      answer: "По одной строке нет: её же присылают все, у кого та же версия браузера на такой же системе. Вместе с размером экрана, шрифтами, языками и часовым поясом она становится частью отпечатка браузера. Поэтому браузеры её и сокращают.",
+    },
+    {
+      question: "Как проверить, что приходил настоящий Googlebot или YandexBot?",
+      answer: "Не по user agent: его может скопировать кто угодно. Найдите имя адреса в обратной зоне DNS. У Google оно заканчивается на googlebot.com, google.com или googleusercontent.com, у Яндекса — на yandex.ru, yandex.net или yandex.com. Прямой запрос по этому имени должен вернуть тот же адрес.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "what-is-my-ip",
+      category: "utility",
+      name: "Какой у меня IP",
+      description: "Мгновенно узнайте свой публичный IP-адрес — с городом, страной и провайдером.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "Какое у меня разрешение экрана",
+      description: "Определите разрешение экрана, размер окна и pixel ratio в реальном времени.",
+    },
+    {
+      slug: "my-location",
+      category: "utility",
+      name: "Моё местоположение",
+      description: "Точные координаты GPS из вашего браузера.",
+    },
+    {
+      slug: "ip-address-lookup",
+      category: "utility",
+      name: "Поиск по IP-адресу",
+      description: "Проверьте любой IPv4, IPv6 или домен — местоположение и провайдер.",
+    },
+  ]}
+>
+  <UserAgentTool lang="ru" />
+
+  <div slot="lead" class="max-w-2xl space-y-3 text-zinc-600 dark:text-zinc-400 leading-relaxed">
+    <p>
+      Ваш user agent — строка в поле: этот текст браузер отправляет с каждым запросом, чтобы назвать
+      себя, движок и систему. Короткий ответ написан над строкой.
+    </p>
+    <p>
+      Если в ней <code>Windows NT 10.0</code>, <code>Mac OS X 10_15_7</code> или
+      <code>Android 10; K</code>, это
+      <a href="#frozen" class={link}>заглушка, одинаковая у всех</a>. В Chrome, Edge, Опере и Яндекс
+      Браузере настоящую версию показываем ниже: её сообщают Client Hints.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="find">
+      <h2 class="text-xl font-semibold mb-2">Как узнать user agent в каждом браузере</h2>
+      <p class={prose}>
+        Быстрее всего открыть эту страницу. А вот где строка лежит в самих браузерах.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Где браузеры показывают user agent">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Браузер</th>
+              <th scope="col" class={th}>Где строка</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FIND.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-medium`}>{r.browser}</td>
+                  <td class={td}>{r.where}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="parts">
+      <h2 class="text-xl font-semibold mb-2">Строка user agent по частям</h2>
+      <p class={prose}>
+        По RFC 9110 заголовок состоит из названий программ с версиями и комментариев в скобках. Вот
+        Chrome на Windows. Частей всего {parts.length}, и {parts.filter((p) => p.frozen).length} из
+        них одинаковы на всех компьютерах с таким браузером.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Части строки user agent">
+        <table class="w-full text-sm border-collapse" data-parts-example>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Часть</th>
+              <th scope="col" class={th}>Значение</th>
+              <th scope="col" class={th}>Что-то сообщает?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              parts.map((p) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    <code>{p.text}</code>
+                  </td>
+                  <td class={td}>{p.meaning}</td>
+                  <td class={td}>{p.frozen ? "Нет, постоянная" : "Да"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <UaReference lang="ru" section="frozen" />
+
+    <section id="windows-11">
+      <h3 class="text-lg font-semibold mb-2">Windows 10 или 11: какое число решает</h3>
+      <p class={prose}>
+        Различать их по подсказке <code>platformVersion</code> советует сама Microsoft. Сайт
+        запрашивает её заголовком <code>Accept-CH: Sec-CH-UA-Platform-Version</code>, а скрипт —
+        вызовом <code>navigator.userAgentData.getHighEntropyValues</code>.
+      </p>
+      <table class="w-full max-w-md text-sm border-collapse">
+        <thead>
+          <tr class={headCls}>
+            <th scope="col" class={th}>platformVersion</th>
+            <th scope="col" class={th}>Windows</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            WINDOWS_HINT_ROWS.map((r) => (
+              <tr class={rowCls}>
+                <td class={td}>{r.value}</td>
+                <td class={td}>{r.windows}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section id="android">
+      <h2 class="text-xl font-semibold mb-2">User agent на Android</h2>
+      <p class={prose}>
+        На одном телефоне у каждого браузера своя строка, и выдают они разное. Chrome и Edge пишут
+        <code>Android 10; K</code> на любом телефоне, Samsung Internet — начиная с версии 24. Firefox
+        называет настоящую версию Android (но не ниже 10) и не называет модель. Страницу внутри
+        приложения открывает Android WebView с пометкой <code>wv</code>. До Android 15 в его строке
+        есть версия, модель и сборка прошивки; с Android 17 Google
+        <a
+          class={link}
+          href="https://android-developers.googleblog.com/2024/12/user-agent-reduction-on-android-webview.html"
+          >обещает</a
+        > сократить и её. Если приложение задаёт строку само, она не изменится.
+      </p>
+      <p class={prose}>
+        Телефон от планшета отличает слово <code>Mobile</code>: Chrome на планшете его не пишет. С
+        включённой «Версией для ПК» и в оконном режиме Chrome перестаёт называть Android и присылает
+        <code>X11; Linux x86_64</code> или строку ChromeOS. Блок проверки узнаёт этот случай по
+        платформе и сенсорному экрану.
+      </p>
+    </section>
+
+    <UaReference lang="ru" section="current" />
+
+    <section id="change">
+      <h2 class="text-xl font-semibold mb-2">Как изменить user agent</h2>
+      <p class={prose}>
+        С другой строкой видно, что сайт отдаёт другому браузеру. Движок остаётся прежним, поэтому
+        страница может сломаться, а платформа, Client Hints и сенсорный экран всё равно могут выдать
+        настоящий браузер.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Как изменить user agent">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Браузер</th>
+              <th scope="col" class={th}>Что делать</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CHANGE.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-medium`}>{r.browser}</td>
+                  <td class={td}>{r.how}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <UaReference lang="ru" section="bots" />
+
+    <section id="code">
+      <h2 class="text-xl font-semibold mb-2">User agent в коде и логах</h2>
+      <p class={prose}>
+        Где можно, проверяйте саму возможность браузера, а не строку: строке приходится верить на
+        слово, и самые нужные её части как раз заморожены.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="User agent в коде">
+        <table class="w-full max-w-xl text-sm border-collapse">
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Где</th>
+              <th scope="col" class={th}>Выражение</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CODE.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.place}</td>
+                  <td class={td}>
+                    <code>{r.code}</code>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="text-xs text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+      Источники:
+      <a class={link} href="https://www.rfc-editor.org/rfc/rfc9110.html#name-user-agent">RFC 9110</a>,
+      <a class={link} href="https://www.chromium.org/updates/ua-reduction/">Chromium о сокращении user agent</a>,
+      <a class={link} href="https://learn.microsoft.com/en-us/microsoft-edge/web-platform/how-to-detect-win11">Microsoft о Windows 11</a>,
+      <a class={link} href="https://bugs.webkit.org/show_bug.cgi?id=298473">ошибка WebKit 298473</a> о замороженном номере iOS,
+      исходный код Chromium, Firefox и Firefox для iOS,
+      <a class={link} href="https://developer.samsung.com/internet/user-agent-string-format.html">Samsung</a>,
+      <a class={link} href="https://yandex.com/support/webmaster/en/robot-workings/check-yandex-robots">Яндекс о проверке роботов</a>.
+      Строки роботов в таблице ведут на страницы владельцев.
+    </p>
+  </div>
+</ToolPage>

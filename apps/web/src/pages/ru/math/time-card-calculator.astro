@@ -1,0 +1,534 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const timeInput =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const buttonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const ghostButtonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statValue = "text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const unitClass = "text-sm text-zinc-500 dark:text-zinc-400";
+const th = "py-2 px-2 font-medium text-left";
+const td = "py-2 px-2 align-middle";
+
+const days = [
+  { full: "Понедельник", short: "Пн" },
+  { full: "Вторник", short: "Вт" },
+  { full: "Среда", short: "Ср" },
+  { full: "Четверг", short: "Чт" },
+  { full: "Пятница", short: "Пт" },
+  { full: "Суббота", short: "Сб" },
+  { full: "Воскресенье", short: "Вс" },
+];
+
+const decimalChart = [
+  { minutes: "6 мин", hundredths: "0,10", note: "Ровно десятая часть часа." },
+  { minutes: "15 мин", hundredths: "0,25", note: "Четверть часа." },
+  { minutes: "20 мин", hundredths: "0,33", note: "Дробь периодическая, обычно пишут 0,33." },
+  { minutes: "30 мин", hundredths: "0,50", note: "Записанные как 8,30 полчаса теряют 12 минут." },
+  { minutes: "40 мин", hundredths: "0,67", note: "Две трети часа." },
+  { minutes: "45 мин", hundredths: "0,75", note: "Три четверти часа." },
+  { minutes: "50 мин", hundredths: "0,83", note: "Цифры после запятой — доли часа, а не минуты." },
+];
+
+const lawRules = [
+  {
+    article: "ст. 91",
+    rule: "Нормальная продолжительность рабочего времени",
+    value: "не более 40 часов в неделю",
+  },
+  {
+    article: "ст. 92",
+    rule: "Сокращённая неделя",
+    value:
+      "24 ч — до 16 лет; 35 ч — 16–18 лет и инвалиды I–II группы; 36 ч — вредные условия 3–4 степени",
+  },
+  {
+    article: "ст. 99",
+    rule: "Лимит сверхурочной работы",
+    value: "120 часов в год; с 1 сентября 2026 года до 240 по коллективному договору",
+  },
+  {
+    article: "ст. 108",
+    rule: "Перерыв для отдыха и питания",
+    value: "от 30 минут до 2 часов, в рабочее время не включается",
+  },
+  {
+    article: "ст. 152",
+    rule: "Оплата сверхурочных",
+    value: "первые 2 часа — не менее ×1,5, дальше — не менее ×2; со 121-го часа за год — ×2",
+  },
+  {
+    article: "ст. 153",
+    rule: "Работа в выходной или праздник",
+    value: "не менее ×2 либо ×1 и другой день отдыха",
+  },
+  {
+    article: "ст. 154",
+    rule: "Ночные часы (22:00–6:00)",
+    value: "доплата не меньше 20% часовой ставки (постановление Правительства РФ № 554)",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/time-card-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/time-card-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="time-card-calculator"
+  name="Табель учёта рабочего времени"
+  heading="Табель учёта рабочего времени: часы и переработка по ТК РФ"
+  title="Табель рабочего времени онлайн: часы и сверхурочные по ТК"
+  description="Табель учёта рабочего времени онлайн: часы за день и неделю, норма 40 часов по ст. 91 ТК РФ, сверхурочные ×1,5 и ×2 по ст. 152, десятичные часы и оплата."
+  intro="Внесите время прихода и ухода по каждому дню и вычтите обед — табель покажет часы за неделю в часах с минутами и в десятичном виде. Переработка считается сверх 8 часов в день и 40 часов в неделю (ст. 91 ТК РФ). Первые два часа переработки оплачиваются в полуторном размере, следующие — в двойном (ст. 152). С часовой ставкой появится сумма начисления до НДФЛ."
+  faq={[
+    {
+      question: "Как оплачиваются сверхурочные по ТК РФ?",
+      answer: "По ст. 152 ТК РФ первые два часа переработки оплачиваются не менее чем в полуторном размере, следующие — не менее чем в двойном. С 1 сентября 2024 года базой служит зарплата вместе с надбавками и премиями, а не голый оклад. Смена 11 часов при норме 8 и ставке 400 ₽ даёт сверх обычной оплаты 2 × 600 + 1 × 800 = 2 000 ₽.",
+    },
+    {
+      question: "Что меняется после 120 часов переработки за год?",
+      answer: "С 1 сентября 2026 года (закон № 144-ФЗ) каждый сверхурочный час начиная со 121-го за год оплачивается не менее чем в двойном размере. Табель считает одну неделю и не знает, сколько переработки набралось с начала года, поэтому сам этот порог не применяет. Если 120 часов набрались раньше этой недели, поставьте 0 в поле «Первые часы по ×1,5», и вся переработка недели пойдёт по ×2. Если 120-й час пришёлся на середину недели, за каждый следующий час, который табель оплатил по ×1,5, доплатите ещё половину ставки.",
+    },
+    {
+      question: "Как посчитать работу в выходной день?",
+      answer: "Работа в выходной — не сверхурочная: по ст. 153 ТК РФ её оплачивают не менее чем в двойном размере или в одинарном с другим днём отдыха. Табель отнесёт такие часы к недельной переработке и оплатит первые два из них по ×1,5. Для точной суммы не вносите выходной в неделю, а умножьте его часы на двойную ставку отдельно.",
+    },
+    {
+      question: "Нужно ли вычитать обед из рабочего времени?",
+      answer: "Да, если перерыв не оплачивается. По ст. 108 ТК РФ перерыв для отдыха и питания длится от 30 минут до 2 часов и в рабочее время не включается. Смена с 9:00 до 18:00 с часовым обедом — это 8 рабочих часов, а не 9.",
+    },
+    {
+      question: "Как считать ночную смену через полночь?",
+      answer: "К уходу прибавляются сутки, потом вычитается приход: смена с 22:00 до 6:00 даёт 8 часов. Табель распознаёт такой случай сам и помечает строку знаком «+1д». Доплату за ночные часы (ст. 154 ТК РФ, минимум 20% по постановлению Правительства № 554) он не добавляет, её считают отдельно.",
+    },
+    {
+      question: "Как быть со сменным графиком и суммированным учётом?",
+      answer: "При суммированном учёте норма считается за учётный период по производственному календарю, а не за неделю (ст. 104 ТК РФ). Впишите в дневную норму длину смены по графику, а недельную норму обнулите. Итог за период сверьте с нормой часов из календаря.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Калькулятор времени между часами",
+      description: "Часы и минуты между двумя моментами времени, перерывы и десятичные часы.",
+    },
+    {
+      slug: "salary-to-hourly-calculator",
+      category: "math",
+      name: "Калькулятор зарплаты в час",
+      description: "Переведите оклад в часовую, дневную, недельную и месячную оплату и обратно.",
+    },
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Калькулятор дней между датами",
+      description: "Точное число дней, недель и месяцев между двумя датами.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение между значениями и обратные проценты.",
+    },
+  ]}
+>
+  <div
+    id="time-card-calculator" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-6"
+    data-locale="ru-RU"
+    data-currency="RUB"
+    data-copied-label="Скопировано!"
+    data-storage-key="belun:time-card:ru"
+    data-example-rate="400"
+    data-ot-label="сверхурочно"
+  >
+    <!-- Табель за неделю -->
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[46rem] text-sm">
+        <thead
+          class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+        >
+          <tr>
+            <th class={th}>День</th>
+            <th class={th}>Приход</th>
+            <th class={th}>Уход</th>
+            <th class={th}>Приход</th>
+            <th class={th}>Уход</th>
+            <th class={th}>Перерыв, мин</th>
+            <th class={`${th} text-right`}>Часы</th>
+            <th class={`${th} text-right`}>Десятичные</th>
+            <th class={`${th} text-right`} data-pay-block>Оплата</th>
+          </tr>
+        </thead>
+        <tbody data-rows class="divide-y divide-zinc-100 dark:divide-zinc-800">
+          {
+            days.map((day) => (
+              <tr data-day={day.short}>
+                <td class={`${td} whitespace-nowrap font-medium text-zinc-700 dark:text-zinc-200`}>
+                  {day.short}
+                  <span
+                    data-day-note
+                    class="hidden ml-1 text-xs font-normal text-zinc-500 dark:text-zinc-400"
+                    title="Смена переходит через полночь"
+                  >
+                    +1д
+                  </span>
+                </td>
+                <td class={`${td} w-24`}>
+                  <input data-in1 type="time" class={timeInput} aria-label={`${day.full}: приход`} />
+                </td>
+                <td class={`${td} w-24`}>
+                  <input data-out1 type="time" class={timeInput} aria-label={`${day.full}: уход`} />
+                </td>
+                <td class={`${td} w-24`}>
+                  <input
+                    data-in2
+                    type="time"
+                    class={timeInput}
+                    aria-label={`${day.full}: приход после обеда`}
+                  />
+                </td>
+                <td class={`${td} w-24`}>
+                  <input
+                    data-out2
+                    type="time"
+                    class={timeInput}
+                    aria-label={`${day.full}: уход после обеда`}
+                  />
+                </td>
+                <td class={`${td} w-20`}>
+                  <input
+                    data-break
+                    type="text" inputmode="decimal"
+                    min="0"
+                    max="480"
+                    placeholder="0"
+                    class={timeInput}
+                    aria-label={`${day.full}: неоплачиваемый перерыв в минутах`}
+                  />
+                </td>
+                <td
+                  class={`${td} text-right tabular-nums font-semibold text-zinc-900 dark:text-zinc-100`}
+                  data-day-total
+                >
+                  —
+                </td>
+                <td class={`${td} text-right tabular-nums`} data-day-decimal>
+                  —
+                </td>
+                <td class={`${td} text-right tabular-nums`} data-pay-block data-day-pay>
+                  —
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      Вторая пара полей нужна, когда смена разделена обедом. Если обед просто вычитается, впишите его
+      минуты в «Перерыв». Оба способа сразу вычтут обед дважды.
+    </p>
+
+    <!-- Нормы и ставки -->
+    <div class="flex flex-wrap items-end gap-5 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-rate">Ставка за час</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-rate"
+            data-pay-rate
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="0"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>₽</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-daily-ot">Норма за день</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-daily-ot"
+            data-daily-ot
+            type="text" inputmode="decimal"
+            min="0"
+            max="24"
+            value="8"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>ч</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-weekly-ot">Норма за неделю</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-weekly-ot"
+            data-weekly-ot
+            type="text" inputmode="decimal"
+            min="0"
+            max="100"
+            value="40"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>ч</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-tier-hours">Первые часы по ×1,5</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-tier-hours"
+            data-ot-tier-hours
+            type="text" inputmode="decimal"
+            min="0"
+            max="24"
+            value="2"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>ч в день</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-multiplier">Коэффициент первых часов</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-multiplier"
+            data-ot-multiplier
+            type="text" inputmode="decimal"
+            min="1"
+            max="5"
+            value="1,5"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>×</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-tier-multiplier">Коэффициент остальных</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-tier-multiplier"
+            data-ot-tier-multiplier
+            type="text" inputmode="decimal"
+            min="1"
+            max="5"
+            value="2"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>×</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="button" data-example class={buttonClass}>Заполнить пример</button>
+      <button type="button" data-copy class={ghostButtonClass}>Скопировать сводку</button>
+      <button type="button" data-print class={ghostButtonClass}>Распечатать</button>
+      <button type="button" data-reset class={ghostButtonClass}>Очистить</button>
+    </div>
+
+    <!-- Примечания -->
+    <p data-invalid-note class="hidden text-sm text-red-600 dark:text-red-400">
+      Одну из отметок не удалось прочитать. Используйте 24-часовой формат вида <code>08:30</code> и
+      проверьте, что у каждого прихода есть парный уход.
+    </p>
+    <p data-midnight-note class="text-sm text-zinc-600 dark:text-zinc-300 hidden">
+      В одной из смен уход раньше прихода, поэтому она считается переходящей через полночь. Такие
+      строки помечены знаком <span class="font-medium">+1д</span>.
+    </p>
+
+    <!-- Итоги -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div
+        class="col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={statLabel}>Отработано за неделю</div>
+        <div
+          class="text-2xl sm:text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+          data-total-clock
+        >
+          0:00
+        </div>
+        <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          <span data-total-decimal class="tabular-nums">0,00</span> ч в десятичном виде, рабочих
+          дней: <span data-days-worked class="tabular-nums">0</span>
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>В пределах нормы</div>
+        <div class={statValue} data-regular-hours>0:00</div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Сверхурочно</div>
+        <div class={statValue} data-overtime-hours>0:00</div>
+        <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          из них по второму коэффициенту: <span data-overtime-high-hours class="tabular-nums"
+            >0:00</span
+          >
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Перерывы</div>
+        <div class={statValue} data-total-break>0:00</div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>В среднем за день</div>
+        <div class={statValue} data-average-day>0:00</div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Самый длинный день</div>
+        <div class={statValue} data-longest-day>0:00</div>
+      </div>
+      <div class={cardClass} data-pay-block>
+        <div class={statLabel}>Средняя ставка за час</div>
+        <div class={statValue} data-effective-rate>—</div>
+      </div>
+    </div>
+
+    <div data-pay-block class="hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class={cardClass}>
+          <div class={statLabel}>Оплата в пределах нормы</div>
+          <div class={statValue} data-regular-pay>—</div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Оплата сверхурочных</div>
+          <div class={statValue} data-overtime-pay>—</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 p-4"
+        >
+          <div class={statLabel}>Начислено до НДФЛ</div>
+          <div
+            class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+            data-total-pay
+          >
+            —
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p data-weekly-ot-note class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+      Из сверхурочных <span data-weekly-ot-hours class="font-medium tabular-nums">0:00</span> набралось
+      из-за недельной нормы, а не из-за длинной смены. Часы, уже учтённые как дневная переработка,
+      второй раз сюда не попадают. Если это работа в выходной, её оплачивают по ст. 153 ТК РФ.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Нормы времени и оплата по ТК РФ</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Поля табеля заполнены по этим статьям. Коэффициенты в законе — нижняя граница: трудовой
+        договор или локальный акт может поднять их, но не опустить.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Статья</th>
+              <th class={th}>Что регулирует</th>
+              <th class={th}>Норма</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              lawRules.map((r) => (
+                <tr>
+                  <td class={`${td} whitespace-nowrap font-medium`}>{r.article}</td>
+                  <td class={td}>{r.rule}</td>
+                  <td class={td}>{r.value}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Минуты в десятичные часы</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В табелях и расчётных программах неполный час пишут десятичной дробью, а часы на стене
+        показывают минуты. Делите минуты на 60 или берите число из таблицы.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Минуты</th>
+              <th class={th}>Десятичные</th>
+              <th class={th}>Примечание</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              decimalChart.map((r) => (
+                <tr>
+                  <td class={`${td} whitespace-nowrap tabular-nums`}>{r.minutes}</td>
+                  <td class={`${td} tabular-nums font-medium`}>{r.hundredths}</td>
+                  <td class={td}>{r.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Пример: неделя с двумя длинными сменами</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Пятидневка, норма 8 часов, ставка 400 ₽ в час. Во вторник смена длилась 11 часов, в среду —
+        9 часов, остальные дни ровно по 8.
+      </p>
+      <pre
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 text-xs leading-relaxed"><code>Норма        40 ч × 400 ₽             = 16 000 ₽
+Вторник      2 ч × 400 ₽ × 1,5        =  1 200 ₽
+             1 ч × 400 ₽ × 2          =    800 ₽
+Среда        1 ч × 400 ₽ × 1,5        =    600 ₽
+                     итого за неделю  = 18 600 ₽ до НДФЛ</code></pre>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Полуторный коэффициент действует на первые два часа каждой смены отдельно. Поэтому час
+        переработки в среду снова идёт по ×1,5, хотя во вторник двойная ставка уже началась.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        <a
+          href="/ru/methodology/#time-card-calculator"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Как мы считаем</a
+        >: правила округления и сверхурочных, статьи ТК РФ и чего табель не учитывает.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/time-card-calculator/mount";
+  const el = document.getElementById("time-card-calculator");
+  if (el) mount(el);
+</script>

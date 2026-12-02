@@ -1,0 +1,266 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/rotate-flip-image"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/rotate-flip-image" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="rotate-flip-image"
+  name="Rotate / Flip Image"
+  heading="Rotate and Flip Images Online"
+  title="Rotate Image Online — Rotate & Flip Photos | belun.app"
+  description="Rotate a photo 90°, 180°, or any custom angle and mirror it horizontally or vertically. Live preview."
+  intro="Drop an image, turn it with the 90° buttons or the fine-angle slider, mirror it if you need to, and download the result. The preview is the actual output canvas, so what you see is exactly what gets saved. Nothing is uploaded — the rotation happens on your own device. Keyboard: [ and ] rotate, H and V flip, 0 resets."
+  faq={[
+    {
+      question: "Why does my phone photo look sideways everywhere else but fine here?",
+      answer: "Phones usually save the picture in sensor orientation and add an EXIF Orientation tag telling viewers to turn it. Browsers and photo apps honour that tag; a lot of older software, CMS uploaders, and print services ignore it, so the photo shows up rotated. Rotating it here bakes the correct orientation into the pixels themselves, which fixes it everywhere.",
+    },
+    {
+      question: "Does rotating reduce image quality?",
+      answer: "A 90°, 180° or 270° turn only moves whole pixels, so nothing is lost. Any other angle has to resample: pixels land between grid positions and are interpolated, which softens fine detail slightly. Saving as JPEG also re-compresses the file, so use PNG for intermediate steps.",
+    },
+    {
+      question: "Can I rotate by a fraction of a degree?",
+      answer: "Yes. Type a value like 1.5 in the angle box or drag the slider. If you release the slider within 2° of a quarter turn, it snaps to the exact multiple of 90°.",
+    },
+    {
+      question: "Does flip work differently after I rotate?",
+      answer: "No. The flip always mirrors what you see on screen, not the original pixel grid, so after a 90° turn Horizontal still mirrors left to right in the preview, as a desktop photo editor does.",
+    },
+    {
+      question: "Can I rotate several images at once?",
+      answer: "No, it works on one image at a time. Loading the next file resets rotation and flip to none, so set them again for each photo before you download it.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact pixel dimensions in the browser.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "EXIF Metadata Remover",
+      description: "Strip GPS, camera, and date metadata from photos.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Compress JPG, PNG, and WebP with a quality slider.",
+    },
+  ]}
+>
+  <div id="rotate-flip-image" class="space-y-5">
+    <!-- Drop zone -->
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Choose a file" type="file" data-file-input accept="image/*" class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <path d="M21 2v6h-6"></path>
+        <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+        <path d="M3 22v-6h6"></path>
+        <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Drop an image here or <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >click to choose</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">JPG · PNG · WebP · GIF · BMP · AVIF</p>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- File bar -->
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-2.5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0 text-zinc-400"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+          <circle cx="9" cy="9" r="2"></circle>
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+        </svg>
+        <span data-filename class="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300"></span>
+        <button
+          data-change-btn
+          type="button"
+          class="shrink-0 text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Change image
+        </button>
+      </div>
+
+      <!-- Preview -->
+      <div
+        class="flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+        style="background-image: conic-gradient(#e5e7eb 25%, #f8fafc 0 50%, #e5e7eb 0 75%, #f8fafc 0); background-size: 16px 16px;"
+      >
+        <canvas data-canvas class="max-h-80 max-w-full object-contain"></canvas>
+      </div>
+
+      <!-- Rotate / flip buttons -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1">Rotate</span>
+        <button data-action="left" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">↺ 90° left</button>
+        <button data-action="right" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">↻ 90° right</button>
+        <button data-action="half" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">180°</button>
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 ml-3 mr-1">Flip</span>
+        <button data-action="flip-h" type="button">⇄ Horizontal</button>
+        <button data-action="flip-v" type="button">⇅ Vertical</button>
+        <button data-action="reset" type="button" class="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors">Reset</button>
+      </div>
+
+      <!-- Fine angle -->
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="rfi-angle" class="text-sm text-zinc-500 shrink-0">Angle</label>
+        <input
+          id="rfi-angle"
+          type="range"
+          data-angle-slider
+          min="0"
+          max="359"
+          step="0.5"
+          value="0"
+          class="w-full max-w-xs accent-zinc-900 dark:accent-zinc-100"
+        />
+        <div class="flex items-center gap-1.5">
+          <input
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            data-angle-input
+            value="0"
+            aria-label="Rotation angle in degrees"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-400">deg</span>
+        </div>
+      </div>
+
+      <!-- Background fill (only for non-right angles / JPEG) -->
+      <div data-bg-row class="hidden">
+        <div class="flex flex-wrap items-center gap-3">
+        <label for="rfi-bg" class="text-sm text-zinc-500 shrink-0">Corner fill</label>
+        <input
+          id="rfi-bg"
+          type="color"
+          data-bg-color
+          value="#ffffff"
+          class="h-9 w-14 cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1"
+        />
+        <label class="flex items-center gap-1.5 text-sm text-zinc-500 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            data-bg-transparent
+            class="w-4 h-4 rounded accent-zinc-900 dark:accent-zinc-100"
+          />
+          Transparent (PNG / WebP only)
+        </label>
+        </div>
+      </div>
+
+      <!-- Format -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1">Save as</span>
+        <button data-format="jpeg" type="button">JPEG</button>
+        <button data-format="png" type="button">PNG</button>
+        <button data-format="webp" type="button">WebP</button>
+      </div>
+
+      <!-- Stats -->
+      <div
+        class="grid grid-cols-2 gap-3 sm:grid-cols-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3"
+      >
+        <div>
+          <p class="text-xs text-zinc-400">Original</p>
+          <p data-orig-dims class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            0 × 0 px
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Output</p>
+          <p data-out-dims class="text-sm font-medium text-zinc-700 dark:text-zinc-300">0 × 0 px</p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Rotation</p>
+          <p data-rotation-label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            None
+          </p>
+        </div>
+        <div>
+          <p class="text-xs text-zinc-400">Flip</p>
+          <p data-flip-label class="text-sm font-medium text-zinc-700 dark:text-zinc-300">None</p>
+        </div>
+      </div>
+
+      <!-- Download -->
+      <div class="flex flex-wrap items-center gap-3">
+        <a
+          data-download-link
+          class="inline-block px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors cursor-pointer"
+        >
+          Download JPEG
+        </a>
+        <span data-output-size class="text-xs text-zinc-400"></span>
+      </div>
+
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/rotate-flip-image/mount";
+  const el = document.getElementById("rotate-flip-image");
+  if (el) mount(el);
+</script>

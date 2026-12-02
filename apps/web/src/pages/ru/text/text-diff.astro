@@ -1,0 +1,132 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/text-diff"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/text-diff" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="text-diff"
+  name="Поиск различий в текстах"
+  heading="Поиск различий в двух текстах онлайн (diff)"
+  title="Поиск различий в текстах онлайн — сравнение (diff)"
+  description="Сравните два текста и мгновенно увидьте изменения. Добавленные строки зелёным, удалённые красным."
+  intro="Вставьте две версии текста, чтобы сразу увидеть, что именно изменилось. Добавленные строки выделяются зелёным, удалённые — красным, а неизменённые отображаются между ними. Сравнение выполняется прямо в браузере — ничего не отправляется на сервер."
+  faq={[
+    {
+      question: "Какой максимальный размер текста?",
+      answer: "Сравниваются только первые 2000 строк каждого текста. Всё, что идёт после 2000-й строки, в результат не попадает, и предупреждения об этом нет, поэтому длинный документ лучше сравнивать частями.",
+    },
+    {
+      question: "Можно ли сравнивать исходный код?",
+      answer: "Да. Инструмент работает с любым обычным текстом, включая исходный код, конфигурационные файлы и JSON. Строки сравниваются точно, поэтому изменённый отступ или пробел в конце помечает всю строку как изменённую.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "plagiarism-checker",
+      category: "text",
+      name: "Сравнение текстов",
+      description: "Общие слова и совпадающие предложения двух текстов.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Проверка орфографии",
+      description: "Найдите и выделите орфографические ошибки в тексте.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Убрать двойные и концевые пробелы и невидимые юникодные символы.",
+    },
+  ]}
+>
+  <div id="text-diff" class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Исходный текст
+        </label>
+        <textarea
+          data-text-a
+          rows="10"
+          placeholder="Вставьте исходный текст здесь…"
+          spellcheck="false"
+          aria-label="Исходный текст"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Изменённый текст
+        </label>
+        <textarea
+          data-text-b
+          rows="10"
+          placeholder="Вставьте изменённый текст здесь…"
+          spellcheck="false"
+          aria-label="Изменённый текст"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <button
+        data-btn-compare
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Сравнить
+      </button>
+      <span class="text-sm text-green-600 dark:text-green-400"
+        >+<span data-additions>0</span> добавлено</span
+      >
+      <span class="text-sm text-red-600 dark:text-red-400"
+        >−<span data-deletions>0</span> удалено</span
+      >
+      <span class="text-sm text-zinc-500 dark:text-zinc-400"
+        >≡ <span data-equal>0</span> без изменений</span
+      >
+      <button
+        data-btn-clear
+        type="button"
+        class="ml-auto px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div
+      data-diff-output
+      aria-live="polite"
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-auto max-h-[32rem] text-sm font-mono"
+    >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Как diff сопоставляет строки</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Название пришло от утилиты Unix diff, которой пользуются с 1970-х годов. Сравнение строится на поиске наибольшей общей подпоследовательности строк (LCS): общие строки остаются на месте, а всё прочее попадает в минимальный набор правок. Единица сравнения здесь строка. Поменялось одно слово, и вся строка покажется удалённой и добавленной заново. Перенесённая строка видна как удаление на старом месте и вставка на новом. Если две строки на вид одинаковы, а diff их различает, причина почти всегда в невидимом символе: неразрывном пробеле, табуляции вместо пробелов или маркере BOM в начале файла. Прогоните оба текста через <a href="/ru/text/whitespace-remover/" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">удаление лишних пробелов</a> и сравните снова.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-diff/mount";
+  const el = document.getElementById("text-diff");
+  if (el) mount(el);
+</script>

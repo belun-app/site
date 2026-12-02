@@ -1,0 +1,187 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/sql-formatter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/sql-formatter" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="sql-formatter"
+  name="SQL-форматтер"
+  heading="SQL-форматтер — форматирование и минификация SQL онлайн"
+  title="SQL-форматтер онлайн — форматировать и минифицировать SQL | belun.app"
+  description="SQL-форматтер онлайн: форматирование и минификация запросов MySQL, PostgreSQL и SQL Server прямо в браузере."
+  intro="Вставьте запутанный запрос в одну строку — и получите читаемый SQL с отступами. Или, наоборот, сожмите отформатированный запрос обратно в одну строку. Форматтер понимает обратные кавычки MySQL, квадратные скобки SQL Server и приведения типов PostgreSQL, а вся работа идёт в браузере — запрос с настоящими именами таблиц и столбцов не покидает ваш компьютер."
+  faq={[
+    {
+      question: "Какие диалекты SQL поддерживаются?",
+      answer: "Стандартный SQL, а также MySQL (идентификаторы в обратных кавычках и комментарии #), PostgreSQL (приведения :: и dollar-quoting) и SQL Server (идентификаторы в квадратных скобках). Форматтер опирается на форму токенов, а не на полную грамматику, поэтому большая часть специфичного для диалекта синтаксиса проходит без изменений.",
+    },
+    {
+      question: "Меняет ли форматирование смысл запроса?",
+      answer: "Нет. Меняются только пробелы, переносы строк и регистр ключевых слов. Строковые литералы, комментарии, числа и идентификаторы сохраняются как есть. Минификация ещё и удаляет комментарии. Запрос изменится, если комментарий исполняемый: блок /*! … */ в MySQL или подсказка оптимизатору /*+ … */.",
+    },
+    {
+      question: "Можно ли обработать несколько запросов сразу?",
+      answer: "Да. Разделяйте инструкции точкой с запятой — каждая форматируется отдельно, с пустой строкой между ними. Так можно приводить в порядок целые скрипты миграций и файлы с начальными данными.",
+    },
+    {
+      question: "Что будет, если в SQL есть ошибка?",
+      answer: "Форматтер всё равно сделает что может и покажет предупреждение — например, если скобки не сбалансированы или кавычка не закрыта. Он не отвергает ввод целиком, поэтому можно отформатировать незаконченный запрос и увидеть проблему визуально.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON-форматтер",
+      description: "Форматирование, проверка и минификация JSON.",
+    },
+    {
+      slug: "xml-formatter",
+      category: "dev",
+      name: "XML-форматтер",
+      description: "Красивый вывод и проверка XML-документов.",
+    },
+    {
+      slug: "html-formatter",
+      category: "dev",
+      name: "HTML-форматтер",
+      description: "Отступы и аккуратное оформление HTML-разметки.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS-минификатор",
+      description: "Минификация и сжатие CSS для уменьшения размера.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Тестер регулярных выражений",
+      description: "Проверка регулярок с подсветкой совпадений.",
+    },
+  ]}
+>
+  <div id="sql-formatter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <textarea
+      data-input
+      rows="8"
+      spellcheck="false"
+      autocorrect="off"
+      autocapitalize="off"
+      placeholder="select id, name from users where active = 1 order by name;"
+      aria-label="Ввод SQL"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+    ></textarea>
+
+    <!-- Параметры -->
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+        Диалект
+        <select
+          data-dialect
+          aria-label="Диалект SQL"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="standard">Стандартный SQL</option>
+          <option value="mysql">MySQL</option>
+          <option value="postgresql">PostgreSQL</option>
+          <option value="sqlserver">SQL Server</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+        Ключевые слова
+        <select
+          data-case
+          aria-label="Регистр ключевых слов"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="upper">ЗАГЛАВНЫЕ</option>
+          <option value="lower">строчные</option>
+          <option value="preserve">Сохранять</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+        Отступ
+        <select
+          data-indent
+          aria-label="Ширина отступа"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="2">2 пробела</option>
+          <option value="4">4 пробела</option>
+          <option value="tab">Табуляция</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Действия -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-format
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Форматировать
+      </button>
+      <button
+        data-btn-minify
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Минифицировать
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Копировать
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+      <span data-status aria-live="polite"></span>
+    </div>
+
+    <!-- Результат -->
+    <pre
+      data-output
+      data-formatted-text="Отформатировано"
+      data-minified-text="Минифицировано"
+      data-ready-text="Готово к форматированию"
+      data-unbalanced-text="Проверьте скобки / кавычки"
+      data-copy-text="Копировать"
+      data-copied-text="Скопировано!"
+      class="min-h-[8rem] w-full overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-3 text-sm font-mono whitespace-pre text-zinc-900 dark:text-zinc-100"></pre>
+
+    <!-- Статистика -->
+    <div class="flex flex-wrap gap-6 text-sm">
+      <div class="flex items-baseline gap-1.5">
+        <span data-lines class="font-semibold tabular-nums">0</span>
+        <span class="text-zinc-500 dark:text-zinc-400">строк</span>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <span data-chars class="font-semibold tabular-nums">0</span>
+        <span class="text-zinc-500 dark:text-zinc-400">символов</span>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <span data-keywords class="font-semibold tabular-nums">0</span>
+        <span class="text-zinc-500 dark:text-zinc-400">ключевых слов</span>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/sql-formatter/mount";
+  const el = document.getElementById("sql-formatter");
+  if (el) mount(el);
+</script>

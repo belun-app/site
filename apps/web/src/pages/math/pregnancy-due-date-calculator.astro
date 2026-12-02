@@ -1,0 +1,431 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statValue = "text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+const methods = [
+  {
+    value: "lmp",
+    option: "First day of my last period",
+    label: "First day of your last period",
+    hint: "The day bleeding started, not the day it ended.",
+  },
+  {
+    value: "conception",
+    option: "Conception / ovulation date",
+    label: "Conception or ovulation date",
+    hint: "Use this if you tracked ovulation with tests or BBT.",
+  },
+  {
+    value: "ivf-day3",
+    option: "IVF — day-3 embryo transfer",
+    label: "Transfer date",
+    hint: "A 3-day embryo already counts as 17 days of gestation.",
+  },
+  {
+    value: "ivf-day5",
+    option: "IVF — day-5 blastocyst transfer",
+    label: "Transfer date",
+    hint: "A 5-day blastocyst already counts as 19 days of gestation.",
+  },
+  {
+    value: "ultrasound",
+    option: "Ultrasound measurement",
+    label: "Date of the scan",
+    hint: "Enter the gestational age the sonographer reported.",
+  },
+];
+
+const trimesters = [
+  {
+    key: "first",
+    name: "First trimester",
+    weeks: "Weeks 0–13",
+    note: "Organs form; the risk of miscarriage falls steadily through it.",
+  },
+  {
+    key: "second",
+    name: "Second trimester",
+    weeks: "Weeks 14–27",
+    note: "Nausea usually settles; the anatomy scan lands here.",
+  },
+  {
+    key: "third",
+    name: "Third trimester",
+    weeks: "Week 28 to birth",
+    note: "Weekly growth checks, then full term from week 39.",
+  },
+];
+
+const milestones = [
+  { key: "heartbeat", week: 6, label: "Heartbeat visible on an early scan" },
+  { key: "end-of-embryonic", week: 10, label: "End of the embryonic period — now a fetus" },
+  { key: "nt-scan", week: 12, label: "Nuchal translucency scan and first-trimester screening" },
+  { key: "first-trimester-end", week: 14, label: "Second trimester begins" },
+  { key: "anatomy-scan", week: 20, label: "Anatomy scan — sex is usually visible" },
+  { key: "viability", week: 24, label: "Threshold of viability outside the womb" },
+  { key: "third-trimester-start", week: 28, label: "Third trimester begins" },
+  { key: "glucose-test", week: 28, label: "Glucose tolerance test window closes" },
+  { key: "early-term", week: 37, label: "Early term — no longer counted as preterm" },
+  { key: "full-term", week: 39, label: "Full term" },
+  { key: "due-date", week: 40, label: "Estimated due date" },
+  { key: "post-term", week: 42, label: "Post-term — induction usually discussed before this" },
+];
+
+const accuracy = [
+  {
+    method: "Last menstrual period",
+    error: "±11 days",
+    note: "Reliable only with regular cycles. Naegele's rule assumes you ovulated two weeks after your period started, which roughly half of people do not.",
+  },
+  {
+    method: "First-trimester ultrasound (8–13 weeks)",
+    error: "±5 days",
+    note: "The crown-rump length is the single most accurate way to date a pregnancy. ACOG replaces the period-based date when the scan differs by more than 5 days before 9 weeks, or by more than 7 days from 9 weeks to 13 weeks 6 days.",
+  },
+  {
+    method: "Second-trimester ultrasound",
+    error: "±10–14 days",
+    note: "Babies start growing at individual rates, so the measurement drifts. A date set in the first trimester is not revised later; without one, ACOG re-dates for a gap of more than 7 days at 14–15 weeks or more than 10 days at 16–21 weeks, and allows wider gaps later in pregnancy.",
+  },
+  {
+    method: "IVF transfer",
+    error: "±1 day",
+    note: "The only method where conception is known to the hour. No guessing about ovulation at all.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/pregnancy-due-date-calculator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/math/pregnancy-due-date-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="pregnancy-due-date-calculator"
+  name="Pregnancy Due Date Calculator"
+  heading="Pregnancy Due Date Calculator — Weeks, Trimester & Countdown"
+  title="Pregnancy Due Date Calculator — How Many Weeks | belun.app"
+  description="Free pregnancy due date calculator from your last period, conception date, IVF transfer, or ultrasound — plus current week, trimester and countdown."
+  intro="Enter one date and get your estimated due date, how many weeks and days pregnant you are today, which trimester you are in, and the dates of every scan and screening window ahead. Works from your last period, a known conception date, a day-3 or day-5 IVF transfer, or an ultrasound measurement — and unlike most calculators it adjusts for cycles that are not 28 days long. Every calculation runs in your browser; no dates are sent anywhere."
+  faq={[
+    {
+      question: "How is a pregnancy due date calculated?",
+      answer: "The calculator adds 280 days (40 weeks, Naegele's rule) to the first day of your last period. It then shifts the date by your cycle length minus 28 days, so a 35-day cycle moves it 7 days later. Cycle lengths outside 20 to 45 days are treated as 20 or 45.",
+    },
+    {
+      question: "How do I calculate a due date after IVF?",
+      answer: "Count from the transfer, not from a period. The calculator treats a day-3 embryo transfer as 17 days of pregnancy and a day-5 blastocyst as 19 days, so the due date falls 263 or 261 days after the transfer.",
+    },
+    {
+      question: "Why does my ultrasound give a different due date?",
+      answer: "Because the scan dates the pregnancy from the baby's measured size, while the period method assumes ovulation on a set cycle day. The Ultrasound option counts back from the gestational age written on your scan report, so it shows the scan's date, not the one from your period.",
+    },
+    {
+      question: "What does '12 weeks 4 days' actually mean?",
+      answer: "It is completed gestational age counted from the first day of your last period: 12 full weeks plus 4 days, written 12+4. That is about two weeks more than the embryo's own age, and being 12 weeks pregnant means you are in your 13th week.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Calculate exact age in years, months, and days from a birthdate.",
+    },
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Days Between Dates",
+      description: "Count days, weeks, and working days between two dates.",
+    },
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "BMI Calculator",
+      description: "Calculate Body Mass Index from height and weight.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Calorie Calculator",
+      description: "Calculate daily calorie needs (TDEE) and BMR from age, height, and weight.",
+    },
+  ]}
+>
+  <div id="pregnancy-due-date-calculator" class="space-y-6" data-locale="en-GB">
+    <!-- Inputs -->
+    <div class="flex flex-wrap items-end gap-5">
+      <div class="space-y-1">
+        <label class={labelClass} for="pdd-method">Calculate from</label>
+        <select id="pdd-method" data-method aria-label="Dating method" class={selectClass}>
+          {
+            methods.map((m) => (
+              <option value={m.value} data-label={m.label} data-hint={m.hint}>
+                {m.option}
+              </option>
+            ))
+          }
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="pdd-date" data-date-label>First day of your last period</label
+        >
+        <input id="pdd-date" data-date type="date" class={`w-44 ${inputClass}`} />
+      </div>
+      <div class="space-y-1" data-field-cycle>
+        <label class={labelClass} for="pdd-cycle">Average cycle length</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="pdd-cycle"
+            data-cycle
+            type="number"
+            min="20"
+            max="45"
+            step="1"
+            value="28"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">days</span>
+        </div>
+      </div>
+      <div class="space-y-1 hidden" data-field-scan>
+        <label class={labelClass} for="pdd-scan-weeks">Gestational age at the scan</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="pdd-scan-weeks"
+            data-scan-weeks
+            type="number"
+            min="0"
+            max="42"
+            step="1"
+            placeholder="9"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">w</span>
+          <input
+            id="pdd-scan-days"
+            data-scan-days
+            type="number"
+            min="0"
+            max="6"
+            step="1"
+            placeholder="3"
+            aria-label="Days at the scan"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">d</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div data-result class="hidden space-y-6">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5 space-y-3"
+      >
+        <div class={statLabel}>Estimated due date</div>
+        <div
+          data-due-date
+          class="text-2xl sm:text-3xl font-bold text-zinc-900 dark:text-zinc-100 tabular-nums"
+        >
+          —
+        </div>
+        <p data-state="remaining" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          <span data-days-remaining class="font-semibold tabular-nums">0</span> days to go — about
+          <span data-weeks-remaining class="font-semibold tabular-nums">0</span> weeks.
+        </p>
+        <p data-state="today" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          That is today. Good luck.
+        </p>
+        <p data-state="overdue" class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+          <span data-days-overdue class="font-semibold tabular-nums">0</span> days past the due date.
+          Births up to 42 weeks are still within the normal range.
+        </p>
+        <div class="pt-1 space-y-1">
+          <div class="h-2 rounded-full bg-zinc-200 dark:bg-zinc-700 overflow-hidden">
+            <div
+              data-progress-bar
+              class="h-full rounded-full bg-zinc-900 dark:bg-zinc-100 transition-[width] duration-300"
+              style="width: 0%"
+            >
+            </div>
+          </div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">
+            <span data-progress class="tabular-nums">0</span>% of 40 weeks complete (<span
+              data-total-days
+              class="tabular-nums">0</span
+            > days)
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class={cardClass}>
+          <div class={statLabel}>You are</div>
+          <div class={statValue}>
+            <span data-week>0</span><span class="text-base font-medium">w</span>
+            <span data-day-of-week>0</span><span class="text-base font-medium">d</span>
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Trimester</div>
+          <div class={statValue} data-trimester-number>0</div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1" data-trimester-name>—</div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Conception (est.)</div>
+          <div
+            class="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+            data-conception
+          >
+            —
+          </div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Full term from</div>
+          <div
+            class="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+            data-full-term
+          >
+            —
+          </div>
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">week 37</div>
+        </div>
+      </div>
+
+      <!-- Trimesters -->
+      <div class="space-y-2">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">Your trimesters</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
+              <tr>
+                <th class={th}>Trimester</th>
+                <th class={th}>Weeks</th>
+                <th class={th}>Dates</th>
+                <th class={th}>What happens</th>
+              </tr>
+            </thead>
+            <tbody class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800">
+              {
+                trimesters.map((t) => (
+                  <tr data-trimester={t.key} data-name={t.name}>
+                    <td class={td}>{t.name}</td>
+                    <td class={td}>{t.weeks}</td>
+                    <td class={`${td} tabular-nums whitespace-nowrap`} data-range>
+                      —
+                    </td>
+                    <td class={td}>{t.note}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Milestones -->
+      <div class="space-y-2">
+        <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          Milestones and appointment windows
+        </h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
+              <tr>
+                <th class={`${th} w-8`}><span class="sr-only">Passed</span></th>
+                <th class={th}>Week</th>
+                <th class={th}>Date</th>
+                <th class={th}>Milestone</th>
+              </tr>
+            </thead>
+            <tbody class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800">
+              {
+                milestones.map((m) => (
+                  <tr data-milestone={m.key} data-week={String(m.week)}>
+                    <td class={`${td} text-zinc-900 dark:text-zinc-100`} data-milestone-mark />
+                    <td class={`${td} tabular-nums`}>{m.week}</td>
+                    <td class={`${td} tabular-nums whitespace-nowrap`} data-milestone-date>
+                      —
+                    </td>
+                    <td class={td}>{m.label}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400">
+          Dates assume a 40-week pregnancy from the derived start. Viability is reached around <span
+            data-viability
+            class="tabular-nums font-medium">—</span
+          >, and the notional last-period date used for every calculation is <span
+            data-lmp
+            class="tabular-nums font-medium">—</span
+          >.
+        </p>
+      </div>
+    </div>
+
+    <!-- Accuracy comparison -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Which dating method to trust
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        All five methods produce a date. They do not produce equally good dates. If two disagree, the
+        one with the smaller error wins.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700">
+            <tr>
+              <th class={th}>Method</th>
+              <th class={th}>Typical error</th>
+              <th class={th}>Notes</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800">
+            {
+              accuracy.map((a) => (
+                <tr>
+                  <td class={td}>{a.method}</td>
+                  <td class={`${td} whitespace-nowrap`}>{a.error}</td>
+                  <td class={td}>{a.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        This calculator is a scheduling aid, not medical advice. Your midwife or doctor sets the
+        official due date on your records, and that is the one your care plan follows.
+        <a
+          href="/methodology/#pregnancy-due-date-calculator"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >How we calculate this</a
+        >.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pregnancy-due-date-calculator/mount";
+  const el = document.getElementById("pregnancy-due-date-calculator");
+  if (el) mount(el);
+</script>

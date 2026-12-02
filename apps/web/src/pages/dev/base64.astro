@@ -1,0 +1,111 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/base64"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/base64" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="base64"
+  name="Base64 Encoder / Decoder"
+  heading="Base64 Encoder & Decoder Online"
+  title="Base64 Encoder & Decoder Online | belun.app"
+  description="Encode any text or data to Base64 or decode Base64 strings back to plain text, instantly in your browser."
+  intro="Paste any text or Base64 string into the input box, then click Encode to convert it to Base64 or Decode to convert it back to plain text. Supports full UTF-8 including emoji and non-Latin scripts. All processing is done locally — nothing leaves your device."
+  faq={[
+    {
+      question: "Can the Base64 decoder read base64url strings with - and _?",
+      answer: "No. A string with - or _ stops with \"Invalid Base64 string\", because the decoder accepts only the standard alphabet with + and /. Replace - with + and _ with / first. Missing = padding at the end is fine, and spaces and line breaks are removed before decoding.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Encode and decode URL components instantly.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+  ]}
+>
+  <div id="base64" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-encode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Encode to Base64
+      </button>
+      <button
+        data-btn-decode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Decode from Base64
+      </button>
+      <button
+        data-btn-swap
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        title="Swap input and output"
+      >
+        ⇅ Swap
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ml-auto"
+      >
+        Copy output
+      </button>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="b64-input">Input</label>
+        <textarea
+          id="b64-input"
+          data-input
+          rows="12"
+          placeholder="Paste plain text to encode, or Base64 to decode…"
+          aria-label="Text or Base64 input"
+          spellcheck="false"
+          autocorrect="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="b64-output">Output</label>
+        <textarea
+          id="b64-output"
+          data-output
+          rows="12"
+          readonly
+          aria-label="Encoded or decoded result"
+          aria-live="polite"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none leading-relaxed"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/base64/mount";
+  const el = document.getElementById("base64");
+  if (el) mount(el);
+</script>

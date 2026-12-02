@@ -1,0 +1,204 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/system/dead-pixel-test"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/system/dead-pixel-test" }]}
+  category="system"
+  categoryLabel="System Tools"
+  slug="dead-pixel-test"
+  name="Dead Pixel Test"
+  heading="Dead Pixel Test — Check Any Screen for Dead Pixels"
+  title="Dead Pixel Test Online — Screen Check | belun.app"
+  description="Test any monitor, phone or TV for dead and stuck pixels with full-screen red, green, blue, black and white, plus a stuck-pixel fixer."
+  intro="A dead pixel hides against most of what is on your screen, which is why you only ever notice it on a solid colour. This test fills the whole display with one flat colour at a time — red, green, blue, black, white and the three secondaries — so a pixel that is stuck on, stuck off, or showing the wrong tint has nowhere to blend in. Tick what you saw and the page tells you which fault you are looking at, whether flashing is worth trying, and how many faults your panel's warranty class actually allows."
+  faq={[
+    {
+      question: "How many dead pixels before I can return the monitor?",
+      answer: "It depends on the panel's fault class in ISO 9241-307. Class II allows 2 lit pixels, 2 dark pixels and 5 stuck subpixels per million pixels, so a 1920 × 1080 panel may have 4, 4 and 10 before it is out of spec. The allowance table on this page does that sum for your resolution.",
+    },
+    {
+      question: "Why does the test need so many colours?",
+      answer: "Because a stuck subpixel is invisible against its own primary: a red subpixel frozen on disappears on a red field and stands out on green or blue. Black catches anything lit that should be off, white anything that stays dark, and yellow, cyan and magenta catch subpixels that are dim rather than dead.",
+    },
+    {
+      question: "Can a stuck pixel be fixed?",
+      answer: "Sometimes. The flash mode switches the screen between colours about five times a second, which occasionally frees a subpixel stuck at a fixed value; the page suggests leaving it for 10 minutes. A pixel that stays dark on every colour is dead and will not come back.",
+    },
+    {
+      question: "Why does my reported resolution look smaller than I expect?",
+      answer: "The first number is in CSS pixels, which is what the browser works in. On a phone or a HiDPI laptop each CSS pixel holds two or three physical pixels, so the real count is the CSS size times the device pixel ratio. Both numbers are shown, plus the subpixel total, three per pixel on an RGB stripe panel, which the stuck-subpixel allowance uses.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "What Is My Screen Resolution",
+      description: "Detect screen resolution, viewport size, and pixel ratio.",
+    },
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Keyboard Tester",
+      description: "Light up each key on a virtual layout to find dead or stuck keys.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Webcam Test",
+      description: "Live camera preview with resolution, frame rate, and a snapshot.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Live volume meter, waveform, and a record-and-playback check.",
+    },
+    {
+      slug: "gamepad-tester",
+      category: "system",
+      name: "Gamepad Tester",
+      description: "Live button, trigger, and stick readouts with a stick-drift check.",
+    },
+  ]}
+>
+  <div id="dead-pixel-test" class="space-y-6">
+    <div class="space-y-3">
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Wipe the screen with a dry cloth first — dust is the most common false alarm. Then go full
+        screen and step through the colours about 40 cm from the panel, sweeping your eyes across it.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-start
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Start full-screen test
+        </button>
+        <button
+          data-btn-flash
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Try to unstick a pixel
+        </button>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Click or press → to advance, click the left third or press ← to go back, Esc to exit. The
+        flash mode strobes a few times a second — skip it if you are photosensitive.
+      </p>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+        Or jump straight to one colour
+      </h2>
+      <div data-swatches class="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9"></div>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">Your screen</h2>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">CSS resolution</div>
+          <span data-css-resolution class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Physical pixels</div>
+          <span data-physical-resolution class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Pixel ratio</div>
+          <span data-pixel-ratio class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Pixels to inspect</div>
+          <span data-total-pixels class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Subpixels</div>
+          <span data-total-subpixels class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Megapixels</div>
+          <span data-megapixels class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+    >
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+        Found a dot? Tick what you saw
+      </h2>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+        <input data-obs-black type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+        <span>It lit up on the <strong>black</strong> field</span>
+      </label>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+        <input data-obs-white type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+        <span>It stayed dark on the <strong>white</strong> field</span>
+      </label>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-200">
+        <input data-obs-every type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+        <span>It looked the same on <strong>every</strong> colour, not just one or two</span>
+      </label>
+      <div class="rounded-xl bg-zinc-50 dark:bg-zinc-800/60 p-3">
+        <div data-verdict-title class="text-base font-semibold"></div>
+        <p data-verdict-text class="mt-1 text-sm text-zinc-600 dark:text-zinc-300"></p>
+      </div>
+    </div>
+
+    <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
+        How many faults your warranty allows
+      </h2>
+      <label class="block text-sm text-zinc-600 dark:text-zinc-300">
+        ISO 9241-307 fault class
+        <select
+          data-pixel-class
+          class="mt-1 block w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="0">Class 0 — zero faults permitted</option>
+          <option value="1">Class I — premium and medical panels</option>
+          <option value="2" selected>Class II — almost all consumer screens</option>
+          <option value="3">Class III</option>
+          <option value="4">Class IV</option>
+        </select>
+      </label>
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Bright dots</div>
+          <span data-iso-bright class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Dark dots</div>
+          <span data-iso-dark class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Stuck subpixels</div>
+          <span data-iso-sub class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Combined limit</div>
+          <span data-iso-total class="text-lg font-semibold tabular-nums">0</span>
+        </div>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Counts are for your detected resolution. Manufacturers often publish their own policy on top
+        of the standard, so check the warranty page for your exact model before claiming.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/dead-pixel-test/mount";
+  const el = document.getElementById("dead-pixel-test");
+  if (el) mount(el);
+</script>

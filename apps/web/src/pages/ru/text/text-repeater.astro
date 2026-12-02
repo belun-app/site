@@ -1,0 +1,247 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/text-repeater"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/text-repeater" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="text-repeater"
+  name="Повторитель текста"
+  heading="Повторить текст онлайн — слово, фразу или эмодзи X раз"
+  title="Повторить текст X раз онлайн | belun.app"
+  description="Повторяйте любое слово, фразу или эмодзи нужное число раз: с разделителем, переносами строк или нумерацией."
+  intro="Напишите текст один раз, укажите количество копий — результат появится сразу. Между копиями можно поставить пробел, запятую, перенос строки или вообще ничего, а каждую копию пронумеровать. Готовый текст копируется в буфер обмена или скачивается файлом .txt, и ничего не уходит за пределы вкладки браузера."
+  faq={[
+    {
+      question: "Сколько раз можно повторить текст?",
+      answer: "До 100 000 повторов, при общем ограничении в 2 000 000 символов. Что наступит раньше, то и остановит вывод, а под полем появится сообщение с реальным количеством копий. Ограничения нужны, чтобы лишний ноль в поле количества не подвесил вкладку.",
+    },
+    {
+      question: "Добавляется ли пробел между копиями автоматически?",
+      answer: "Нет. По умолчанию разделителя нет вообще, поэтому «ха» пять раз даст «хахахахаха» без пробелов. Если копии должны быть разделены, выберите пробел.",
+    },
+    {
+      question: "Как поставить каждую копию на отдельную строку?",
+      answer: "Выберите разделитель «Перенос строки» или «Пустая строка», если между копиями нужен отступ. В режиме «Свой» работают и escape-последовательности: \\n даёт перенос строки, \\n\\n\\n отступ побольше, \\t табуляцию.",
+    },
+    {
+      question: "Можно ли повторять эмодзи?",
+      answer: "Да, эмодзи копируются точь-в-точь, включая составные: флаги, варианты с оттенком кожи и «семью». Учтите, что один эмодзи обычно считается за несколько символов: JavaScript измеряет длину в кодовых единицах UTF-16, и эмодзи семьи занимает целых 8.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, символы, предложения и время чтения.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов с пробелами и без них.",
+    },
+    {
+      slug: "find-and-replace-text",
+      category: "text",
+      name: "Найти и заменить текст",
+      description: "Замена с регулярными выражениями и учётом регистра.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Сортировка строк",
+      description: "Сортировка строк по алфавиту, числам или случайно.",
+    },
+    {
+      slug: "text-reverser",
+      category: "text",
+      name: "Отзеркалить текст",
+      description: "Слова задом наперёд, зеркально и вверх ногами.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Генератор Lorem Ipsum",
+      description: "Текст-рыба для макетов и вёрстки.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Убирает лишние пробелы, табы и пустые строки.",
+    },
+  ]}
+>
+  <div id="text-repeater" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="space-y-1">
+      <label for="tr-input" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Текст для повтора
+      </label>
+      <textarea
+        id="tr-input"
+        data-input
+        rows="4"
+        placeholder="Введите слово, фразу или эмодзи…"
+        aria-label="Текст для повтора"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-4 items-end">
+      <div class="space-y-1">
+        <label for="tr-count" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Повторов
+        </label>
+        <input
+          id="tr-count"
+          data-count
+          type="number"
+          min="1"
+          max="100000"
+          value="10"
+          aria-label="Количество повторов"
+          class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label
+          for="tr-separator"
+          class="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          Разделитель
+        </label>
+        <select
+          id="tr-separator"
+          data-separator
+          aria-label="Разделитель между повторами"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="">Без разделителя</option>
+          <option value=" ">Пробел</option>
+          <option value=", ">Запятая + пробел</option>
+          <option value="\\n">Перенос строки</option>
+          <option value="\\n\\n">Пустая строка</option>
+          <option value="custom">Свой…</option>
+        </select>
+      </div>
+
+      <div data-custom-wrap class="hidden space-y-1">
+        <label for="tr-custom" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Свой разделитель
+        </label>
+        <input
+          id="tr-custom"
+          data-custom-separator
+          type="text"
+          placeholder="например | или \\n"
+          aria-label="Свой разделитель"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-40 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 pb-2">
+        <input
+          data-numbered
+          type="checkbox"
+          aria-label="Нумеровать каждую копию"
+          class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Нумеровать копии
+      </label>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 pb-2">
+        <input
+          data-trailing
+          type="checkbox"
+          aria-label="Добавить разделитель после последней копии"
+          class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Разделитель после последней
+      </label>
+    </div>
+
+    <div
+      data-notice
+      data-truncated-msg="Вывод остановлен на {n} копиях — достигнут предел в 2 000 000 символов."
+      data-max-msg="Максимум — {n} повторов."
+      aria-live="polite"
+      class="hidden rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 text-sm text-amber-800 dark:text-amber-200"
+    >
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Копий</div>
+        <div class="text-lg font-semibold"><span data-stat-repetitions>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Символов</div>
+        <div class="text-lg font-semibold"><span data-stat-characters>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Слов</div>
+        <div class="text-lg font-semibold"><span data-stat-words>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Строк</div>
+        <div class="text-lg font-semibold"><span data-stat-lines>0</span></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-copy
+        data-copied-label="Скопировано!"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать
+      </button>
+      <button
+        data-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Скачать .txt
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div class="space-y-1">
+      <label for="tr-output" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Результат
+      </label>
+      <textarea
+        id="tr-output"
+        data-output
+        readonly
+        rows="12"
+        placeholder="Здесь появится повторённый текст…"
+        aria-label="Результат повтора текста"
+        aria-live="polite"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-repeater/mount";
+  const el = document.getElementById("text-repeater");
+  if (el) mount(el);
+</script>

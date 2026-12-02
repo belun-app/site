@@ -1,0 +1,439 @@
+---
+/**
+ * The flexbox generator widget, one markup for EN and RU. Behaviour lives in
+ * tools/css-flexbox-generator/mount.ts, code generation in the engine.
+ */
+import {
+  ALIGN_CONTENT_VALUES,
+  ALIGN_SELF_VALUES,
+  ALIGN_VALUES,
+  BASIS_UNITS,
+  DIRECTIONS,
+  DISPLAYS,
+  JUSTIFY_VALUES,
+  MAX_TEXT,
+  PRESET_IDS,
+  WRAPS,
+  buildFlexbox,
+  defaultLayout,
+} from "@belun/tool-engines/dev/css-flexbox-generator";
+import { PRESET_TEXT } from "../tools/css-flexbox-generator/strings";
+
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const presets = PRESET_TEXT[lang];
+const initial = defaultLayout();
+
+const t =
+  lang === "ru"
+    ? {
+        copied: "Скопировано!",
+        copyFailed: "Не удалось скопировать. Выделите текст и нажмите Ctrl+C.",
+        presets: "Готовые раскладки",
+        preview: "Область просмотра",
+        output: "Код",
+        copy: "Копировать",
+        copyLink: "Ссылка на раскладку",
+        reset: "Сбросить",
+        showDefaults: "Со значениями по умолчанию",
+        settings: "Настройки",
+        container: "Контейнер",
+        item: "Элемент",
+        same: "Одинаковые",
+        boxWidth: "Ширина",
+        boxHeight: "Высота",
+        boxLabel: "Размер контейнера",
+        heightInCss: "Высота в CSS",
+        mixed: "Разный размер текста",
+        items: "Элементы",
+        add: "Добавить элемент",
+        remove: "Удалить элемент",
+        text: "Текст элемента",
+        shorthand: "Готовые значения flex",
+        basis: "Значение flex-basis",
+        basisUnit: "Единица flex-basis",
+        push: "margin: auto перед элементом",
+        minZero: "Сжимать меньше содержимого",
+        applyAll: "Применить ко всем",
+        resetItem: "Сбросить элемент",
+      }
+    : {
+        copied: "Copied!",
+        copyFailed: "Copy failed. Select the text and press Ctrl+C.",
+        presets: "Starting layouts",
+        preview: "Preview area",
+        output: "Code",
+        copy: "Copy",
+        copyLink: "Copy link",
+        reset: "Reset",
+        showDefaults: "Show default values",
+        settings: "Settings",
+        container: "Container",
+        item: "Item",
+        same: "Same",
+        boxWidth: "Width",
+        boxHeight: "Height",
+        boxLabel: "Container size",
+        heightInCss: "Height in CSS",
+        mixed: "Mixed text sizes",
+        items: "Items",
+        add: "Add item",
+        remove: "Remove item",
+        text: "Item text",
+        shorthand: "Common flex values",
+        basis: "flex-basis value",
+        basisUnit: "flex-basis unit",
+        push: "Auto margin before the item",
+        minZero: "Shrink below content",
+        applyAll: "Apply to all items",
+        resetItem: "Reset item",
+      };
+
+const groups = [
+  { key: "display", label: "display", values: DISPLAYS },
+  { key: "direction", label: "flex-direction", values: DIRECTIONS },
+  { key: "wrap", label: "flex-wrap", values: WRAPS },
+  { key: "justify", label: "justify-content", values: JUSTIFY_VALUES },
+  { key: "align", label: "align-items", values: ALIGN_VALUES },
+  { key: "alignContent", label: "align-content", values: ALIGN_CONTENT_VALUES },
+] as const;
+
+const shorthands = [
+  { id: "initial", label: "0 1 auto" },
+  { id: "one", label: "1 1 0%" },
+  { id: "auto", label: "1 1 auto" },
+  { id: "none", label: "0 0 auto" },
+] as const;
+
+const pill =
+  "min-h-10 sm:min-h-8 px-2.5 py-1 text-xs font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900";
+const tab =
+  "flex-1 min-h-10 px-3 py-1.5 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400 aria-selected:bg-white aria-selected:text-zinc-900 aria-selected:shadow-sm dark:aria-selected:bg-zinc-900 dark:aria-selected:text-zinc-100";
+const button =
+  "min-h-10 sm:min-h-8 inline-flex items-center justify-center px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40";
+const field =
+  "min-h-10 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-base sm:text-sm";
+const prop = "block mb-1 font-mono text-xs text-zinc-600 dark:text-zinc-400";
+const pills = "flex flex-wrap gap-1";
+const range = "min-h-10 sm:min-h-8 flex-1 accent-zinc-900 dark:accent-zinc-100";
+const rangeValue = "w-12 flex-none text-right font-mono text-xs text-zinc-600 dark:text-zinc-400";
+const check =
+  "flex min-h-10 sm:min-h-8 items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300";
+// scroll-mt: a focused control must not stop under the sticky preview.
+const panel =
+  "space-y-3 pt-3 [@media(min-height:700px)_and_(max-width:1023px)]:[&_:is(button,input,select)]:scroll-mt-[27rem]";
+---
+
+<div
+  id="css-flexbox-generator"
+  data-lang={lang}
+  data-copied-label={t.copied}
+  data-copy-failed-label={t.copyFailed}
+  class="scroll-mt-20"
+>
+  <div
+    role="group"
+    aria-label={t.presets}
+    class="mb-3 flex gap-1.5 overflow-x-auto p-0.5 lg:flex-wrap"
+  >
+    {
+      PRESET_IDS.map((id) => (
+        <button type="button" data-preset={id} class={`${button} flex-none`}>
+          {presets[id].label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="grid gap-x-5 gap-y-4 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr]">
+    <!-- Preview: one fixed height, so the controls below never move. Stays in sight on tall
+         narrow screens, where the controls are under it. -->
+    <div
+      class="z-[5] min-w-0 bg-white dark:bg-zinc-950 [@media(min-height:700px)_and_(max-width:1023px)]:sticky [@media(min-height:700px)_and_(max-width:1023px)]:top-14 lg:row-start-1 lg:col-start-1"
+    >
+      <div
+        data-stage
+        role="region"
+        aria-label={t.preview}
+        tabindex="0"
+        class="h-[326px] overflow-auto rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800/60 p-3"
+      >
+        <div
+          data-preview
+          role="img"
+          class="rounded-lg outline-1 outline-dashed outline-zinc-400 dark:outline-zinc-500"
+        >
+        </div>
+      </div>
+      <p
+        data-caption
+        class="h-9 overflow-hidden pt-1.5 font-mono text-[11px] leading-[14px] text-zinc-600 dark:text-zinc-400"
+      >
+      </p>
+    </div>
+
+    <div class="min-w-0 lg:row-span-2 lg:row-start-1 lg:col-start-2">
+      <div
+        role="tablist"
+        aria-label={t.settings}
+        class="flex gap-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          id="fx-tab-container"
+          data-tab="container"
+          aria-controls="fx-panel-container"
+          aria-selected="true"
+          class={tab}>{t.container}</button
+        >
+        <button
+          type="button"
+          role="tab"
+          id="fx-tab-item"
+          data-tab="item"
+          aria-controls="fx-panel-item"
+          aria-selected="false"
+          tabindex="-1"
+          class={tab}><span data-item-tab>{t.item}</span></button
+        >
+      </div>
+
+      <div
+        id="fx-panel-container"
+        role="tabpanel"
+        aria-labelledby="fx-tab-container"
+        data-panel="container"
+        class={panel}
+      >
+        {
+          groups.map((g) => (
+            <div role="group" aria-labelledby={`fx-${g.key}`}>
+              <span id={`fx-${g.key}`} class={prop}>
+                {g.label}
+              </span>
+              <div class={pills}>
+                {g.values.map((value) => (
+                  <button
+                    type="button"
+                    data-group={g.key}
+                    data-value={value}
+                    aria-pressed={initial[g.key] === value ? "true" : "false"}
+                    class={pill}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+        <div role="group" aria-labelledby="fx-gap">
+          <div class="flex items-center justify-between">
+            <span id="fx-gap" class="font-mono text-xs text-zinc-600 dark:text-zinc-400">gap</span>
+            <label class={check}>
+              <input type="checkbox" data-gap-link checked />
+              {t.same}
+            </label>
+          </div>
+          <label class="flex items-center gap-2 text-xs">
+            <span class="w-20 flex-none font-mono">row-gap</span>
+            <input
+              type="range"
+              data-number="rowGap"
+              min="0"
+              max="100"
+              value={initial.rowGap}
+              class={range}
+            />
+            <span data-out="rowGap" class={rangeValue}>{initial.rowGap}px</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs">
+            <span class="w-20 flex-none font-mono">column-gap</span>
+            <input
+              type="range"
+              data-number="columnGap"
+              min="0"
+              max="100"
+              value={initial.columnGap}
+              class={range}
+            />
+            <span data-out="columnGap" class={rangeValue}>{initial.columnGap}px</span>
+          </label>
+        </div>
+        <div role="group" aria-labelledby="fx-box">
+          <span id="fx-box" class="block text-xs text-zinc-600 dark:text-zinc-400">{t.boxLabel}</span>
+          <label class="flex items-center gap-2 text-xs">
+            <span class="w-20 flex-none">{t.boxWidth}</span>
+            <input
+              type="range"
+              data-number="width"
+              min="25"
+              max="100"
+              value={initial.width}
+              class={range}
+            />
+            <span data-out="width" class={rangeValue}>{initial.width}%</span>
+          </label>
+          <label class="flex items-center gap-2 text-xs">
+            <span class="w-20 flex-none">{t.boxHeight}</span>
+            <input
+              type="range"
+              data-number="height"
+              min="100"
+              max="600"
+              step="10"
+              value={initial.height}
+              class={range}
+            />
+            <span data-out="height" class={rangeValue}>{initial.height}px</span>
+          </label>
+          <div class="flex flex-wrap gap-x-4">
+            <label class={check}>
+              <input type="checkbox" data-check="includeHeight" />
+              {t.heightInCss}
+            </label>
+            <label class={check}>
+              <input type="checkbox" data-check="mixedSizes" checked />
+              {t.mixed}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="fx-panel-item"
+        role="tabpanel"
+        aria-labelledby="fx-tab-item"
+        data-panel="item"
+        class={panel}
+        hidden
+      >
+        <div role="group" aria-labelledby="fx-items">
+          <span id="fx-items" class="block mb-1 text-xs text-zinc-600 dark:text-zinc-400"
+            >{t.items}</span
+          >
+          <div class={pills}>
+            <div data-chips class="contents" data-class={`${pill} min-w-10 sm:min-w-8`}></div>
+            <button type="button" data-add aria-label={t.add} title={t.add} class={`${button} min-w-10 sm:min-w-8`}>+</button>
+            <button type="button" data-remove aria-label={t.remove} title={t.remove} class={`${button} min-w-10 sm:min-w-8`}>−</button>
+          </div>
+        </div>
+        <label class="block">
+          <span class="block mb-1 text-xs text-zinc-600 dark:text-zinc-400">{t.text}</span>
+          <input
+            type="text"
+            data-item-text
+            maxlength={MAX_TEXT}
+            autocomplete="off"
+            class={field}
+          />
+        </label>
+        <div role="group" aria-label={t.shorthand}>
+          <span class={prop}>flex</span>
+          <div class={pills}>
+            {
+              shorthands.map((s) => (
+                <button type="button" data-flex={s.id} aria-pressed="false" class={`${pill} font-mono`}>
+                  {s.label}
+                </button>
+              ))
+            }
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block">
+            <span class={prop}>flex-grow</span>
+            <input type="number" inputmode="decimal" data-item-number="grow" min="0" max="100" step="any" class={field} />
+          </label>
+          <label class="block">
+            <span class={prop}>flex-shrink</span>
+            <input type="number" inputmode="decimal" data-item-number="shrink" min="0" max="100" step="any" class={field} />
+          </label>
+          <div role="group" aria-labelledby="fx-basis">
+            <span id="fx-basis" class={prop}>flex-basis</span>
+            <div class="flex gap-1">
+              <input
+                type="number"
+                inputmode="decimal"
+                data-item-number="basis"
+                min="0"
+                step="any"
+                aria-label={t.basis}
+                class={field}
+              />
+              <select data-item-select="basisUnit" aria-label={t.basisUnit} class={`${field} flex-none`} style="width:4.75rem">
+                {BASIS_UNITS.map((u) => <option value={u}>{u}</option>)}
+              </select>
+            </div>
+          </div>
+          <label class="block">
+            <span class={prop}>order</span>
+            <input type="number" data-item-number="order" min="-99" max="99" step="1" class={field} />
+          </label>
+          <label class="block">
+            <span class={prop}>align-self</span>
+            <select data-item-select="alignSelf" class={field}>
+              {ALIGN_SELF_VALUES.map((v) => <option value={v}>{v}</option>)}
+            </select>
+          </label>
+        </div>
+        <div>
+          <label class={check}>
+            <input type="checkbox" data-item-check="push" />
+            {t.push}
+          </label>
+          <label class={check}>
+            <input type="checkbox" data-item-check="minZero" />
+            <span>{t.minZero} <code data-min-name class="whitespace-nowrap">min-width: 0</code></span>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-apply-all class={button}>{t.applyAll}</button>
+          <button type="button" data-reset-item class={button}>{t.resetItem}</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="min-w-0 lg:row-start-2 lg:col-start-1">
+      <ul
+        data-notes
+        class="mb-3 space-y-1.5 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-4 py-3 text-xs leading-relaxed text-amber-900 dark:text-amber-200"
+        hidden
+      >
+      </ul>
+      <div
+        role="group"
+        aria-label={t.output}
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50"
+      >
+        <div
+          class="flex flex-wrap items-center gap-1 border-b border-zinc-200 dark:border-zinc-700 p-1.5"
+        >
+          <button type="button" data-view="css" aria-pressed="true" class={pill}>CSS</button>
+          <button type="button" data-view="html" aria-pressed="false" class={pill}>HTML</button>
+          <button type="button" data-copy class={`${button} ml-auto bg-white dark:bg-zinc-900`}
+            >{t.copy}</button
+          >
+        </div>
+        <pre
+          data-output
+          tabindex="0"
+          aria-label={t.output}
+          class="max-h-96 overflow-auto p-4 font-mono text-sm text-zinc-800 dark:text-zinc-200">{buildFlexbox(initial).css}</pre>
+      </div>
+      <p data-status role="status" class="sr-only"></p>
+      <div class="mt-2 flex flex-wrap items-center gap-2">
+        <label class={`${check} mr-auto`}>
+          <input type="checkbox" data-show-defaults />
+          {t.showDefaults}
+        </label>
+        <button type="button" data-copy-link class={button}>{t.copyLink}</button>
+        <button type="button" data-reset class={button}>{t.reset}</button>
+      </div>
+    </div>
+  </div>
+</div>

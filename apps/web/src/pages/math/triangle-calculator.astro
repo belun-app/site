@@ -1,0 +1,526 @@
+---
+import TriangleExample from "../../components/TriangleExample.astro";
+import TriangleSolution from "../../components/TriangleSolution.astro";
+import TriangleTool from "../../components/TriangleTool.astro";
+import TypingScroll from "../../components/TypingScroll.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  COMMON,
+  EXAMPLES,
+  PYTHAGOREAN,
+  SSA_ANGLE,
+  SSA_B,
+  SSA_ROWS,
+  answers,
+  writtenSolution,
+} from "../../lib/triangle-tables";
+
+// Every number in the tables comes from the calculator's engine at build time.
+const { num, eq, deg, area } = answers("en");
+const {
+  sss,
+  sas,
+  asa,
+  ssa,
+  rightLegs,
+  rightAngle,
+  right45,
+  isoSides,
+  isoHeight,
+  equiSide,
+  equiArea,
+  coords,
+  base,
+  halfAngle,
+  heron,
+  byCosine,
+} = EXAMPLES;
+
+const SHAPE = { equilateral: "equilateral", isosceles: "isosceles", scalene: "scalene" } as const;
+const ANGLE = { right: "right", acute: "acute", obtuse: "obtuse" } as const;
+const th = "py-2 pr-4 font-medium align-bottom";
+const td = "py-1.5 pr-4";
+const rowCls = "border-t border-zinc-200 dark:border-zinc-800";
+const mono = "font-mono";
+const linkCls = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const h2 = "text-xl font-semibold mb-2";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+
+/** Two values are enough for a right or an isosceles triangle, one for an equilateral. */
+const SPECIAL = [
+  {
+    kind: "Right",
+    known: "two legs",
+    formula: "c = √(a² + b²), tan A = a / b",
+    label: "3 and 4",
+    e: rightLegs,
+    answer: `c ${eq(rightLegs.solutions[0].c)}`,
+  },
+  {
+    kind: "Right",
+    known: "hypotenuse and an acute angle",
+    formula: "a = c · sin A, b = c · cos A",
+    label: "10 and 30°",
+    e: rightAngle,
+    answer: `a ${eq(rightAngle.solutions[0].a)}, b ${eq(rightAngle.solutions[0].b)}`,
+  },
+  {
+    kind: "45-45-90",
+    known: "a leg",
+    formula: "b = a, c = a√2",
+    label: "5 and 45°",
+    e: right45,
+    answer: `c ${eq(right45.solutions[0].c)}`,
+  },
+  {
+    kind: "Isosceles",
+    known: "base and equal side",
+    formula: "h = √(b² − (a/2)²)",
+    label: "6 and 5",
+    e: isoSides,
+    answer: `h ${eq(isoSides.solutions[0].heightA)}, S ${eq(isoSides.area)}`,
+  },
+  {
+    kind: "Isosceles",
+    known: "height and base angle",
+    formula: "b = h / sin B, a = 2h / tan B",
+    label: "4 and 40°",
+    e: isoHeight,
+    answer: `a ${eq(isoHeight.solutions[0].a)}, b ${eq(isoHeight.solutions[0].b)}`,
+  },
+  {
+    kind: "Equilateral",
+    known: "side",
+    formula: "h = a√3 / 2, S = a²√3 / 4",
+    label: "6",
+    e: equiSide,
+    answer: area(equiSide),
+  },
+  {
+    kind: "Equilateral",
+    known: "area",
+    formula: "a = √(4S / √3)",
+    label: "S = 10",
+    e: equiArea,
+    answer: `a ${eq(equiArea.solutions[0].a)}`,
+  },
+];
+
+const { semiperimeter: hp, inradius: hr, circumradius: hR } = heron.solutions[0];
+
+/** Area formulas by what the problem gives; the engine computes the examples. */
+const AREA_FORMULAS = [
+  {
+    known: "Three sides a, b, c",
+    formula: "S = √(p(p−a)(p−b)(p−c))",
+    note: "Heron's formula, p = (a + b + c) / 2",
+    label: "7, 8, 9",
+    e: sss,
+    answer: area(sss),
+  },
+  {
+    known: "Base and height",
+    formula: "S = a · h / 2",
+    note: "the height is perpendicular to the base",
+    label: "10 and 4",
+    e: base,
+    answer: area(base),
+  },
+  {
+    known: "Two sides and the angle between",
+    formula: "S = ½ · a · b · sin C",
+    note: "b · sin C is the height to side a",
+    label: "6, 8 and 30°",
+    e: halfAngle,
+    answer: area(halfAngle),
+  },
+  {
+    known: "Two sides and the cosine of that angle",
+    formula: "S = ½ · a · b · √(1 − cos² C)",
+    note: "because sin² C + cos² C = 1",
+    label: "5, 6 and cos C = 0.6",
+    e: byCosine,
+    answer: area(byCosine),
+  },
+  {
+    known: "A side and the two angles at its ends",
+    formula: "S = c² · sin A · sin B / (2 sin C)",
+    note: "C = 180° − A − B",
+    label: "6, 45° and 60°",
+    e: asa,
+    answer: area(asa),
+  },
+  {
+    known: "Two legs",
+    formula: "S = a · b / 2",
+    note: "right triangle",
+    label: "3 and 4",
+    e: rightLegs,
+    answer: area(rightLegs),
+  },
+  {
+    known: "Side of an equilateral triangle",
+    formula: "S = a² · √3 / 4",
+    note: "all angles are 60°",
+    label: "6",
+    e: equiSide,
+    answer: area(equiSide),
+  },
+  {
+    known: "Coordinates of the vertices",
+    formula: "S = ½ · |x₁(y₂−y₃) + x₂(y₃−y₁) + x₃(y₁−y₂)|",
+    note: "the shoelace formula",
+    label: "(0, 0), (4, 0), (0, 3)",
+    e: coords,
+    answer: area(coords),
+  },
+  {
+    known: "Semi-perimeter and inradius",
+    formula: "S = p · r",
+    note: "so r = S / p",
+    label: `3, 4, 5: p = ${num(hp)}, r = ${num(hr)}`,
+    e: heron,
+    answer: `S ${eq(hp * hr)}`,
+  },
+  {
+    known: "Three sides and the circumradius",
+    formula: "S = a · b · c / (4R)",
+    note: "so R = abc / (4S)",
+    label: `3, 4, 5: R = ${num(hR)}`,
+    e: heron,
+    answer: `S ${eq((3 * 4 * 5) / (4 * hR))}`,
+  },
+];
+
+/** Solved problems: the text is the one the calculator shows. */
+const TASKS = [
+  { title: "SSS: sides 7, 8 and 9", e: sss, index: 0 },
+  { title: "SAS: sides 4 and 6 with 60° between them", e: sas, index: 0 },
+  { title: "ASA: side 6 between angles 45° and 60°", e: asa, index: 0 },
+  { title: "SSA: sides 6 and 8, angle 35° opposite 6, first answer", e: ssa, index: 0 },
+  { title: "SSA: sides 6 and 8, angle 35° opposite 6, second answer", e: ssa, index: 1 },
+  { title: "30-60-90: hypotenuse 10", e: rightAngle, index: 0 },
+  { title: "Isosceles: base 6 and equal side 5", e: isoSides, index: 0 },
+];
+
+/** SSA: how many triangles, and why. */
+const reach = SSA_B * Math.sin((SSA_ANGLE * Math.PI) / 180);
+const SSA_WHY = SSA_ROWS.map((r) => {
+  if (r.solutions.length === 0) return `a is below b · sin A = ${num(reach)}: too short`;
+  if (r.solutions.length === 2) return `a is above ${num(reach)} but below b`;
+  if (Math.abs(r.a - reach) < 1e-9) return "a equals b · sin A: angle B is right";
+  return r.a === SSA_B ? "a equals b: the triangle is isosceles" : "a is longer than b";
+});
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/triangle-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/triangle-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="triangle-calculator"
+  name="Triangle Calculator"
+  heading="Triangle Calculator — Find Missing Sides, Angles and Area"
+  title="Triangle Calculator — Sides, Angles & Area (SSS, SAS, ASA)"
+  description="Solve any triangle from sides, angles, coordinates or a height: step-by-step solution with your numbers, exact roots, and a drawing to scale."
+  intro="Pick what you know: three sides, two sides and an angle, a side and two angles, a right, isosceles or equilateral triangle, the coordinates of three vertices, or a base and height for the area alone. The calculator finds the missing sides and angles, the area, perimeter, heights, medians, bisectors, inradius and circumradius, draws the triangle to scale and writes the solution out step by step with your numbers. When two sides and a non-included angle fit two different triangles, it shows both."
+  howTo={[
+    {
+      name: "Pick what you know",
+      text: "Choose the case in the What you know list: three sides (SSS), two sides and the included angle (SAS), two angles and the side between them (ASA), two angles and another side (AAS), two sides and a non-included angle (SSA), three vertices by coordinates, or a right, isosceles or equilateral triangle. Only the fields that case needs are shown; sides in any consistent unit, angles as 36.87, 36°52′ or π/6.",
+    },
+    {
+      name: "Click Calculate",
+      text: "Press Calculate or hit Enter. If no triangle has your values (the triangle inequality fails, the angles add up to 180° or more, or a side is too short to reach), a message under the button says why.",
+    },
+    {
+      name: "Read the results",
+      text: "You get all three sides and angles, area, perimeter, the height to each side, medians, angle bisectors, inradius and circumradius, the triangle type by sides and by angles, a drawing to scale that can show heights, medians, bisectors and circles and downloads as PNG or SVG, and the solution step by step. When two triangles fit, switch between them with the buttons above the results.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do you find the missing side of a triangle?",
+      answer: "With two sides and the angle between them, use the law of cosines: c² = a² + b² − 2ab·cos C. Sides 3 and 4 with 90° between them give c = 5. With two angles and a side, use the law of sines: a / sin A = b / sin B = c / sin C. In a right triangle, Pythagoras is enough: c = √(a² + b²).",
+    },
+    {
+      question: "How do you find an angle of a triangle given two sides?",
+      answer: "You need one more value. With all three sides, the law of cosines gives each angle: cos A = (b² + c² − a²) / (2bc). With two sides and a non-included angle, the law of sines gives the second angle, and there may be two answers, one acute and one obtuse. In a right triangle, two sides are enough: tan A is the opposite leg divided by the adjacent leg.",
+    },
+    {
+      question: "What is the formula for the area of a triangle?",
+      answer: "Half the base times the height: S = ½·b·h. Without the height, use ½·a·b·sin C for two sides and the angle between them, or Heron's formula S = √(p(p−a)(p−b)(p−c)) with p = (a + b + c) / 2 for three sides. A 3-4-5 triangle has area 6 by every formula.",
+    },
+    {
+      question: "Can you find the sides from three angles?",
+      answer: "No. Angles fix the shape only: 3-4-5 and 30-40-50 have the same angles, and the second area is a hundred times the first. You need at least one length. The ratio of the sides does follow from the angles: a : b : c = sin A : sin B : sin C.",
+    },
+    {
+      question: "How do you find the area from two sides and a cosine?",
+      answer: "Turn the cosine into a sine, sin C = √(1 − cos² C), then S = ½·a·b·sin C. For sides 5 and 6 with cos C = 0.6 the sine is 0.8 and the area is 12. In the calculator pick two sides and the angle between, and type cos = 0.6 as the angle.",
+    },
+    {
+      question: "Why is the answer written with a root, like 12√5?",
+      answer: "That is the exact value. The area of the 7, 8, 9 triangle is √720 = 12√5, and 26.8328 is that number rounded. Both are shown when the sides are whole or roots themselves, and for two whole sides with 30°, 45°, 60°, 120°, 135° or 150° between them.",
+    },
+    {
+      question: "Does it work with decimal side lengths?",
+      answer: "Yes. Enter any positive number for each side, for example 3.5 or 0.05; fractions (3/4) and roots (5√3) work too, and an angle can be typed as a cosine (cos = 0.6). A unit after the number (3 cm) is fine as long as every length has the same one; the area comes out in that unit squared.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Scientific Calculator",
+      description: "Sine, cosine, roots and powers — for formulas with angles.",
+    },
+    {
+      slug: "fraction-calculator",
+      category: "math",
+      name: "Fraction Calculator",
+      description: "Add, subtract and simplify common fractions.",
+    },
+    {
+      slug: "square-footage-calculator",
+      category: "math",
+      name: "Square Footage Calculator",
+      description: "Area of rooms and plots, including triangular sections.",
+    },
+  ]}
+>
+  <TriangleTool lang="en" />
+
+  <div slot="reference" class="space-y-12">
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      Below: <a href="#area" class={linkCls}>area formulas</a>,
+      <a href="#special" class={linkCls}>right, isosceles and equilateral</a>,
+      <a href="#problems" class={linkCls}>solved problems</a>,
+      <a href="#ssa" class={linkCls}>the ambiguous case</a>,
+      <a href="#common" class={linkCls}>common triangles</a>,
+      <a href="#triples" class={linkCls}>Pythagorean triples</a>
+    </p>
+
+    <section id="area" class="scroll-mt-20">
+      <h2 class={h2}>Area of a triangle: every formula by what you know</h2>
+      <p class={prose}>
+        Pick the row with the values you have. The examples are computed by the calculator's engine,
+        and a click opens them in it. p is the semi-perimeter.
+      </p>
+      <TypingScroll label="Triangle area formulas">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>You know</th>
+              <th class={th}>Formula</th>
+              <th class={th}>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              AREA_FORMULAS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    {r.known}
+                    <span class="block text-xs text-zinc-500">{r.note}</span>
+                  </td>
+                  <td class={`${td} ${mono} min-w-36`}>{r.formula}</td>
+                  <td class={`${td} sm:whitespace-nowrap`}>
+                    <TriangleExample q={r.e.q} label={r.label} lang="en" /> → {r.answer}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="special" class="scroll-mt-20">
+      <h2 class={h2}>Right, isosceles and equilateral triangles</h2>
+      <p class={prose}>
+        Some of the angles or sides are known in advance, so two values are enough, and one for an
+        equilateral triangle. In a right triangle c is the hypotenuse and a is opposite angle A; in
+        an isosceles one a is the base, b the equal side and B the base angle.
+      </p>
+      <TypingScroll label="Formulas for right, isosceles and equilateral triangles">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Triangle</th>
+              <th class={th}>You know</th>
+              <th class={th}>Formulas</th>
+              <th class={th}>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SPECIAL.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.kind}</td>
+                  <td class={td}>{r.known}</td>
+                  <td class={`${td} ${mono} whitespace-nowrap`}>{r.formula}</td>
+                  <td class={`${td} sm:whitespace-nowrap`}>
+                    <TriangleExample q={r.e.q} label={r.label} lang="en" /> → {r.answer}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="problems" class="scroll-mt-20">
+      <h2 class={h2}>Seven triangles solved step by step</h2>
+      <p class={prose}>
+        Given, steps, answer: the same write-up the calculator makes for your own numbers.
+        Intermediate values are printed to four places and not rounded in the arithmetic.
+      </p>
+      <div class="max-w-2xl divide-y divide-zinc-200 dark:divide-zinc-800 border-y border-zinc-200 dark:border-zinc-800">
+        {
+          TASKS.map((task, i) => (
+            <details open={i === 0}>
+              <summary class="cursor-pointer py-3 text-sm font-medium">{task.title}</summary>
+              <div class="pb-5">
+                <TriangleSolution steps={writtenSolution(task.e, "en", task.index)} />
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="ssa" class="scroll-mt-20">
+      <h2 class={h2}>The ambiguous case (SSA): two triangles, one or none</h2>
+      <p class={prose}>
+        Take b = {SSA_B} and angle A = {SSA_ANGLE}° opposite side a, and make a longer. A short side
+        never reaches the base line, a longer one reaches it in two points, and from a = b on only
+        one is left. If A is 90° or more, there is never a second triangle.
+      </p>
+      <TypingScroll label="How many triangles two sides and a non-included angle give">
+        <table class="w-full max-w-3xl text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Side a</th>
+              <th class={th}>Triangles</th>
+              <th class={th}>Why</th>
+              <th class={th}>Angle B</th>
+              <th class={th}>Side c</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SSA_ROWS.map((r, i) => (
+                <tr class={rowCls}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {r.solutions.length > 0 ? (
+                      <TriangleExample q={r.q} label={`a = ${r.a}`} lang="en" />
+                    ) : (
+                      `a = ${r.a}`
+                    )}
+                  </td>
+                  <td class={td}>{r.solutions.length === 0 ? "none" : r.solutions.length}</td>
+                  <td class={`${td} text-zinc-500`}>{SSA_WHY[i]}</td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {r.solutions.map((s) => deg(s.angleB)).join(" or ") || "—"}
+                  </td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {r.solutions.map((s) => num(s.c)).join(" or ") || "—"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="common" class="scroll-mt-20">
+      <h2 class={h2}>Common triangles at a glance</h2>
+      <p class={prose}>
+        Side sets that come up often in problems, with the area (exact when it has a root),
+        perimeter, all three angles and the type.
+      </p>
+      <TypingScroll label="Common triangles">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Sides</th>
+              <th class={th}>Area</th>
+              <th class={th}>Perimeter</th>
+              <th class={th}>Angles</th>
+              <th class={th}>Type</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              COMMON.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>
+                    <TriangleExample q={`t=sss&a=${r.a}&b=${r.b}&c=${r.c}`} label={`${r.a}, ${r.b}, ${r.c}`} lang="en" />
+                  </td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {r.exact ? `${r.exact} ≈ ${num(r.area)}` : num(r.area)}
+                  </td>
+                  <td class={td}>{num(r.perimeter)}</td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {deg(r.angleA)} · {deg(r.angleB)} · {deg(r.angleC)}
+                  </td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {SHAPE[r.shape]}, {ANGLE[r.angleType]}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+
+    <section id="triples" class="scroll-mt-20">
+      <h2 class={h2}>Pythagorean triples: an exact 90°</h2>
+      <p class={prose}>
+        If a² + b² = c², the angle opposite the longest side is exactly 90°. These are the eight sets
+        of whole numbers without a common factor and with a hypotenuse up to 60; multiply any of them
+        by the same number and the angle stays right: 3, 4, 5 → 6, 8, 10. Builders square a corner
+        with it: mark 3 along one wall and 4 along the other, and the diagonal must read 5.
+      </p>
+      <TypingScroll label="Pythagorean triples">
+        <table class="w-full max-w-2xl text-sm border-collapse tabular-nums">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Legs</th>
+              <th class={th}>Hypotenuse</th>
+              <th class={th}>a² + b²</th>
+              <th class={th}>Area</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              PYTHAGOREAN.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>
+                    {r.a}, {r.b}
+                  </td>
+                  <td class={`${td} ${mono}`}>{r.c}</td>
+                  <td class={`${td} text-zinc-500 whitespace-nowrap`}>
+                    {r.a ** 2} + {r.b ** 2} = {r.c ** 2}
+                  </td>
+                  <td class={td}>{num(r.area)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/triangle-calculator/mount";
+  const el = document.getElementById("triangle-calculator");
+  if (el) mount(el, "en");
+</script>

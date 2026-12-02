@@ -1,0 +1,172 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/what-is-my-ip"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/what-is-my-ip" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="what-is-my-ip"
+  name="Какой у меня IP"
+  heading="Какой у меня IP-адрес? Узнайте свой публичный IP мгновенно"
+  title="Узнать свой IP-адрес — какой у меня IP | belun.app"
+  description="Узнайте свой внешний IP-адрес сразу при загрузке страницы: город, страна, провайдер, часовой пояс. IPv4 и IPv6, проверка белого или серого IP."
+  intro="Ваш публичный IP-адрес появляется сразу при загрузке страницы — тот самый адрес, который уже видит каждый сайт, который вы открываете. Под ним показаны основные данные, привязанные к этому IP: город, страна, провайдер и часовой пояс. IPv4 и IPv6 поддерживаются; чужой адрес проверяет поиск по IP-адресу."
+  faq={[
+    {
+      question: "Можно ли узнать мой домашний адрес по IP?",
+      answer: "Нет. IP указывает на примерный район и провайдера, обычно город или ближайшую точку маршрутизации, а не улицу. Точное местоположение даёт только браузерный Geolocation API с вашего разрешения, а эта страница его не запрашивает.",
+    },
+    {
+      question: "Белый у меня IP или серый?",
+      answer: "Сравните адрес выше с адресом WAN-порта в админке роутера. Совпадают — IP белый, к нему можно подключиться снаружи. Не совпадают — серый, вы за NAT провайдера. Адрес из диапазона 100.64.0.0 – 100.127.255.255 всегда серый: это служебный диапазон CGNAT.",
+    },
+    {
+      question: "Как узнать внутренний (локальный) IP?",
+      answer: "Через настройки устройства, а не через сайт: браузеру локальный адрес не виден. В Windows выполните ipconfig и найдите строку «IPv4-адрес». В macOS откройте Системные настройки → Сеть → Подробности → TCP/IP. В Android и iOS откройте настройки Wi-Fi, пункт «IP-адрес».",
+    },
+    {
+      question: "Почему здесь один адрес, а в настройках Windows другой?",
+      answer: "Это два разных адреса. В Windows показан внутренний, выданный роутером (обычно 192.168.x.x), здесь — внешний, выданный провайдером. Сайты видят только внешний.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "ip-address-lookup",
+      category: "utility",
+      name: "Поиск по IP-адресу",
+      description: "Проверьте любой IPv4, IPv6 или домен — местоположение и провайдер.",
+    },
+    {
+      slug: "my-location",
+      category: "utility",
+      name: "Моё местоположение",
+      description: "Точные координаты GPS из вашего браузера.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Запросы A, AAAA, MX, TXT, CNAME и NS записей.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512.",
+    },
+  ]}
+>
+  <div id="what-is-my-ip" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-5 py-5"
+    >
+      <div>
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-1">Ваш публичный IP-адрес</div>
+        <div data-ip class="text-3xl font-bold font-mono break-all">—</div>
+      </div>
+      <div class="flex gap-2">
+        <button
+          data-copy
+          data-copied-label="Скопировано!"
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Копировать
+        </button>
+        <button
+          data-refresh
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Обновить
+        </button>
+      </div>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Тип</div>
+        <div data-type class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Страна</div>
+        <div data-country class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Город</div>
+        <div data-city class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Провайдер</div>
+        <div data-isp class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 sm:col-span-2">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Часовой пояс</div>
+        <div data-timezone class="text-sm font-medium break-all">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Диапазоны, которые выдают серый IP</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Адрес из этих блоков не бывает вашим собственным белым IP.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Блок</th>
+              <th class="py-2 pr-4 font-medium">Что означает</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16</td>
+              <td class="py-1.5 pr-4">Частные сети по RFC 1918, домашние и офисные</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">100.64.0.0/10</td>
+              <td class="py-1.5 pr-4">CGNAT по RFC 6598: один адрес делят много абонентов, типично для мобильного интернета</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">169.254.x.x</td>
+              <td class="py-1.5 pr-4">APIPA: DHCP так и не выдал устройству адрес</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">127.0.0.1</td>
+              <td class="py-1.5 pr-4">Петля, обращение устройства к себе</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Чего лишает серый IP и чем белый отличается от статического</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        За NAT провайдера исходящий трафик ходит, а входящее подключение снаружи невозможно. Перестают работать проброс портов, свой игровой сервер, доступ к домашней камере или NAS извне. Белый адрес провайдеры обычно продают отдельной услугой. Белый ещё не значит статический: он может меняться при переподключении, поэтому к нему привязывают имя через DDNS.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Формат IPv4 и проверка VPN</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В октете 8 бит, поэтому каждое из четырёх чисел IPv4 лежит от 0 до 255. Хвост :443 означает порт и к адресу не относится. В выводе ipconfig строка «Основной шлюз» содержит адрес самого роутера, через него открывают админку. Если сайт показывает IPv6, IPv4-адрес обычно всё равно есть: он виден в разделе WAN роутера.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        При включённом VPN на этой странице должны смениться адрес, город и провайдер. Если провайдер прежний, туннель не поднялся. Режим инкогнито IP не трогает.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/what-is-my-ip/mount";
+  const el = document.getElementById("what-is-my-ip");
+  if (el) mount(el);
+</script>

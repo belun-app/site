@@ -1,0 +1,248 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const labels = {
+  unsupported:
+    "This browser cannot capture the screen. Use the latest Chrome, Edge, Firefox, or Opera on a desktop computer.",
+  idle: "Choose what to record, then press Start recording and pick a screen, window, or tab.",
+  waiting: "Waiting for you to choose what to share…",
+  cancelled: "Sharing was cancelled. Press Start recording to pick a source again.",
+  blocked: "Screen capture was blocked. Allow it in the site permissions and try again.",
+  failed:
+    "Could not start the capture. Try a different source and check the browser is up to date.",
+  micBlocked: "Recording started without the microphone — access to it was blocked.",
+  recording: "Recording…",
+  paused: "Paused — press Resume to continue the same file.",
+  ready: "Recording finished. Play it back below, then download the file.",
+  ended: "The source stopped sharing, so the recording was saved.",
+  pause: "Pause",
+  resume: "Resume",
+  source: "Screen",
+  perMinute: "per minute",
+};
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/media/screen-recorder"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/media/screen-recorder" }]}
+  category="media"
+  categoryLabel="Media Tools"
+  slug="screen-recorder"
+  name="Screen Recorder"
+  heading="Online Screen Recorder — Record Your Screen in the Browser"
+  title="Online Screen Recorder | belun.app"
+  description="Record your screen, a window, or a browser tab with microphone and system audio, then download the WebM. No install, no watermark, no time limit."
+  intro="Record your whole screen, a single application window, or one browser tab, with your microphone and the sound the tab is playing. A live preview, a running timer, and pause/resume let you keep one take across several attempts. When you stop, the video plays back inside the page and downloads as a WebM file — the capture never leaves your device, so there is no watermark, no queue, and no length limit beyond your free disk space."
+  faq={[
+    {
+      question: "Can I record system sound or audio from a video call?",
+      answer: "Partly. In Chrome and Edge, a shared tab can carry its sound, and a shared entire screen carries system audio only on Windows and ChromeOS; on macOS and Linux only tab audio works. Firefox and Safari capture no screen audio, only the microphone. Tick the audio boxes before you start: they are read once.",
+    },
+    {
+      question: "Why is there no MP4 download?",
+      answer: "The recorder asks the browser for WebM first and takes MP4 only when WebM recording is not available. Chrome, Edge and Firefox all record WebM, so there the file is WebM with VP9 or VP8 video and Opus sound. The tool does no conversion afterwards.",
+    },
+    {
+      question: "Does pausing split the file?",
+      answer: "No. Pause and Resume drive the same MediaRecorder session, so the paused stretch is simply absent from the timeline and you get one continuous file. The timer counts recorded time only, which is also the length you see in the stats afterwards.",
+    },
+    {
+      question: "Can I record my webcam in the corner at the same time?",
+      answer: "No. The recorder captures one screen, window or tab and has no camera overlay. To get your face into the video, keep a camera preview such as the Webcam Test open in a small window and record the entire screen.",
+    },
+    {
+      question: "Does the screen recorder work on a phone or tablet?",
+      answer: "Not on Android: Chrome for Android has no screen capture for web pages. MDN lists screen capture in Safari on iOS only from version 27, so on older iPhones and iPads use the recorder in Control Centre. On a computer it works in Chrome, Edge, Firefox and Safari.",
+    },
+    {
+      question: "Why does my screen recording look blurry?",
+      answer: "Usually because the capture is scaled down to the preset height: at 1080p a 4K screen keeps only a quarter of its pixels. Pick 1440p, or share a single window or tab that is no taller than the preset.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Online Metronome",
+      description: "BPM click with tap tempo, time signatures and per-beat accents.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Online Voice Recorder",
+      description: "Record microphone audio with a live waveform and download WebM or WAV.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Webcam Test",
+      description: "Check your camera, resolution, and frame rate before recording.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Confirm levels and clipping so your narration is audible.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "Screen Resolution",
+      description: "See the exact pixel size and scaling of your display.",
+    },
+    {
+      slug: "youtube-thumbnail-downloader",
+      category: "media",
+      name: "YouTube Thumbnail Downloader",
+      description: "Grab any YouTube or Shorts thumbnail in full 1280x720 HD.",
+    },
+  ]}
+>
+  <div id="screen-recorder" class="space-y-5" data-labels={JSON.stringify(labels)}>
+    <div
+      data-options
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-5 py-5 transition-opacity"
+    >
+      <div class="flex flex-wrap items-end gap-5">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs uppercase tracking-wide text-zinc-400">Quality</span>
+          <select
+            data-quality
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="high">1440p · 30 fps</option>
+            <option value="balanced" selected>1080p · 30 fps</option>
+            <option value="small">720p · 15 fps</option>
+          </select>
+        </label>
+
+        <div class="flex flex-col gap-2 text-sm">
+          <label class="flex items-center gap-2">
+            <input
+              data-mic
+              type="checkbox"
+              class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span>Microphone</span>
+          </label>
+          <label class="flex items-center gap-2">
+            <input
+              data-system-audio
+              type="checkbox"
+              checked
+              class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span>Tab or system audio</span>
+          </label>
+        </div>
+
+        <div class="text-xs text-zinc-400">
+          Estimated size: <span data-estimate class="text-zinc-500">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-5 py-6"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <div class="text-4xl font-semibold tabular-nums" data-timer>0:00</div>
+        <div class="text-xs uppercase tracking-wide text-zinc-400">
+          Source: <span data-source class="normal-case text-zinc-500">—</span>
+        </div>
+      </div>
+
+      <div data-preview-wrap class="hidden mt-4">
+        <video
+          data-preview
+          muted
+          playsinline
+          aria-label="Live preview of the screen being recorded"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-black"
+        ></video>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-btn-start
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Start recording
+      </button>
+      <button
+        data-btn-pause
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Pause
+      </button>
+      <button
+        data-btn-stop
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Stop
+      </button>
+      <button
+        data-btn-reset
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500"></p>
+
+    <div data-result class="hidden space-y-4">
+      <video
+        data-playback
+        controls
+        playsinline
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-black"
+      ></video>
+
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Length</div>
+          <div class="text-lg font-semibold"><span data-stat-duration>0:00</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Size</div>
+          <div class="text-lg font-semibold"><span data-stat-size>0 B</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Resolution</div>
+          <div class="text-lg font-semibold"><span data-stat-resolution>—</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Format</div>
+          <div class="text-lg font-semibold"><span data-stat-format>—</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Bitrate</div>
+          <div class="text-lg font-semibold"><span data-stat-bitrate>0 Mbps</span></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-download
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Download video
+        </button>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/screen-recorder/mount";
+  const el = document.getElementById("screen-recorder");
+  if (el) mount(el);
+</script>

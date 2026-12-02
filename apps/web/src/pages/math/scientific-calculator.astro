@@ -1,0 +1,260 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const keyBase =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const digitKey =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 py-3 text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const accentKey =
+  "rounded-xl py-3 text-sm font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const modeKey =
+  "rounded-lg px-3 py-1 text-xs font-semibold border border-zinc-200 dark:border-zinc-700 transition-colors";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/scientific-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/scientific-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="scientific-calculator"
+  name="Scientific Calculator"
+  heading="Scientific Calculator — Trig, Logs, Powers, Memory"
+  title="Scientific Calculator | belun.app"
+  description="Free online scientific calculator with sin, cos, tan, log, ln, powers, roots, factorial, parentheses, and memory keys. Degrees or radians."
+  intro="A full scientific calculator that runs in your browser. Type an expression like 2*sin(45) + log(100) and read the answer as you type, or use the keypad for trigonometry, logarithms, powers, roots, and factorials. Switch between degrees and radians, store values in memory, and reuse anything from the history list."
+  faq={[
+    {
+      question: "Which functions can I type that have no keypad button?",
+      answer: "Type them by name. The list is sec, csc and cot, the hyperbolic sinh, cosh and tanh, log2, exp, cbrt for the cube root, abs, round, floor and ceil, and the constants tau and phi. They follow the same DEG or RAD setting as the keypad trig keys.",
+    },
+    {
+      question: "Can I type on my keyboard instead of clicking?",
+      answer: "Yes, the display is a normal text field. Type digits, operators, function names and parentheses directly, press Enter to record the result and Escape to clear. Every keypad button only inserts text at the cursor, so the two work together.",
+    },
+    {
+      question: "Why does 0.1 + 0.2 show 0.3 here but not in JavaScript?",
+      answer: "The calculator rounds the display to 12 significant digits, which hides the tiny binary floating-point error that raw JavaScript output shows. The arithmetic itself is the same IEEE 754 double precision as in the console.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Triangle Calculator",
+      description: "Calculate area, perimeter, and angles from three sides.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Compound Interest Calculator",
+      description: "See the final amount, total interest, and year-by-year growth of savings.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Number Base Converter",
+      description: "Convert numbers between binary, octal, decimal, and hexadecimal.",
+    },
+  ]}
+>
+  <div
+    id="scientific-calculator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-4"
+    data-err-syntax="Invalid expression"
+    data-err-unknown="Unknown function or constant"
+    data-err-divzero="Division by zero"
+    data-err-domain="Result is not a real number"
+    data-err-overflow="Result is too large to display"
+    data-history-empty="No calculations yet."
+    data-label-copied="Copied"
+  >
+    <!-- Display -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-2">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1">
+          <button type="button" data-mode="deg" class={modeKey}>DEG</button>
+          <button type="button" data-mode="rad" class={modeKey}>RAD</button>
+        </div>
+        <span data-memory class="text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"></span>
+      </div>
+
+      <input
+        data-expression
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="2*sin(45) + log(100)"
+        aria-label="Expression"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-right font-mono text-lg focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+
+      <div class="flex items-end justify-between gap-3">
+        <span data-error class="text-xs text-red-600 dark:text-red-400"></span>
+        <div class="flex items-center gap-3 ml-auto">
+          <span data-result class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 break-all">0</span>
+          <button
+            type="button"
+            data-action="copy"
+            class="shrink-0 rounded-lg border border-zinc-200 dark:border-zinc-700 px-2 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memory keys -->
+    <div class="grid grid-cols-5 gap-2">
+      <button type="button" data-action="memory-clear" class={keyBase}>MC</button>
+      <button type="button" data-action="memory-recall" class={keyBase}>MR</button>
+      <button type="button" data-action="memory-add" class={keyBase}>M+</button>
+      <button type="button" data-action="memory-subtract" class={keyBase}>M−</button>
+      <button type="button" data-action="memory-store" class={keyBase}>MS</button>
+    </div>
+
+    <!-- Function keys -->
+    <div class="grid grid-cols-5 gap-2">
+      <button type="button" data-insert="sin(" class={keyBase}>sin</button>
+      <button type="button" data-insert="cos(" class={keyBase}>cos</button>
+      <button type="button" data-insert="tan(" class={keyBase}>tan</button>
+      <button type="button" data-insert="ln(" class={keyBase}>ln</button>
+      <button type="button" data-insert="log(" class={keyBase}>log</button>
+
+      <button type="button" data-insert="asin(" class={keyBase}>asin</button>
+      <button type="button" data-insert="acos(" class={keyBase}>acos</button>
+      <button type="button" data-insert="atan(" class={keyBase}>atan</button>
+      <button type="button" data-insert="π" class={keyBase}>π</button>
+      <button type="button" data-insert="e" class={keyBase}>e</button>
+
+      <button type="button" data-insert="sqrt(" class={keyBase}>√</button>
+      <button type="button" data-insert="^2" class={keyBase}>x²</button>
+      <button type="button" data-insert="^" class={keyBase}>xʸ</button>
+      <button type="button" data-insert="!" class={keyBase}>x!</button>
+      <button type="button" data-insert=" mod " class={keyBase}>mod</button>
+    </div>
+
+    <!-- Number keys -->
+    <div class="grid grid-cols-5 gap-2">
+      <button type="button" data-insert="7" class={digitKey}>7</button>
+      <button type="button" data-insert="8" class={digitKey}>8</button>
+      <button type="button" data-insert="9" class={digitKey}>9</button>
+      <button type="button" data-insert="(" class={keyBase}>(</button>
+      <button type="button" data-insert=")" class={keyBase}>)</button>
+
+      <button type="button" data-insert="4" class={digitKey}>4</button>
+      <button type="button" data-insert="5" class={digitKey}>5</button>
+      <button type="button" data-insert="6" class={digitKey}>6</button>
+      <button type="button" data-insert="/" class={keyBase}>÷</button>
+      <button type="button" data-insert="*" class={keyBase}>×</button>
+
+      <button type="button" data-insert="1" class={digitKey}>1</button>
+      <button type="button" data-insert="2" class={digitKey}>2</button>
+      <button type="button" data-insert="3" class={digitKey}>3</button>
+      <button type="button" data-insert="-" class={keyBase}>−</button>
+      <button type="button" data-insert="+" class={keyBase}>+</button>
+
+      <button type="button" data-insert="0" class={digitKey}>0</button>
+      <button type="button" data-insert="." class={digitKey}>.</button>
+      <button type="button" data-action="clear" class={keyBase}>C</button>
+      <button type="button" data-action="backspace" class={keyBase}>⌫</button>
+      <button type="button" data-action="equals" class={accentKey}>=</button>
+    </div>
+
+    <!-- History -->
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">History</h2>
+      <ul
+        data-history
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden"
+      ></ul>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Precedence traps in scientific calculator input</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A leading minus binds more loosely than a power, so a negative base needs its own brackets. Excel is the well-known outlier: =-2^2 in a cell returns 4, because Excel ranks unary minus above exponentiation. Implied multiplication sits at the same level as × and ÷, so it is evaluated left to right with them. Old textbooks disagree on that point. The TI-82 ranked implied products above division, and the TI-83 dropped the rule. Extra brackets remove the doubt.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Typed</th>
+              <th class="py-2 pr-4 font-medium">Read as</th>
+              <th class="py-2 pr-4 font-medium">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">-2^2</td>
+              <td class="py-1.5 pr-4 font-mono">-(2^2)</td>
+              <td class="py-1.5 pr-4 tabular-nums">−4</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">(-2)^2</td>
+              <td class="py-1.5 pr-4 font-mono">(-2)·(-2)</td>
+              <td class="py-1.5 pr-4 tabular-nums">4</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">2^3^2</td>
+              <td class="py-1.5 pr-4 font-mono">2^(3^2)</td>
+              <td class="py-1.5 pr-4 tabular-nums">512, not 64</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">6/2(1+3)</td>
+              <td class="py-1.5 pr-4 font-mono">(6/2)·(1+3)</td>
+              <td class="py-1.5 pr-4 tabular-nums">12, not 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Calculator memory keys MS, MR, M+ and M−</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Key</th>
+              <th class="py-2 pr-4 font-medium">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">MS</td>
+              <td class="py-1.5 pr-4">Saves the current result, replacing what memory held</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">MR</td>
+              <td class="py-1.5 pr-4">Inserts the stored value into the expression</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">M+</td>
+              <td class="py-1.5 pr-4">Adds the current result to memory</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">M−</td>
+              <td class="py-1.5 pr-4">Subtracts the current result from memory</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        M+ suits a running total across separate sums. Price each line item with its own tax rate, press M+ after each one, then recall the grand total with MR.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/scientific-calculator/mount";
+  const el = document.getElementById("scientific-calculator");
+  if (el) mount(el);
+</script>

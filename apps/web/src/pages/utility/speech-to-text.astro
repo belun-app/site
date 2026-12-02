@@ -1,0 +1,232 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/speech-to-text"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/speech-to-text" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="speech-to-text"
+  name="Speech to Text"
+  heading="Speech to Text — Online Voice Typing"
+  title="Speech to Text — Online Voice Typing | belun.app"
+  description="Dictate into your microphone and watch the words appear. 20 languages, spoken punctuation, live word count, one-click copy or download."
+  intro="Press record, talk, and your words land in the box as text. The tool uses the speech recognition built into Chrome, Edge, and Safari, so there is no file to upload and no account to create. Pick from 20 languages, dictate punctuation out loud, then copy the transcript or save it as a .txt file."
+  faq={[
+    {
+      question: "Which browsers support voice typing?",
+      answer: "Any browser that offers the Web Speech API's recognition. MDN lists it in Chrome and Edge, prefixed since Chrome 33 and unprefixed from 139, in Safari from 14.1 and in Firefox from 160. Where it is missing, the tool says recognition is unavailable.",
+    },
+    {
+      question: "Can I dictate punctuation?",
+      answer: "Yes, with the spoken punctuation option switched on. Say \"comma\", \"period\" or \"full stop\", \"question mark\", \"exclamation mark\", \"colon\", \"semicolon\", \"dash\", \"open quote\", \"close quote\", \"new line\" and \"new paragraph\" and the tool inserts the character instead of the word. Russian equivalents work too: «запятая», «точка», «новый абзац».",
+    },
+    {
+      question: "Why does it stop listening on its own?",
+      answer: "The browser engine ends a session after a few seconds of silence. This tool restarts it automatically as long as you have not pressed Stop, which is why you can leave it running through pauses. You may notice a brief gap in the recording indicator when that happens.",
+    },
+    {
+      question: "Can I transcribe an existing audio or video file?",
+      answer: "Not directly: the Web Speech API listens only to a live microphone. A workaround is to play the file on speakers and let the tool hear it, though quality suffers. For a meeting recording, a dedicated transcription service will do better.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Text to Speech",
+      description: "Read any text aloud with your browser's built-in voices.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Online Voice Recorder",
+      description: "Record your mic with a live waveform and download WebM or WAV.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Online Notepad",
+      description: "Distraction-free notes that autosave in your browser.",
+    },
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Typing Speed Test",
+      description: "Measure your words per minute and accuracy in one minute.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Readability Checker",
+      description: "Measure Flesch-Kincaid readability score and grade level.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Check level, noise and playback when dictation mishears you.",
+    },
+    {
+      slug: "word-cloud-generator",
+      category: "utility",
+      name: "Word Cloud Generator",
+      description: "Turn a transcript into a word cloud.",
+    },
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes Calculator",
+      description: "How long the dictated text takes to say.",
+    },
+  ]}
+>
+  <div id="speech-to-text" data-locale="en" class="space-y-5">
+    <div data-controls class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400">
+            Spoken language
+          </span>
+          <select
+            data-language
+            aria-label="Spoken language"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          ></select>
+        </label>
+
+        <div class="flex flex-col gap-2 justify-end text-sm">
+          <label class="inline-flex items-center gap-2">
+            <input
+              data-punctuation
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span class="text-zinc-600 dark:text-zinc-400">
+              Spoken punctuation (say &ldquo;comma&rdquo;, &ldquo;new paragraph&rdquo;)
+            </span>
+          </label>
+          <label class="inline-flex items-center gap-2">
+            <input
+              data-capitalize
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span class="text-zinc-600 dark:text-zinc-400">Capitalise sentences</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <button
+          data-start
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Start recording
+        </button>
+        <button
+          data-stop
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Stop
+        </button>
+        <span
+          data-indicator
+          class="hidden inline-flex items-center gap-2 text-sm text-red-600 dark:text-red-400"
+        >
+          <span class="h-2.5 w-2.5 rounded-full bg-red-600 dark:bg-red-400 animate-pulse"></span>
+          Recording
+        </span>
+      </div>
+
+      <div class="space-y-2">
+        <textarea
+          data-transcript
+          rows="10"
+          placeholder="Your dictated text will appear here. You can also type or edit it directly…"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+        <p data-interim class="min-h-5 text-sm italic text-zinc-400 dark:text-zinc-500"></p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Copy text
+        </button>
+        <button
+          data-download
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Download .txt
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Clear
+        </button>
+        <span data-status aria-live="polite" class="self-center text-sm text-zinc-500"></span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Words</div>
+          <div class="text-lg font-semibold"><span data-words>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Characters</div>
+          <div class="text-lg font-semibold"><span data-characters>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Lines</div>
+          <div class="text-lg font-semibold"><span data-lines>0</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Dictated</div>
+          <div class="text-lg font-semibold"><span data-time>0:00</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Pace (wpm)</div>
+          <div class="text-lg font-semibold"><span data-wpm>0</span></div>
+        </div>
+      </div>
+
+      <p class="text-sm text-zinc-500">
+        Engine confidence on the last phrase: <span data-confidence class="font-medium">—</span>
+      </p>
+    </div>
+
+    <p
+      data-unsupported
+      class="hidden text-sm text-amber-600 dark:text-amber-500 rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 px-4 py-3"
+    >
+      Your browser does not support speech recognition, so voice typing is unavailable here.
+      Chrome, Edge, and Safari 14+ all work — Firefox does not implement this part of the Web
+      Speech API.
+    </p>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/speech-to-text/mount";
+  const el = document.getElementById("speech-to-text");
+  if (el) mount(el);
+</script>

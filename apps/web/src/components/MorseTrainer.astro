@@ -1,0 +1,89 @@
+---
+/** Ear-training quiz of the Morse pages (behaviour: tools/morse-code-translator/trainer.ts). */
+interface Props {
+  alphabet: "latin" | "cyrillic";
+  /** One option per level, in the order of the engine's level list. */
+  levels: string[];
+  /** Mnemonics by character, shown after an answer. */
+  napev?: Record<string, string>;
+  labels: {
+    start: string;
+    next: string;
+    right: string;
+    wrong: string;
+    noAudio: string;
+    level: string;
+    speed: string;
+    repeat: string;
+  };
+}
+const { alphabet, levels, napev, labels } = Astro.props;
+
+const primary =
+  "px-5 py-2 min-h-11 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const secondary =
+  "px-5 py-2 min-h-11 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+---
+
+<div
+  data-morse-trainer
+  data-alphabet={alphabet}
+  data-napev={napev ? JSON.stringify(napev) : undefined}
+  data-label-start={labels.start}
+  data-label-next={labels.next}
+  data-label-right={labels.right}
+  data-label-wrong={labels.wrong}
+  data-label-no-audio={labels.noAudio}
+  class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 sm:p-5 space-y-4"
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <label for="trainer-level" class="sr-only">{labels.level}</label>
+    <select
+      data-trainer-level
+      id="trainer-level"
+      class="max-w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 min-h-11 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+    >
+      {levels.map((name, i) => <option value={String(i)}>{name}</option>)}
+    </select>
+    <label
+      for="trainer-wpm"
+      class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"
+    >
+      {labels.speed}
+      <input
+        data-trainer-wpm
+        id="trainer-wpm"
+        type="range"
+        min="5"
+        max="30"
+        step="1"
+        value="12"
+        class="w-24 accent-zinc-900 dark:accent-zinc-100"
+      />
+      <span data-trainer-wpm-value class="font-mono tabular-nums">12</span>
+    </label>
+  </div>
+  <div class="flex flex-wrap items-center gap-3">
+    <button data-trainer-main type="button" class={primary}>{labels.start}</button>
+    <button data-trainer-repeat type="button" disabled class={secondary}>{labels.repeat}</button>
+    <span data-trainer-score class="text-sm font-mono tabular-nums"></span>
+  </div>
+  <div data-trainer-options class="hidden grid grid-cols-4 gap-2 max-w-sm">
+    {
+      [1, 2, 3, 4].map(() => (
+        <button
+          data-trainer-option
+          type="button"
+          class="min-h-14 rounded-xl border border-zinc-200 dark:border-zinc-700 text-xl font-semibold hover:bg-zinc-100 dark:hover:bg-zinc-800 data-[state=right]:bg-emerald-700 data-[state=right]:text-white data-[state=wrong]:bg-red-700 data-[state=wrong]:text-white transition-colors"
+        />
+      ))
+    }
+  </div>
+  <p
+    data-trainer-feedback
+    role="status"
+    aria-live="polite"
+    class="text-sm min-h-5 text-zinc-700 dark:text-zinc-300"
+  >
+  </p>
+</div>

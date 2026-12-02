@@ -1,0 +1,163 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/json-to-csv-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/convert/json-to-csv-converter" }]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="json-to-csv-converter"
+  name="Конвертер JSON в CSV"
+  heading="Конвертер JSON в CSV"
+  title="Конвертер JSON в CSV | belun.app"
+  description="Конвертер JSON в CSV в браузере: разделитель — запятая, точка с запятой или табуляция. Скопируйте результат или скачайте файл для Excel."
+  intro="Вставьте массив JSON-объектов — и получите таблицу CSV, готовую для Excel, Google Таблиц или импорта в базу данных. Выберите разделитель, оставьте или уберите строку заголовка, затем скопируйте или скачайте результат. Всё работает в браузере — ваши данные никуда не загружаются."
+  faq={[
+    {
+      question: "Какой формат JSON нужен?",
+      answer: "Лучше всего подходит массив объектов: каждый объект становится строкой, а каждый ключ — столбцом. Один объект превращается в одну строку, а массив простых значений — в единственный столбец «value».",
+    },
+    {
+      question: "Что происходит с пропущенными и лишними ключами?",
+      answer: "Конвертер просматривает все объекты и создаёт по столбцу на каждый уникальный ключ в порядке первого появления. Если в объекте ключа нет, ячейка остаётся пустой, а строка не пропускается.",
+    },
+    {
+      question: "Что будет с вложенными объектами и массивами?",
+      answer: "Вложенные значения записываются в ячейку как текст JSON, поэтому ничего не теряется. Чтобы каждое вложенное поле попало в отдельный столбец, разверните JSON перед конвертацией.",
+    },
+    {
+      question: "Какой разделитель выбрать для Excel?",
+      answer: "Точку с запятой, если в Windows десятичный разделитель запятая (1,5): Microsoft пишет, что тогда Excel разделяет список точкой с запятой. При десятичной точке подходит запятая.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON в браузере.",
+    },
+    {
+      slug: "html-to-markdown",
+      category: "convert",
+      name: "HTML в Markdown",
+      description: "Преобразование HTML-разметки в чистый Markdown мгновенно.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Конвертация единиц длины, веса, температуры и объёма.",
+    },
+  ]}
+>
+  <div id="json-to-csv-converter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label
+          for="json-input"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          JSON на входе
+        </label>
+        <textarea
+          id="json-input"
+          data-input
+          rows="16"
+          placeholder={'[\n  { "name": "Ada", "role": "Engineer", "city": "London" },\n  { "name": "Linus", "role": "Maintainer", "city": "Portland" }\n]'}
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          for="csv-output"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          CSV на выходе
+        </label>
+        <textarea
+          id="csv-output"
+          data-output
+          rows="16"
+          readonly
+          placeholder="Сгенерированный CSV появится здесь…"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <div class="flex items-center gap-2">
+        <label for="delimiter" class="text-sm text-zinc-600 dark:text-zinc-400">
+          Разделитель
+        </label>
+        <select
+          id="delimiter"
+          data-delimiter
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="comma">Запятая (,)</option>
+          <option value="semicolon">Точка с запятой (;)</option>
+          <option value="tab">Табуляция (TSV)</option>
+        </select>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 select-none">
+        <input
+          data-header
+          type="checkbox"
+          checked
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        Строка заголовка
+      </label>
+    </div>
+
+    <div
+      data-error
+      data-error-prefix="Неверный JSON"
+      role="alert"
+      class="hidden rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-2 text-sm text-red-700 dark:text-red-300"
+    >
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать CSV
+      </button>
+      <button
+        data-btn-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Скачать .csv
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-rows>0</span> строк &middot; <span data-columns>0</span> столбцов
+      </span>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/json-to-csv-converter/mount";
+  const el = document.getElementById("json-to-csv-converter");
+  if (el) mount(el);
+</script>

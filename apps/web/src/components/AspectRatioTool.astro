@@ -1,0 +1,317 @@
+---
+/**
+ * The aspect ratio calculator widget, one markup for EN and RU. Behaviour lives in
+ * tools/aspect-ratio-calculator/mount.ts; sentences built from numbers are there too.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const t = ru
+  ? {
+      original: "Исходные размеры",
+      w: "Ш",
+      h: "В",
+      widthAria: "Исходная ширина в пикселях",
+      heightAria: "Исходная высота в пикселях",
+      text: "Или одной строкой",
+      textPlaceholder: "16 на 9, 1920×1080, 4K",
+      sideError: "Нужно число больше нуля, например 1920",
+      textError: "Не похоже на формат. Примеры: 16:9, 16 на 9, 2,39:1, 1920×1080, 1080p, 4K",
+      ratio: "Соотношение сторон",
+      swap: "Повернуть",
+      swapAria: "Поменять ширину и высоту местами",
+      copy: "Копировать",
+      copied: "Скопировано",
+      copyFailed: "Не удалось скопировать",
+      scale: "Масштабирование",
+      byWidth: "Введите новую ширину → получите высоту",
+      byHeight: "Введите новую высоту → получите ширину",
+      newWidth: "Новая ширина",
+      newHeight: "Новая высота",
+      toHeight: "→ Высота:",
+      toWidth: "→ Ширина:",
+      fit: "Перевести в другой формат",
+      fitHint:
+        "Укажите формат (9:16) или точный размер (1080×1920): будет видно, что отрежется, какие останутся поля и во сколько раз исказит растяжение.",
+      fitAria: "Целевой формат или размер",
+      fitPlaceholder: "9:16 или 1080×1920",
+      crop: "Обрезать",
+      pad: "Добавить поля",
+      stretch: "Растянуть",
+    }
+  : {
+      original: "Original dimensions",
+      w: "W",
+      h: "H",
+      widthAria: "Original width in pixels",
+      heightAria: "Original height in pixels",
+      text: "Or in one line",
+      textPlaceholder: "16:9, 1920x1080, 4K",
+      sideError: "Enter a number above zero, such as 1920",
+      textError: "Not a format. Try 16:9, 2.39:1, 1920x1080, 1080p or 4K",
+      ratio: "Aspect ratio",
+      swap: "Rotate",
+      swapAria: "Swap width and height",
+      copy: "Copy",
+      copied: "Copied",
+      copyFailed: "Copy failed",
+      scale: "Scale to new dimensions",
+      byWidth: "Enter new width → get height",
+      byHeight: "Enter new height → get width",
+      newWidth: "New width",
+      newHeight: "New height",
+      toHeight: "→ Height:",
+      toWidth: "→ Width:",
+      fit: "Convert to another format",
+      fitHint:
+        "Enter a ratio (9:16) or an exact size (1080×1920) to see what a crop removes, how thick the bars get and how much stretching distorts.",
+      fitAria: "Target ratio or size",
+      fitPlaceholder: "9:16 or 1080x1920",
+      crop: "Crop",
+      pad: "Add bars",
+      stretch: "Stretch",
+    };
+
+const presets = [
+  { label: "16:9", w: 1920, h: 1080 },
+  { label: "16:10", w: 1920, h: 1200 },
+  { label: "4:3", w: 1024, h: 768 },
+  { label: "5:4", w: 1280, h: 1024 },
+  { label: "3:2", w: 6000, h: 4000 },
+  { label: "1:1", w: 1000, h: 1000 },
+  { label: "4:5", w: 1080, h: 1350 },
+  { label: "9:16", w: 1080, h: 1920 },
+  { label: "21:9", w: 2560, h: 1080 },
+];
+const targets = ["16:9", "9:16", "4:3", "3:4", "1:1", "4:5"];
+
+const input =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const chip =
+  "inline-flex items-center justify-center min-h-10 sm:min-h-8 px-3 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors";
+const note = "text-xs tabular-nums text-zinc-500 dark:text-zinc-400 leading-relaxed";
+---
+
+<div
+  id="aspect-ratio-calculator"
+  class="space-y-6 scroll-mt-20"
+  data-copied-label={t.copied}
+  data-copy-failed-label={t.copyFailed}
+  data-side-error={t.sideError}
+>
+  <!-- Original dimensions -->
+  <div class="space-y-3">
+    <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400">{t.original}</p>
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2">
+        <input
+          data-orig-width
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="1920"
+          aria-label={t.widthAria}
+          aria-describedby="aspect-size-error"
+          class={`w-24 sm:w-28 ${input}`}
+        />
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">{t.w}</span>
+      </div>
+      <span class="font-medium text-zinc-500 dark:text-zinc-400" aria-hidden="true">×</span>
+      <div class="flex items-center gap-2">
+        <input
+          data-orig-height
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="1080"
+          aria-label={t.heightAria}
+          aria-describedby="aspect-size-error"
+          class={`w-24 sm:w-28 ${input}`}
+        />
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">{t.h}</span>
+      </div>
+    </div>
+    <p
+      id="aspect-size-error"
+      data-size-error
+      role="status"
+      class="text-xs text-red-600 dark:text-red-400 empty:hidden"
+    >
+    </p>
+  </div>
+
+  <!-- Common presets -->
+  <div class="flex flex-wrap gap-2">
+    {
+      presets.map((p) => (
+        <button data-btn-preset data-w={p.w} data-h={p.h} type="button" class={chip}>
+          {p.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <!-- A format or a size typed as text -->
+  <div class="space-y-1">
+    <label class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="text-sm text-zinc-600 dark:text-zinc-400">{t.text}</span>
+      <input
+        data-format-text
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t.textPlaceholder}
+        aria-describedby="aspect-format-error"
+        class={`w-60 max-w-full ${input}`}
+      />
+    </label>
+    <p
+      id="aspect-format-error"
+      data-format-error
+      role="status"
+      class="text-xs text-red-600 dark:text-red-400"
+      data-message={t.textError}
+    >
+    </p>
+  </div>
+
+  <!-- Ratio result -->
+  <div
+    data-result-card
+    tabindex="-1"
+    class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5 space-y-4 focus:outline-none"
+  >
+    <div class="flex items-center justify-between gap-4">
+      <div aria-live="polite" class="min-w-0">
+        <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">{t.ratio}</p>
+        <p
+          data-ratio
+          class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 [overflow-wrap:anywhere]"
+        >
+          —
+        </p>
+        <p
+          data-ratio-approx
+          class="mt-1 text-base font-medium tabular-nums text-zinc-600 dark:text-zinc-400"
+        >
+        </p>
+        <p data-megapixels class={`mt-1 ${note}`}></p>
+      </div>
+      <!-- The shape itself, drawn to scale inside a 112×80 box -->
+      <div class="flex-none w-28 h-20 flex items-center justify-center" aria-hidden="true">
+        <div
+          data-shape
+          hidden
+          class="rounded-sm border-2 border-zinc-500 dark:border-zinc-400 bg-zinc-200 dark:bg-zinc-800"
+        >
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button data-btn-swap type="button" aria-label={t.swapAria} class={chip}>⇄ {t.swap}</button>
+      <button data-btn-copy type="button" class={chip}>{t.copy}</button>
+    </div>
+  </div>
+
+  <!-- Scale section -->
+  <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-5 space-y-5">
+    <p class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{t.scale}</p>
+
+    <div class="space-y-2">
+      <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{t.byWidth}</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          data-new-width
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="1280"
+          aria-label={t.newWidth}
+          aria-describedby="aspect-height-note"
+          class={`w-28 ${input}`}
+        />
+        <span class="text-sm text-zinc-600 dark:text-zinc-400">{t.toHeight}</span>
+        <span
+          data-scaled-height
+          class="text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span
+        >
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">px</span>
+      </div>
+      <p id="aspect-height-note" data-height-note role="status" class={note}></p>
+    </div>
+
+    <div class="space-y-2">
+      <p class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{t.byHeight}</p>
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          data-new-height
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="720"
+          aria-label={t.newHeight}
+          aria-describedby="aspect-width-note"
+          class={`w-28 ${input}`}
+        />
+        <span class="text-sm text-zinc-600 dark:text-zinc-400">{t.toWidth}</span>
+        <span
+          data-scaled-width
+          class="text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span
+        >
+        <span class="text-sm text-zinc-500 dark:text-zinc-400">px</span>
+      </div>
+      <p id="aspect-width-note" data-width-note role="status" class={note}></p>
+    </div>
+  </div>
+
+  <!-- Another format: crop, bars or stretch -->
+  <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-5 space-y-4">
+    <div class="space-y-1">
+      <p class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">{t.fit}</p>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed max-w-xl">{t.fitHint}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <input
+        data-target
+        type="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder={t.fitPlaceholder}
+        aria-label={t.fitAria}
+        class={`w-52 max-w-full ${input}`}
+      />
+      {
+        targets.map((label) => (
+          <button data-btn-target={label} type="button" class={chip}>
+            {label}
+          </button>
+        ))
+      }
+    </div>
+    <p data-fit-message role="status" class="text-sm text-zinc-600 dark:text-zinc-400"></p>
+    <dl data-fit-results hidden class="grid gap-3 sm:grid-cols-3" aria-live="polite">
+      {
+        [
+          { key: "crop", label: t.crop },
+          { key: "pad", label: t.pad },
+          { key: "stretch", label: t.stretch },
+        ].map((r) => (
+          <div class="rounded-lg bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+            <dt class="text-xs font-medium text-zinc-500 dark:text-zinc-400">{r.label}</dt>
+            <dd>
+              <span
+                data-fit={r.key}
+                class="block text-lg font-semibold tabular-nums text-zinc-900 dark:text-zinc-100"
+              />
+              <span data-fit-note={r.key} class={`block ${note}`} />
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</div>

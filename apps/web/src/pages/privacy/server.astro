@@ -1,0 +1,139 @@
+---
+import OffDeviceList from "../../components/OffDeviceList.astro";
+import { API_REPO, apiSource } from "../../data/off-device";
+import LegalPage from "../../layouts/LegalPage.astro";
+import { pageLastmod } from "../../lib/lastmod";
+
+const title = "What is sent to the server";
+const description =
+  "Every belun.app tool that sends anything off your device: what, to whom, why and what is kept. Also analytics, Cloudflare and the API source code.";
+const url = "https://belun.app/privacy/server/";
+const lastmod = pageLastmod("/privacy/server/");
+---
+
+<LegalPage
+  lang="en"
+  title={title}
+  description={description}
+  canonicalUrl={url}
+  altUrl="https://belun.app/ru/privacy/server/"
+  lastUpdated={lastmod ? new Date(lastmod) : new Date("2026-11-25")}
+  noindex={false}
+>
+  <h1>What is sent to the server</h1>
+
+  <p>
+    Almost every tool works on your files and text right on your device. Every tool that goes
+    online is listed here: what it sends, where, and what is kept. It also covers the analytics, which
+    start only after you accept them, and Cloudflare, through which every visit passes. The code of the API server is public:
+    <a href={API_REPO}>github.com/belun-app/api</a>.
+  </p>
+
+  <h2 id="cloudflare">Every request: Cloudflare</h2>
+  <p>
+    belun.app is hosted on Cloudflare Pages, and the API server at api.belun.app is reached through
+    Cloudflare's proxy. Cloudflare handles the encrypted connection, so it sees every request in
+    full: your IP address, the address with its query string, the headers (browser, language and,
+    if you accepted analytics, the analytics cookies of belun.app) and, for the API, the body, such
+    as the text sent to the grammar checker.
+  </p>
+  <p>
+    What Cloudflare itself keeps is set by its
+    <a href="https://www.cloudflare.com/privacypolicy/">privacy policy</a>. belun.app sees
+    aggregated traffic numbers in the Cloudflare dashboard and, for a request that a Cloudflare
+    security rule blocks (for example the flood limit of the API), an event with the IP address,
+    country, path and browser. No Cloudflare analytics script is added to the pages.
+  </p>
+  <p>
+    Cloudflare's responses also carry a Network Error Logging header. If loading something from
+    belun.app fails at the network level, Chromium-based browsers (Chrome, Edge, Opera) may send a
+    short report to Cloudflare (a.nel.cloudflare.com): the address that failed, the referring
+    page, the type of error and the server address. Successful requests are not reported.
+  </p>
+
+  <OffDeviceList lang="en" />
+
+  <h2 id="feedback">The "Report a problem" form</h2>
+  <p>
+    Under every tool there is a "Report a problem" button. Nothing is sent until you press Send in
+    its form. Then the API server receives what you chose (problem, idea or other), your message,
+    the email address if you gave one, the path of the page (without anything after <code>?</code>
+    or <code>#</code>), the page language and your browser string (name, version, system). Nothing
+    you typed into the tool or opened in it is sent. The server passes this on as a message from
+    the site's Telegram bot to the owner's chat and does not store it; the message stays in that
+    chat, and Telegram handles it under its own privacy policy. Your IP address is not passed on.
+    Against spam the server keeps, in memory and for at most a day, a count of messages per
+    IP address and a fingerprint of each message, both as salted hashes; the salt is replaced every
+    day. Code: <a href={apiSource("src/routes/feedback.ts")}><code>src/routes/feedback.ts</code></a>.
+  </p>
+
+  <h2 id="api-server">What the API server and nginx keep</h2>
+  <ul>
+    <li>
+      <strong>No request log.</strong> The API process writes nothing for normal traffic. When
+      something fails inside the server, it writes one line with the type, code and code location of
+      the error, the route pattern (for example <code>/api/webhook/:id</code>), the method and the
+      status code; never the address, query string, headers, body or IP address of the request.
+      These lines go to the log file of the process manager (pm2) on the server and stay there until
+      the file is cleared. Code: <a href={apiSource("src/logger.ts")}><code>src/logger.ts</code></a>,
+      tested in <a href={apiSource("src/logging.test.ts")}><code>src/logging.test.ts</code></a>.
+    </li>
+    <li>
+      <strong>Rate limits.</strong> To stop floods, the API counts requests per IP address and route,
+      in memory only. A counter is deleted when its one-minute window ends (checked every minute),
+      so an address is held for at most about two minutes after its last request. nginx keeps a
+      similar counter per IP address in its own memory (a 10 MB zone) and drops old entries as new
+      requests arrive. Code:
+      <a href={apiSource("src/plugins/rate-limit.ts")}><code>src/plugins/rate-limit.ts</code></a>.
+    </li>
+    <li>
+      <strong>nginx.</strong> No access log. The error log takes only failures of nginx itself
+      (level <code>crit</code>), such as a full disk. Such a line can contain the client IP address
+      and, when the failure happens during a request, the request line with its query string and the
+      Host and Referer headers. Rate-limited requests and API outages are logged at lower levels and
+      are not written. The file is deleted after about seven days. Configuration and a precise
+      description:
+      <a href={apiSource("deploy/nginx/README.md")}><code>deploy/nginx/README.md</code></a>.
+    </li>
+    <li>
+      <strong>What runs.</strong>
+      <a href="https://api.belun.app/version"><code>https://api.belun.app/version</code></a> names
+      the commit of the public repository the server was built from, the build date and the SHA-256
+      of the running bundle. The repository's README explains how to rebuild that commit and compare
+      the hash. The hash is reported by the server itself, so this is a consistency check rather
+      than a proof, and the nginx and Cloudflare settings cannot be checked from outside.
+    </li>
+  </ul>
+
+  <h2 id="analytics">Analytics, only after you accept</h2>
+  <p>
+    Google Analytics 4 (through Google Tag Manager) and Yandex Metrica are loaded only after you
+    click Accept in the banner. Before you answer, and after Decline, no request goes to Google or
+    Yandex: the scripts are not loaded at all.
+  </p>
+  <p>
+    After Accept, Google receives the address and title of each page you open, the referring page,
+    your browser, screen size and language, an approximate location derived from your IP address,
+    and the events the GA4 property measures. Yandex receives page views, clicks on links and the
+    positions of clicks on the page (click map). Session recording (Webvisor) is off, so nothing you
+    type into a tool is sent to Yandex. Cookies and retention are described in the
+    <a href="/privacy/">privacy policy</a>. To answer the banner again, delete the
+    <code>belun_consent</code> entry of this site's local storage in your browser.
+  </p>
+
+  <h2 id="source">Source code</h2>
+  <ul>
+    <li>
+      API server, including the nginx configuration: <a href={API_REPO}>github.com/belun-app/api</a>
+      (MIT).
+    </li>
+    <li>
+      Engines of the tools (calculations and file formats):
+      <a href="https://github.com/belun-app/tool-engines">github.com/belun-app/tool-engines</a> (MIT).
+    </li>
+    <li>
+      The site itself, the pages and the browser part of each tool, including every request above
+      that does not go to the API server, is not public.
+    </li>
+  </ul>
+</LegalPage>

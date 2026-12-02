@@ -1,0 +1,21 @@
+---
+/**
+ * "Install app" in the footer link row. Hidden until the browser offers installation
+ * (beforeinstallprompt, handled in PwaRegister.astro), so it shows only where
+ * installing is possible and never as a banner.
+ */
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+---
+
+<button
+  type="button"
+  data-pwa-install
+  hidden
+  class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+>
+  {lang === "ru" ? "Установить приложение" : "Install app"}
+</button>

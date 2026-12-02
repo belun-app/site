@@ -1,0 +1,232 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/statistics-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/statistics-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="statistics-calculator"
+  name="Statistics Calculator"
+  heading="Statistics Calculator — Mean, Median, Mode & Std Dev"
+  title="Statistics Calculator — Mean, Median, Mode, SD | belun.app"
+  description="Free statistics calculator. Paste a list of numbers to get mean, median, mode, range, variance, standard deviation, quartiles, and outliers instantly."
+  intro="Paste a column from a spreadsheet or type numbers separated by commas, spaces, or line breaks. You get the mean, median, mode, range, quartiles, variance, and both sample and population standard deviation at once. Nothing is uploaded — the maths runs in your browser."
+  faq={[
+    {
+      question: "What is the difference between sample and population standard deviation?",
+      answer: "Population standard deviation divides by n and describes a complete data set. Sample standard deviation divides by n − 1 and is for numbers drawn from a bigger group: the smaller divisor corrects the tendency of a sample to understate spread. The calculator shows both.",
+    },
+    {
+      question: "Which quartile method does this use?",
+      answer: "Linear interpolation between the closest ranks, the same method as Excel's QUARTILE.INC and Google Sheets' QUARTILE. Other textbooks use Tukey's hinges or the exclusive method, so a quartile may differ by a fraction from what your course expects.",
+    },
+    {
+      question: "What if no number repeats?",
+      answer: "Then the set has no mode and the calculator says so. If several values tie for the highest count, all of them are listed, since a set can be bimodal or multimodal.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change, and difference.",
+    },
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Scientific Calculator",
+      description: "Trigonometry, logarithms, powers, roots, and memory.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Compound Interest Calculator",
+      description: "Growth over time for any principal and rate.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Word Frequency Counter",
+      description: "Rank how often each word appears in a text.",
+    },
+  ]}
+>
+  <div id="statistics-calculator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-6" data-lang="en">
+    <!-- Input -->
+    <div class="space-y-2">
+      <label
+        for="stats-input"
+        class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+      >
+        Your numbers
+      </label>
+      <textarea
+        id="stats-input"
+        data-input
+        rows="5"
+        placeholder="12, 15, 15, 18, 21, 24&#10;or one number per line"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono tabular-nums resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          data-sample
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Load sample data
+        </button>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Copy summary
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Clear
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <label
+            for="stats-decimals"
+            class="text-xs font-medium text-zinc-500 dark:text-zinc-400"
+          >
+            Decimals
+          </label>
+          <select
+            id="stats-decimals"
+            data-decimals
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Headline stats -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Mean</div>
+        <div data-mean class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Median</div>
+        <div data-median class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Mode</div>
+        <div data-mode class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 break-words">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Range</div>
+        <div data-range class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+    <p data-mode-note class="text-xs text-zinc-500 dark:text-zinc-400 -mt-3"></p>
+
+    <!-- Spread -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-3">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Spread</h2>
+        <dl class="space-y-2 text-sm">
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Sample standard deviation (s)</dt>
+            <dd data-sample-std-dev class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Population standard deviation (σ)</dt>
+            <dd data-population-std-dev class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Sample variance (s²)</dt>
+            <dd data-sample-variance class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Population variance (σ²)</dt>
+            <dd data-population-variance class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Mean absolute deviation</dt>
+            <dd data-mad class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-3">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Five-number summary</h2>
+        <dl class="space-y-2 text-sm">
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Count (n)</dt>
+            <dd data-count class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Sum (Σx)</dt>
+            <dd data-sum class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Minimum</dt>
+            <dd data-min class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Maximum</dt>
+            <dd data-max class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Q1 · Q3 · IQR</dt>
+            <dd class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+              <span data-q1>—</span> · <span data-q3>—</span> · <span data-iqr>—</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Sorted values + outliers -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Sorted values</h2>
+        <p data-sorted class="mt-1 text-sm font-mono tabular-nums text-zinc-600 dark:text-zinc-400 break-words">
+          Paste or type numbers above — commas, spaces, or one per line.
+        </p>
+      </div>
+      <div data-outliers-row class="hidden text-sm">
+        <span class="text-zinc-500 dark:text-zinc-400">Outliers (beyond 1.5 × IQR):</span>
+        <span data-outliers class="font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100"></span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Mean or median: a skewed salary example</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Take ten salaries: nine of $40,000 and one of $5,000,000. The mean is $536,000, a figure nobody in the group earns. The median is $40,000. For long-tailed data such as incomes, house prices or page load times, the median gives the fairer summary. Symmetric data suits the mean. Mode also applies to categories like shoe sizes or survey answers, and it is always a value present in the data.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Standard deviation, Bessel's correction and outlier fences</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Two classes can both average 70%, one with every score between 66 and 74, the other split between 45 and 95. Standard deviation is what separates them. A sample's own mean sits closer to its values than the population mean does, so squared deviations come out slightly small. Dividing by n − 1 instead of n, known as Bessel's correction, offsets that bias. The 1.5 × IQR outlier rule comes from John Tukey's 1977 book Exploratory Data Analysis. A flagged value can be a typo or a real extreme. In 1973 Francis Anscombe published four data sets with matching means, variances, correlation and regression line. Plotted, they look nothing alike.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/statistics-calculator/mount";
+  const el = document.getElementById("statistics-calculator");
+  if (el) mount(el);
+</script>

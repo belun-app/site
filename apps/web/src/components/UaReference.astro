@@ -1,0 +1,197 @@
+---
+import { botRows, currentGroups, frozenRows, systemLabel, versionsDate } from "../lib/ua-tables";
+
+/** Reference tables of the user-agent pages; every value is produced by the engine. */
+interface Props {
+  lang: "en" | "ru";
+  section: "frozen" | "current" | "bots";
+}
+
+const { lang, section } = Astro.props;
+
+const TEXT = {
+  en: {
+    frozenTitle: "Parts that are the same for everyone",
+    frozenIntro:
+      "Browsers stopped updating these parts so that sites would not break and visitors would be harder to tell apart. “Shown as” is what this tool makes of them when the string is all it has.",
+    frozenRegion: "Frozen values of user agent strings",
+    token: "The string says",
+    truth: "It really is",
+    where: "Sent by",
+    read: "Shown as",
+    currentTitle: "Current user agent strings",
+    currentIntro:
+      "What the stable versions of {date} send, built from each vendor's documented format. Press Decode to load one into the tool. The Android version, phone model and iOS number stand for whatever the device has.",
+    copy: "Copy",
+    decode: "Decode",
+    botsTitle: "User agents of search and AI crawlers",
+    botsIntro:
+      "Strings as their owners publish them; W.X.Y.Z is the Chromium version of the day. A robots.txt rule uses the name, a server check uses the address. Yahoo, Ahrefs, Semrush, Slack, Telegram and others are recognised by the tool too, but are left out of the table because their owner's page was not checked.",
+    botsRegion: "Crawler user agents",
+    bot: "Crawler",
+    purpose: "Purpose",
+    verify: "How to verify",
+    ua: "String",
+    nameOnly: "Only the name is published:",
+    reverse: "Reverse DNS ends in",
+    list: "Address list",
+    noVerify: "Only the owner's page",
+  },
+  ru: {
+    frozenTitle: "Части, одинаковые у всех",
+    frozenIntro:
+      "Браузеры перестали обновлять эти части, чтобы не ломались сайты и чтобы посетителей было труднее различать. «Покажем» — ответ инструмента, если кроме строки у него ничего нет.",
+    frozenRegion: "Замороженные значения user agent",
+    token: "В строке",
+    truth: "На самом деле",
+    where: "Кто присылает",
+    read: "Покажем",
+    currentTitle: "Актуальные строки user agent",
+    currentIntro:
+      "Что присылают стабильные версии на {date}; строки собраны по формату, который описал производитель. Кнопка «Разобрать» загружает строку в инструмент. Версия Android, модель телефона и номер iOS взяты для примера: там будет то, что на устройстве.",
+    copy: "Копировать",
+    decode: "Разобрать",
+    botsTitle: "User agent поисковых роботов и ботов ИИ",
+    botsIntro:
+      "Строки в том виде, в каком их публикуют владельцы; W.X.Y.Z — текущая версия Chromium. Правило в robots.txt пишут по имени, подлинность проверяют по адресу. Yahoo, Ahrefs, Semrush, Slack, Telegram и других инструмент тоже узнаёт, но в таблице их нет: страницы владельцев мы не проверяли.",
+    botsRegion: "User agent роботов",
+    bot: "Робот",
+    purpose: "Назначение",
+    verify: "Как проверить",
+    ua: "Строка",
+    nameOnly: "Опубликовано только имя:",
+    reverse: "Обратная зона DNS:",
+    list: "Список адресов",
+    noVerify: "Только страница владельца",
+  },
+};
+const t = TEXT[lang];
+
+const th = "py-2 pr-4 font-medium";
+const headCls = "text-left text-xs text-zinc-600 dark:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const link = "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900";
+// A card per row on a phone, a table from 768 px on. The roles in the markup keep it a table
+// for screen readers where CSS turns the elements into blocks.
+const cardTable = "block md:table w-full text-sm border-collapse";
+const cardHead = "hidden md:table-header-group";
+const cardBody = "block md:table-row-group space-y-2 md:space-y-0";
+const cardRow =
+  "block md:table-row rounded-xl border md:border-0 md:border-t border-zinc-200 dark:border-zinc-700 md:border-zinc-100 md:dark:border-zinc-800 px-3 py-2 md:p-0";
+const cardCell = "block md:table-cell py-0.5 md:py-2 md:pr-4 md:align-top break-words";
+const smallCell = `${cardCell} text-xs md:text-sm`;
+const cardLabel = "md:hidden text-zinc-600 dark:text-zinc-400";
+const btn =
+  "min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+---
+
+{
+  section === "frozen" && (
+    <section id="frozen">
+      <h2 class="text-xl font-semibold mb-2">{t.frozenTitle}</h2>
+      <p class={prose}>{t.frozenIntro}</p>
+      <table class={cardTable} role="table" aria-label={t.frozenRegion} data-frozen-table>
+        <thead class={cardHead} role="rowgroup">
+          <tr class={headCls} role="row">
+            <th scope="col" role="columnheader" class={th}>{t.token}</th>
+            <th scope="col" role="columnheader" class={th}>{t.truth}</th>
+            <th scope="col" role="columnheader" class={th}>{t.where}</th>
+            <th scope="col" role="columnheader" class={th}>{t.read}</th>
+          </tr>
+        </thead>
+        <tbody class={cardBody} role="rowgroup">
+          {frozenRows(lang).map((r) => (
+            <tr class={cardRow} role="row">
+              <td class={cardCell} role="cell"><code class="font-medium md:font-normal md:whitespace-nowrap">{r.token}</code></td>
+              <td class={smallCell} role="cell"><span class={cardLabel}>{t.truth}: </span>{r.truth}</td>
+              <td class={smallCell} role="cell"><span class={cardLabel}>{t.where}: </span>{r.where}</td>
+              <td class={smallCell} role="cell"><span class={cardLabel}>{t.read}: </span>{r.read}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}
+
+{
+  section === "current" && (
+    <section id="current">
+      <h2 class="text-xl font-semibold mb-2">{t.currentTitle}</h2>
+      <p class={prose}>{t.currentIntro.replace("{date}", versionsDate(lang))}</p>
+      <div class="space-y-2" data-current-strings>
+        {currentGroups().map((group, i) => (
+          <details class="group" open={i === 0}>
+            <summary class="cursor-pointer select-none py-2">
+              <h3 class="inline text-base font-semibold">{group.browser}</h3>
+              <span class="text-sm text-zinc-600 dark:text-zinc-400">{group.rows.map((s) => systemLabel(s, lang)).join(", ")}</span>
+            </summary>
+            <ul class="space-y-3 mb-4">
+              {group.rows.map((s) => (
+                <li
+                  data-ua-row
+                  class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 space-y-2"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-sm font-medium">{systemLabel(s, lang)}</span>
+                    <span class="flex gap-2">
+                      <button type="button" class={btn} data-ua-copy aria-label={`${t.copy}: ${group.browser}, ${systemLabel(s, lang)}`}><span data-copy-label>{t.copy}</span></button>
+                      <button type="button" class={btn} data-ua-decode aria-label={`${t.decode}: ${group.browser}, ${systemLabel(s, lang)}`}>{t.decode}</button>
+                    </span>
+                  </div>
+                  <code class="block text-xs break-all text-zinc-700 dark:text-zinc-300">{s.ua}</code>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+{
+  section === "bots" && (
+    <section id="bots">
+      <h2 class="text-xl font-semibold mb-2">{t.botsTitle}</h2>
+      <p class={prose}>{t.botsIntro}</p>
+      <table class={cardTable} role="table" aria-label={t.botsRegion} data-bots-table>
+        <thead class={cardHead} role="rowgroup">
+          <tr class={headCls} role="row">
+            <th scope="col" role="columnheader" class={th}>{t.bot}</th>
+            <th scope="col" role="columnheader" class={th}>{t.ua}</th>
+            <th scope="col" role="columnheader" class={th}>{t.purpose}</th>
+            <th scope="col" role="columnheader" class={th}>{t.verify}</th>
+          </tr>
+        </thead>
+        <tbody class={cardBody} role="rowgroup">
+          {botRows(lang).map((b) => (
+            <tr class={cardRow} role="row">
+              <td class={cardCell} role="cell">
+                <a class={`${link} font-medium`} href={b.docs}>{b.name}</a>
+                <span class="text-xs text-zinc-600 dark:text-zinc-400 md:block">{b.owner}</span>
+              </td>
+              <td class={cardCell} role="cell">
+                {b.sample ? (
+                  <code class="block text-xs break-all">{b.sample}</code>
+                ) : (
+                  <span class="text-xs">{t.nameOnly} <code>{b.name}</code></span>
+                )}
+              </td>
+              <td class={smallCell} role="cell">
+                <span class={cardLabel}>{t.purpose}: </span>{b.purposeLabel}
+              </td>
+              <td class={smallCell} role="cell">
+                <span class={cardLabel}>{t.verify}: </span>
+                {b.hosts && <span class="md:block">{t.reverse} {b.hosts.join(", ")}</span>}
+                {b.hosts && b.ipList && <span class="md:hidden">·</span>}
+                {b.ipList && <a class={link} href={b.ipList}>{t.list}</a>}
+                {!b.hosts && !b.ipList && t.noVerify}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  )
+}

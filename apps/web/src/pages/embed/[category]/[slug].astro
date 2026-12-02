@@ -1,0 +1,26 @@
+---
+/**
+ * Widget pages: /embed/{category}/{slug}/ for every tool in data/embed.ts.
+ *
+ * Renders the tool's own page component with `Astro.locals.belunEmbed` set, so
+ * layouts/ToolPage.astro emits only the tool inside layouts/EmbedLayout.astro:
+ * the same markup and mount script as the full page, no second copy to drift.
+ */
+import type { GetStaticPaths } from "astro";
+import type { AstroComponentFactory } from "astro/runtime/server/index.js";
+import { embedTools } from "../../../data/embed";
+
+export const getStaticPaths = (() =>
+  embedTools.map((t) => ({
+    params: { category: t.category, slug: t.slug },
+  }))) satisfies GetStaticPaths;
+
+const pages = import.meta.glob<{ default: AstroComponentFactory }>("../../*/*.astro");
+const { category, slug } = Astro.params;
+const load = pages[`../../${category}/${slug}.astro`];
+if (!load) throw new Error(`embed: no tool page src/pages/${category}/${slug}.astro`);
+const Page = (await load()).default;
+Astro.locals.belunEmbed = true;
+---
+
+<Page />

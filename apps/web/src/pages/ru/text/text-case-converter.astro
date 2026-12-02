@@ -1,0 +1,166 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/text-case-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/text-case-converter" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="text-case-converter"
+  name="Конвертер регистра текста"
+  heading="Конвертер регистра — ВЕРХНИЙ, нижний, camelCase и другие"
+  title="Конвертер регистра текста онлайн бесплатно | belun.app"
+  description="Конвертер регистра: ВЕРХНИЙ, нижний, Title Case, Sentence case, camelCase, PascalCase, snake_case или kebab-case мгновенно."
+  intro="Вставьте любой текст и одним кликом переключитесь между восемью стилями регистра. Нужен camelCase для кода, Title Case для заголовков или ВЕРХНИЙ РЕГИСТР для акцентов — конвертация происходит мгновенно без отправки данных на сервер."
+  faq={[
+    {
+      question: "Понимает ли конвертер ввод в camelCase или PascalCase?",
+      answer: "Да. Он делит текст и по разделителям, и по заглавным буквам: вставьте «UserAccountSettings», нажмите snake_case — получите «user_account_settings». Серии заглавных остаются одним словом: «parseHTTPResponse» превращается в «parse_http_response», а не в «parse_h_t_t_p_response».",
+    },
+    {
+      question: "Почему Sentence case делает имена строчными?",
+      answer: "Sentence case сначала переводит весь текст в нижний регистр, а заглавной оставляет только первую букву текста и букву после точки, восклицательного или вопросительного знака и многоточия. Строка «встреча в Москве. NASA» станет «Встреча в москве. Nasa», так что имена и аббревиатуры придётся поправить вручную.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов с пробелами и без.",
+    },
+    {
+      slug: "grammar-checker",
+      category: "text",
+      name: "Проверка грамматики",
+      description: "Проверка текста на повторы слов, ошибки a/an и пунктуацию.",
+    },
+    {
+      slug: "text-reverser",
+      category: "text",
+      name: "Отзеркалить текст",
+      description: "Зеркальные буквы, текст задом наперёд и вверх ногами.",
+    },
+  ]}
+>
+  <div id="text-case-converter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-case="upper"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >UPPER</button>
+      <button
+        data-case="lower"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >lower</button>
+      <button
+        data-case="title"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >Title</button>
+      <button
+        data-case="sentence"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >Sentence</button>
+      <button
+        data-case="camel"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >camelCase</button>
+      <button
+        data-case="pascal"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >PascalCase</button>
+      <button
+        data-case="snake"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >snake_case</button>
+      <button
+        data-case="kebab"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors"
+      >kebab-case</button>
+    </div>
+
+    <textarea
+      data-input
+      rows="6"
+      placeholder="Вставьте или введите текст здесь…"
+      aria-label="Исходный текст"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+    ></textarea>
+
+    <div class="relative">
+      <textarea
+        data-output
+        rows="6"
+        readonly
+        aria-label="Преобразованный текст"
+        placeholder="Преобразованный текст появится здесь…"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm focus:outline-none resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex justify-end">
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >Копировать</button>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Стили регистра и русский текст</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Верхний и нижний регистр работают с кириллицей без оговорок. Стили camelCase, snake_case и kebab-case дадут приветМир или привет_мир, но в коде кириллические имена не пишут: часть инструментов их не примет. Title Case в русском не принят: с заглавной пишется только первое слово заголовка и имена собственные, поэтому выбирайте Sentence case. Кириллица в адресе превращается в цепочки вида %D0%BA, так что слаг лучше собрать латиницей в <a href="/ru/convert/url-slug-generator/" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">генераторе URL-слагов</a>.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Какой регистр принят в языках программирования</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Язык</th>
+              <th class="py-2 pr-4 font-medium">Переменные и функции</th>
+              <th class="py-2 pr-4 font-medium">Классы и типы</th>
+              <th class="py-2 pr-4 font-medium">Константы</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Python (PEP 8)</td><td class="py-1.5 pr-4 font-mono">snake_case</td><td class="py-1.5 pr-4 font-mono">CapWords</td><td class="py-1.5 pr-4 font-mono">SCREAMING_SNAKE_CASE</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">JavaScript, TypeScript, Java, PHP (PSR-12)</td><td class="py-1.5 pr-4 font-mono">camelCase</td><td class="py-1.5 pr-4 font-mono">PascalCase</td><td class="py-1.5 pr-4 font-mono">SCREAMING_SNAKE_CASE</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">C#</td><td class="py-1.5 pr-4">camelCase, у методов PascalCase</td><td class="py-1.5 pr-4 font-mono">PascalCase</td><td class="py-1.5 pr-4 font-mono">PascalCase</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Go</td><td class="py-1.5 pr-4 font-mono">mixedCaps</td><td class="py-1.5 pr-4 font-mono">MixedCaps</td><td class="py-1.5 pr-4 font-mono">MixedCaps</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Rust (RFC 430), Ruby</td><td class="py-1.5 pr-4 font-mono">snake_case</td><td class="py-1.5 pr-4 font-mono">PascalCase</td><td class="py-1.5 pr-4 font-mono">SCREAMING_SNAKE_CASE</td></tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top"><td class="py-1.5 pr-4">Swift</td><td class="py-1.5 pr-4 font-mono">lowerCamelCase</td><td class="py-1.5 pr-4 font-mono">UpperCamelCase</td><td class="py-1.5 pr-4 font-mono">lowerCamelCase</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        В Go заглавная первая буква экспортирует имя из пакета, и переименование userID в UserID меняет программу. Переменные окружения пишут прописными через подчёркивание: POSIX разрешает в переносимом имени только буквы, цифры и знак _, поэтому API-KEY не годится.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-case-converter/mount";
+  const el = document.getElementById("text-case-converter");
+  if (el) mount(el);
+</script>

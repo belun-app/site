@@ -1,0 +1,412 @@
+---
+import { calculateSalesTax } from "@belun/tool-engines/math/sales-tax-calculator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const pillClass = "px-3 py-1.5 text-sm font-medium rounded-lg transition-colors";
+const groupClass =
+  "inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const errorClass = "hidden text-sm text-red-700 dark:text-red-400";
+const th = "py-2 pr-3 sm:pr-4 font-medium";
+const td = "py-1.5 pr-3 sm:pr-4";
+
+/** Ставки ст. 164 НК РФ, ст. 122 НК РБ и Налогового кодекса РК (ред. 2026). */
+const ruRates = [
+  { rate: "22", label: "22%" },
+  { rate: "10", label: "10%" },
+  { rate: "5", label: "5% УСН" },
+  { rate: "7", label: "7% УСН" },
+  { rate: "0", label: "0%" },
+];
+const otherRates = [
+  { rate: "20", label: "Беларусь 20%", symbol: "BYN" },
+  { rate: "16", label: "Казахстан 16%", symbol: "₸" },
+];
+
+// Таблица считается при сборке тем же движком, что и калькулятор,
+// поэтому справочные числа не разойдутся с живым результатом.
+const rub = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const rateTable = [
+  { rate: 22, where: "Россия, основная" },
+  { rate: 20, where: "Беларусь; Россия до 2026 года" },
+  { rate: 16, where: "Казахстан" },
+  { rate: 10, where: "Россия, льготная" },
+  { rate: 7, where: "Россия, УСН" },
+  { rate: 5, where: "Россия, УСН" },
+].map((r) => {
+  const added = calculateSalesTax(10000, r.rate, "add");
+  const extracted = calculateSalesTax(10000, r.rate, "remove");
+  return {
+    rate: `${r.rate}%`,
+    where: r.where,
+    fraction: `${r.rate}/${100 + r.rate}`,
+    added: rub.format(added.taxAmount),
+    extracted: rub.format(extracted.taxAmount),
+  };
+});
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/sales-tax-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/sales-tax-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="sales-tax-calculator"
+  name="Калькулятор НДС"
+  heading="Калькулятор НДС: начислить или выделить НДС 22%"
+  title="Калькулятор НДС 22% онлайн — начислить и выделить НДС"
+  description="Калькулятор НДС: начислите налог на сумму или выделите его из суммы с НДС. Ставки 22%, 10%, 5%, 7% и 0% по ст. 164 НК РФ, 20% в Беларуси, 16% в Казахстане."
+  intro="Введите сумму и выберите ставку. Режим «Начислить НДС» добавит налог к цене без НДС, режим «Выделить НДС» найдёт налог внутри суммы, где он уже учтён. С 1 января 2026 года основная ставка в России — 22%, поэтому она стоит по умолчанию. Налог округляется до копеек."
+  howTo={[
+    {
+      name: "Выберите режим",
+      text: "«Начислить НДС» нужен, когда известна цена без налога. «Выделить НДС» — когда в договоре, счёте или чеке стоит сумма «в том числе НДС».",
+    },
+    {
+      name: "Укажите сумму и ставку",
+      text: "Впишите сумму. Ставку выберите кнопкой или введите вручную, например 20 для отгрузок до 2026 года. Кнопки Беларуси и Казахстана меняют и валюту: на BYN и ₸.",
+    },
+    {
+      name: "Перенесите результат в документ",
+      text: "Сумма без НДС, налог и сумма с НДС пересчитываются при вводе и уже округлены до копеек. Строку «Итого …, в т. ч. НДС …» можно скопировать кнопкой и вставить в счёт или договор.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как выделить НДС 22% из суммы?",
+      answer: "Умножьте сумму с НДС на 22 и разделите на 122. Из 10 000 ₽ получится 1 803,28 ₽ налога и 8 196,72 ₽ без налога. Брать 22% от всей суммы нельзя: выйдет 2 200 ₽, то есть почти на 400 ₽ больше настоящего налога.",
+    },
+    {
+      question: "Как начислить НДС на сумму без налога?",
+      answer: "Умножьте сумму на ставку и разделите на 100. Для 50 000 ₽ по ставке 22%: 50 000 × 22 ÷ 100 = 11 000 ₽ налога, всего к оплате 61 000 ₽.",
+    },
+    {
+      question: "Какие ставки НДС действуют в России в 2026 году?",
+      answer: "Все ставки перечислены в ст. 164 НК РФ. Основная — 22%: до 1 января 2026 года она была 20%, повышение внёс закон № 425-ФЗ. Ставка 10% применяется к отдельным продуктам, детским и медицинским товарам из п. 2 ст. 164. Ставка 0% — для экспорта и международных перевозок.",
+    },
+    {
+      question: "Когда применяются ставки 5% и 7%?",
+      answer: "Это пониженные ставки для организаций и предпринимателей на УСН, которые стали плательщиками НДС (п. 8 ст. 164 НК РФ). Входящий НДС по ним к вычету не принимают. Калькулятор считает 5% и 7% по тем же формулам, что и 22%.",
+    },
+    {
+      question: "Что такое расчётная ставка 22/122?",
+      answer: "Это формула выделения налога из суммы, где он уже есть, записанная дробью. Её применяют к авансам и в других случаях из п. 4 ст. 164 НК РФ. Для льготной ставки дробь — 10/110. Режим «Выделить НДС» считает ровно так.",
+    },
+    {
+      question: "Какую ставку брать для отгрузки 2025 года?",
+      answer: "Ставка зависит от даты отгрузки, а не от даты договора или оплаты. Отгрузки по 31 декабря 2025 года облагаются по 20%, отгрузки с 1 января 2026 года — по 22%, даже если аванс пришёл раньше. Для старой отгрузки впишите 20 в поле ставки.",
+    },
+    {
+      question: "Почему НДС в счёте-фактуре отличается на копейку?",
+      answer: "В счёте-фактуре налог считают по каждой строке, округляют и только потом складывают. Калькулятор считает налог от всей суммы сразу. На документе с десятком позиций округления строк могут дать разницу в одну-две копейки, и это нормально.",
+    },
+    {
+      question: "Какие ставки НДС в Беларуси и Казахстане?",
+      answer: "В Беларуси основная ставка — 20%, льготная — 10% (ст. 122 Налогового кодекса РБ). В Казахстане с 1 января 2026 года действует новый Налоговый кодекс, и основная ставка выросла с 12% до 16%. Обе ставки есть среди кнопок быстрого выбора под полем ставки.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница в процентах.",
+    },
+    {
+      slug: "discount-calculator",
+      category: "math",
+      name: "Калькулятор скидок",
+      description: "Цена со скидкой, размер скидки, выгода и купоны поверх акции.",
+    },
+    {
+      slug: "invoice-generator",
+      category: "file",
+      name: "Генератор счетов",
+      description: "PDF-счёт с позициями, налогом и скидкой — без регистрации.",
+    },
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Сумма прописью",
+      description: "Сумма и НДС словами для договора и счёта: «в том числе НДС 22% — …».",
+    },
+  ]}
+>
+  <div
+    id="sales-tax-calculator"
+    class="space-y-6"
+    data-locale="ru-RU"
+    data-currency-position="after"
+  >
+    <!-- Режим -->
+    <div class={groupClass}>
+      <button data-mode="add" type="button" aria-pressed="true" class={pillClass}>Начислить НДС</button>
+      <button data-mode="remove" type="button" aria-pressed="false" class={pillClass}>Выделить НДС</button>
+    </div>
+
+    <!-- Ввод -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label
+          data-amount-label
+          data-label-add="Сумма без НДС"
+          data-label-remove="Сумма с НДС"
+          for="tax-amount"
+          class={labelClass}>Сумма без НДС</label
+        >
+        <div class="flex items-center gap-2">
+          <input
+            data-amount
+            id="tax-amount"
+            aria-describedby="tax-input-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="10000"
+            placeholder="10000"
+            class={`w-32 sm:w-40 ${inputClass}`}
+          />
+          <select data-currency aria-label="Валюта" class={selectClass}>
+            <option value="₽">₽</option>
+            <option value="BYN">BYN</option>
+            <option value="₸">₸</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="tax-state" class={labelClass}>Ставка НДС</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-state-rate
+            id="tax-state"
+            aria-describedby="tax-input-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="22"
+            placeholder="22"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+    </div>
+
+    <p
+      data-input-error
+      id="tax-input-error"
+      aria-live="polite"
+      class={errorClass}
+      data-msg-amount-number="Введите сумму числом, например 12 345,67."
+      data-msg-amount-negative="Сумма не может быть отрицательной."
+      data-msg-amount-range="Наибольшая сумма — {max}."
+      data-msg-rate-number="Введите ставку числом, например 22."
+      data-msg-rate-range="Ставка должна быть от 0 до 100%."
+    >
+    </p>
+
+    <!-- Быстрый выбор ставки -->
+    <div class="flex flex-wrap items-center gap-3">
+      <div class={groupClass} role="group" aria-label="Ставки НДС в России">
+        {
+          ruRates.map((r) => (
+            <button type="button" data-rate-preset={r.rate} data-preset-symbol="₽" aria-pressed="false" class={pillClass}>
+              {r.label}
+            </button>
+          ))
+        }
+      </div>
+      <div class={groupClass} role="group" aria-label="Ставки НДС в Беларуси и Казахстане">
+        {
+          otherRates.map((r) => (
+            <button type="button" data-rate-preset={r.rate} data-preset-symbol={r.symbol} aria-pressed="false" class={pillClass}>
+              {r.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Результат -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-live="polite">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-3 sm:p-4 min-w-0">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Сумма без НДС</div>
+        <div data-net class="text-base sm:text-2xl font-bold tabular-nums break-all text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-3 sm:p-4 min-w-0">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          НДС <span data-combined-rate class="tabular-nums">22%</span>
+        </div>
+        <div data-tax class="text-base sm:text-2xl font-bold tabular-nums break-all text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-3 sm:p-4 min-w-0">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Сумма с НДС</div>
+        <div data-gross class="text-base sm:text-2xl font-bold tabular-nums break-all text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <!-- Строка для счёта или договора -->
+    <div
+      class="flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3"
+    >
+      <p
+        data-doc-line
+        data-template="Итого {gross}, в т. ч. НДС {rate} — {tax}"
+        class="flex-1 min-w-0 break-words text-sm text-zinc-800 dark:text-zinc-200"
+      >
+        —
+      </p>
+      <button
+        data-doc-copy
+        data-copied-label="Скопировано!"
+        data-copy-failed-label="Выделено — нажмите Ctrl+C"
+        type="button"
+        class="px-3 py-2 min-h-11 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+      >
+        Копировать
+      </button>
+    </div>
+
+    <!-- Ставка по двум суммам -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+          Какая ставка НДС в документе?
+        </h2>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Введите сумму без НДС и сумму с НДС из счёта или чека — калькулятор найдёт ставку.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label for="tax-rev-net" class={labelClass}>Сумма без НДС</label>
+          <input
+            data-rev-net
+            id="tax-rev-net"
+            aria-describedby="tax-rev-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="10000"
+            class={`w-32 ${inputClass}`}
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="tax-rev-gross" class={labelClass}>Сумма с НДС</label>
+          <input
+            data-rev-gross
+            id="tax-rev-gross"
+            aria-describedby="tax-rev-error"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="12200"
+            class={`w-32 ${inputClass}`}
+          />
+        </div>
+        <div class="space-y-1">
+          <div class={labelClass}>Ставка</div>
+          <div data-rev-rate class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+        <div class="space-y-1">
+          <div class={labelClass}>НДС</div>
+          <div data-rev-tax class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+      </div>
+      <p
+        data-rev-error
+        id="tax-rev-error"
+        aria-live="polite"
+        class={errorClass}
+        data-msg-number="Введите обе суммы числами, например 10 000."
+        data-msg-negative="Суммы не могут быть отрицательными."
+        data-msg-range="Наибольшая сумма — {max}."
+        data-msg-zero="Сумма без НДС должна быть больше нуля."
+        data-msg-below="Сумма с НДС меньше суммы без НДС: налога в ней нет."
+      >
+      </p>
+    </div>
+
+    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      Ставка 22% действует для отгрузок с 1 января 2026 года. Для отгрузок 2025 года и раньше
+      впишите 20.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Ставки НДС и формулы для суммы 10&nbsp;000</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Начисление — это ставка от суммы без налога. Выделение — дробь «ставка / (100 + ставка)»
+        от суммы с налогом. Поэтому из одних и тех же 10&nbsp;000 налог при выделении всегда меньше,
+        чем при начислении.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs sm:uppercase sm:tracking-wide text-zinc-500">
+              <th class={th}>Ставка</th>
+              <th class={th}>Дробь</th>
+              <th class={th}>Начислить на 10 000</th>
+              <th class="py-2 font-medium">Выделить из 10 000</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              rateTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>
+                    <span class="font-medium tabular-nums">{row.rate}</span>
+                    <span class="block text-xs text-zinc-600 dark:text-zinc-400">{row.where}</span>
+                  </td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.fraction}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.added}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.extracted}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        <a
+          href="/ru/methodology/#sales-tax-calculator"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Как мы считаем</a
+        >: округление, статьи НК РФ и чего калькулятор не учитывает.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Три частые ошибки с НДС</h2>
+      <ul
+        class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 list-disc pl-5 max-w-2xl"
+      >
+        <li>
+          Налог выделяют умножением на 0,22. Так получается начисление, а не выделение: из суммы с
+          НДС налог берут по дроби 22/122.
+        </li>
+        <li>
+          Отгрузку декабря 2025 года, оплаченную в январе, облагают по 22%. Ставку определяет дата
+          отгрузки, для неё остаётся 20%.
+        </li>
+        <li>
+          Ставку 10% ставят на любой продукт. Льгота касается только товаров из перечней по п. 2
+          ст. 164 НК РФ, остальное облагается по 22%.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/sales-tax-calculator/mount";
+  const el = document.getElementById("sales-tax-calculator");
+  if (el) mount(el);
+</script>

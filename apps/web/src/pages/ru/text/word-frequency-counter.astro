@@ -1,0 +1,486 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+/** Два разных «частотности» — именно на этой путанице страница теряет посетителя. */
+const meanings = [
+  {
+    what: "Частотность запроса",
+    q: "«сколько раз фразу искали в Яндексе за месяц»",
+    where: "Яндекс Вордстат, Планировщик Google Ads, сервисы сбора семантики",
+    here: "Нет",
+    why: "Эти цифры есть только у самого поисковика — ни один анализатор текста их не знает.",
+  },
+  {
+    what: "Частотность слова в тексте",
+    q: "«сколько раз слово встречается в моём тексте»",
+    where: "Эта страница, Advego, text.ru",
+    here: "Да",
+    why: "Считается прямо в браузере по вставленному тексту.",
+  },
+];
+
+/** Плотность ключа: что означает каждая полоса. */
+const densityBands = [
+  {
+    band: "0%",
+    means: "Ключа в тексте нет вообще.",
+    action: "Добавьте в H1, первый абзац и один подзаголовок.",
+  },
+  {
+    band: "0,1–0,5%",
+    means: "Упомянут вскользь — один-два раза на 1000 слов.",
+    action: "Для лонгрида нормально, для короткой посадочной мало.",
+  },
+  {
+    band: "0,5–2%",
+    means: "Диапазон, к которому сходится почти любое руководство по внутренней оптимизации.",
+    action: "Ничего не трогайте.",
+  },
+  {
+    band: "2–3%",
+    means: "Заметный повтор — читатель начинает спотыкаться о слово.",
+    action: "Треть вхождений замените синонимом или местоимением.",
+  },
+  {
+    band: "выше 3%",
+    means: "Переспам. С апдейта Google Panda (2011) и «Баден-Бадена» Яндекса (2017) это вредит.",
+    action: "Перепишите абзацы, где ключ скучкован.",
+  },
+];
+
+/** Что считается одним словом — источник расхождений с Word и с чужими счётчиками. */
+const tokenRules = [
+  {
+    input: "кто-то",
+    counts: "1 слово",
+    note: "кто-то",
+    why: "Дефис соединяет, а не разделяет.",
+  },
+  {
+    input: "из-за",
+    counts: "1 слово",
+    note: "из-за",
+    why: "То же правило: сложные предлоги остаются одной записью.",
+  },
+  {
+    input: "COVID-19",
+    counts: "1 слово",
+    note: "covid-19",
+    why: "Цифры — тоже символы слова; регистр сводится, пока не включён его учёт.",
+  },
+  {
+    input: "1 200,50 ₽",
+    counts: "3 слова",
+    note: "1 · 200 · 50",
+    why: "Знаки препинания разбивают числа. Перед анализом прозы цифры лучше убрать.",
+  },
+  {
+    input: "ещё · еще",
+    counts: "2 слова",
+    note: "ещё · еще",
+    why: "«ё» и «е» — разные символы, а значит разные слова. Приведите текст к одному варианту.",
+  },
+  {
+    input: "ключ, ключа, ключом",
+    counts: "3 слова",
+    note: "ключ · ключа · ключом",
+    why: "Словоформы не склеиваются — лемматизации нет, см. вопросы ниже.",
+  },
+  {
+    input: "naïve · Москва · 東京",
+    counts: "3 слова",
+    note: "naïve · москва · 東京",
+    why: "Разбор идёт по категориям Юникода, поэтому работают любые алфавиты.",
+  },
+];
+
+/** Полосы водности по НАШЕМУ списку служебных слов — у каждого сервиса он свой. */
+const waterBands = [
+  {
+    band: "до 25%",
+    means: "Плотный, терминологичный текст: инструкция, документация, спецификация.",
+  },
+  { band: "25–35%", means: "Обычная статья или публицистика. Нормально." },
+  { band: "35–45%", means: "Разговорный стиль: много вводных, «на самом деле», «в общем-то»." },
+  { band: "выше 45%", means: "Воды больше, чем смысла. Режьте вводные конструкции и связки." },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/word-frequency-counter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/word-frequency-counter" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="word-frequency-counter"
+  name="Частотность слов"
+  heading="Частотность слов в тексте — частотный анализ онлайн"
+  title="Частотный анализ текста — частотность слов онлайн | belun.app"
+  description="Сколько раз каждое слово встречается в тексте: частотность, плотность в процентах, водность и классическая тошнота."
+  intro="Вставьте текст и получите таблицу всех слов по убыванию частоты — с числом повторов и долей в процентах, то есть плотностью. Рядом считаются водность (доля служебных слов) и классическая тошнота — те же показатели, которые показывают Advego и text.ru. Текст никуда не отправляется: весь подсчёт идёт в браузере."
+  faq={[
+    {
+      question: "Как проверить частотность ключевых слов в тексте?",
+      answer: "Вставьте текст в поле выше: таблица покажет каждое слово, число повторов и его долю в процентах, отсортировав по убыванию частоты. Чтобы найти конкретный ключ, нажмите Ctrl+F, таблица — обычный текст на странице. Речь именно о частоте слова в вашем тексте, а не о числе запросов в поиске.",
+    },
+    {
+      question: "Чем частотность в тексте отличается от частотности запроса в Вордстате?",
+      answer: "Это два разных числа. Частотность запроса показывает, сколько раз фразу вводили в Яндексе за месяц; такие данные есть только у поисковой системы, их берут в Яндекс Вордстате. Частотность слова в тексте — сколько раз оно встречается в конкретном документе, это и считает эта страница. Для сбора семантики нужен Вордстат, для проверки готового текста на переспам — частотный анализ.",
+    },
+    {
+      question: "Считает ли инструмент словосочетания из двух и трёх слов?",
+      answer: "На этой странице считаются отдельные слова. Для двух- и трёхсловных сочетаний и для вердикта по одному целевому ключу есть отдельный инструмент: «Проверка плотности ключевых слов».",
+    },
+    {
+      question: "Приводятся ли слова к начальной форме?",
+      answer: "Нет. «Ключ», «ключа» и «ключом» считаются как три разных слова — лемматизации нет. Это сознательно: морфологический разбор русского требует словаря, ошибается на омонимах и делает результат непроверяемым. Поставьте минимальную длину 4–5 и читайте словоформы одного корня группой либо ищите по корню через Ctrl+F.",
+    },
+    {
+      question: "Учитывается ли регистр букв?",
+      answer: "По умолчанию нет: «Текст» и «текст» считаются одним словом. Включите опцию учёта регистра, если считаете имена собственные или аббревиатуры отдельно от обычных слов.",
+    },
+    {
+      question: "Какой объём текста можно разобрать на частоты?",
+      answer: "Жёсткого лимита нет. На экране показываются первые 200 строк таблицы, чтобы не утонуть в прокрутке, а в выгрузке CSV есть все слова.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Слова в минуты",
+      description: "Время речи при медленном, среднем и быстром темпе.",
+    },
+    {
+      slug: "keyword-density-checker",
+      category: "seo",
+      name: "Плотность ключевых слов",
+      description: "Плотность словосочетаний из двух и трёх слов с оценкой целевого ключа.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "word-cloud-generator",
+      category: "utility",
+      name: "Облако слов",
+      description: "Та же таблица частот, только картинкой.",
+    },
+    {
+      slug: "readability-checker",
+      category: "text",
+      name: "Проверка читабельности",
+      description: "Оценка читабельности текста по шкале Флеша и уровню школьного класса.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-5">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>«Частотность» в SEO означает две разные вещи.</strong> Частотность
+        <em>запроса</em> — сколько раз фразу вводили в Яндексе за месяц; эти данные есть только
+        у поисковика, и смотрят их в Вордстате. Частотность <em>слова в тексте</em> — сколько
+        раз оно встречается в вашем документе. Эта страница считает второе.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Дальше всё арифметика: если ключ встретился <strong>12 раз</strong> в тексте на
+        <strong>800 слов</strong>, его плотность — 12 ÷ 800 = <strong>1,5%</strong>. Ориентир для
+        целевого ключа — <strong>0,5–2%</strong>. Ниже страница выглядит так, будто она про
+        другое; выше 3% — будто её писали для робота.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        Отдельные слова здесь · словосочетания в
+        <a
+          href="/ru/seo/keyword-density-checker/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >проверке плотности ключей</a
+        > ·
+        <a
+          href="#density-bands"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >таблица плотности ↓</a
+        >
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="word-frequency-counter"
+    class="space-y-4"
+    data-csv-header="Слово,Повторов,Процент"
+  >
+    <textarea
+      data-textarea
+      rows="8"
+      placeholder="Вставьте или наберите текст…"
+      aria-label="Текст для анализа"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" data-case-sensitive class="rounded accent-zinc-900 dark:accent-zinc-100" />
+        Учитывать регистр
+      </label>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" data-hide-common class="rounded accent-zinc-900 dark:accent-zinc-100" />
+        Скрыть служебные слова
+      </label>
+      <label class="flex items-center gap-2">
+        Мин. длина слова
+        <input
+          type="number"
+          data-min-length
+          value="1"
+          min="1"
+          max="20"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <button
+        type="button"
+        data-csv
+        disabled
+        class="ml-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      >
+        Скачать CSV
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Всего слов</div>
+        <span data-total-words class="text-2xl font-semibold tabular-nums">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Уникальных слов</div>
+        <span data-unique-words class="text-2xl font-semibold tabular-nums">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Водность</div>
+        <span data-water class="text-2xl font-semibold tabular-nums">0%</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Классическая тошнота</div>
+        <span data-nausea class="text-2xl font-semibold tabular-nums">0.00</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 max-h-96 overflow-y-auto">
+      <p data-empty class="text-sm text-zinc-500 dark:text-zinc-400">
+        Здесь появится таблица частот…
+      </p>
+      <table class="w-full text-sm">
+        <tbody data-results></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="two-meanings">
+      <h2 class="text-xl font-semibold mb-2">Два разных «частотности» — какое вам нужно</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Половина запросов вида «проверить частотность ключевых слов» приходит от людей, которым
+        нужен Вордстат, а не анализатор текста. Разница принципиальная, и никакой браузерный
+        инструмент её не обойдёт.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Что это</th>
+              <th class={th}>Вопрос</th>
+              <th class={th}>Где смотрят</th>
+              <th class={th}>Есть здесь</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            {
+              meanings.map((m) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class={`${td} font-medium`}>{m.what}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{m.q}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{m.where}</td>
+                  <td class={`${td} whitespace-nowrap`}>
+                    {m.here}
+                    <span class="block text-xs text-zinc-500 dark:text-zinc-400">{m.why}</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Простое правило: собираете семантику — вам в Вордстат. Проверяете уже написанный текст на
+        переспам и повторы — вы на нужной странице.
+      </p>
+    </section>
+
+    <section id="density-bands">
+      <h2 class="text-xl font-semibold mb-2">Плотность ключа: что означает каждый процент</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Процент рядом со словом в таблице и есть его плотность: повторы ÷ число посчитанных слов.
+        Ни Google, ни Яндекс не публикуют норматива, поэтому полосы ниже — это то, к чему сходится
+        практика, а не правило, которое кто-то проверяет.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Плотность</th>
+              <th class={th}>Что это обычно значит</th>
+              <th class={th}>Что делать</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            {
+              densityBands.map((b) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{b.band}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{b.means}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{b.action}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Тонкость: при включённом «Скрыть служебные слова» знаменателем становятся оставшиеся
+        значимые слова, а не весь текст, и проценты вырастают примерно вдвое. Это правильная мера
+        для сравнения лексики двух черновиков и неправильная — для проверки плотности по
+        нормативу: снимите галочку.
+      </p>
+    </section>
+
+    <section id="water-nausea">
+      <h2 class="text-xl font-semibold mb-2">Водность и тошнота: формулы и нормы</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Эти два показателя пришли из Advego и text.ru, и их ждут от любого русского анализатора.
+        Обе цифры считаются здесь же, над таблицей. Формулы открытые, так что результат можно
+        проверить руками.
+      </p>
+      <dl class="space-y-4 max-w-2xl text-sm">
+        <div>
+          <dt class="font-medium">Водность</dt>
+          <dd class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Служебные слова ÷ все слова × 100%. Служебные — предлоги, союзы, местоимения,
+            частицы, вводные: около 250 русских и английских слов в нашем списке. У каждого
+            сервиса список свой и обычно шире, поэтому <strong
+              >чужие нормы к нашему проценту не применимы</strong
+            > — сравнивайте свои тексты между собой.
+          </dd>
+        </div>
+        <div>
+          <dt class="font-medium">Классическая тошнота</dt>
+          <dd class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            √(повторы самого частого слова). Определение Advego. Смысл в том, что она не падает с
+            ростом объёма, в отличие от плотности: 16 повторов дают 4,00 и в статье на 500 слов, и
+            в книге. Ориентир — не выше <strong>7</strong>, то есть не больше 49 повторов одного
+            слова.
+          </dd>
+        </div>
+        <div>
+          <dt class="font-medium">Академическая тошнота</dt>
+          <dd class="text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Доля самого частого значимого слова среди значимых. Включите «Скрыть служебные слова»
+            — это процент в первой строке таблицы. Единой формулы у сервисов нет, поэтому
+            публикуемые ими нормы вроде «5–15%» к другим инструментам не переносятся.
+          </dd>
+        </div>
+      </dl>
+      <div class="overflow-x-auto mt-5">
+        <table class="w-full text-sm border-collapse max-w-2xl">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Водность по нашему списку</th>
+              <th class={th}>Какой это текст</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            {
+              waterBands.map((b) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{b.band}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{b.means}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Полосы измерены на текстах этого сайта: русские статьи дают 22–28%, английские — 33–43%,
+        потому что в английском артикли и вспомогательные глаголы обязательны там, где русский
+        обходится падежом. Сравнивать водность текстов на разных языках бессмысленно.
+      </p>
+    </section>
+
+    <section id="tokenisation">
+      <h2 class="text-xl font-semibold mb-2">Что считается одним словом</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Если два счётчика на одном тексте расходятся, причина почти всегда здесь. Наш разбивает
+        текст по категориям Юникода, а дефис и апостроф считает соединителями.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Ввод</th>
+              <th class={th}>Считается как</th>
+              <th class={th}>Записи</th>
+              <th class={th}>Почему</th>
+            </tr>
+          </thead>
+          <tbody class="border-t border-zinc-200 dark:border-zinc-800">
+            {
+              tokenRules.map((r) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class={`${td} font-mono text-[13px]`}>{r.input}</td>
+                  <td class={`${td} whitespace-nowrap`}>{r.counts}</td>
+                  <td class={`${td} font-mono text-[13px] text-zinc-600 dark:text-zinc-400`}>
+                    {r.note}
+                  </td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{r.why}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Лемматизации нет сознательно: морфологический разбор русского требует словаря, спотыкается
+        на омонимах («стекло» — существительное или глагол) и делает результат непроверяемым.
+        Здесь считаются ровно те словоформы, которые вы написали.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        С обычным <a href="/ru/text/word-counter/" class="underline">счётчиком слов</a> итог на связном тексте совпадает. Расхождение даёт пунктуация: тот режет текст только по пробелам, поэтому одиночное тире у него считается словом, а здесь отбрасывается. Там же есть <a href="/ru/text/word-counter/#unikalnye" class="underline">список уникальных слов</a>, в котором формы одного слова можно объединить по словарю.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Частотный анализ при редактуре и за пределами SEO</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В черновике на полторы тысячи слов первые строки таблицы почти всегда занимают «и», «в», «на», «что». Содержательная лексика начинается примерно с десятой позиции. Любое значимое слово с долей выше 1%, то есть чаще раза на сотню слов, стоит перечитать в контексте.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Подсчёт частот намного старше поисковой оптимизации. На нём строится стилометрия, атрибуция текста по привычкам автора: частоты служебных слов у каждого пишущего свои. В 2013 году такой анализ помог установить, что за псевдонимом Роберт Гэлбрейт стоит Джоан Роулинг. Тем же способом спорят об авторстве пьес Шекспира. В учёбе таблица частот служит готовым словарём к иностранному тексту перед чтением. Преподаватель по ней видит, не сменился ли резко словарный запас студента от работы к работе.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/word-frequency-counter/mount";
+  const el = document.getElementById("word-frequency-counter");
+  if (el) mount(el);
+</script>

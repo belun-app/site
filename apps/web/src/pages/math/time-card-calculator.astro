@@ -1,0 +1,580 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const timeInput =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1.5 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const buttonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const ghostButtonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const statValue = "text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1";
+const statLabel = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const th = "py-2 px-2 font-medium text-left";
+const td = "py-2 px-2 align-middle";
+
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+const decimalChart = [
+  { minutes: "3 min", hundredths: "0.05", note: "The smallest step most forms accept." },
+  { minutes: "6 min", hundredths: "0.10", note: "A tenth of an hour, exactly." },
+  { minutes: "15 min", hundredths: "0.25", note: "The quarter-hour every payroll form wants." },
+  { minutes: "20 min", hundredths: "0.33", note: "Repeating — 0.33 is the usual rounding." },
+  {
+    minutes: "30 min",
+    hundredths: "0.50",
+    note: "Half an hour. Typed as 8.30 it loses 12 minutes.",
+  },
+  { minutes: "40 min", hundredths: "0.67", note: "Two-thirds of an hour." },
+  { minutes: "45 min", hundredths: "0.75", note: "Three quarters." },
+  { minutes: "50 min", hundredths: "0.83", note: "Not 0.50 — the digits are not the minutes." },
+];
+
+const roundingRules = [
+  {
+    punch: "8:03",
+    exact: "8:03",
+    six: "8:06",
+    quarter: "8:00",
+  },
+  {
+    punch: "8:07",
+    exact: "8:07",
+    six: "8:06",
+    quarter: "8:00",
+  },
+  {
+    punch: "8:08",
+    exact: "8:08",
+    six: "8:06",
+    quarter: "8:15",
+  },
+  {
+    punch: "8:12",
+    exact: "8:12",
+    six: "8:12",
+    quarter: "8:15",
+  },
+  {
+    punch: "17:52",
+    exact: "17:52",
+    six: "17:54",
+    quarter: "17:45",
+  },
+  {
+    punch: "17:53",
+    exact: "17:53",
+    six: "17:54",
+    quarter: "18:00",
+  },
+];
+
+const overtimeRules = [
+  {
+    where: "US federal (FLSA)",
+    daily: "None",
+    weekly: "Over 40 h",
+    rate: "1.5×",
+    note: "The federal floor. No daily overtime at all — a 12-hour Tuesday earns nothing extra if the week stays under 40.",
+  },
+  {
+    where: "California",
+    daily: "Over 8 h",
+    weekly: "Over 40 h",
+    rate: "1.5× / 2×",
+    note: "Double time past 12 hours in a day, and past 8 hours on the seventh consecutive workday.",
+  },
+  {
+    where: "Alaska, Nevada, Colorado",
+    daily: "Over 8 h",
+    weekly: "Over 40 h",
+    rate: "1.5×",
+    note: "Daily and weekly both apply; Colorado also has a 12-hour rule.",
+  },
+  {
+    where: "UK",
+    daily: "None",
+    weekly: "None",
+    rate: "Contract",
+    note: "No statutory overtime premium. The 48-hour average working week cap is a limit, not a pay rule.",
+  },
+  {
+    where: "EU",
+    daily: "None",
+    weekly: "None",
+    rate: "National law",
+    note: "The Working Time Directive caps the average week at 48 hours including overtime but sets no overtime pay. Thresholds and premiums come from each country's law or collective agreements.",
+  },
+  {
+    where: "Russia",
+    daily: "Over 8 h",
+    weekly: "Over 40 h",
+    rate: "1.5× / 2×",
+    note: "On a five-day, 40-hour week: 1.5× for the first two overtime hours of a day and 2× after that (Labour Code art. 152). Since September 2026, every overtime hour past 120 in a year is paid at least 2×.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/time-card-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/time-card-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="time-card-calculator"
+  name="Time Card Calculator"
+  heading="Time Card Calculator — Weekly Hours & Overtime"
+  title="Time Card Calculator — Weekly Hours, OT, Pay | belun.app"
+  description="Free time card calculator. Enter daily clock-in and clock-out times with breaks to get weekly hours, overtime, decimal hours, and gross pay."
+  intro="Type each day's punches, subtract the unpaid breaks, and get the week's total in both hours-and-minutes and decimal hours, split into regular and overtime, with gross pay if you add a rate. Night shifts that run past midnight are handled, punch rounding matches what payroll systems actually do, and the card stays in your browser between visits. No account, no uploads, and it prints on one page."
+  faq={[
+    {
+      question: "How do I calculate hours worked on a time card?",
+      answer: "Convert both punches to minutes, subtract, take off the unpaid break, and divide by 60 only at the end. For 8:30 to 17:15 with a 45-minute lunch: 1035 − 510 = 525 minutes, minus 45 is 480 minutes, exactly 8 hours. Minutes are base 60, so they do not add like decimals.",
+    },
+    {
+      question: "How does a time card handle a night shift that crosses midnight?",
+      answer: "Add 24 hours to the clock-out before subtracting, so 22:00 to 06:00 is 8 hours, not minus 16. The calculator does this by itself: whenever a clock-out is earlier than its clock-in, the shift is read as running into the next day and the row shows +1d.",
+    },
+    {
+      question: "How is overtime counted with both a daily and weekly rule?",
+      answer: "Daily overtime is counted first, and those hours are left out of the weekly count so no hour is paid twice. Four 10-hour days with an 8-hour daily limit give 8 hours of daily overtime and 32 regular hours, and since 32 is under 40 the weekly rule adds nothing.",
+    },
+    {
+      question: "Is rounding punch times legal?",
+      answer: "US federal rule 29 CFR 785.48(b) accepts rounding to the nearest 5 minutes, tenth or quarter hour, provided that over time it does not underpay employees. This calculator rounds each punch to the nearest 5, 6, 10 or 15 minutes; at 15, 8:07 becomes 8:00 and 8:08 becomes 8:15.",
+    },
+    {
+      question: "Are unpaid lunch breaks deducted automatically?",
+      answer: "Only if you enter them, and there are two ways. If the employee clocks out and back in, fill in the second punch pair and the gap is left out on its own. If the break is a flat deduction, put the minutes in the Break column. Doing both for one lunch deducts it twice.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Time Duration Calculator",
+      description: "Hours and minutes between two times, with breaks and decimal hours.",
+    },
+    {
+      slug: "salary-to-hourly-calculator",
+      category: "math",
+      name: "Salary to Hourly Calculator",
+      description: "Convert a salary to hourly, daily, weekly, and monthly pay, and back.",
+    },
+    {
+      slug: "days-between-dates-calculator",
+      category: "math",
+      name: "Days Between Dates",
+      description: "Count days, weeks, and working days between two dates.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change between values, and reverse percentages.",
+    },
+  ]}
+>
+  <div
+    id="time-card-calculator" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-6"
+    data-locale="en-GB"
+    data-currency="USD"
+    data-copied-label="Copied!"
+  >
+    <!-- Weekly card -->
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[46rem] text-sm">
+        <thead
+          class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+        >
+          <tr>
+            <th class={th}>Day</th>
+            <th class={th}>In</th>
+            <th class={th}>Out</th>
+            <th class={th}>In</th>
+            <th class={th}>Out</th>
+            <th class={th}>Break</th>
+            <th class={`${th} text-right`}>Hours</th>
+            <th class={`${th} text-right`}>Decimal</th>
+            <th class={`${th} text-right`} data-pay-block>Pay</th>
+          </tr>
+        </thead>
+        <tbody data-rows class="divide-y divide-zinc-100 dark:divide-zinc-800">
+          {
+            days.map((day) => (
+              <tr data-day={day}>
+                <td class={`${td} whitespace-nowrap font-medium text-zinc-700 dark:text-zinc-200`}>
+                  {day.slice(0, 3)}
+                  <span
+                    data-day-note
+                    class="hidden ml-1 text-xs font-normal text-zinc-500 dark:text-zinc-400"
+                    title="This shift runs past midnight"
+                  >
+                    +1d
+                  </span>
+                </td>
+                <td class={`${td} w-24`}>
+                  <input data-in1 type="time" class={timeInput} aria-label={`${day} clock in`} />
+                </td>
+                <td class={`${td} w-24`}>
+                  <input data-out1 type="time" class={timeInput} aria-label={`${day} clock out`} />
+                </td>
+                <td class={`${td} w-24`}>
+                  <input
+                    data-in2
+                    type="time"
+                    class={timeInput}
+                    aria-label={`${day} second clock in`}
+                  />
+                </td>
+                <td class={`${td} w-24`}>
+                  <input
+                    data-out2
+                    type="time"
+                    class={timeInput}
+                    aria-label={`${day} second clock out`}
+                  />
+                </td>
+                <td class={`${td} w-20`}>
+                  <input
+                    data-break
+                    type="text" inputmode="decimal"
+                    min="0"
+                    max="480"
+                    placeholder="0"
+                    class={timeInput}
+                    aria-label={`${day} unpaid break in minutes`}
+                  />
+                </td>
+                <td
+                  class={`${td} text-right tabular-nums font-semibold text-zinc-900 dark:text-zinc-100`}
+                  data-day-total
+                >
+                  —
+                </td>
+                <td class={`${td} text-right tabular-nums`} data-day-decimal>
+                  —
+                </td>
+                <td class={`${td} text-right tabular-nums`} data-pay-block data-day-pay>
+                  —
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      Use the second In/Out pair only when the employee clocks out for lunch. If the break is a flat
+      deduction, put the minutes in the Break column instead — doing both subtracts it twice.
+    </p>
+
+    <!-- Settings -->
+    <div
+      class="flex flex-wrap items-end gap-5 pt-4 border-t border-zinc-200 dark:border-zinc-700"
+    >
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-rate">Hourly rate</label>
+        <input
+          id="tc-rate"
+          data-pay-rate
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="0.00"
+          class={`w-28 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-multiplier">Overtime rate</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-multiplier"
+            data-ot-multiplier
+            type="text" inputmode="decimal"
+            min="1"
+            max="3"
+            value="1.5"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">×</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-daily-ot">Daily OT after</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-daily-ot"
+            data-daily-ot
+            type="text" inputmode="decimal"
+            min="0"
+            max="24"
+            value="8"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">h</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-weekly-ot">Weekly OT after</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="tc-weekly-ot"
+            data-weekly-ot
+            type="text" inputmode="decimal"
+            min="0"
+            max="100"
+            value="40"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">h</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="tc-round">Round punches</label>
+        <select id="tc-round" data-round-to class={selectClass}>
+          <option value="0" selected>Exact minutes</option>
+          <option value="5">Nearest 5 min</option>
+          <option value="6">Nearest 6 min (tenth)</option>
+          <option value="10">Nearest 10 min</option>
+          <option value="15">Nearest 15 min</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <button type="button" data-example class={buttonClass}>Fill example week</button>
+      <button type="button" data-copy class={ghostButtonClass}>Copy summary</button>
+      <button type="button" data-print class={ghostButtonClass}>Print card</button>
+      <button type="button" data-reset class={ghostButtonClass}>Clear</button>
+    </div>
+
+    <!-- Notes -->
+    <p data-invalid-note class="hidden text-sm text-red-600 dark:text-red-400">
+      One or more punches could not be read. Use 24-hour times like <code>08:30</code> or a 12-hour
+      form like <code>8:30 am</code>, and make sure every In has a matching Out.
+    </p>
+    <p data-midnight-note class="text-sm text-zinc-600 dark:text-zinc-300 hidden">
+      A shift clocks out earlier than it clocks in, so it is being counted as running past midnight
+      into the next day. Rows affected are marked <span class="font-medium">+1d</span>.
+    </p>
+
+    <!-- Totals -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div
+        class="col-span-2 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={statLabel}>Total this week</div>
+        <div
+          class="text-2xl sm:text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+          data-total-clock
+        >
+          0:00
+        </div>
+        <div class="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+          <span data-total-decimal class="tabular-nums">0.00</span> decimal hours across
+          <span data-days-worked class="tabular-nums">0</span> days
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Regular hours</div>
+        <div class={statValue} data-regular-hours>0:00</div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Overtime hours</div>
+        <div class={statValue} data-overtime-hours>0:00</div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Unpaid break</div>
+        <div class={statValue} data-total-break>0:00</div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Average day</div>
+        <div class={statValue} data-average-day>0:00</div>
+      </div>
+      <div class={cardClass}>
+        <div class={statLabel}>Longest day</div>
+        <div class={statValue} data-longest-day>0:00</div>
+      </div>
+      <div class={cardClass} data-pay-block>
+        <div class={statLabel}>Effective rate</div>
+        <div class={statValue} data-effective-rate>—</div>
+      </div>
+    </div>
+
+    <div data-pay-block class="hidden">
+      <div class="grid grid-cols-2 lg:grid-cols-3 gap-3">
+        <div class={cardClass}>
+          <div class={statLabel}>Regular pay</div>
+          <div class={statValue} data-regular-pay>—</div>
+        </div>
+        <div class={cardClass}>
+          <div class={statLabel}>Overtime pay</div>
+          <div class={statValue} data-overtime-pay>—</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 p-4"
+        >
+          <div class={statLabel}>Gross pay</div>
+          <div
+            class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+            data-total-pay
+          >
+            —
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p data-weekly-ot-note class="hidden text-sm text-zinc-600 dark:text-zinc-300">
+      <span data-weekly-ot-hours class="font-medium tabular-nums">0:00</span> of the overtime above
+      comes from the weekly threshold rather than any single long day. Hours already paid as daily
+      overtime are not counted towards it a second time.
+    </p>
+
+    <!-- Decimal conversion -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Minutes to decimal hours
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Payroll forms want decimal hours; clocks give you minutes. The two are not the same digits,
+        and typing one where the other belongs is the most common error on a hand-written card.
+        Divide minutes by 60 — or read it off here.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Minutes</th>
+              <th class={th}>Decimal</th>
+              <th class={th}>Notes</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              decimalChart.map((r) => (
+                <tr>
+                  <td class={`${td} whitespace-nowrap tabular-nums`}>{r.minutes}</td>
+                  <td class={`${td} tabular-nums font-medium`}>{r.hundredths}</td>
+                  <td class={td}>{r.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Rounding -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        How punch rounding lands
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Rounding is applied to each punch before any subtraction, which is what payroll systems do —
+        rounding the total instead gives a different answer. The quarter-hour column is the US
+        seven-minute rule: the first seven minutes round back, the eighth rounds forward.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Punch</th>
+              <th class={th}>Exact</th>
+              <th class={th}>Nearest 6 min</th>
+              <th class={th}>Nearest 15 min</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              roundingRules.map((r) => (
+                <tr>
+                  <td class={`${td} tabular-nums font-medium`}>{r.punch}</td>
+                  <td class={`${td} tabular-nums`}>{r.exact}</td>
+                  <td class={`${td} tabular-nums`}>{r.six}</td>
+                  <td class={`${td} tabular-nums`}>{r.quarter}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Overtime rules -->
+    <div class="space-y-2 pt-2 border-t border-zinc-200 dark:border-zinc-700">
+      <h2 class="text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        Overtime thresholds by jurisdiction
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Set the two threshold fields to match wherever the work happens. The defaults — 8 hours a day
+        and 40 a week — suit a California-style card; set the daily field to 0 under the US federal
+        rule, where only the weekly total matters. In the UK and the EU, take both thresholds from
+        the contract, the collective agreement or the country's law.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left">
+          <thead
+            class="text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-700"
+          >
+            <tr>
+              <th class={th}>Where</th>
+              <th class={th}>Daily</th>
+              <th class={th}>Weekly</th>
+              <th class={th}>Rate</th>
+              <th class={th}>Notes</th>
+            </tr>
+          </thead>
+          <tbody
+            class="text-zinc-600 dark:text-zinc-300 divide-y divide-zinc-100 dark:divide-zinc-800"
+          >
+            {
+              overtimeRules.map((r) => (
+                <tr>
+                  <td class={`${td} whitespace-nowrap font-medium`}>{r.where}</td>
+                  <td class={`${td} whitespace-nowrap`}>{r.daily}</td>
+                  <td class={`${td} whitespace-nowrap`}>{r.weekly}</td>
+                  <td class={`${td} whitespace-nowrap tabular-nums`}>{r.rate}</td>
+                  <td class={td}>{r.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        A summary for planning, not legal advice. Gross pay here is before tax and before any
+        deductions, and nothing on this page accounts for shift differentials, holiday premiums or
+        salaried-exempt status.
+        <a
+          href="/methodology/#time-card-calculator"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >How we calculate this</a
+        >.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/time-card-calculator/mount";
+  const el = document.getElementById("time-card-calculator");
+  if (el) mount(el);
+</script>

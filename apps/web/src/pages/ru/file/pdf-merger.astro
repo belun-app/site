@@ -1,0 +1,156 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/file/pdf-merger"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/file/pdf-merger" }]}
+  category="file"
+  categoryLabel="Файловые инструменты"
+  slug="pdf-merger"
+  name="Объединение PDF"
+  heading="Объединить PDF онлайн"
+  title="Объединить PDF файлы онлайн бесплатно | belun.app"
+  description="Объединить PDF в один файл прямо в браузере, задав порядок файлов. Без загрузки на сервер, без регистрации, без водяных знаков и лимитов."
+  intro="Перетащите сколько угодно PDF-файлов, расставьте их по порядку стрелками и скачайте один общий документ. Склейка идёт внутри браузера на собственном PDF-движке — файлы никуда не отправляются, поэтому договоры, счета и медицинские выписки не покидают ваш компьютер."
+  faq={[
+    {
+      question: "Сколько PDF и страниц можно объединить за раз?",
+      answer: "Сам инструмент не ограничивает ни число файлов, ни число страниц. Все файлы держатся в оперативной памяти во время склейки, поэтому потолок задаёт память устройства: телефон сдастся раньше ноутбука.",
+    },
+    {
+      question: "Потеряется ли качество после объединения?",
+      answer: "Нет. Содержимое страниц и встроенные изображения копируются побайтово вместе с исходным сжатием. Ничего не кодируется заново, поэтому скан выходит ровно таким же чётким, каким и был. Размер и поворот каждой страницы сохраняются.",
+    },
+    {
+      question: "Можно ли объединить PDF с паролем?",
+      answer: "Напрямую нет: зашифрованные файлы отклоняются с понятным сообщением. Откройте PDF в просмотрщике, сохраните копию без защиты и склейте уже её.",
+    },
+    {
+      question: "Что происходит с закладками и полями форм?",
+      answer: "Содержимое страниц, аннотации и ссылки переносятся. А вот оглавление-закладки, описания полей AcroForm и именованные назначения не переносятся: они относятся к документу целиком, а он при склейке создаётся заново.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "file-hash-checker",
+      category: "file",
+      name: "Проверка хеша файла",
+      description: "Считайте MD5, SHA-1 и SHA-256 файла и сверьте контрольную сумму.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Уменьшите вес JPEG, PNG и WebP прямо в браузере.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+    {
+      slug: "svg-to-png-converter",
+      category: "convert",
+      name: "SVG в PNG",
+      description: "Растеризация векторов без загрузки на сервер.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Кадрирование по рамке или фиксированной пропорции.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Подписать PDF",
+      description: "Поставить нарисованную или набранную подпись прямо на страницу PDF.",
+    },
+    {
+      slug: "word-to-pdf-converter",
+      category: "pdf",
+      name: "Word в PDF",
+      description: "Документ .docx в PDF с выделяемым текстом, прямо в браузере.",
+    },
+  ]}
+>
+  <div id="pdf-merger" class="space-y-4">
+    <!-- Зона перетаскивания -->
+    <div
+      data-drop-zone
+      data-empty-text="Файлы пока не добавлены."
+      data-pages-text="стр."
+      data-page-text="стр."
+      data-reading-text="Читаем…"
+      data-merging-text="Объединяем…"
+      data-need-two-text="Добавьте хотя бы один PDF."
+      data-done-text="Готово"
+      data-up-text="Выше"
+      data-down-text="Ниже"
+      data-remove-text="Удалить"
+      data-not-pdf-text="это не PDF"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF-файлы сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файлы
+        <input aria-label="Выбрать файлы" data-file-input type="file" accept="application/pdf,.pdf" multiple class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файлы остаются на устройстве — ничего не загружается.
+      </p>
+    </div>
+
+    <!-- Список файлов -->
+    <div data-list class="space-y-2"></div>
+
+    <!-- Действия -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-merge
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Объединить PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+      <span data-summary class="text-sm text-zinc-500 dark:text-zinc-400"></span>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Результат -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать merged.pdf
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/pdf-merger/mount";
+  const el = document.getElementById("pdf-merger");
+  if (el) mount(el);
+</script>

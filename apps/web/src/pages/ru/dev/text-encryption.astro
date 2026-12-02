@@ -1,0 +1,193 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/text-encryption"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/text-encryption" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="text-encryption"
+  name="Шифрование текста"
+  heading="Шифрование текста паролем онлайн — AES-256"
+  title="Шифрование текста онлайн — AES-256 с паролем | belun.app"
+  description="Зашифруйте и расшифруйте текст паролем по AES-256-GCM с PBKDF2. Бесплатно, без регистрации, полностью в браузере — сообщение никуда не отправляется."
+  intro="Введите сообщение, задайте пароль и получите блок Base64, который прочитает только тот, кто знает тот же пароль. Шифрование — AES-256-GCM, ключ выводится из пароля через PBKDF2-HMAC-SHA256 за 600 000 итераций, всё на встроенном в браузер Web Crypto API. Текст и пароль остаются на вашем устройстве: запроса на сервер здесь просто нет."
+  faq={[
+    {
+      question: "Что будет, если я забуду пароль?",
+      answer: "Тогда сообщение не расшифровать. Ключ выводится из пароля и нигде не хранится, поэтому ни восстановления, ни сброса, ни запасного ключа нет. Сохраните пароль до того, как закроете вкладку.",
+    },
+    {
+      question: "Почему вывод намного длиннее исходного текста?",
+      answer: "В каждом сообщении есть 33-байтовый заголовок (версия, число итераций, соль, IV) и 16-байтовый тег аутентификации GCM, а Base64 добавляет сверху ещё треть. Слово hello из 5 байт превращается в 54 байта и 72 символа вывода.",
+    },
+    {
+      question: "Почему при повторном шифровании того же текста результат другой?",
+      answer: "Соль и IV генерируются заново каждый раз. Так и задумано: одинаковый вывод при одинаковом вводе подсказал бы наблюдателю, что вы отправили то же самое сообщение дважды.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "MD5, SHA-1, SHA-256 и SHA-512 из любого текста.",
+    },
+    {
+      slug: "password-strength-checker",
+      category: "utility",
+      name: "Проверка надёжности пароля",
+      description: "Энтропия и оценка времени подбора для любого пароля.",
+    },
+    {
+      slug: "random-password-generator",
+      category: "utility",
+      name: "Генератор паролей",
+      description: "Случайные пароли с настраиваемыми правилами.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64: кодирование и декодирование",
+      description: "Переведите текст в Base64 и обратно.",
+    },
+    {
+      slug: "morse-code-translator",
+      category: "convert",
+      name: "Переводчик азбуки Морзе",
+      description: "Текст в точки и тире и обратно, со звуком и таблицей напевов.",
+    },
+  ]}
+>
+  <div id="text-encryption" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-lang="ru" class="space-y-5">
+    <div role="radiogroup" aria-label="Режим" class="flex flex-wrap gap-2">
+      <label
+        class="flex items-center gap-2 px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+      >
+        <input data-mode type="radio" name="te-mode" value="encrypt" checked />
+        Зашифровать
+      </label>
+      <label
+        class="flex items-center gap-2 px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+      >
+        <input data-mode type="radio" name="te-mode" value="decrypt" />
+        Расшифровать
+      </label>
+    </div>
+
+    <div>
+      <label
+        data-label-for="input"
+        data-encrypt-text="Текст для шифрования"
+        data-decrypt-text="Зашифрованное сообщение"
+        for="te-input"
+        class="block text-sm text-zinc-600 dark:text-zinc-400 mb-1">Текст для шифрования</label
+      >
+      <textarea
+        data-input
+        id="te-input"
+        rows="6"
+        spellcheck="false"
+        data-encrypt-placeholder="Встречаемся на обычном месте в 19:00."
+        data-decrypt-placeholder="AQAJJ4CvL7Yy… вставьте сюда зашифрованный блок"
+        placeholder="Встречаемся на обычном месте в 19:00."
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+    </div>
+
+    <div>
+      <label for="te-password" class="block text-sm text-zinc-600 dark:text-zinc-400 mb-1"
+        >Пароль</label
+      >
+      <div class="flex flex-wrap gap-2">
+        <input
+          data-password
+          id="te-password"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="сирень трактор молоко январь"
+          class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-toggle-password
+          type="button"
+          aria-pressed="false"
+          data-show-text="Показать"
+          data-hide-text="Скрыть"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Показать
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-run
+        type="button"
+        data-encrypt-text="Зашифровать"
+        data-decrypt-text="Расшифровать"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Зашифровать
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <input data-wrap type="checkbox" checked class="rounded" />
+        Переносить вывод по 64 символа
+      </label>
+    </div>
+
+    <div data-error role="alert" class="hidden text-sm text-red-600 dark:text-red-400"></div>
+
+    <div>
+      <label
+        data-label-for="output"
+        data-encrypt-text="Зашифрованный результат"
+        data-decrypt-text="Расшифрованный текст"
+        for="te-output"
+        class="block text-sm text-zinc-600 dark:text-zinc-400 mb-1">Зашифрованный результат</label
+      >
+      <textarea
+        data-output
+        id="te-output"
+        rows="6"
+        readonly
+        spellcheck="false"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="flex flex-wrap gap-2 mt-2">
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Скопировать результат
+        </button>
+        <button
+          data-swap
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Вернуть результат во ввод
+        </button>
+      </div>
+      <p data-info aria-live="polite" class="hidden text-sm text-zinc-500 mt-2"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-encryption/mount";
+  const el = document.getElementById("text-encryption");
+  if (el) mount(el);
+</script>

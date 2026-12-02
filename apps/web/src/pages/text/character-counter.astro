@@ -1,0 +1,590 @@
+---
+import { countCharacters } from "@belun/tool-engines/text/character-counter";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { corpusStats } from "../../lib/corpus-stats";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+/**
+ * Every number in the tables below is produced by the real engine at build time, so a
+ * table cannot drift from the counter above it (same trick as morse-tables.ts).
+ */
+const stat = (text: string) => countCharacters(text);
+
+/** Hard caps that truncate, and soft ones that only decide what gets read. */
+const limits: { place: string; limit: string; note: string }[] = [
+  { place: "SMS, GSM-7 alphabet", limit: "160", note: "then 153 per segment when concatenated" },
+  {
+    place: "SMS, emoji, curly quotes or non-Latin",
+    limit: "70",
+    note: "then 67 per segment — see below",
+  },
+  { place: "X (Twitter) post", limit: "280", note: "every link counts as exactly 23" },
+  { place: "X bio", limit: "160", note: "line breaks count too" },
+  { place: "Instagram caption", limit: "2200", note: "only ~125 show before “more”" },
+  { place: "Instagram bio", limit: "150", note: "the tightest field most people hit" },
+  { place: "LinkedIn post", limit: "3000", note: "company page updates: 700" },
+  { place: "Telegram message", limit: "4096", note: "longer text is split automatically" },
+  { place: "Telegram media caption", limit: "1024", note: "2048 with Premium — a common trap" },
+  { place: "YouTube title", limit: "100", note: "search truncates around 60" },
+  { place: "YouTube description", limit: "5000", note: "only ~157 show before “more”" },
+  { place: "Meta title", limit: "≈60", note: "Google measures pixels, not characters" },
+  { place: "Meta description", limit: "≈160", note: "truncated by snippet width, not a hard cap" },
+  { place: "Google Ads headline", limit: "30", note: "description lines: 90" },
+];
+
+/** Characters per English word, measured; the word counter quotes the same figure. */
+const { perWordWithSpaces: PER_WORD } = corpusStats("en");
+const wordsIn = (chars: string) => {
+  const n = Number(chars) / PER_WORD;
+  const step = n < 100 ? 1 : 5;
+  return `≈${Math.round(n / step) * step}`;
+};
+
+/** “How much is 300 characters?” answered without pasting anything. */
+const scaleRows: { chars: string; looks: string }[] = [
+  {
+    chars: "100",
+    looks: "one short sentence, or a YouTube title with room to spare",
+  },
+  { chars: "160", looks: "one Latin SMS, or a meta description" },
+  { chars: "280", looks: "a full X post" },
+  { chars: "300", looks: "a short paragraph — about two sentences" },
+  { chars: "500", looks: "a product description or a cover-letter opening" },
+  { chars: "1000", looks: "two paragraphs, roughly a third of a page" },
+  { chars: "2200", looks: "a full Instagram caption, or one page double-spaced" },
+  { chars: "3000", looks: "a LinkedIn post at maximum length" },
+  { chars: "5000", looks: "a short blog post, 3–4 minutes of reading" },
+];
+
+/** SMS segmentation — the one place where the alphabet, not the text, sets the limit. */
+const smsExamples = [
+  "Hello! Your order is ready.",
+  "Your order is ready for pickup at the Central Street store. We will keep it on the shelf until Friday evening. Thanks for shopping with us.",
+  "Your order is ready for pickup at the Central Street store. We will keep it on the shelf until Friday evening. Thanks for shopping with us. 🙂",
+  "Café closes at 6pm — see you then!",
+];
+
+/** Four different answers to “how many characters is this”. */
+const unicodeExamples = ["hello", "café", "🙂", "👨‍👩‍👧", "日本語"];
+const referenceCounts = unicodeExamples.map((text) => ({ text, ...stat(text) }));
+
+const spacesText = "The quick brown fox jumps over the lazy dog.";
+const spacesExample = stat(spacesText);
+
+const byteText = "日本語";
+const byteExample = stat(byteText);
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/character-counter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/character-counter" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="character-counter"
+  name="Character Counter"
+  heading="Character Counter — Count Characters With and Without Spaces"
+  title="Character Count Online — Characters, Letters, Limits | belun.app"
+  description="Count characters with and without spaces, letters, digits and bytes. See how many are left against X, Instagram, SMS and meta-tag limits."
+  intro="Paste or type any text for an instant character count. You get characters with and without spaces, letters, digits, spaces and punctuation, plus the three figures most counters skip — visible characters, UTF-16 length and UTF-8 bytes. Limit meters show how much room is left in an X post, an Instagram bio, on LinkedIn and in a title tag, and the SMS block shows how many message segments your text costs. Everything runs in your browser; nothing is uploaded."
+  faq={[
+    {
+      question: "How many characters fit in one SMS?",
+      answer: "160, if every character is in the GSM-7 alphabet: Latin letters, digits, basic punctuation and a few accented letters such as é, ä and ñ. One character outside it, an emoji, a curly quote, an em dash or any Cyrillic letter, switches the whole message to UCS-2 with 70 characters. Longer texts are split into segments of 153 or 67.",
+    },
+    {
+      question: "Why does one emoji halve my SMS length?",
+      answer: "Because the encoding is chosen for the whole message. GSM-7 is a fixed 128-character table with no emoji, so one emoji turns everything into two-byte UCS-2. A 139-character English text is one segment; add a smiley and it becomes three, because long UCS-2 messages split into 67-character segments.",
+    },
+    {
+      question: "Is an emoji one character?",
+      answer: "It depends on the count. A simple emoji like 🙂 is one code point, so the Characters tile counts it as one. A family emoji 👨‍👩‍👧 is three people joined by two invisible zero-width joiners: five code points but one visible symbol, which is what the Visible tile counts.",
+    },
+    {
+      question: "What are UTF-8 bytes and when do they matter?",
+      answer:
+        "Database columns and APIs are often limited in bytes rather than characters. In UTF-8 a Latin letter is 1 byte, an accented or Cyrillic letter is 2, a CJK character is 3, and most emoji are 4. So “" +
+        byteText +
+        "” is " +
+        byteExample.characters +
+        " characters but " +
+        byteExample.utf8Bytes +
+        " bytes, and it will not fit a byte-limited varchar(6) even though the character count says it should. The “UTF-8 bytes” figure in the breakdown is that number.",
+    },
+    {
+      question: "Why does my count differ from another tool?",
+      answer: "Usually one of three things. Some tools trim trailing whitespace and a final newline, others do not. Windows line endings are two characters (CR + LF) and Unix ones one. And emoji are counted as code points by some tools and as visible symbols by others, a difference of four on one family emoji.",
+    },
+    {
+      question: "Is there a limit on how much text I can paste?",
+      answer:
+        "No. Counting happens in your browser, so the only limit is your device's memory. A 150,000-character manuscript counts instantly.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Words, sentences, pages and reading time for the same text.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Strip double spaces and blank lines before counting.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Meta Tag Generator",
+      description: "Write title and description against a live snippet preview.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>How many characters is this?</strong> Paste the text into the box and the number appears immediately
+      — no button, no signup, nothing uploaded. Characters <strong>with</strong> and
+      <strong>without spaces</strong> are shown side by side, because briefs and platforms disagree about
+      which one they mean.
+    </p>
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      On English prose spaces are about <strong>15–18% of the total</strong> — less when the words
+      are long. “{spacesText}” is
+      <strong>{spacesExample.characters} characters</strong> with spaces and
+      <strong>{spacesExample.charactersNoSpaces}</strong> without.
+    </p>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      <a
+        href="#limits"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >platform limits ↓</a
+      > ·
+      <a
+        href="#scale"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >how much is 300 characters ↓</a
+      > ·
+      <a
+        href="#sms"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >SMS segments ↓</a
+      > ·
+      <a
+        href="#bytes"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >characters vs bytes ↓</a
+      >
+    </p>
+  </div>
+
+  <div
+    id="character-counter"
+    class="space-y-4"
+    data-gsm7-label="GSM-7"
+    data-ucs2-label="UCS-2 (emoji or non-Latin)"
+  >
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Paste or type your text here…"
+      aria-label="Text input for character counting"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3" role="region" aria-label="Character statistics">
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-characters class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Characters</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-characters-no-spaces class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">No spaces</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-letters class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Letters</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-digits class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Digits</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-words class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Words</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-lines class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Lines</span>
+      </div>
+    </div>
+
+    <!-- Characters left against the limits people actually paste against -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Characters left</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+        {
+          [
+            { label: "X (Twitter) · 280", limit: 280 },
+            { label: "Instagram bio · 150", limit: 150 },
+            { label: "LinkedIn · 3000", limit: 3000 },
+            { label: "Title tag · 60", limit: 60 },
+          ].map((l) => (
+            <div data-limit={l.limit}>
+              <div class="flex items-baseline gap-2">
+                <span data-limit-value class="text-xl font-bold tabular-nums">
+                  {l.limit}
+                </span>
+                <span class="text-xs text-zinc-500 dark:text-zinc-400">{l.label}</span>
+              </div>
+              <div class="mt-1.5 h-1 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <span data-limit-bar class="block h-full w-0 bg-zinc-900 dark:bg-zinc-100" />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- SMS: the only limit that depends on the alphabet rather than the length -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">SMS</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div class="flex items-baseline gap-2">
+          <span data-sms-segments class="text-xl font-bold tabular-nums">0</span>
+          <span class="text-zinc-500 dark:text-zinc-400">segments</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span data-sms-remaining class="text-xl font-bold tabular-nums">160</span>
+          <span class="text-zinc-500 dark:text-zinc-400">left in this one</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-zinc-500 dark:text-zinc-400">encoding</span>
+          <span data-sms-encoding class="font-semibold">GSM-7</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full breakdown -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Full breakdown</p>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 text-sm">
+        <div>
+          <dt class="text-xs text-zinc-500">Visible characters</dt>
+          <dd data-graphemes class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Spaces</dt>
+          <dd data-spaces class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Punctuation &amp; symbols</dt>
+          <dd data-punctuation class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Emoji</dt>
+          <dd data-emoji class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Latin letters</dt>
+          <dd data-latin class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Cyrillic letters</dt>
+          <dd data-cyrillic class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Unique characters</dt>
+          <dd data-unique-characters class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">UTF-8 bytes</dt>
+          <dd data-utf8-bytes class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Sentences</dt>
+          <dd data-sentences class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Paragraphs</dt>
+          <dd data-paragraphs class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">UTF-16 (String.length)</dt>
+          <dd data-utf16-units class="font-semibold tabular-nums">0</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="limits">
+      <h2 class="text-xl font-semibold mb-2">Character limits worth knowing</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Hard limits truncate your text or refuse it outright. Soft ones (marked “≈”) break nothing —
+        they just decide how much of it anyone reads. All figures are characters including spaces.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Where</th>
+              <th class={th}>Characters</th>
+              <th class="py-2 font-medium">Worth knowing</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limits.map((l) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium`}>{l.place}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{l.limit}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{l.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Note the gap between the limit and the visible part. An Instagram caption allows 2,200
+        characters but shows about 125 before “more”, and a YouTube description allows 5,000 but
+        shows about 157. The limit tells you what fits; the visible part tells you what gets read,
+        so the first sentence has to carry the post.
+      </p>
+    </section>
+
+    <section id="scale">
+      <h2 class="text-xl font-semibold mb-2">How much text is 300 characters?</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Word figures use {PER_WORD} characters per word including the following space, measured on the
+        English pages of this site. Technical text with long terms runs shorter in words; dialogue
+        runs longer. Other lengths are in the <a
+          href="/text/word-counter/#characters"
+          class="underline underline-offset-2">characters-to-words table</a
+        >.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Characters</th>
+              <th class={th}>Words</th>
+              <th class="py-2 font-medium">What that looks like</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              scaleRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.chars}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{wordsIn(r.chars)}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{r.looks}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        If you need the reverse — pages, reading time and speaking time from a word count — the
+        <a href="/text/word-counter/" class="underline underline-offset-2">word counter</a> has a
+        <a href="/text/word-counter/#pages" class="underline underline-offset-2"
+          >words-to-pages table</a
+        > from 100 to 10,000 words.
+      </p>
+    </section>
+
+    <section id="sms">
+      <h2 class="text-xl font-semibold mb-2">SMS: 160 characters, or 70</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        SMS is the only place where the limit depends on the alphabet rather than the length.
+        GSM-7 is a fixed table of 128 characters — Latin letters, digits, basic punctuation and a
+        handful of European letters. One character outside it switches the
+        <em>entire</em> message to two-byte UCS-2, and capacity drops from 160 to 70. Longer text is
+        split into segments of 153 or 67, because the concatenation header occupies space in every
+        segment. Billing is per segment.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Message</th>
+              <th class={th}>Characters</th>
+              <th class={th}>Encoding</th>
+              <th class="py-2 font-medium">Segments</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              smsExamples.map((text) => {
+                const s = stat(text);
+                return (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{text}</td>
+                    <td class={`${td} font-mono whitespace-nowrap`}>{s.characters}</td>
+                    <td class={`${td} font-mono whitespace-nowrap`}>
+                      {s.sms.encoding === "gsm7" ? "GSM-7" : "UCS-2"}
+                    </td>
+                    <td class="py-1.5 font-mono">{s.sms.segments}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Rows two and three differ by one smiley, and that turns one message into three: 139 Latin
+        characters fit a single GSM-7 segment, while the same text in UCS-2 gets 67 per segment.
+        Row four is the quieter trap — the em dash. A curly quote, a curly apostrophe or an em dash
+        pasted out of Word is not in GSM-7, while the straight ASCII versions are, so an editor's
+        autocorrect alone can cut a campaign's capacity from 160 characters to 70. Nine more
+        characters <em>are</em> GSM-7 but bill as two units each:
+        <code class="font-mono text-xs">^ {"{"} {"}"} \ [ ~ ] | €</code>. A message full of square
+        brackets runs out of room sooner than its character count suggests.
+      </p>
+    </section>
+
+    <section id="bytes">
+      <h2 class="text-xl font-semibold mb-2">Characters, visible characters and bytes</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        For plain English all of these agree. They diverge on emoji, accents and non-Latin scripts —
+        and those divergences are what break form validation and database inserts.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Text</th>
+              <th class={th}>Characters</th>
+              <th class={th}>Visible</th>
+              <th class={th}>UTF-16</th>
+              <th class="py-2 font-medium">UTF-8 bytes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              referenceCounts.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-mono`}>{r.text}</td>
+                  <td class={`${td} font-mono`}>{r.characters}</td>
+                  <td class={`${td} font-mono`}>{r.graphemes}</td>
+                  <td class={`${td} font-mono`}>{r.utf16Units}</td>
+                  <td class="py-1.5 font-mono">{r.utf8Bytes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        <strong>Characters</strong> are Unicode code points — the figure platforms and input fields
+        use. <strong>Visible</strong> is what a reader counts: 👨‍👩‍👧 is one thing on screen but five
+        code points, three people joined by two invisible zero-width joiners.
+        <strong>UTF-16</strong> is what <code class="font-mono text-xs">String.length</code> returns
+        in JavaScript and what SQL Server's <code class="font-mono text-xs">LEN()</code> measures —
+        which is why naive JavaScript truncation can slice an emoji in half and leave a replacement
+        glyph. <strong>UTF-8 bytes</strong> is storage: “{byteText}” is {byteExample.characters}
+        characters but {byteExample.utf8Bytes} bytes, so it will not fit a byte-limited
+        <code class="font-mono text-xs">varchar(6)</code> even though the character count says there
+        is room.
+      </p>
+    </section>
+
+    <section id="tools">
+      <h2 class="text-xl font-semibold mb-2">Counting characters in Word, Docs and Sheets</h2>
+      <div class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Microsoft Word.</strong> Review → Word
+          Count, or click the word count in the status bar. The dialog reports characters both with
+          and without spaces. “Include textboxes, footnotes and endnotes” is off by default — that
+          single checkbox explains most disagreements between Word and an online counter. Select a
+          passage first and the dialog counts only the selection.
+        </p>
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Google Docs.</strong> Tools → Word count,
+          or Ctrl+Shift+C, and tick “Display word count while typing” to keep it in the corner. Docs
+          reports characters and characters excluding spaces, but has no byte or grapheme figure.
+        </p>
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Sheets and Excel.</strong>
+          <code class="font-mono text-xs">=LEN(A1)</code> for the length,
+          <code class="font-mono text-xs">=LEN(SUBSTITUTE(A1," ",""))</code> for characters without
+          spaces, and <code class="font-mono text-xs">=SUMPRODUCT(LEN(A1:A100))</code> to total a
+          column. Note that Excel's <code class="font-mono text-xs">LEN</code> counts UTF-16 units,
+          so an emoji counts as two.
+        </p>
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Command line.</strong>
+          <code class="font-mono text-xs">wc -m file.txt</code> counts characters and
+          <code class="font-mono text-xs">wc -c</code> counts bytes. On an ASCII file they agree; on
+          anything else they do not, and that difference is the bytes column above.
+        </p>
+      </div>
+    </section>
+
+    <section id="next">
+      <h2 class="text-xl font-semibold mb-2">Where to go next</h2>
+      <ul class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 max-w-2xl">
+        <li>
+          Need pages, reading time or a word limit instead —
+          <a href="/text/word-counter/" class="underline underline-offset-2">word counter</a>.
+        </li>
+        <li>
+          A few characters over a limit —
+          <a href="/text/whitespace-remover/" class="underline underline-offset-2"
+            >strip extra whitespace</a
+          >; double spaces and trailing blank lines are usually the difference.
+        </li>
+        <li>
+          Brief set in minutes of speech, such as a three-minute toast —
+          <a href="/text/words-to-minutes-calculator/" class="underline underline-offset-2"
+            >words to minutes calculator</a
+          > converts in both directions.
+        </li>
+        <li>
+          Writing a title and description against the snippet —
+          <a href="/seo/meta-tag-generator/" class="underline underline-offset-2"
+            >meta tag generator</a
+          >.
+        </li>
+        <li>
+          Wondering which words inflated the count —
+          <a href="/text/word-frequency-counter/" class="underline underline-offset-2"
+            >word frequency counter</a
+          >.
+        </li>
+        <li>
+          Emoji counting oddly —
+          <a href="/utility/emoji-picker/" class="underline underline-offset-2">emoji picker</a> shows
+          how many code points each one is built from.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/character-counter/mount";
+  const el = document.getElementById("character-counter");
+  if (el) mount(el);
+</script>

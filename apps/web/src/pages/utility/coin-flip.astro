@@ -1,0 +1,146 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/coin-flip"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/coin-flip" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="coin-flip"
+  name="Coin Flip"
+  heading="Coin Flip — Flip a Virtual Coin Online, Heads or Tails"
+  title="Coin Flip — Flip a Coin Online | belun.app"
+  description="Flip a virtual coin for an instant heads-or-tails decision. Cryptographically fair 50/50 odds, flip history, and running statistics."
+  intro="Click the button and get heads or tails in under a second. Every flip uses your browser's cryptographic random generator, so both sides have exactly a 50% chance — no patterns, no bias. The tool keeps a running history and live statistics for as many flips as you need."
+  faq={[
+    {
+      question: "Can a coin land on one side many times in a row?",
+      answer: "Yes, and it should. In 100 fair flips a run of 6 or more identical results turns up with a probability of about 81%, and a run of 7 or more about 54%. The streak counter lets you watch them happen.",
+    },
+    {
+      question: "Why do the percentages not settle at exactly 50/50?",
+      answer: "Small samples wobble. After 10 flips a split of 70/30 or more lopsided happens about 34% of the time. After 1,000 flips heads lands between 47% and 53% about 95% of the time, so the share closes in on 50% slowly.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spin-the-wheel",
+      category: "utility",
+      name: "Spin the Wheel",
+      description: "Your own wheel: custom odds, knockout, prizes that run out.",
+    },
+    {
+      slug: "random-name-picker",
+      category: "utility",
+      name: "Random Name Picker",
+      description: "Draw one or more fair random winners from a pasted list of names.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Random Number Generator",
+      description: "Generate random numbers in any range, with no repeats if you want.",
+    },
+    {
+      slug: "chess-clock",
+      category: "utility",
+      name: "Chess Clock",
+      description: "Chess clock for the game once the coin has picked White.",
+    },
+  ]}
+>
+  <div
+    id="coin-flip"
+    class="space-y-6"
+    data-label-heads="Heads"
+    data-label-tails="Tails"
+  >
+    <div class="flex flex-col items-center gap-4">
+      <div
+        data-coin
+        aria-hidden="true"
+        class="coin-face flex h-32 w-32 items-center justify-center rounded-full border-4 border-zinc-900 dark:border-zinc-100 bg-white dark:bg-zinc-900 text-5xl font-bold select-none"
+      >
+        ?
+      </div>
+      <div data-result aria-live="polite" class="h-8 text-2xl font-semibold"></div>
+      <div class="flex gap-2">
+        <button
+          data-btn-flip
+          type="button"
+          class="px-8 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Flip
+        </button>
+        <button
+          data-btn-reset
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Total flips</div>
+        <span data-total class="text-2xl font-semibold">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Heads</div>
+        <span data-heads class="text-2xl font-semibold">0</span>
+        <span data-heads-percent class="block text-xs text-zinc-500 dark:text-zinc-400">0%</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Tails</div>
+        <span data-tails class="text-2xl font-semibold">0</span>
+        <span data-tails-percent class="block text-xs text-zinc-500 dark:text-zinc-400">0%</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Streak</div>
+        <span data-streak class="text-2xl font-semibold">—</span>
+      </div>
+    </div>
+
+    <div data-history class="flex flex-wrap gap-1.5" aria-label="Flip history"></div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Real coins favour the side that starts up</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">In 2023 a team led by František Bartoš logged 350,757 tosses made by 48 people. The coin came down on its starting face 50.8% of the time. Persi Diaconis had predicted this in 2007: a tossed coin precesses, wobbling around its axis, and keeps the starting side up slightly longer. A virtual coin has no starting side and therefore no such edge.</p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Coin flip streaks and the law of large numbers</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Over 100 fair flips, the odds of at least one run of six identical results are about 80%. At the Monte Carlo Casino in August 1913, black came up 26 times running at roulette; players lost fortunes betting red was overdue.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">As flips pile up, the percentages drift toward 50/50, while the absolute gap between the heads and tails counts tends to widen. The law of large numbers governs the ratio, not the difference.</p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Coin tosses with real stakes</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">In 1969 the Milwaukee Bucks beat the Phoenix Suns on a flip for the first NBA draft pick, chose Lew Alcindor (later Kareem Abdul-Jabbar) and won the 1971 title.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<style is:global>
+  @keyframes coin-flip-spin {
+    from {
+      transform: rotateX(0);
+    }
+    to {
+      transform: rotateX(1080deg);
+    }
+  }
+  .coin-face.coin-flipping {
+    animation: coin-flip-spin 0.7s ease-out;
+  }
+</style>
+
+<script>
+  import { mount } from "../../tools/coin-flip/mount";
+  const el = document.getElementById("coin-flip");
+  if (el) mount(el);
+</script>

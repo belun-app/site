@@ -1,0 +1,163 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/json-to-csv-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/json-to-csv-converter" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="json-to-csv-converter"
+  name="JSON to CSV Converter"
+  heading="JSON to CSV Converter"
+  title="JSON to CSV Converter | belun.app"
+  description="Convert a JSON array to CSV in your browser. Pick comma, semicolon, or tab delimiters, then copy or download for Excel or Sheets."
+  intro="Paste a JSON array of objects and get a CSV table out the other side, ready for Excel, Google Sheets, or a database import. Choose your delimiter, keep or drop the header row, then copy or download the result. Everything runs in your browser — your data is never uploaded."
+  faq={[
+    {
+      question: "What JSON shape does it expect?",
+      answer: "An array of objects: each object becomes a row and each key a column. A single object becomes one row, and an array of plain values becomes a single 'value' column.",
+    },
+    {
+      question: "How are missing or extra keys handled?",
+      answer: "The converter scans every object and builds one column for each unique key it finds, in first-seen order. If an object is missing a key, that cell is left blank rather than the row being skipped.",
+    },
+    {
+      question: "What happens to nested objects and arrays?",
+      answer: "Nested values are written back as JSON text inside the cell, so nothing is lost. If you want each nested field in its own column, flatten the JSON before converting.",
+    },
+    {
+      question: "Which delimiter should I use for Excel?",
+      answer: "Comma, unless your Windows writes decimals with a comma (1,5). Microsoft notes that a comma decimal separator makes Excel use the semicolon as its list separator, so pick Semicolon there.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON in the browser.",
+    },
+    {
+      slug: "html-to-markdown",
+      category: "convert",
+      name: "HTML to Markdown",
+      description: "Convert HTML markup to clean Markdown text instantly.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+  ]}
+>
+  <div id="json-to-csv-converter" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label
+          for="json-input"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          JSON input
+        </label>
+        <textarea
+          id="json-input"
+          data-input
+          rows="16"
+          placeholder={'[\n  { "name": "Ada", "role": "Engineer", "city": "London" },\n  { "name": "Linus", "role": "Maintainer", "city": "Portland" }\n]'}
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          for="csv-output"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          CSV output
+        </label>
+        <textarea
+          id="csv-output"
+          data-output
+          rows="16"
+          readonly
+          placeholder="Generated CSV will appear here…"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <div class="flex items-center gap-2">
+        <label for="delimiter" class="text-sm text-zinc-600 dark:text-zinc-400">
+          Delimiter
+        </label>
+        <select
+          id="delimiter"
+          data-delimiter
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="comma">Comma (,)</option>
+          <option value="semicolon">Semicolon (;)</option>
+          <option value="tab">Tab (TSV)</option>
+        </select>
+      </div>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 select-none">
+        <input
+          data-header
+          type="checkbox"
+          checked
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 text-zinc-900 dark:text-zinc-100 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        Header row
+      </label>
+    </div>
+
+    <div
+      data-error
+      data-error-prefix="Invalid JSON"
+      role="alert"
+      class="hidden rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-2 text-sm text-red-700 dark:text-red-300"
+    >
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy CSV
+      </button>
+      <button
+        data-btn-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Download .csv
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-rows>0</span> rows &middot; <span data-columns>0</span> columns
+      </span>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/json-to-csv-converter/mount";
+  const el = document.getElementById("json-to-csv-converter");
+  if (el) mount(el);
+</script>

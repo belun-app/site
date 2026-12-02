@@ -1,0 +1,1172 @@
+---
+import { MAX_URLS_PER_FILE, escapeXml } from "@belun/tool-engines/seo/xml-sitemap-generator";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  AUDIT_EN,
+  DEPTH_ROWS_EN,
+  FREE_LIMITS,
+  HREFLANG_EXAMPLE,
+  HREFLANG_INPUT_EN,
+  IMAGE_EXAMPLE,
+  IMAGE_LINE,
+  MINIMAL_EN,
+  OTHER_ROWS,
+  SEARCH_CONSOLE_ROWS,
+  SECTION_FILES_EN,
+  SECTION_INDEX_EN,
+  SECTION_LIST_EN,
+  SERVER_ERRORS,
+  SIZE_ROWS_EN,
+  URL_EXAMPLES_EN,
+} from "../../lib/sitemap-en";
+import type { ErrorAfter } from "../../lib/sitemap-errors";
+import {
+  type BingSupport,
+  SITEMAP_ELEMENTS,
+  SITEMAP_LIMITS,
+  URL_LIST_SOURCES_EN,
+} from "../../lib/sitemap-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono";
+// On a phone a row of the tag and limit tables is a card: the columns do not fit side by side.
+const cardRow = "max-sm:grid max-sm:gap-x-3 max-sm:py-2";
+const cardCell = "max-sm:py-0.5 max-sm:pr-0 break-words min-w-0";
+const cardWide = `${cardCell} max-sm:col-span-full`;
+const cardLabel = "block text-xs sm:hidden";
+const jump =
+  "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 whitespace-nowrap";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const code =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed";
+const text = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const btn =
+  "min-h-11 sm:min-h-9 px-4 py-1.5 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:pointer-events-none";
+const panel = "rounded-xl border border-zinc-200 dark:border-zinc-700";
+const summary = "cursor-pointer px-4 py-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300";
+const labelCls = "block text-xs font-semibold uppercase tracking-wide text-zinc-500";
+const inputCls =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const hint = "text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed";
+const check = "flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300 min-h-8";
+
+const SUPPORT_LABEL: Record<BingSupport, string> = {
+  required: "required",
+  read: "reads it",
+  ignored: "ignores it",
+  unsupported: "not supported",
+  undocumented: "not documented",
+};
+
+const AFTER_LABEL: Record<ErrorAfter, string> = {
+  fixed: "gone",
+  warned: "warns you",
+  refused: "nothing to build from",
+  absent: "cannot occur",
+  no: "depends on where you upload it",
+};
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+const size = (bytes: number) =>
+  bytes < 1024 * 1024
+    ? `${(bytes / 1024).toFixed(1)} KB`
+    : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+
+const ROBOTS_LINE = "Sitemap: https://example.com/sitemap.xml";
+const ESCAPES = ["&", "<", ">", '"', "'"].map((char) => `${char} → ${escapeXml(char)}`);
+const BIG = SIZE_ROWS_EN[SIZE_ROWS_EN.length - 1];
+
+const SOURCE_LABELS = {
+  urlForms: "URL|URLs",
+  read: "{name}: {count}.",
+  index:
+    "{name} is a sitemap index: it lists other sitemaps, not pages. Download those files and open them here together, and their lists are joined.",
+  robots: "{name} went into the filter under “Remove unwanted URLs”.",
+  skipped: "Left out: {list}.",
+  skips: {
+    status: "status other than 200",
+    noindex: "noindex",
+    canonical: "canonical points elsewhere",
+    files: "images, scripts and other files",
+    external: "links to other sites",
+    service: "service pages",
+  },
+  droppedDates:
+    "Nearly every page has the same date, {date}. That looks like the day of a build or an export, so lastmod was left out.",
+  carried: "Kept for the new file: images — {images}, hreflang links — {alternates}.",
+  media:
+    "Entries with video or news tags: {count}. The new file does not carry those tags, so keep the old file for these pages.",
+  noBase: "Fill in the base URL: the list has paths only.",
+  clean: "No problems found in the file.",
+  found: "Found in the file: {counts}.",
+  errorForms: "kind of error|kinds of errors",
+  warningForms: "kind of warning|kinds of warnings",
+  rebuilt:
+    "A new file without these problems is built below. Whatever could not be fixed is listed under the settings.",
+  line: "line {n}",
+  lines: "lines {n}",
+  times: "{n} in total",
+  nothing: "{name}: no URLs found.",
+  unreadable: "{name}: the file could not be read. XML, CSV, TXT and HTML files work.",
+  tooBig: "{name}: the file is larger than 120 MB.",
+  reading: "Reading files…",
+  pasted: "Pasted text",
+  folder: "Folder {name}",
+  htmlTitle: "Sitemap",
+  htmlRoot: "Pages",
+  issues: AUDIT_EN,
+};
+
+const SOURCES = [
+  [
+    "Google: Sitemaps report and its errors",
+    "https://support.google.com/webmasters/answer/7451001",
+  ],
+  [
+    "Google: build and submit a sitemap",
+    "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+  ],
+  [
+    "Google: do you need a sitemap",
+    "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
+  ],
+  [
+    "Google: image sitemaps",
+    "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+  ],
+  [
+    "Google: localized versions of pages",
+    "https://developers.google.com/search/docs/specialty/international/localized-versions",
+  ],
+  [
+    "Bing: sitemaps, July 2025",
+    "https://blogs.bing.com/webmaster/July-2025/Keeping-Content-Discoverable-with-Sitemaps-in-AI-Powered-Search",
+  ],
+  ["sitemaps.org protocol", "https://www.sitemaps.org/protocol.html"],
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/seo/xml-sitemap-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/seo/xml-sitemap-generator" }]}
+  category="seo"
+  categoryLabel="SEO Tools"
+  slug="xml-sitemap-generator"
+  name="XML Sitemap Generator"
+  heading="Free XML Sitemap Generator — Build and Check sitemap.xml"
+  title="Free XML Sitemap Generator Online — No Page Limit"
+  description="Build sitemap.xml from a URL list, CSV, site folder or crawl, or fix the one you have by its Search Console errors. Free, no signup, no page limit."
+  intro="The generator builds sitemap.xml from whatever you already have: a list of URLs, a crawler export, an HTML page, the folder of a static site, or an old sitemap. An old sitemap is checked first, and every problem gets its Search Console name and line number. Image and hreflang entries survive the rebuild. You can download XML, gzip, TXT, an HTML page, or a crawler that runs on your own computer."
+  howTo={[
+    {
+      name: "Bring your URLs",
+      text: "Paste one URL per line, or open a file: an old sitemap.xml, CSV, TXT, HTML, or the folder of a static site. With no list at all, use the console script or download the crawler. Set a base URL if your list has bare paths like /pricing.",
+    },
+    {
+      name: "Remove what should not be listed",
+      text: "Paste robots.txt to leave out blocked pages, add masks such as /tag/ or ?sort=, and switch on tracking removal. Dates can be set for every URL or appended per row: /blog/post, 2026-09-20.",
+    },
+    {
+      name: "Download and submit it",
+      text: "Read the warnings, press Download, and upload sitemap.xml to your site root. Copy the robots.txt line shown under the file, then submit the address once under Sitemaps in Search Console and in Bing Webmaster Tools.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I create an XML sitemap without a URL list?",
+      answer: "First open yourdomain.com/sitemap.xml, because most platforms publish one. If nothing is there, expand “No list: crawl your own site”. The console script runs in a tab of your site and saves a CSV that opens here. The downloadable crawler needs Node.js 18 or newer, has no page limit and writes sitemap.xml by itself. For a static site, opening the build folder is quicker than either.",
+    },
+    {
+      question: "Is there an XML sitemap generator to download?",
+      answer: "Yes. Press “Download sitemap-crawler.mjs” and run it with node sitemap-crawler.mjs https://yourdomain.com. It is one readable file with no dependencies. It obeys robots.txt, skips redirects, errors, noindex and non-canonical pages, splits past 50,000 URLs, and writes a report of everything it left out. Because it is a command, you can also put it in a nightly cron job or a build step.",
+    },
+    {
+      question: "Is there a limit on how many URLs I can add?",
+      answer: `Not a 500-page one. The list is processed in your browser, so the practical limit is your device's memory. The protocol has its own limit: one sitemap holds at most 50,000 URLs or 50 MB uncompressed. Paste more and the list is split into sitemap-1.xml, sitemap-2.xml and so on, with an index at sitemap.xml. ${fmt(BIG.n)} URLs become ${BIG.files - 1} sitemaps plus the index. Upload every file and submit only the index.`,
+    },
+    {
+      question: "Do changefreq and priority actually do anything?",
+      answer: "Not for Google or Bing: both say they ignore the two values. Yandex still lists them as supported. They do no harm, but the generator leaves them out unless you ask, because they only make the file longer. The optional element worth getting right is lastmod.",
+    },
+    {
+      question: "What date format does lastmod need?",
+      answer: "W3C Datetime: 2026-09-20, or a full timestamp like 2026-09-20T14:30:00+00:00. Bing recommends including the time. US-style 09/20/2026 is an error, while a day-first date such as 20.09.2026 is converted for you. Google uses lastmod only while it stays believable, so one date across the whole site is worse than none. The generator drops such dates when it reads a file or a folder.",
+    },
+    {
+      question: "Why does my sitemap fail to parse in Search Console?",
+      answer: "Most often because of an unescaped ampersand. /search?q=shoes&sort=price has to be written as /search?q=shoes&amp;sort=price inside loc, or the XML is malformed and the whole file is rejected. The other usual suspects are an undeclared image: or xhtml: prefix and an HTML error page served at the sitemap address. Open the file here and the checker names the line.",
+    },
+    {
+      question: "How do I submit a sitemap to Google and Bing?",
+      answer: "In Search Console: Indexing → Sitemaps → Add a new sitemap, then type the path. In Bing Webmaster Tools: Sitemaps → Submit sitemap. Once is enough, both re-read the file on their own. Add a Sitemap: line to robots.txt as well. Google retired its ping address in 2023, so ping calls in deploy scripts no longer do anything. For instant notice of new URLs Bing has IndexNow.",
+    },
+    {
+      question: "Does a sitemap help my rankings?",
+      answer: "No, it helps discovery: new and deeply buried pages get found sooner. Google's own advice is that a site of about 500 pages or fewer, with every page linked from another, may not need one. It earns its place on larger sites, on new sites with few links, and wherever pages are hard to reach by clicking.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "robots-txt-generator",
+      category: "seo",
+      name: "Robots.txt Generator",
+      description: "Build a valid robots.txt with allow/disallow rules and AI crawler blocking.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Meta Tag Generator",
+      description: "Generate SEO, Open Graph, and Twitter Card meta tags with a live preview.",
+    },
+    {
+      slug: "serp-snippet-preview",
+      category: "seo",
+      name: "SERP Snippet Preview",
+      description: "Preview a Google result with live pixel-width and truncation warnings.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "URL Slug Generator",
+      description: "Turn any title into a clean, SEO-friendly URL slug.",
+    },
+    {
+      slug: "xml-formatter",
+      category: "dev",
+      name: "XML Formatter",
+      description: "Indent, check and minify XML; errors show the line and column.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-4">
+    <div
+      class="max-w-3xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        To make an XML sitemap, collect the URLs you want in search, turn them into
+        <span class={mono}>sitemap.xml</span>, upload it to your site root, add
+        <span class={`${mono} break-all`}>{ROBOTS_LINE}</span> to robots.txt, and submit the address once in Search
+        Console and Bing Webmaster Tools. Where you start depends on what you have:
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse text-zinc-700 dark:text-zinc-300">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>You have</th>
+              <th class={th}>Do this</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={rowCls}>
+              <td class={td}>A list or a spreadsheet column</td>
+              <td class={td}>paste it into the field</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>A sitemap with errors</td>
+              <td class={td}>
+                open the file: it is checked against the
+                <a href="#search-console-errors" class={link}>Search Console errors</a> and rebuilt
+              </td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>A crawler's CSV</td>
+              <td class={td}>open it: redirects, 404s, noindex and other canonicals are dropped</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>A static site</td>
+              <td class={td}>“Site folder”: pages, dates, noindex and images are read from the files</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>WordPress, Blogger, Shopify…</td>
+              <td class={td}>
+                see <a href="#already-have-one" class={link}>where the sitemap already is</a>
+              </td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Only the live site</td>
+              <td class={td}>the console script, or the <a href="#crawl-your-site" class={link}>downloadable crawler</a> with no page limit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <details class="text-sm text-zinc-700 dark:text-zinc-300">
+        <summary class="cursor-pointer py-1 font-medium">What a finished sitemap.xml looks like</summary>
+        <pre tabindex="0" aria-label="Example of sitemap.xml" class={`${code} mt-2`}><code>{MINIMAL_EN}</code></pre>
+      </details>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <a href="#search-console-errors" class={jump}>Search Console errors ↓</a> ·
+        <a href="#already-have-one" class={jump}>platforms ↓</a> ·
+        <a href="#crawl-your-site" class={jump}>crawling, free limits ↓</a> ·
+        <a href="#sitemap-elements" class={jump}>what Google and Bing read ↓</a> ·
+        <a href="#sitemap-limits" class={jump}>limits ↓</a> ·
+        <a href="#what-it-writes" class={jump}>how URLs are written ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="xml-sitemap-generator"
+    data-copied-label="Copied!"
+    data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    data-undo-label="Undo"
+    class="space-y-6"
+    data-labels='{"copied":"Copied!","url":"URL","urls":"URLs","urlForms":"URL|URLs","skipped":"skipped","kb":"KB","mb":"MB"}'
+    data-partner="bing"
+    data-source-labels={JSON.stringify(SOURCE_LABELS)}
+  >
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="space-y-1.5 sm:col-span-2">
+        <label
+          for="xsg-base"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Base URL (optional, resolves bare paths)
+        </label>
+        <input
+          data-base
+          id="xsg-base"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="https://example.com"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="xsg-changefreq"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Change frequency
+        </label>
+        <select
+          data-changefreq
+          id="xsg-changefreq"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="" selected>Omit the element</option>
+          <option value="always">always</option>
+          <option value="hourly">hourly</option>
+          <option value="daily">daily</option>
+          <option value="weekly">weekly</option>
+          <option value="monthly">monthly</option>
+          <option value="yearly">yearly</option>
+          <option value="never">never</option>
+        </select>
+      </div>
+    </div>
+
+    <div data-drop class="space-y-1.5 rounded-xl ring-zinc-400">
+      <label
+        for="xsg-urls"
+        class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+      >
+        URLs — one per line, then optionally <span class="font-mono normal-case">, date, changefreq, priority, image URL</span>
+      </label>
+      <textarea
+        data-urls
+        id="xsg-urls"
+        rows="10"
+        spellcheck="false"
+        placeholder="https://example.com/&#10;/pricing&#10;/blog/how-we-ship, 2026-09-14, monthly, 0.6"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >https://example.com/
+https://example.com/pricing
+https://example.com/blog/
+https://example.com/blog/how-we-ship, 2026-09-14, monthly, 0.6
+https://example.com/search?q=shoes&sort=price
+https://example.com/contact</textarea>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <button data-pick-files type="button" class={btn}>Open file</button>
+        <button data-pick-folder type="button" class={btn}>Site folder</button>
+        <button data-clear type="button" class={btn}>Clear</button>
+      </div>
+      <input
+        data-files
+        type="file"
+        multiple
+        accept=".xml,.gz,.csv,.tsv,.txt,.html,.htm,text/xml,application/xml,text/csv,text/plain,text/html"
+        class="hidden"
+        tabindex="-1"
+        aria-label="Files with a list of URLs"
+      />
+      <input
+        data-folder
+        type="file"
+        webkitdirectory
+        multiple
+        class="hidden"
+        tabindex="-1"
+        aria-label="Folder of a static site"
+      />
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
+        Works with an old sitemap.xml or .xml.gz, a crawler's CSV, TXT, an HTML page with links, and
+        the folder of a static site. Drop a file on the field, or paste code and tables as they are.
+      </p>
+    </div>
+
+    <div
+      data-report
+      role="status"
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 break-words"
+    >
+    </div>
+    <div data-folder-options class="hidden text-sm text-zinc-700 dark:text-zinc-300">
+      <div class="flex flex-wrap gap-x-6">
+        <label class={check} for="xsg-drop-ext">
+          <input data-drop-ext id="xsg-drop-ext" type="checkbox" class="mt-0.5 h-4 w-4 flex-none" />
+          <span>URLs on the site have no .html</span>
+        </label>
+        <label class={check} for="xsg-folder-images">
+          <input
+            data-folder-images
+            id="xsg-folder-images"
+            type="checkbox"
+            class="mt-0.5 h-4 w-4 flex-none"
+          />
+          <span>Add the pages' images (needs the base URL)</span>
+        </label>
+      </div>
+    </div>
+
+    <details data-crawl class={panel}>
+      <summary class={summary}>No list: crawl your own site</summary>
+      <div class="space-y-4 px-4 pb-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <p>
+          This page cannot read your site: browsers block such requests between sites (CORS). A tab of
+          the site itself can, and so can a script on your computer. Pick one:
+        </p>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1.5">
+            <label for="xsg-crawl-pause" class={labelCls}>Pause, ms</label>
+            <input
+              data-crawl-pause
+              id="xsg-crawl-pause"
+              type="text"
+              inputmode="numeric"
+              value="200"
+              class={`${inputCls} max-w-32`}
+            />
+          </div>
+          <label class={check} for="xsg-crawl-images">
+            <input
+              data-crawl-images
+              id="xsg-crawl-images"
+              type="checkbox"
+              class="mt-0.5 h-4 w-4 flex-none"
+            />
+            <span>Collect images for Google Images</span>
+          </label>
+        </div>
+
+        <h3 class="font-semibold">1. Crawler for your computer, no page limit</h3>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1.5">
+            <label for="xsg-crawler-max" class={labelCls}>Pages at most, 0 = no limit</label>
+            <input
+              data-crawler-max
+              id="xsg-crawler-max"
+              type="text"
+              inputmode="numeric"
+              value="0"
+              class={`${inputCls} max-w-40`}
+            />
+          </div>
+          <button data-crawler-save type="button" class={btn}>Download sitemap-crawler.mjs</button>
+        </div>
+        <p>
+          Needs <a href="https://nodejs.org/" rel="noopener" target="_blank" class={link}>Node.js</a> 18
+          or newer and nothing else. Open a terminal in the download folder and run:
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <code data-crawler-command class="font-mono text-xs break-all"></code>
+          <button data-crawler-command-copy type="button" class="min-h-11 sm:min-h-8 text-xs underline underline-offset-2">
+            Copy command
+          </button>
+        </div>
+        <p class={hint}>
+          It obeys robots.txt and leaves out redirects, errors, noindex and non-canonical pages. It
+          writes sitemap.xml (replacing one in the same folder), splits past 50,000 URLs, and puts
+          everything it saw into crawl-report.csv. Masks from the filter below go into the file. Ctrl+C
+          stops early and writes what was found.
+        </p>
+
+        <h3 class="font-semibold">2. Console script, nothing to install</h3>
+        <ol class="list-decimal pl-5 space-y-1">
+          <li>Copy the script.</li>
+          <li>
+            Open the home page of your site, press F12, go to the Console tab, paste and press Enter.
+            Chrome asks you to type <span class="font-mono">allow pasting</span> the first time.
+          </li>
+          <li>
+            A file <span class="font-mono">urls-yourdomain.csv</span> is saved. Open it with “Open file”
+            above.
+          </li>
+        </ol>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1.5">
+            <label for="xsg-crawl-max" class={labelCls}>Pages at most</label>
+            <input
+              data-crawl-max
+              id="xsg-crawl-max"
+              type="text"
+              inputmode="numeric"
+              value="500"
+              class={`${inputCls} max-w-40`}
+            />
+          </div>
+          <button data-crawl-copy type="button" class={btn}>Copy script</button>
+        </div>
+        <pre
+          tabindex="0"
+          aria-label="Text of the script"
+          class={`${code} max-h-64`}><code data-crawl-code></code></pre>
+        <p class={hint}>
+          Both follow links of one domain, ask for pages without cookies, so they see what a visitor
+          sees, and send nothing anywhere else. Neither sees links that JavaScript adds after loading.
+          The console script does not read robots.txt: paste yours into the filter below. Pasting
+          somebody's code into the console is risky in general, which is why its text is shown in full.
+        </p>
+      </div>
+    </details>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="space-y-1.5">
+        <label
+          for="xsg-lastmod-mode"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Last modified
+        </label>
+        <select
+          data-lastmod-mode
+          id="xsg-lastmod-mode"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none" selected>Omit the element</option>
+          <option value="today">Today</option>
+          <option value="fixed">Pick a date</option>
+        </select>
+      </div>
+      <div data-lastmod-field class="hidden space-y-1.5">
+        <label
+          for="xsg-lastmod-value"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Date
+        </label>
+        <input
+          data-lastmod-value
+          id="xsg-lastmod-value"
+          type="date"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="xsg-priority-mode"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Priority
+        </label>
+        <select
+          data-priority-mode
+          id="xsg-priority-mode"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none" selected>Omit the element</option>
+          <option value="auto">Auto, by path depth</option>
+          <option value="fixed">Same for every URL</option>
+        </select>
+      </div>
+      <div data-priority-field class="hidden space-y-1.5">
+        <label
+          for="xsg-priority-value"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Value (0.0–1.0)
+        </label>
+        <input
+          data-priority-value
+          id="xsg-priority-value"
+          type="text"
+          inputmode="decimal"
+          value="0.5"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <details data-clean class={panel}>
+      <summary class={summary}>Remove unwanted URLs: masks, robots.txt, tracking</summary>
+      <div class="grid gap-4 px-4 pb-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="xsg-exclude" class={labelCls}>Leave out URLs by mask</label>
+          <textarea
+            data-exclude
+            id="xsg-exclude"
+            rows="5"
+            spellcheck="false"
+            placeholder="/tag/&#10;?sort=&#10;*.pdf$"
+            class={`${inputCls} font-mono`}></textarea>
+          <p class={hint}>
+            One per line. * is any characters, $ is the end of the URL. A mask without a leading /
+            matches anywhere.
+          </p>
+        </div>
+        <div class="space-y-1.5">
+          <label for="xsg-robots" class={labelCls}>Your robots.txt</label>
+          <textarea
+            data-robots
+            id="xsg-robots"
+            rows="5"
+            spellcheck="false"
+            placeholder="User-agent: *&#10;Disallow: /cart"
+            class={`${inputCls} font-mono`}></textarea>
+          <p class={hint}>
+            URLs closed to both Google and Bing are left out. Those closed to only one of them stay,
+            with a warning.
+          </p>
+        </div>
+        <div class="space-y-2">
+          <label class={check} for="xsg-strip">
+            <input data-strip-tracking id="xsg-strip" type="checkbox" class="mt-0.5 h-4 w-4 flex-none" />
+            <span>Remove tracking: utm_*, gclid, fbclid, msclkid, session IDs</span>
+          </label>
+          <label class={check} for="xsg-https">
+            <input data-force-https id="xsg-https" type="checkbox" class="mt-0.5 h-4 w-4 flex-none" />
+            <span>Write http as https</span>
+          </label>
+        </div>
+        <div class="space-y-1.5">
+          <label for="xsg-slash" class={labelCls}>Trailing slash</label>
+          <select data-slash id="xsg-slash" class={inputCls}>
+            <option value="keep" selected>Leave as it is</option>
+            <option value="add">Add everywhere</option>
+            <option value="remove">Remove everywhere</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <details data-more class={panel}>
+      <summary class={summary}>Several files, languages, file name</summary>
+      <div class="grid gap-4 px-4 pb-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label for="xsg-split" class={labelCls}>Splitting</label>
+          <select data-split id="xsg-split" class={inputCls}>
+            <option value="limit" selected>Only past 50,000 URLs / 50 MB</option>
+            <option value="section">By site section</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label for="xsg-file-name" class={labelCls}>File name</label>
+          <input
+            data-file-name
+            id="xsg-file-name"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="sitemap.xml"
+            class={`${inputCls} font-mono`}
+          />
+        </div>
+        <div class="space-y-1.5 sm:col-span-2">
+          <label for="xsg-locales" class={labelCls}>Languages for hreflang</label>
+          <input
+            data-locales
+            id="xsg-locales"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder={HREFLANG_INPUT_EN}
+            class={`${inputCls} font-mono`}
+          />
+          <p class={hint}>
+            A language code and the start of its pages' URLs; a subdomain works too:
+            de=https://de.example.com/. Pages with the same rest of the URL are linked together.
+          </p>
+        </div>
+      </div>
+    </details>
+
+    <div data-issues class="hidden space-y-2"></div>
+
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Your sitemap.xml — <span data-stats class="font-mono normal-case tracking-normal"></span>
+        </div>
+        <div class="flex gap-2">
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Copy
+          </button>
+          <a
+            data-download
+            href="#"
+            download="sitemap.xml"
+            class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Download
+          </a>
+        </div>
+      </div>
+      <pre
+        tabindex="0"
+        aria-label="The finished file"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed max-h-[32rem]"><code data-output></code></pre>
+      <p data-truncated class="hidden text-xs text-zinc-500">
+        The preview stops after 400 lines. The downloaded file contains every URL.
+      </p>
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <span class="text-xs text-zinc-500">Other formats:</span>
+        <button data-format data-gzip type="button" class={btn}>.xml.gz</button>
+        <button data-format data-txt type="button" class={btn}>TXT</button>
+        <button data-format data-html type="button" class={btn}>HTML page</button>
+        <button data-zip type="button" class={`${btn} hidden`}>All files as ZIP</button>
+      </div>
+      <div data-extra-files class="hidden flex-wrap gap-2 pt-1"></div>
+      <div class="flex flex-wrap items-center gap-2 pt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        <span>Line for robots.txt:</span>
+        <code data-robots-line class="font-mono break-all text-zinc-700 dark:text-zinc-300"></code>
+        <button data-robots-line-copy type="button" class="min-h-11 sm:min-h-8 underline underline-offset-2">
+          Copy line
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="search-console-errors">
+      <h2 class="text-xl font-semibold mb-2">Search Console sitemap errors and what fixes them</h2>
+      <p class={`${text} mb-4`}>
+        The labels are the ones the Sitemaps report uses; the video and News ones are left out. For
+        each row a broken sample went through the checker and was rebuilt by the generator while this
+        page was made, and the last column is the outcome. The 50 MB row is the exception: its result
+        comes from the engine's test.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Label in Search Console</th>
+              <th class={th}>Cause</th>
+              <th class={th}>In the new file</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SEARCH_CONSOLE_ROWS.map((e) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    {e.label}
+                    {e.shown && (
+                      <span class={`${mono} block text-xs text-zinc-500 dark:text-zinc-400 break-all`}>
+                        {e.shown}
+                      </span>
+                    )}
+                  </td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{e.cause}</td>
+                  <td class={`${td} text-zinc-500 dark:text-zinc-400`}>
+                    {AFTER_LABEL[e.after]}
+                    {!e.found && " (the checker does not see it)"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-4`}>
+        The report has more labels that are about your server, and no generator can fix those:
+        {SERVER_ERRORS.join(", ")}. Open the sitemap's address in a private window: it has to answer
+        with status 200, without a redirect or a login, and robots.txt must not block it. “Sitemap
+        contains urls which are blocked by robots.txt” goes away once you paste robots.txt into the
+        filter above.
+      </p>
+      <h3 class="font-semibold mt-6 mb-3">Problems the report has no label for</h3>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Problem</th>
+              <th class={th}>Cause</th>
+              <th class={th}>In the new file</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              OTHER_ROWS.map((e) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    {e.label}
+                    {e.shown && (
+                      <span class={`${mono} block text-xs text-zinc-500 dark:text-zinc-400 break-all`}>
+                        {e.shown}
+                      </span>
+                    )}
+                  </td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{e.cause}</td>
+                  <td class={`${td} text-zinc-500 dark:text-zinc-400`}>
+                    {AFTER_LABEL[e.after]}
+                    {!e.found && " (the checker does not see it)"}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="already-have-one">
+      <h2 class="text-xl font-semibold mb-2">Where your platform already keeps a sitemap</h2>
+      <p class={`${text} mb-4`}>
+        Start by opening <span class={mono}>yourdomain.com/sitemap.xml</span>. If a file comes
+        back, you already have a sitemap and only need to check and submit it. If not, this table shows
+        where each platform keeps one, or where to get the URL list.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Platform or situation</th>
+              <th class={th}>Where to look</th>
+              <th class={th}>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              URL_LIST_SOURCES_EN.map((s) => (
+                <tr class={rowCls}>
+                  <td class={td}>{s.platform}</td>
+                  <td class={`${td} ${mono} text-zinc-600 dark:text-zinc-400`}>{s.where}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{s.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5`}>
+        A separate file is worth it in three cases: the platform's own is full of URLs that should not
+        be there (tag archives, parameter URLs, <span class={mono}>noindex</span> pages, redirects), you
+        want a sitemap for one section only, or the site is static and nothing generates one. Otherwise
+        the built-in file wins, because it updates itself.
+      </p>
+    </section>
+
+    <section id="crawl-your-site">
+      <h2 class="text-xl font-semibold mb-2">Crawling a site for free: which way fits</h2>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}></th>
+              <th class={th}>Console script</th>
+              <th class={th}>Downloaded crawler</th>
+              <th class={th}>Site folder</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-400">
+            <tr class={rowCls}>
+              <td class={td}>Needs</td>
+              <td class={td}>A desktop browser</td>
+              <td class={td}>Node.js 18 or newer</td>
+              <td class={td}>The built site on your disk</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Page limit</td>
+              <td class={td}>The number you set, up to 50,000</td>
+              <td class={td}>None, or the number you set</td>
+              <td class={td}>None</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>robots.txt</td>
+              <td class={td}>Paste it into the filter</td>
+              <td class={td}>Read and obeyed</td>
+              <td class={td}>Paste it into the filter</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Redirects, errors</td>
+              <td class={td}>Dropped when the CSV is opened</td>
+              <td class={td}>Dropped</td>
+              <td class={td}>Error pages dropped by name</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>noindex, canonical</td>
+              <td class={td}>HTML and HTTP header</td>
+              <td class={td}>HTML and HTTP header</td>
+              <td class={td}>HTML</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>lastmod from</td>
+              <td class={td}>Last-Modified header</td>
+              <td class={td}>Last-Modified header</td>
+              <td class={td}>File dates</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>On a schedule</td>
+              <td class={td}>No</td>
+              <td class={td}>Yes, it is one command</td>
+              <td class={td}>No</td>
+            </tr>
+            <tr class={rowCls}>
+              <td class={td}>Finds unlinked pages</td>
+              <td class={td}>No</td>
+              <td class={td}>No</td>
+              <td class={td}>Yes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5 mb-3`}>
+        A hosted generator does the crawling on its own servers, and that is what the free caps are
+        for. These are the limits stated on the tools' own pages on November 24, 2026:
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse max-w-2xl">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Tool</th>
+              <th class={th}>How it works</th>
+              <th class={th}>Free limit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FREE_LIMITS.map((l) => (
+                <tr class={rowCls}>
+                  <td class={td}>{l.name}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{l.how}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{l.limit}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5`}>
+        For a site under 500 pages a hosted crawler is the least effort, and there is nothing wrong with
+        using one. The scripts here pay off on bigger sites, on sites whose firewall turns unknown
+        crawlers away, and when the sitemap has to be rebuilt every night. Set a page limit or masks if the site has
+        calendars or endless filters: without them a crawl of such a site never ends.
+      </p>
+    </section>
+
+    <section id="sitemap-elements">
+      <h2 class="text-xl font-semibold mb-2">Which sitemap tags Google, Bing and Yandex read</h2>
+      <p class={`${text} mb-4`}>
+        Of the four standard tags, Google and Bing use two: <span class={mono}>&lt;loc&gt;</span>
+        and <span class={mono}>&lt;lastmod&gt;</span>. That is why the other two are off by default here.
+        Google adds four extensions on top. Yandex reads all four standard tags and nothing else.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table role="table" class="w-full text-sm border-collapse max-sm:block">
+          <thead class="max-sm:sr-only">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Tag</th>
+              <th class={th}>Google</th>
+              <th class={th}>Bing</th>
+              <th class={th}>Yandex</th>
+              <th class={th}>What it does</th>
+            </tr>
+          </thead>
+          <tbody class="max-sm:block">
+            {
+              SITEMAP_ELEMENTS.map((e) => (
+                <tr role="row" class={`${rowCls} ${cardRow} max-sm:grid-cols-3`}>
+                  <td role="cell" class={`${td} ${mono} sm:whitespace-nowrap ${cardWide}`}>{e.tag}</td>
+                  <td role="cell" class={`${td} ${cardCell} text-zinc-500 sm:whitespace-nowrap`}>
+                    <span class={cardLabel}>Google</span>
+                    {SUPPORT_LABEL[e.google]}
+                  </td>
+                  <td role="cell" class={`${td} ${cardCell} text-zinc-500 sm:whitespace-nowrap`}>
+                    <span class={cardLabel}>Bing</span>
+                    {SUPPORT_LABEL[e.bing]}
+                  </td>
+                  <td role="cell" class={`${td} ${cardCell} text-zinc-500 sm:whitespace-nowrap`}>
+                    <span class={cardLabel}>Yandex</span>
+                    {SUPPORT_LABEL[e.yandex]}
+                  </td>
+                  <td role="cell" class={`${td} ${cardWide} text-zinc-600 dark:text-zinc-400`}>{e.note.en}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5 mb-3`}>
+        Images go on the same row as their page, as full addresses. Up to 1,000 per page, and Google
+        wants both domains verified in Search Console when they sit on another host. The row
+        <span class={`${mono} break-all`}>{IMAGE_LINE}</span> becomes:
+      </p>
+      <pre tabindex="0" aria-label="Example of an image sitemap" class={code}><code>{IMAGE_EXAMPLE}</code></pre>
+      <p class={`${text} mt-5 mb-3`}>
+        Language versions can be declared in the sitemap instead of in every page's
+        <span class={mono}>&lt;head&gt;</span>. Two URLs and
+        <span class={mono}>{HREFLANG_INPUT_EN}</span> in “Languages for hreflang” give:
+      </p>
+      <pre tabindex="0" aria-label="Example of hreflang in a sitemap" class={code}><code>{HREFLANG_EXAMPLE}</code></pre>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Where your languages do not share one URL pattern, write the versions on the row:
+        <span class={`${mono} break-all`}>https://example.com/preise, de=https://example.com/preise, en=https://example.com/pricing</span>.
+        Video and news entries are not written.
+      </p>
+    </section>
+
+    <section id="sitemap-limits">
+      <h2 class="text-xl font-semibold mb-2">Sitemap size limits, formats and file rules</h2>
+      <p class={`${text} mb-4`}>
+        The numbers come from the sitemaps.org protocol and the engines' own documentation.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table role="table" class="w-full text-sm border-collapse max-sm:block">
+          <thead class="max-sm:sr-only">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>What</th>
+              <th class={th}>Limit</th>
+              <th class={th}>What it means</th>
+            </tr>
+          </thead>
+          <tbody class="max-sm:block">
+            {
+              SITEMAP_LIMITS.map((l) => (
+                <tr role="row" class={`${rowCls} ${cardRow} max-sm:grid-cols-2`}>
+                  <td role="cell" class={`${td} ${cardCell}`}>{l.what.en}</td>
+                  <td role="cell" class={`${td} ${cardCell} ${mono} sm:whitespace-nowrap`}>{l.value.en}</td>
+                  <td role="cell" class={`${td} ${cardWide} text-zinc-600 dark:text-zinc-400`}>{l.note.en}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-5 mb-3`}>
+        In practice the URL count is the limit you meet first. These are real builds of lists with a
+        date on every row and addresses like
+        <span class={`${mono} break-all`}>https://example.com/catalog/category-7/item-120/</span>:
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse max-w-md">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>URLs</th>
+              <th class={th}>Files</th>
+              <th class={th}>Total size</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_ROWS_EN.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{fmt(r.n)}</td>
+                  <td class={`${td} ${mono}`}>{r.files === 1 ? "1" : `${r.files - 1} + index`}</td>
+                  <td class={`${td} ${mono}`}>{size(r.bytes)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-6 mb-3`}>
+        Splitting pays off long before {fmt(MAX_URLS_PER_FILE)} URLs: Search Console filters its
+        indexing report by sitemap, so one file per section shows which section is indexed worst. A list
+        of {SECTION_LIST_EN.length} URLs set to “By site section” becomes
+        {SECTION_FILES_EN.map((f) => `${f.name} (${f.urls})`).join(", ")} and this index:
+      </p>
+      <pre tabindex="0" aria-label="Example of a sitemap index" class={code}><code>{SECTION_INDEX_EN}</code></pre>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        A section is the first folder of the URL. Folders with one page and pages in the root share the
+        file called pages. Upload every file and submit only the index.
+      </p>
+    </section>
+
+    <section id="what-it-writes">
+      <h2 class="text-xl font-semibold mb-2">How URLs and priorities are written into the file</h2>
+      <p class={`${text} mb-4`}>
+        Five characters cannot stay raw inside a sitemap:
+        <span class={mono}>{ESCAPES.join(", ")}</span>. Other letters are percent-encoded and host names
+        go into punycode. The right column is what the generator puts into
+        <span class={mono}>&lt;loc&gt;</span>.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse min-w-[36rem]">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>In the list</th>
+              <th class={th}>Address</th>
+              <th class={th}>In the file</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              URL_EXAMPLES_EN.map((e) => (
+                <tr class={rowCls}>
+                  <td class={td}>{e.what}</td>
+                  <td class={`${td} ${mono} text-xs break-all`}>{e.from}</td>
+                  <td class={`${td} ${mono} text-xs break-all`}>{e.to}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${text} mt-6 mb-3`}>
+        “Priority → Auto, by path depth” counts the folders in the URL. Google and Bing ignore the
+        number; it is there for Yandex.
+      </p>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>URL</th>
+              <th class={th}>Depth</th>
+              <th class={th}>Priority</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              DEPTH_ROWS_EN.map((d) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono} text-xs break-all`}>{d.url}</td>
+                  <td class={`${td} ${mono}`}>{d.depth}</td>
+                  <td class={`${td} ${mono}`}>{d.priority}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sitemap-sources">
+      <h2 class="text-xl font-semibold mb-2">Sources</h2>
+      <ul class={`${text} list-disc pl-5 space-y-1`}>
+        {
+          SOURCES.map(([name, url]) => (
+            <li>
+              <a href={url} rel="noopener" target="_blank" class={link}>
+                {name}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/xml-sitemap-generator/mount";
+  const el = document.getElementById("xml-sitemap-generator");
+  if (el) mount(el);
+</script>

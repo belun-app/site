@@ -1,0 +1,497 @@
+---
+import { printPixels } from "@belun/tool-engines/math/aspect-ratio-calculator";
+import AspectRatioTool from "../../../components/AspectRatioTool.astro";
+import AspectSizeButton from "../../../components/AspectSizeButton.astro";
+import AspectTables from "../../../components/AspectTables.astro";
+import PhoneFold from "../../../components/PhoneFold.astro";
+import PhoneFoldScript from "../../../components/PhoneFoldScript.astro";
+import TypingScroll from "../../../components/TypingScroll.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  FFMPEG,
+  PHONE_TO_32,
+  RESOLUTIONS,
+  TO_VERTICAL,
+  VERTICAL_FROM_4K,
+  barsText,
+  heightCell,
+  padOf,
+  ratioOf,
+  decimalOf as ratioToOne,
+  nameOf as standardName,
+  num as toNum,
+  pct as toPct,
+} from "../../../lib/aspect-tables";
+
+// Every ratio, size, share and bar on this page comes from the calculator's engine.
+const num = (n: number, maxDecimals = 2) => toNum(n, "ru", maxDecimals);
+const pct = (part: number) => toPct(part, "ru");
+const decimalOf = (w: number, h: number) => ratioToOne(w, h, "ru");
+const nameOf = (w: number, h: number) => standardName(w, h, "ru");
+
+/** Sizes of a format; the build fails if one of them is not exactly that format. */
+const sizesOf = (rw: number, rh: number, widths: number[]) =>
+  widths.map((w) => {
+    const h = (w * rh) / rw;
+    if (!Number.isInteger(h)) throw new Error(`${w} px is not a whole ${rw}:${rh} width`);
+    return { w, h };
+  });
+const list = (sizes: { w: number; h: number }[]) => sizes.map((s) => `${s.w}×${s.h}`).join(", ");
+
+/** Lead: ready sizes for the formats people ask about. */
+const sizes169 = sizesOf(16, 9, [1280, 1920, 2560, 3840]);
+const sizes34 = sizesOf(3, 4, [900, 1080, 1200, 3024]);
+const sizes219 = [
+  { w: 2560, h: 1080 },
+  { w: 3440, h: 1440 },
+];
+for (const s of sizes219) {
+  if (nameOf(s.w, s.h) !== "≈ 21:9") throw new Error(`${s.w}×${s.h} is not named 21:9`);
+}
+const leadRows = [
+  { label: "16:9", sizes: sizes169, where: "видео, мониторы, телевизоры" },
+  { label: "9:16", sizes: sizesOf(9, 16, [720, 1080, 2160]), where: "Shorts, Reels, сторис" },
+  { label: "4:3", sizes: sizesOf(4, 3, [800, 1024, 1600, 4032]), where: "фото с телефона, слайды" },
+  { label: "3:4", sizes: sizes34, where: "карточки товаров, портретные фото" },
+  { label: "21:9", sizes: sizes219, where: "ультраширокие мониторы" },
+];
+
+/** «16 на 9 в пикселях»: the height for every common width. */
+const wideWidths = [640, 854, 960, 1024, 1280, 1366, 1600, 1920, 2048, 2560, 3840, 5120, 7680];
+const wideRatios = [
+  { label: "16:9", w: 16, h: 9 },
+  { label: "16:10", w: 16, h: 10 },
+  { label: "3:2", w: 3, h: 2 },
+  { label: "4:3", w: 4, h: 3 },
+  { label: "5:4", w: 5, h: 4 },
+];
+const tallWidths = [360, 600, 720, 900, 1080, 1200, 1440, 2160, 3024];
+const tallRatios = [
+  { label: "9:16", w: 9, h: 16 },
+  { label: "2:3", w: 2, h: 3 },
+  { label: "3:4", w: 3, h: 4 },
+  { label: "4:5", w: 4, h: 5 },
+];
+/** FAQ «16 на 9 в пикселях»: only the widths that give a whole height. */
+const exact169 = list(
+  wideWidths.filter((w) => Number.isInteger((w * 9) / 16)).map((w) => ({ w, h: (w * 9) / 16 })),
+);
+
+/** Photo paper and document photos, width × height in centimetres. */
+const papers = [
+  { name: "3×4 см (документы)", w: 3, h: 4 },
+  { name: "3,5×4,5 см (документы)", w: 3.5, h: 4.5 },
+  { name: "9×13 см", w: 9, h: 13 },
+  { name: "10×15 см", w: 10, h: 15 },
+  { name: "13×18 см", w: 13, h: 18 },
+  { name: "15×20 см", w: 15, h: 20 },
+  { name: "15×21 см", w: 15, h: 21 },
+  { name: "20×30 см", w: 20, h: 30 },
+  { name: "21×29,7 см (A4)", w: 21, h: 29.7 },
+  { name: "30×40 см", w: 30, h: 40 },
+  { name: "30×45 см", w: 30, h: 45 },
+];
+const print = (cmW: number, cmH: number, dpi: number) =>
+  `${printPixels(cmW, dpi)}×${printPixels(cmH, dpi)}`;
+
+const th = "py-2 pr-2 sm:pr-4 font-medium";
+const td = "py-1.5 pr-2 sm:pr-4";
+const row = "border-t border-zinc-200 dark:border-zinc-800";
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/aspect-ratio-calculator/"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/aspect-ratio-calculator/" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="aspect-ratio-calculator"
+  name="Калькулятор соотношения сторон"
+  heading="Соотношение сторон: калькулятор и таблица разрешений"
+  title="Калькулятор соотношения сторон: 16:9, 4:3, 21:9 в пикселях"
+  description="Введите 1920×1080 или «16 на 9»: соотношение сторон, размеры в пикселях, что отрежется и какие будут поля. Таблицы 16:9, 4:3, 3:4, 9:16 и 21:9."
+  intro={`Калькулятор показывает соотношение сторон для любой пары «ширина × высота» и ближайший стандарт, пересчитывает размеры при масштабировании и считает переход в другой формат: сколько отрежет обрезка, какими выйдут поля. Ниже таблицы: ${RESOLUTIONS.length} разрешений, ряды 16:9, 4:3, 3:4 и 9:16 в пикселях, полосы у видео на широких и узких экранах, размеры для соцсетей и печати.`}
+  howTo={[
+    {
+      name: "Введите размер или формат",
+      text: "Укажите ширину и высоту, нажмите пресет или напишите одной строкой: «16 на 9», «1920×1080», «2,39:1», «4K». Размер из таблицы подставляется нажатием.",
+    },
+    {
+      name: "Посмотрите соотношение сторон",
+      text: "Соотношение сокращается до наименьших целых чисел: 1920×1080 даёт 16:9, 1280×1024 — 5:4. Если формат продаётся под другим именем, оно показано ниже: 1440×900 — это 8:5, то есть 16:10.",
+    },
+    {
+      name: "Масштабируйте без искажений",
+      text: "Введите новую ширину и получите высоту или наоборот. Если результат пришлось округлить, рядом есть точное значение и ближайший размер с чётными сторонами для видео.",
+    },
+    {
+      name: "Сравните обрезку и поля",
+      text: "В блоке «Перевести в другой формат» укажите 9:16 или точный размер вроде 1080×1920: калькулятор посчитает потерянные пиксели, толщину полей и искажение при растяжении.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Какое соотношение сторон у 1920×1080?",
+      answer:
+        "16:9. Наибольший общий делитель 1920 и 1080 — 120: 1920 ÷ 120 = 16, 1080 ÷ 120 = 9. Ровно то же соотношение у 1280×720, 1600×900, 2560×1440, 3840×2160 и 7680×4320: это одно семейство разрешений, отличается только размер.",
+    },
+    {
+      question: "Почему калькулятор показывает 8:5, а не 16:10?",
+      answer:
+        "Потому что он всегда сокращает дробь до конца, а 16:10 сокращается на 2 и превращается в 8:5. Это одно и то же соотношение: 16 ÷ 10 = 1,6 и 8 ÷ 5 = 1,6. «16:10» — маркетинговая запись, её оставили, чтобы формат было удобно сравнивать с 16:9.",
+    },
+    {
+      question: "Чем 16:10 отличается от 16:9?",
+      answer: `При одинаковой ширине экран 16:10 выше примерно на 11 %: у 1920 пикселей ширины высота будет 1200 вместо 1080. Лишняя вертикаль удобна для текста, кода и таблиц. У видео 16:9 на таком экране будут полосы ${barsText(padOf(1920, 1080, 1920, 1200), "ru")}.`,
+    },
+    {
+      question: "2560×1080 — это 21:9?",
+      answer: `Почти. 2560×1080 сокращается до ${ratioOf(2560, 1080)}, это ${decimalOf(2560, 1080)}, а 21:9 — ${decimalOf(21, 9)}. Производители мониторов округляют до 21:9, так же как 3440×1440 (${ratioOf(3440, 1440)}, ${decimalOf(3440, 1440)}). Калькулятор показывает и точное соотношение, и подпись «≈ 21:9».`,
+    },
+    {
+      question: "Какое соотношение сторон у экрана телефона?",
+      answer: `Чаще всего 9:19,5 или 9:20. Экран 1080×2400 — ровно ${ratioOf(1080, 2400)}, 1440×3120 сокращается до ${ratioOf(1440, 3120)}, а это и есть 9:19,5. У iPhone 16 Pro с 1206×2622 получается ${nameOf(1206, 2622)}. Фотографирует телефон при этом обычно в 4:3, а видео снимает в 16:9.`,
+    },
+    {
+      question: "Какое соотношение сторон у фото 10×15?",
+      answer: `2:3, а если лист лежит горизонтально — 3:2. Для печати без обрезки нужен файл ${print(10, 15, 300)} при 300 dpi. Кадр 4:3 с телефона потеряет ${pct(PHONE_TO_32.lost)} короткой стороны: из 4032×3024 останется ${PHONE_TO_32.width}×${PHONE_TO_32.height}.`,
+    },
+    {
+      question: "Как изменить соотношение сторон без потери качества?",
+      answer:
+        "Без потери резкости можно, без потери содержимого нельзя. Обрезка не портит оставшиеся пиксели, поля не портят кадр. Резкость падает, если обрезанный фрагмент потом увеличивают, а форма искажается, если кадр растягивают. Во сколько раз — покажет блок «Перевести в другой формат».",
+    },
+    {
+      question: "Зачем для видео чётные стороны?",
+      answer:
+        "Обычное видео MP4 хранит цвет блоками 2×2 пикселя (схема 4:2:0), поэтому кодировщик x264 не принимает кадр с нечётной шириной или высотой. Если пропорция даёт нечётное число, калькулятор предлагает ближайший размер с чётными сторонами.",
+    },
+    {
+      question: "16 на 9 — это сколько в пикселях?",
+      answer: `Любой размер, где высота равна ширине, делённой на 16 и умноженной на 9. Для 1920 получится 1080, для 1280 — 720, для 640 — 360. Точные размеры 16:9 без округления: ${exact169}. 854×480 и 1366×768 относят к 16:9 приблизительно: точное соотношение второго — ${ratioOf(1366, 768)}.`,
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "Какое у меня разрешение экрана",
+      description: "Разрешение, соотношение сторон и pixel ratio вашего экрана.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображений",
+      description: "Масштабирование до точных пикселей с блокировкой пропорций.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрезка по фиксированному соотношению сторон 16:9, 4:3, 1:1.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Вычислите процент от числа, изменение и разность в процентах.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Соотношение сторон</strong> — это ширина и высота, сокращённые на их наибольший общий
+      делитель. <strong>1920×1080 — это {ratioOf(1920, 1080)}</strong>: обе стороны делятся на 120.
+      Готовые размеры в пикселях, нажмите на любой:
+    </p>
+    <table class="w-full text-sm border-collapse">
+      <tbody>
+        {
+          leadRows.map((r) => (
+            <tr class={`${row} align-top`}>
+              <th scope="row" class="py-1 pr-3 text-left font-mono font-semibold">
+                {r.label}
+              </th>
+              <td class="py-1 pr-3">
+                <span class="flex flex-wrap gap-x-3">
+                  {r.sizes.map((s) => (
+                    <>
+                      <AspectSizeButton w={s.w} h={s.h} lang="ru" />{" "}
+                    </>
+                  ))}
+                </span>
+              </td>
+              <td class="hidden sm:table-cell py-1 text-xs text-zinc-500 dark:text-zinc-400">
+                {r.where}
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      Мониторы «21:9» на деле {decimalOf(2560, 1080)} и {decimalOf(3440, 1440)}.
+      <a href="#razresheniya" class={link}>Все разрешения ↓</a> ·
+      <a href="#piksely" class={link}>ряды в пикселях ↓</a>
+    </p>
+  </div>
+
+  <AspectRatioTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="razresheniya" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Соотношение сторон популярных разрешений</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        В колонке «точное» соотношение сокращено до конца, в колонке «стандарт» стоит формат, под
+        именем которого разрешение продают. Они совпадают не всегда: 1920×1200 математически даёт
+        {" "}{ratioOf(1920, 1200)}, а в магазине это 16:10. Нажмите на размер, чтобы подставить его
+        в калькулятор.
+      </p>
+      <PhoneFold summary={`Таблица: ${RESOLUTIONS.length} разрешений`}>
+        <AspectTables lang="ru" table="resolutions" />
+      </PhoneFold>
+    </section>
+
+    <section id="piksely" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">16:9, 16:10, 4:3 и 3:2 в пикселях</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        Выберите ширину и возьмите высоту под нужным форматом. Знак ≈ означает, что ровно такого
+        размера в формате нет: высота вышла дробной и округлена до целого пикселя.
+      </p>
+      <TypingScroll label="16:9, 16:10, 4:3 и 3:2 в пикселях">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Ширина</th>
+              {wideRatios.map((r) => <th class={th}>{r.label}</th>)}
+            </tr>
+          </thead>
+          <tbody class="font-mono">
+            {
+              wideWidths.map((width) => (
+                <tr class={row}>
+                  <td class={`${td} font-semibold`}>{width}</td>
+                  {wideRatios.map((r) => (
+                    <td class={`${td} whitespace-nowrap`}>{heightCell(width, r.w, r.h)}</td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </TypingScroll>
+
+      <h3 class="text-base font-semibold mt-6 mb-2">Вертикальные форматы: 9:16, 2:3, 3:4 и 4:5</h3>
+      <PhoneFold summary="Таблица вертикальных форматов">
+        <TypingScroll label="Вертикальные форматы в пикселях">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class={headRow}>
+                <th class={th}>Ширина</th>
+                {tallRatios.map((r) => <th class={th}>{r.label}</th>)}
+              </tr>
+            </thead>
+            <tbody class="font-mono">
+              {
+                tallWidths.map((width) => (
+                  <tr class={row}>
+                    <td class={`${td} font-semibold`}>{width}</td>
+                    {tallRatios.map((r) => (
+                      <td class={`${td} whitespace-nowrap`}>{heightCell(width, r.w, r.h)}</td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </TypingScroll>
+      </PhoneFold>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Какие полосы будут у видео 16:9 на вашем экране</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        Экран шире 16:9 оставляет полосы по бокам, экран выше — сверху и снизу. На «почти 16:9»
+        1366×768 расхождение меньше пикселя, его не видно.
+      </p>
+      <PhoneFold summary="Таблица: полосы на 9 экранах">
+        <AspectTables lang="ru" table="screens" />
+      </PhoneFold>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">
+        Размеры под видео, соцсети, карточки товаров и слайды
+      </h2>
+      <AspectTables lang="ru" table="platforms" />
+      <p class={`${prose} mt-4 max-w-2xl`}>
+        Обложку YouTube по привычке делают 1280×720, хотя справка советует 3840×2160. Минимум для
+        фото на Wildberries в его же справке назван дважды: 700×933 в <a
+          href="https://seller.wildberries.ru/instructions/ru/ru/material/A-164"
+          class={link}
+          target="_blank"
+          rel="noopener">инструкции по карточке</a
+        > и 700×900 в <a
+          href="https://seller.wildberries.ru/instructions/ru/ru/material/item-photo-rules-recommendations-and-common-mistakes"
+          class={link}
+          target="_blank"
+          rel="noopener">правилах для фото</a
+        >. 900×1200 — ровно {ratioOf(900, 1200)} и больше обоих. Ozon с 10 марта 2025 года <a
+          href="https://selsup.ru/blog/ozon-perehodit-na-format-3-4-dlya-fotografij-tovarov"
+          class={link}
+          target="_blank"
+          rel="noopener">переводит фото товаров на 3:4</a
+        >, квадрат остался у продуктов Ozon Fresh. Размер слайда PowerPoint задан в сантиметрах,
+        пиксели в таблице — удобный размер картинки на весь слайд.
+      </p>
+    </section>
+
+    <section class="max-w-2xl">
+      <h2 class="text-xl font-semibold mb-3">Как посчитать соотношение сторон вручную</h2>
+      <p class={`${prose} mb-3`}>
+        Формула: <span class="font-mono text-[13px]">Ш : В = (Ш ÷ НОД) : (В ÷ НОД)</span>.
+        Наибольший общий делитель быстрее всего находит алгоритм Евклида: делите большее число на
+        меньшее и берите остаток, пока остаток не станет нулём.
+      </p>
+      <p class={`${prose} mb-3`}>
+        Для 1600 и 900: 1600 mod 900 = 700, 900 mod 700 = 200, 700 mod 200 = 100, 200 mod 100 = 0 —
+        НОД равен 100. Делим: 1600 ÷ 100 = 16, 900 ÷ 100 = 9. Получаем {ratioOf(1600, 900)}.
+      </p>
+      <p class={prose}>
+        Для 1366 и 768 тот же счёт даёт НОД 2 и соотношение {ratioOf(1366, 768)}. Красивого имени у
+        него нет, потому что 683 — простое число: сократить дальше не получится. Как десятичная
+        дробь это {num(1366 / 768, 3)}, почти неотличимо от {num(16 / 9, 3)} у 16:9, поэтому такие
+        ноутбуки считают широкоформатными.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Сколько пикселей съедает обрезка при смене формата</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        Когда целевой формат шире исходного, режут высоту: новая высота = ширина × (высота формата ÷
+        ширина формата). Когда он уже, тем же способом укорачивают ширину. Вырезать область можно в
+        <a href="/ru/image/image-cropper/" class={link}>обрезке изображений</a>, довести до точных
+        пикселей — в <a href="/ru/image/image-resizer/" class={link}>изменении размера</a>.
+      </p>
+      <PhoneFold summary="Таблица потерь при обрезке">
+        <AspectTables lang="ru" table="crops" />
+      </PhoneFold>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Какие поля останутся, если вписать кадр целиком</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        Кадр масштабируется так, чтобы влезть целиком, свободное место заливается фоном. Поля сверху
+        и снизу называют леттербоксом, по бокам — пилларбоксом. Чёрными они быть не обязаны: часто
+        ставят размытую копию того же кадра или фирменный цвет.
+      </p>
+      <PhoneFold summary="Таблица полей">
+        <AspectTables lang="ru" table="pads" />
+      </PhoneFold>
+    </section>
+
+    <section class="max-w-2xl">
+      <h2 class="text-xl font-semibold mb-3">Горизонтальное видео в вертикальное 9:16</h2>
+      <p class={`${prose} mb-3`}>
+        От кадра 1920×1080 после обрезки до 9:16 остаётся полоса {TO_VERTICAL.crop.width}×{
+          TO_VERTICAL.crop.height
+        }, то есть {pct(1 - TO_VERTICAL.crop.lost)} картинки. Shorts, Reels и TikTok ждут ширину 1080,
+        поэтому полосу придётся увеличить в {num(TO_VERTICAL.cropScale ?? 0)} раза, и резкость упадёт.
+        Из исходника 3840×2160 вертикальный фрагмент выходит {VERTICAL_FROM_4K.width}×{VERTICAL_FROM_4K.height}, его
+        увеличивать не надо.
+      </p>
+      <p class={`${prose} mb-3`}>
+        Автокадрирование с отслеживанием лица решает только, какую треть кадра сохранить. Двух
+        людей, стоящих по краям, в 9:16 без полей не уместить. Те же два варианта в ffmpeg, сначала
+        обрезка, потом поля:
+      </p>
+      <div class="space-y-2">
+        {
+          FFMPEG.map((cmd) => (
+            <pre
+              class="overflow-x-auto rounded-lg bg-zinc-100 dark:bg-zinc-900 p-3 text-xs"
+              tabindex="0"><code>{cmd}</code></pre>
+          ))
+        }
+      </div>
+      <p class={`${prose} mt-3`}>
+        Растяжение 4:3 до 16:9 искажает пропорции на {pct(16 / 9 / (4 / 3) - 1)}; оправдано оно лишь
+        для анаморфотной съёмки, которую записывают сжатой и разворачивают при показе.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Форматы фотопечати в пикселях</h2>
+      <p class={`${prose} mb-4 max-w-2xl`}>
+        При печати пропорцию диктует бумага. Смартфон снимает в 4:3, а лист 10×15 см имеет 2:3, так
+        что лаборатория сама отрежет около {pct(PHONE_TO_32.lost)} короткой стороны. На 15×20 и
+        30×40 см (3:4) кадр с телефона ложится без потерь.
+      </p>
+      <PhoneFold summary="Таблица форматов бумаги">
+        <TypingScroll label="Форматы фотопечати в пикселях">
+          <table class="w-full text-sm max-sm:text-[13px] border-collapse">
+            <thead>
+              <tr class={headRow}>
+                <th class={th}>Бумага</th>
+                <th class={th}>Формат</th>
+                <th class={th}>300 dpi</th>
+                <th class="py-2 font-medium">600 dpi</th>
+              </tr>
+            </thead>
+            <tbody class="font-mono">
+              {
+                papers.map((p) => (
+                  <tr class={row}>
+                    <td class={td}>{p.name}</td>
+                    <td class={td}>{ratioOf(p.w, p.h)}</td>
+                    <td class={td}>{print(p.w, p.h, 300)}</td>
+                    <td class="py-1.5">{print(p.w, p.h, 600)}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </TypingScroll>
+      </PhoneFold>
+    </section>
+
+    <section class="max-w-2xl">
+      <h2 class="text-xl font-semibold mb-3">Как считает калькулятор</h2>
+      <ul class={`${prose} list-disc pl-5 space-y-1`}>
+        <li>
+          Соотношение сокращается полностью; десятичные стороны (2,39 × 1) сначала переводятся в
+          целые.
+        </li>
+        <li>
+          Масштабирование: новая высота = новая ширина × В ÷ Ш, новая ширина = новая высота × Ш ÷ В.
+        </li>
+        <li>
+          Стандарт назван, если отличие от него не больше 3 %: «=» при точном совпадении, «≈» при
+          близком.
+        </li>
+        <li>
+          Обрезка и поля считаются по точной дроби и округляются до целого пикселя в конце, доля
+          потерь — до округления.
+        </li>
+        <li>При нечётном остатке одно поле на пиксель толще другого, показаны оба.</li>
+        <li>
+          Две целые стороны от 200 читаются как размер в пикселях (1920×1080), меньшие — как
+          пропорция (16×9, 10×15).
+        </li>
+      </ul>
+    </section>
+  </div>
+  <PhoneFoldScript slot="reference" />
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/aspect-ratio-calculator/mount";
+  const el = document.getElementById("aspect-ratio-calculator");
+  if (el) mount(el);
+</script>

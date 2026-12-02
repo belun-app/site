@@ -1,0 +1,145 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/file/file-hash-checker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/file/file-hash-checker" }]}
+  category="file"
+  categoryLabel="File Tools"
+  slug="file-hash-checker"
+  name="File Hash Checker"
+  heading="File Hash Checker — Verify MD5, SHA-1 & SHA-256"
+  title="File Hash Checker — Verify MD5 & SHA-256 | belun.app"
+  description="Check the MD5, SHA-1, or SHA-256 checksum of any file in your browser. Paste the published hash for an instant match or mismatch."
+  intro="Drop in a file and get its MD5, SHA-1, and SHA-256 checksums in one pass. Paste the hash published on the download page and the tool tells you straight away whether the two agree, so you can confirm an installer or an ISO arrived intact and untampered. The file is read in 4 MB slices inside your browser — nothing is uploaded, so a 6 GB disk image is no more of a problem than a text file."
+  faq={[
+    {
+      question: "What does a file checksum actually prove?",
+      answer: "That the bytes you have are the exact bytes the publisher hashed. One flipped bit gives a completely different SHA-256, so a match rules out a truncated download, a bad disk write or a swapped file. It says nothing about whether the publisher itself is trustworthy.",
+    },
+    {
+      question: "Which algorithm should I compare against?",
+      answer: "The one the publisher lists, since only the same algorithm can match. To guard against tampering rely on SHA-256: RFC 6151 rules MD5 out where collision resistance is required, and NIST is phasing SHA-1 out by 2030. MD5 and SHA-1 still catch accidental corruption, so all three are shown.",
+    },
+    {
+      question: "Is there a file size limit?",
+      answer: "No. The file is hashed in 4 MB slices and only one slice sits in memory at a time, so multi-gigabyte ISOs and disk images work on an ordinary laptop. The counter next to the file name shows progress.",
+    },
+    {
+      question: "Which formats does the checksum field accept?",
+      answer: "Paste a bare hash, a full sha256sum line like \"e3b0c442…  *ubuntu.iso\", or Windows certutil output with its spaces between byte pairs. The hash is pulled out of whatever you paste and case is ignored, so uppercase hex from certutil compares fine against lowercase hex from Linux. The algorithm is recognised from the hash length.",
+    },
+    {
+      question: "How do I get the same hash on the command line?",
+      answer: "On Linux run sha256sum file.iso, on macOS shasum -a 256 file.iso, and in Windows PowerShell Get-FileHash file.iso -Algorithm SHA256. All three print the same digest this tool shows, so you can check one against the other.",
+    },
+    {
+      question: "The hashes match but Windows still warns about the file. Why?",
+      answer: "SmartScreen and Gatekeeper check code-signing certificates and reputation, not checksums. An unsigned installer from a small project will be flagged even when its SHA-256 is perfect. The two checks answer different questions: the hash says the download is intact, the signature says who built it.",
+    },
+    {
+      question: "Can I check several files at once?",
+      answer: "Yes. Choose or drop several files and they are hashed one after another, each with its own row of digests. With a checksum pasted, the matching file gets the green badge, which shows which of five downloads is the one the release page listed.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine several PDFs into one file, with no upload.",
+    },
+    {
+      slug: "text-encryption",
+      category: "dev",
+      name: "Text Encryption / Decryption",
+      description: "Encrypt and decrypt text with a password using AES-256-GCM.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+  ]}
+>
+  <div id="file-hash-checker" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-empty-text="No files yet — drop one above."
+      data-hashing-text="Hashing…"
+      data-failed-text="Could not read this file."
+      data-copy-text="Copy"
+      data-copied-text="Copied!"
+      data-remove-text="Remove"
+      data-match-text="Match"
+      data-mismatch-text="No match"
+      data-verdict-match-text="Checksum matches"
+      data-verdict-mismatch-text="Checksum does not match"
+      data-verdict-invalid-text="That does not look like a checksum — expected 32, 40, or 64 hex characters."
+      data-verdict-waiting-text="Add a file to check it against this checksum."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop any file here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose files
+        <input aria-label="Choose files" data-file-input type="file" multiple class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files are read on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <!-- Expected checksum -->
+    <div class="space-y-2">
+      <label
+        for="expected-hash"
+        class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Expected checksum (optional)
+      </label>
+      <input
+        data-expected
+        id="expected-hash"
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="Paste the MD5, SHA-1, or SHA-256 from the download page…"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+    </div>
+
+    <div data-verdict class="hidden"></div>
+
+    <div data-list class="space-y-3"></div>
+
+    <div class="flex justify-end">
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        Clear all
+      </button>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/file-hash-checker/mount";
+  const el = document.getElementById("file-hash-checker");
+  if (el) mount(el);
+</script>

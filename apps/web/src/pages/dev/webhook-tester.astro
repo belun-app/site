@@ -1,0 +1,155 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/webhook-tester"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/webhook-tester" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="webhook-tester"
+  name="Webhook Tester"
+  heading="Webhook Tester — URL to Capture HTTP Requests"
+  title="Webhook Tester — Capture & Inspect HTTP Requests Free | belun.app"
+  description="Get a unique URL that captures incoming webhooks in real time. Inspect method, headers, query params, and JSON body. Free webhook.site alternative."
+  intro="You get a throwaway URL the moment this page loads. Point any webhook at it — Stripe, GitHub, Shopify, Zapier, your own cron job — and every request that lands shows up below within a few seconds, with the method, headers, query string, and body laid out and pretty-printed. Nothing to install, no account, no email."
+  faq={[
+    {
+      question: "Is there a size limit on captured webhook requests?",
+      answer: "Yes. A body over 8 KB is stored cut to its first 8 KB, a request over 256 KB is refused, and only the first 40 headers are kept, each up to 1,024 characters. Large payloads therefore arrive incomplete, so check the length before you trust a parse error.",
+    },
+    {
+      question: "Which HTTP methods does the capture URL accept?",
+      answer: "GET, POST, PUT, PATCH, and DELETE. Every one returns HTTP 200 with a small JSON acknowledgement, which keeps providers that retry on non-2xx responses happy. Query strings, custom headers, and any content type all get recorded.",
+    },
+    {
+      question: "Can I see the raw body, or only formatted output?",
+      answer: "Both, in effect. JSON is pretty-printed with two-space indentation, form-urlencoded bodies are decoded into key/value lines, and XML is indented. If a body claims to be JSON but does not parse, the tool says so and shows the bytes exactly as they arrived, which is usually the bug you were hunting.",
+    },
+    {
+      question: "Can I test webhooks from localhost with this?",
+      answer: "You can see what a provider sends, but the tool cannot forward it to your machine: that needs a tunnel like ngrok or cloudflared. A common workflow uses both: capture here to learn the exact payload and headers, build the handler against that, then switch the provider to the tunnel URL.",
+    },
+    {
+      question: "Why is my provider's webhook not showing up?",
+      answer: "Most often the URL is wrong or expired. A truncated bin id, or a bin past its two hours of inactivity, gets HTTP 404 with \"Unknown or expired request bin.\", which many dashboards report as a generic delivery failure. Check the response code in your provider's delivery log, and if it is 404, press New URL.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify the payload you just captured.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Query A, AAAA, MX, TXT, CNAME, and NS records.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes for signature checks.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Percent-encode and decode query string values.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Decode Base64 payloads and Authorization headers.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Timestamp Converter",
+      description: "Turn Unix timestamps from webhook payloads into readable dates.",
+    },
+  ]}
+>
+  <div id="webhook-tester" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." data-lang="en" class="space-y-4">
+    <div class="space-y-2">
+      <label
+        for="webhook-url"
+        class="block text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+      >
+        Your capture URL
+      </label>
+      <div class="flex flex-wrap gap-2">
+        <input
+          data-url
+          id="webhook-url"
+          type="text"
+          readonly
+          aria-label="Your webhook capture URL"
+          spellcheck="false"
+          class="flex-1 min-w-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-btn-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Copy URL
+        </button>
+      </div>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <span data-count class="text-sm font-medium text-zinc-700 dark:text-zinc-300"></span>
+        <div class="flex gap-2">
+          <button
+            data-btn-clear
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Clear requests
+          </button>
+          <button
+            data-btn-new
+            type="button"
+            class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            New URL
+          </button>
+        </div>
+      </div>
+      <div data-requests aria-live="polite" class="space-y-2"></div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+          Try it from the terminal
+        </h3>
+        <button
+          data-btn-curl
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Copy curl
+        </button>
+      </div>
+      <pre
+        data-curl
+        class="text-xs font-mono whitespace-pre-wrap break-all bg-zinc-50 dark:bg-zinc-900 rounded-xl p-4 border border-zinc-200 dark:border-zinc-700"></pre>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/webhook-tester/mount";
+  const el = document.getElementById("webhook-tester");
+  if (el) mount(el);
+</script>

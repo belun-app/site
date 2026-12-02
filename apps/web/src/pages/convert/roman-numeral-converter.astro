@@ -1,0 +1,754 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  CENTURIES,
+  DECADES,
+  INVALID_FORMS,
+  MONTHS,
+  NOTABLE_YEARS,
+  NUMERAL_LOOKUPS,
+  ONE_TO_100,
+  RECENT_YEARS,
+  ROUND_NUMBERS,
+  SUBTRACTIVE,
+  SYMBOLS,
+  VINCULUM,
+  inColumns,
+  romanDate,
+  subtractivePairs,
+} from "../../lib/roman-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono font-semibold tracking-wide";
+/** The wide charts: tighter on a phone, so eight columns fit 390 px. */
+const chart = "w-full text-xs sm:text-sm border-collapse";
+const chartHead =
+  "text-left text-xs sm:uppercase sm:tracking-wide text-zinc-600 dark:text-zinc-400";
+const cth = "py-2 pr-1.5 sm:pr-4 font-medium";
+const ctd = "py-1.5 pr-1.5 sm:pr-4";
+const cmono = "font-mono font-semibold sm:tracking-wide";
+/** A table that may be wider than the screen scrolls inside this box, by keyboard too. */
+const scroll =
+  "overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100";
+const summary =
+  "cursor-pointer min-h-11 flex items-center text-sm font-medium text-zinc-700 dark:text-zinc-300 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-600";
+
+/** 21st, not 21th. */
+const ordinal = (n: number) => {
+  const rest = n % 100;
+  if (rest >= 11 && rest <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+};
+
+/** What each notable year is remembered for — context the bare number doesn't carry. */
+const yearNotes: Record<number, string> = {
+  1066: "Battle of Hastings",
+  1492: "Columbus reaches the Americas",
+  1776: "US Declaration of Independence",
+  1812: "Napoleon's march on Moscow",
+  1861: "American Civil War begins",
+  1914: "First World War begins",
+  1917: "Russian Revolution",
+  1945: "Second World War ends",
+  1961: "First human spaceflight",
+  1969: "Apollo 11 Moon landing",
+  1991: "Soviet Union dissolved",
+  1999: `${["No", "One", "Two", "Three"][subtractivePairs(1999)]} subtractive pairs in one number`,
+};
+
+const monthNames = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const invalidReason: Record<string, string> = {
+  repeat: "Four of the same letter in a row",
+  order: "V, L and D are never subtracted",
+  skip: "I goes only before V or X, X before L or C, C before D or M",
+};
+
+const exampleDate = romanDate(4, 7, 1976);
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/roman-numeral-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/roman-numeral-converter" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="roman-numeral-converter"
+  name="Roman Numeral Converter"
+  heading="Roman Numeral Converter"
+  title="Roman Numeral Converter & Translator with Chart | belun.app"
+  description="Convert Roman numerals to numbers and back, up to 3,999,999 with a bar over the thousands. Paste a whole list at once, convert dates, read the 1–100 chart."
+  intro="Type a number to see its Roman numeral, or type a Roman numeral to get the number; the two fields stay in sync as you type. Plain letters cover 1 to 3999 (I to MMMCMXCIX). Above that, a bar over a letter multiplies it by 1000, so the converter goes up to 3,999,999: type _V for V̅ (5000). Each result shows its breakdown by place and the number in words. To convert many values at once, paste a whole list into the list box. Below the converter is the full chart: 1–100, the hundreds and thousands, every year from 2000 to 2030, months and centuries. Everything runs in your browser."
+  howTo={[
+    {
+      name: "Type a number or a numeral",
+      text: "Enter a whole number from 1 to 3,999,999 in the number box, or type a Roman numeral like MMXXIV in the other box. Lowercase letters are accepted. For a barred letter, type an underscore before it: _X_I_I is 12,000.",
+    },
+    {
+      name: "Read the matching value",
+      text: "The opposite field updates instantly. Enter 2024 and you get MMXXIV; enter MCMLXXXIV and you get 1984.",
+    },
+    {
+      name: "Check the breakdown",
+      text: "Below the fields you'll see how the numeral is assembled (MM + XX + IV for 2024) and the number in words, which makes it easy to learn or double-check the notation.",
+    },
+    {
+      name: "Convert a whole list",
+      text: "Paste several values into the list box, separated by spaces, commas or new lines: xxiv, iv, xi gives 24, 4 and 11. Numbers and numerals can be mixed, and every item gets its own row.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do you write a number in Roman numerals?",
+      answer: "Break it into thousands, hundreds, tens and units, convert each part on its own, then write them left to right. 1984 is 1000 + 900 + 80 + 4 = M + CM + LXXX + IV = MCMLXXXIV. The converter shows exactly this split under the result.",
+    },
+    {
+      question: "Why do clock faces show IIII instead of IV?",
+      answer: "Because clockmakers have used IIII for centuries. The strict form is IV, so the converter rejects IIII and suggests IV, but on a watch face IIII is the traditional choice, not a mistake.",
+    },
+    {
+      question: "How do I type Roman numerals on a keyboard?",
+      answer: "Type the capital Latin letters I, V, X, L, C, D and M; no special characters are needed. Unicode also has single-glyph numerals (Ⅰ Ⅱ Ⅲ Ⅳ, U+2160 onward), and the converter reads them too, so a pasted Ⅻ comes out as 12.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Number to Words Converter",
+      description: "Spell a number out in words for cheques and contracts.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Number Base Converter",
+      description: "Convert between binary, octal, decimal, and hexadecimal.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert length, weight, temperature, and volume.",
+    },
+    {
+      slug: "morse-code-translator",
+      category: "convert",
+      name: "Morse Code Translator",
+      description: "Translate text to Morse code and back, with audio.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-5">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>Seven letters, read left to right, added up.</strong>
+        {
+          SYMBOLS.map((s, i) => (
+            <Fragment>
+              <span class={mono}>{s.roman}</span>&nbsp;={" "}
+              {s.arabic.toLocaleString("en-US")}
+              {i < SYMBOLS.length - 1 ? " · " : ". "}
+            </Fragment>
+          ))
+        }
+        So MMXXVI is 1000 + 1000 + 10 + 10 + 5 + 1 = <strong>2026</strong>, and
+        <span class={mono}>MM</span> on its own is <strong>2000</strong>.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        The one twist: a smaller letter placed <em>before</em> a larger one is subtracted, and only
+        these six pairs are legal —
+        {
+          SUBTRACTIVE.map((p, i) => (
+            <Fragment>
+              <span class={mono}>{p.roman}</span>&nbsp;={p.arabic}
+              {i < SUBTRACTIVE.length - 1 ? " · " : "."}
+            </Fragment>
+          ))
+        }
+        That is why 4 is IV and not IIII, and why 99 is XCIX and never IC.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        1 to 3999 in plain letters, up to 3,999,999 with a bar (V̅ = 5000) · No symbol for zero ·
+        <a
+          href="#roman-numeral-list"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          convert a list ↓
+        </a>
+        ·
+        <a
+          href="#roman-numerals-chart"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          full chart 1–100 ↓
+        </a>
+        ·
+        <a
+          href="#roman-numeral-years"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          years ↓
+        </a>
+        ·
+        <a
+          href="#roman-numeral-meanings"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          how to read one ↓
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <div id="roman-numeral-converter" class="space-y-5">
+    <div class="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+      <div>
+        <label
+          for="rn-arabic"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Number (1 to 3,999,999)
+        </label>
+        <input
+          id="rn-arabic"
+          data-arabic
+          type="text"
+          inputmode="numeric"
+          value="2026"
+          placeholder="2026"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div class="hidden sm:flex items-center justify-center pb-2 text-lg text-zinc-400" aria-hidden="true">
+        ⇄
+      </div>
+      <div>
+        <label
+          for="rn-roman"
+          class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+        >
+          Roman numeral
+        </label>
+        <input
+          id="rn-roman"
+          data-roman
+          type="text"
+          placeholder="MMXXVI"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="characters"
+          autocomplete="off"
+          aria-describedby="rn-roman-hint"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono uppercase tracking-wide focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+    <p id="rn-roman-hint" class="-mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+      Above 3999, type an underscore before a barred letter: <span class="font-mono">_V</span> for
+      V̅ (5000), <span class="font-mono">_X_I_I</span> for X̅I̅I̅ (12,000).
+    </p>
+
+    <p
+      id="rn-error"
+      data-error
+      data-msg-suggest="Did you mean %r (%n)?"
+      class="hidden text-sm text-red-600 dark:text-red-400"
+      aria-live="polite"
+    ></p>
+
+    <div data-breakdown-wrap class="hidden">
+      <span class="block text-sm text-zinc-500 mb-2">How it breaks down</span>
+      <div data-breakdown class="flex flex-wrap items-center gap-1.5 text-sm"></div>
+    </div>
+
+    <p data-words hidden class="text-sm text-zinc-700 dark:text-zinc-300">
+      <span class="text-zinc-500">In words:</span> <span data-words-value></span>
+    </p>
+    <p data-typed hidden class="text-xs text-zinc-500 dark:text-zinc-400">
+      Without an overline key: <span data-typed-value class="font-mono"></span>
+    </p>
+
+    <div data-copy-wrap class="flex flex-wrap gap-2">
+      <button type="button" data-copy-roman class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Copy numeral</button>
+    </div>
+
+    <div
+      data-date-tool
+      data-order="mdy"
+      id="roman-date-converter"
+      class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2 scroll-mt-20"
+    >
+      <label for="rn-date" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Date in Roman numerals
+      </label>
+      <p id="rn-date-hint" class="text-xs text-zinc-500 dark:text-zinc-400">Type a date as month/day/year (11/14/2026) or year-month-day (2026-11-14), or a Roman date (XI.XIV.MMXXVI) to get it back in digits.</p>
+      <div class="grid gap-2 grid-cols-[minmax(0,1fr)_auto]">
+        <input
+          id="rn-date"
+          data-date-input
+          type="text"
+          value="11/14/2026"
+          placeholder="11/14/2026"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="rn-date-hint"
+          class="w-full min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <select
+          data-date-sep
+          aria-label="Separator"
+          class="min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+            <option value=".">XI.XIV</option>
+            <option value="·">XI·XIV</option>
+            <option value="/">XI/XIV</option>
+            <option value="-">XI-XIV</option>
+            <option value="space">XI XIV</option>
+        </select>
+      </div>
+      <output
+        data-date-output
+        for="rn-date"
+        aria-live="polite"
+        class="block min-h-8 font-mono text-lg font-semibold tracking-wide [overflow-wrap:anywhere]"
+      ></output>
+      <p
+        data-date-error
+        hidden
+        class="text-sm text-red-600 dark:text-red-400"
+        data-msg-bad-date="Enter a date as 11/14/2026 or XI.XIV.MMXXVI: two or three parts, all digits or all Roman numerals, year up to 3999."
+        data-msg-bad-day="That day does not exist in this month."
+        data-msg-bad-month="The month must be from 1 to 12 (month comes first: 11/14/2026)."
+      ></p>
+      <button type="button" data-copy-date class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Copy date</button>
+    </div>
+
+    <div
+      data-list-tool
+      id="roman-numeral-list"
+      class="pt-4 border-t border-zinc-200 dark:border-zinc-800 space-y-2 scroll-mt-20"
+    >
+      <label for="rn-list" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Several at once
+      </label>
+      <p id="rn-list-hint" class="text-xs text-zinc-500 dark:text-zinc-400">Paste numbers, Roman numerals or both, separated by spaces, commas or new lines. Write numbers without a thousands comma here: 1500, not 1,500.</p>
+      <textarea
+        id="rn-list"
+        data-list-input
+        rows="3"
+        placeholder="xxiv, iv, xi&#10;5 20 2025"
+        spellcheck="false"
+        autocomplete="off"
+        aria-describedby="rn-list-hint"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="overflow-x-auto">
+        <table data-list-table hidden class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>You typed</th>
+              <th class={th}>Converted</th>
+            </tr>
+          </thead>
+          <tbody data-list-rows></tbody>
+        </table>
+      </div>
+      <p data-list-note hidden class="text-xs text-zinc-500 dark:text-zinc-400">
+        Only the first 500 items are shown.
+      </p>
+      <button type="button" data-copy-list hidden class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors">Copy results</button>
+    </div>
+
+    <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+      <span class="block text-sm font-medium mb-2 text-zinc-700 dark:text-zinc-300">
+        Symbol values
+      </span>
+      <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+        {
+          SYMBOLS.map((s) => (
+            <div class="rounded-lg border border-zinc-200 dark:border-zinc-800 px-2 py-2 text-center">
+              <span class="block font-mono font-semibold text-base">{s.roman}</span>
+              <span class="block text-xs text-zinc-500">{s.arabic.toLocaleString("en-US")}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="roman-numerals-chart">
+      <h2 class="text-xl font-semibold mb-2">Roman numerals chart: 1 to 100</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Read down each column.
+      </p>
+      <div class={scroll} role="region" tabindex="0" aria-label="Roman numerals chart, 1 to 100">
+        <table class={chart}>
+          <thead>
+            <tr class={chartHead}>
+              {
+                [0, 1, 2, 3].map(() => (
+                  <Fragment>
+                    <th class={cth}>№</th>
+                    <th class={cth}>Roman</th>
+                  </Fragment>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              inColumns(ONE_TO_100, 4).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((cell) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{cell?.arabic}</td>
+                      <td class={`${ctd} ${cmono}`}>{cell?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roman-numeral-hundreds">
+      <h2 class="text-xl font-semibold mb-2">Hundreds and thousands</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Above 100 the subtractive pairs get long: 400 is CD and 900 is CM, which is where most
+        hand-written numerals go wrong.
+      </p>
+      <table class="w-full max-w-lg text-sm border-collapse">
+        <thead>
+          <tr class={chartHead}>
+            {
+              [0, 1].map(() => (
+                <Fragment>
+                  <th class={cth}>Number</th>
+                  <th class={cth}>Roman</th>
+                </Fragment>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            inColumns(ROUND_NUMBERS, 2).map((cells) => (
+              <tr class={rowCls}>
+                {cells.map((r) => (
+                  <Fragment>
+                    <td class={`${ctd} text-zinc-500`}>{r?.arabic.toLocaleString("en-US")}</td>
+                    <td class={`${ctd} ${mono}`}>{r?.roman}</td>
+                  </Fragment>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section id="roman-numeral-years">
+      <h2 class="text-xl font-semibold mb-2">Years in Roman numerals</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Film copyright lines, cornerstones and monuments carry their year in Roman numerals.
+      </p>
+
+      <h3 class="text-sm font-semibold mb-3 text-zinc-700 dark:text-zinc-300">2000–2030</h3>
+      <div class={`${scroll} mb-4`} role="region" tabindex="0" aria-label="Years 2000 to 2030 in Roman numerals">
+        <table class={chart}>
+          <thead>
+            <tr class={chartHead}>
+              {
+                [0, 1, 2].map(() => (
+                  <Fragment>
+                    <th class={cth}>Year</th>
+                    <th class={cth}>Roman</th>
+                  </Fragment>
+                ))
+              }
+            </tr>
+          </thead>
+          <tbody>
+            {
+              inColumns(RECENT_YEARS, 3).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((cell) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{cell?.arabic}</td>
+                      <td class={`${ctd} ${cmono}`}>{cell?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <details>
+        <summary class={summary}>Twentieth-century decades</summary>
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <tbody>
+            {
+              inColumns(DECADES, 2).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((r) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{r?.arabic}</td>
+                      <td class={`${ctd} ${mono}`}>{r?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </details>
+
+      <details>
+        <summary class={summary}>Dates worth recognising</summary>
+        <div class={scroll} role="region" tabindex="0" aria-label="Dates worth recognising">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+                <th class={th}>Year</th>
+                <th class={th}>Roman numeral</th>
+                <th class={th}>What it marks</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                NOTABLE_YEARS.map((r) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} text-zinc-500`}>{r.arabic}</td>
+                    <td class={`${td} ${mono}`}>{r.roman}</td>
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{yearNotes[r.arabic]}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="roman-numeral-meanings">
+      <h2 class="text-xl font-semibold mb-2">How to read a Roman numeral</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Split it into thousands, hundreds, tens and units, then add the parts up. A letter before a
+        larger one is subtracted: MCMXC is 1000 + (1000 − 100) + (100 − 10) = 1990.
+      </p>
+      <div class={scroll} role="region" tabindex="0" aria-label="Roman numerals split into parts">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Roman numeral</th>
+              <th class={th}>Number</th>
+              <th class={th}>Breakdown</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              NUMERAL_LOOKUPS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{r.roman}</td>
+                  <td class={td}>{r.arabic.toLocaleString("en-US")}</td>
+                  <td class={`${td} font-mono text-zinc-500`}>{r.breakdown}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roman-numeral-dates">
+      <h2 class="text-xl font-semibold mb-2">Dates in Roman numerals</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A date is three numerals, converted separately and joined. In the US order July 4, 1976 is
+        <span class={mono}>{exampleDate.monthFirst}</span>; where the day comes first, the same date
+        is <span class={mono}>{exampleDate.dotted}</span>. The date box above reads digits month
+        first. Keep a separator:
+        <span class="font-mono">{exampleDate.month}{exampleDate.day}{exampleDate.year}</span> could be
+        July 4 or August 5.
+      </p>
+      <details>
+        <summary class={summary}>Months</summary>
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <tbody>
+            {
+              inColumns(MONTHS, 2).map((cells) => (
+                <tr class={rowCls}>
+                  {cells.map((r) => (
+                    <Fragment>
+                      <td class={`${ctd} text-zinc-500`}>{r && monthNames[r.arabic - 1]}</td>
+                      <td class={`${ctd} ${mono}`}>{r?.roman}</td>
+                    </Fragment>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </details>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Days run from <span class={mono}>I</span> to <span class={mono}>XXXI</span> — take them
+        straight from the <a
+          href="#roman-numerals-chart"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">chart above</a
+        >.
+      </p>
+    </section>
+
+    <section id="roman-numeral-centuries">
+      <h2 class="text-xl font-semibold mb-2">Centuries</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A century's numeral is always one higher than the years inside it look — the 1900s are the
+        20th century, XX, because the count starts at year 1 and not at year 0.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-lg text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Century</th>
+              <th class={th}>Roman</th>
+              <th class={th}>Years</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              CENTURIES.map((c) => (
+                <tr class={rowCls}>
+                  <td class={`${td} text-zinc-500`}>{ordinal(c.arabic)}</td>
+                  <td class={`${td} ${mono}`}>{c.roman}</td>
+                  <td class={td}>{c.years}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="roman-numerals-above-3999">
+      <h2 class="text-xl font-semibold mb-2">Numbers above 3999</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        There is no letter worth more than M, so 4000 would need four M's. The classical answer is
+        the <em>vinculum</em>: a bar drawn over a letter multiplies it by 1000. Write the thousands
+        as an ordinary numeral, bar it, then write the rest as usual. 12,500 is twelve thousand
+        (XII, barred: X̅I̅I̅) plus D. Keyboards have no overline key, so type an underscore before
+        each barred letter. The barred part stops at three M's too, which makes 3,999,999 the largest
+        number.
+      </p>
+      <details>
+        <summary class={summary}>Table: 4,000 to 3,999,999</summary>
+        <div class={scroll} role="region" tabindex="0" aria-label="Numbers above 3999">
+          <table class="w-full max-w-xl text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+                <th class={th}>Number</th>
+                <th class={th}>Roman numeral</th>
+                <th class={th}>Typed as</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                VINCULUM.map((v) => (
+                  <tr class={rowCls}>
+                    <td class={td}>{v.formatted}</td>
+                    <td class={`${td} ${mono} text-base [overflow-wrap:anywhere]`}>{v.roman}</td>
+                    <td class={`${td} font-mono text-zinc-500 [overflow-wrap:anywhere]`}>{v.typed}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Two habits differ from source to source. Some writers keep plain M's for the thousands digit
+        after a bar (X̅MMM for 13,000); the converter reads that and answers with X̅I̅I̅I̅. Others
+        draw the bar over a whole number or box it on three sides, which no plain-text form can
+        show. Medieval and modern inscriptions often skip the bar and write MMMM for 4000, which
+        the converter flags and corrects to I̅V̅.
+      </p>
+    </section>
+
+    <section id="invalid-roman-numerals">
+      <h2 class="text-xl font-semibold mb-2">Forms the converter rejects</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A numeral can be readable and still be wrong. These are the ones that come up most, with
+        what the writer meant and the standard form.
+      </p>
+      <details>
+        <summary class={summary}>Seven mistakes and the correct form</summary>
+        <div class={scroll} role="region" tabindex="0" aria-label="Forms the converter rejects">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+                <th class={th}>Written</th>
+                <th class={th}>Meant</th>
+                <th class={th}>Correct</th>
+                <th class={th}>Why it fails</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                INVALID_FORMS.map((f) => (
+                  <tr class={rowCls}>
+                    <td class={`${td} ${mono} text-zinc-500 line-through`}>{f.input}</td>
+                    <td class={td}>{f.meant}</td>
+                    <td class={`${td} ${mono}`}>{f.correct}</td>
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>
+                      {invalidReason[f.reason]}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        For a number spelled out in words, use the
+        <a
+          href="/convert/number-to-words-converter/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >number to words converter</a
+        >; for binary, octal or hexadecimal, the
+        <a
+          href="/dev/number-base-converter/"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+          >number base converter</a
+        >.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/roman-numeral-converter/mount";
+  const el = document.getElementById("roman-numeral-converter");
+  if (el) mount(el);
+</script>

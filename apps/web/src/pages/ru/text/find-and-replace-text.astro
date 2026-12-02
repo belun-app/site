@@ -1,0 +1,275 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/find-and-replace-text"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/find-and-replace-text" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="find-and-replace-text"
+  name="Найти и заменить текст"
+  heading="Найти и заменить текст онлайн — регулярки, слова, регистр"
+  title="Найти и заменить текст онлайн | belun.app"
+  description="Найти и заменить текст онлайн: регулярные выражения, поиск целых слов, учёт регистра и счётчик замен в реальном времени."
+  intro="Вставьте текст, впишите, что искать и на что менять, — результат обновляется прямо во время набора. Регулярные выражения с группами захвата, поиск целых слов, который понимает кириллицу, и сохранение исходного регистра включаются галочкой. Ничего никуда не загружается: замена происходит во вкладке браузера."
+  faq={[
+    {
+      question: "Как использовать группы захвата в замене?",
+      answer: "Отметьте «Регулярка» и ссылайтесь на группы через $1, $2. Поиск ([А-Яа-яЁё]+), ([А-Яа-яЁё]+) с заменой на $2 $1 превращает «Иванов, Иван» в «Иван Иванов» во всех строках. \\w здесь не подойдёт: в регулярках JavaScript он знает только латиницу, цифры и подчёркивание. Именованные группы (?<year>\\d{4}) подставляются как $<year>.",
+    },
+    {
+      question: "Работает ли поиск целых слов с кириллицей?",
+      answer: "Да. «Целые слова» проверяет символы по обе стороны совпадения по категориям букв и цифр Unicode, поэтому «кот» находится как слово, но не внутри «котёнок». Встроенная в JavaScript граница \\b знает только латиницу, цифры и подчёркивание, поэтому на кириллице она не срабатывает.",
+    },
+    {
+      question: "Чем «Сохранять регистр» отличается от «Учитывать регистр»?",
+      answer: "Это разные вещи. «Учитывать регистр» решает, что будет найдено: если галочка снята, «Цвет» и «цвет» оба попадают в выборку. «Сохранять регистр» решает, что будет записано: замена «цвет» на «оттенок» превратит ЦВЕТ в ОТТЕНОК, а Цвет — в Оттенок, вместо того чтобы всё сплющить в нижний регистр. Включите обе — и затронуты будут только точные по регистру совпадения.",
+    },
+    {
+      question: "Можно ли заменить переносы строк или табуляции?",
+      answer: "Да, если включена «Регулярка». Перенос строки записывается как \\n, виндовый перенос как \\r\\n, табуляция как \\t, любая последовательность пробельных символов как \\s+. Замена \\n{2,} на один пробел схлопывает пустые строки. Якоря работают построчно: ^ совпадает с началом каждой строки, а не только текста.",
+    },
+    {
+      question: "Есть ли ограничение по размеру?",
+      answer: "Инструмент останавливается после 100 000 совпадений за проход и сообщает об этом, а не молча обрезает результат. Размер самого текста ограничен только памятью устройства.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "ai-text-cleaner",
+      category: "text",
+      name: "Очистка текста после ИИ",
+      description: "Убрать тире, кривые кавычки и невидимые символы из текста нейросети.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Тестер регулярных выражений",
+      description: "Проверка регулярных выражений с подсветкой совпадений.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Сортировка строк текста",
+      description: "Сортировка строк по алфавиту, длине или числам.",
+    },
+    {
+      slug: "remove-line-breaks",
+      category: "text",
+      name: "Удаление переносов строк",
+      description: "Удаление или замена переносов строк с сохранением абзацев.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра текста",
+      description: "Перевод текста в ВЕРХНИЙ, нижний, Заголовочный, camelCase и другие.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Удаление лишних пробелов, табуляций и пустых строк.",
+    },
+    {
+      slug: "text-diff",
+      category: "text",
+      name: "Сравнение текстов",
+      description: "Сравнение двух текстов с подсветкой различий.",
+    },
+  ]}
+>
+  <div id="find-and-replace-text" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="space-y-2">
+        <label for="far-find" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Найти
+        </label>
+        <input
+          data-find
+          id="far-find"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="цвет"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-2">
+        <label for="far-replace" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Заменить на
+        </label>
+        <input
+          data-replace
+          id="far-replace"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="оттенок"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-regex type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Регулярка
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input
+          data-case-sensitive
+          type="checkbox"
+          class="rounded border-zinc-300 dark:border-zinc-600"
+        />
+        Учитывать регистр
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input
+          data-whole-word
+          type="checkbox"
+          class="rounded border-zinc-300 dark:border-zinc-600"
+        />
+        Целые слова
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input
+          data-preserve-case
+          type="checkbox"
+          class="rounded border-zinc-300 dark:border-zinc-600"
+        />
+        Сохранять регистр
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input
+          data-first-only
+          type="checkbox"
+          class="rounded border-zinc-300 dark:border-zinc-600"
+        />
+        Только первое совпадение
+      </label>
+    </div>
+
+    <p
+      data-error
+      class="hidden rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-2 text-sm text-red-700 dark:text-red-300"
+    >
+    </p>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <div class="space-y-2">
+        <label for="far-input" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Исходный текст
+        </label>
+        <textarea
+          data-input
+          id="far-input"
+          rows="14"
+          spellcheck="false"
+          placeholder="Вставьте текст, который нужно исправить…"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label for="far-output" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Результат
+        </label>
+        <textarea
+          data-output
+          id="far-output"
+          rows="14"
+          readonly
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать
+      </button>
+      <button
+        data-apply
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Взять как исходник
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Найдено совпадений</div>
+        <span data-matches class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Сделано замен</div>
+        <span data-replacements class="text-lg font-semibold text-zinc-900 dark:text-zinc-100"
+          >0</span
+        >
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Изменено строк</div>
+        <span data-lines-affected class="text-lg font-semibold text-zinc-900 dark:text-zinc-100"
+          >0</span
+        >
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Шаблоны регулярок для массовой замены</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        В JavaScript класс \w равен ровно [A-Za-z0-9_]. Поэтому якорь \b не видит границу рядом с é,
+        ß, ü или любой кириллической буквой: «café» находится внутри «cafés». Ниже несколько
+        шаблонов для режима «Регулярка».
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Найти</th>
+              <th class="py-2 pr-4 font-medium">Заменить на</th>
+              <th class="py-2 pr-4 font-medium">Что получится</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">(\d&#123;4&#125;)-(\d&#123;2&#125;)-(\d&#123;2&#125;)</td>
+              <td class="py-1.5 pr-4 font-mono">$3.$2.$1</td>
+              <td class="py-1.5 pr-4">Дата ISO 2026-03-09 становится 09.03.2026</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">^</td>
+              <td class="py-1.5 pr-4 font-mono">https://example.com</td>
+              <td class="py-1.5 pr-4">Домен дописывается в начало каждой строки списка ссылок</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/find-and-replace-text/mount";
+  const el = document.getElementById("find-and-replace-text");
+  if (el) mount(el);
+</script>

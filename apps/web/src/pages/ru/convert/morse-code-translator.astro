@@ -1,0 +1,793 @@
+---
+import { morseToText, textToMorse } from "@belun/tool-engines/convert/morse-code-translator";
+import MorseKey from "../../../components/MorseKey.astro";
+import MorsePlayButton from "../../../components/MorsePlayButton.astro";
+import MorseTrainer from "../../../components/MorseTrainer.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  collisionTraps,
+  collisions,
+  cyrillicRows,
+  digitRows,
+  latinRows,
+  ruSamples,
+  russianSignRows,
+  sampleSeconds,
+  signalRows,
+  speedRows,
+  trainerNapev,
+  ukrainianRows,
+} from "../../../lib/morse-tables";
+
+const enc = (text: string) => textToMorse(text, "cyrillic", "auto").output;
+const dec = (code: string) => morseToText(code, "cyrillic", "auto").output;
+const spoken = (code: string) => [...code].map((c) => (c === "." ? "точка" : "тире")).join(" ");
+
+/** All 33 letters in alphabet order: the table rows plus Ё, which is sent as Е. */
+const alphabet33 = cyrillicRows.flatMap((r) => (r.char === "Е" ? [r, { ...r, char: "Ё" }] : [r]));
+
+/** What the decoder does with each way of writing Morse, computed by the decoder itself. */
+const formatRows = [
+  {
+    code: "... --- ...",
+    text: "Обычная запись: между буквами один пробел.",
+  },
+  {
+    code: ".--. .-. .. .-- . - / -- .. .-.",
+    text: "Косая или вертикальная черта — граница слова. Три пробела подряд и перенос строки работают так же.",
+  },
+  {
+    code: "··− ·−· _",
+    text: "Средние точки, длинные тире и подчёркивания тоже читаются.",
+  },
+  {
+    code: "...---...",
+    text: "Слитный сигнал бедствия. Его передают одной группой, без пауз между буквами.",
+  },
+  {
+    code: ".--..-...--.---",
+    text: "Слово без пробелов не читается: цепочку можно разбить на буквы многими способами.",
+  },
+].map((r) => ({ ...r, result: dec(r.code) }));
+
+const differing = russianSignRows.filter((r) => r.differs);
+const same = russianSignRows.filter((r) => !r.differs);
+
+const th = "py-2 pr-2 sm:pr-4 font-medium";
+const td = "py-1 pr-2 sm:pr-4";
+const code = "font-mono text-[13px] whitespace-nowrap";
+const cell = "py-1 px-2 text-center";
+const row = "border-t border-zinc-200 dark:border-zinc-800";
+const muted = "text-zinc-600 dark:text-zinc-400";
+const rowHead = "py-1 pr-3 text-left text-xs uppercase tracking-wide text-zinc-500";
+const headRow = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const sectionP = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const note = "text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const control =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 min-h-11 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const barSelect = "flex-1 sm:flex-none min-w-32";
+const primary =
+  "px-5 py-2 min-h-11 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const secondary =
+  "px-5 py-2 min-h-11 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/convert/morse-code-translator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/convert/morse-code-translator" }]}
+  category="convert"
+  categoryLabel="Конвертеры"
+  slug="morse-code-translator"
+  name="Переводчик азбуки Морзе"
+  heading="Русская азбука Морзе: переводчик и таблица"
+  title="Азбука Морзе на русском: таблица, переводчик и звук"
+  description="Русская азбука Морзе от А до Я с напевами: нажмите букву и услышите сигнал. Перевод точек и тире в текст и обратно, WAV, тренажёр на слух."
+  intro={`Переводчик работает в обе стороны и сам понимает, что вы вставили: текст или точки с тире. Код звучит на скорости от 5 до 40 слов в минуту, его можно скачать файлом WAV. Под инструментом — ${cyrillicRows.length} русских кода с напевами, цифры, русские и международные знаки препинания, служебные сигналы и тренажёр, который учит узнавать буквы на слух.`}
+  howTo={[
+    {
+      name: "Вставьте код или текст",
+      text: "Если вставить точки и тире, переводчик сам переключится на «Морзе в текст» и прочитает код по-русски. Под результатом он покажет и второе прочтение, латинское. Русский и английский текст кодируются сразу, без переключений.",
+    },
+    {
+      name: "Разделите буквы пробелами",
+      text: `Между буквами ставьте один пробел, между словами косую черту: «${enc("привет мир")}». Вместо тире подойдёт подчёркивание, вместо точки — звёздочка или средняя точка.`,
+    },
+    {
+      name: "Послушайте или скачайте звук",
+      text: "«Играть» проигрывает код и мигает лампочкой в такт. Скорость, тон и паузы между буквами задаются в настройках, «Скачать WAV» сохраняет ту же передачу файлом.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как перевести с азбуки Морзе на русский?",
+      answer: `Вставьте код в поле «Ввод», разделив буквы пробелами, а слова косой чертой. Переводчик увидит точки и тире, переключится на «Морзе в текст» и покажет русский текст. Например, «${enc("привет")}» — это ${dec(enc("привет"))}. Если вышла бессмыслица, посмотрите строку «Латиницей» под результатом: сообщение могло быть английским.`,
+    },
+    {
+      question: "Что значит «...---...»?",
+      answer: `Это сигнал бедствия ${dec("...---...")}: три точки, три тире, три точки без пауз между буквами. Так его передают по правилам, поэтому переводчик читает слитную запись. С пробелами, «... --- ...», те же буквы читаются по отдельности: ${dec("... --- ...")} кириллицей или ${morseToText("... --- ...", "latin").output} латиницей. Первая половина сигнала, «...---», сама по себе не код: это буквы С и О без паузы между ними.`,
+    },
+    {
+      question: "Как будет «привет» на азбуке Морзе?",
+      answer: `«Привет» — ${enc("привет")}. «Да» — ${enc("да")}, «нет» — ${enc("нет")}, «помогите» — ${enc("помогите")}, «я тебя люблю» — ${enc("я тебя люблю")}. Послушать эти слова можно в таблице готовых слов, а любое другое наберите в поле ввода.`,
+    },
+    {
+      question: "Чем русская азбука Морзе отличается от латинской?",
+      answer: `Почти все коды русской азбуки латинские: ${collisions.length} русских букв из ${cyrillicRows.length} совпадают с латинскими целиком. «Х» — это «....», как H, «Ц» — «-.-.», как C. Своих кодов, которых в латинице нет, у русской азбуки ${cyrillicRows.length - collisions.length}: ${cyrillicRows
+        .filter((r) => !r.latin)
+        .map((r) => r.char)
+        .join(", ")}. Различаются и знаки препинания.`,
+    },
+    {
+      question: "Можно ли скачать азбуку Морзе звуком?",
+      answer: "Да. Наберите текст и нажмите «Скачать WAV»: файл будет с теми же скоростью, тоном и паузами, что и при воспроизведении. Он собирается в браузере, моно, 22 050 Гц, 16 бит. Предел — 10 минут звучания, это около 26 МБ.",
+    },
+    {
+      question: "Можно ли распознать азбуку Морзе по фото?",
+      answer: "Нет, инструмент работает с текстом. Код с фотографии или скриншота перепишите вручную: короткий знак пишется точкой, примерно втрое длиннее пишется тире, а заметный разрыв отделяет буквы. Ошибка в одном знаке меняет букву целиком, поэтому перепроверьте места, где получилась бессмыслица.",
+    },
+    {
+      question: "Как быстро выучить азбуку Морзе?",
+      answer: "Учите звук, а не картинку: у каждой буквы есть напев, слово с тем же ритмом. «Ай-даа» — А, «лу-наа-ти-ки» — Л. Начните с шести букв первого уровня тренажёра и добавляйте следующий, когда эти узнаёте уверенно. Скорость знаков ставьте сразу высокой, а паузы длинными: на медленных знаках привыкаешь считать точки.",
+    },
+    {
+      question: "Есть ли украинская азбука Морзе?",
+      answer: `Да. Буквы ${ukrainianRows
+        .slice(1)
+        .map((r) => `${r.char} (${r.code})`)
+        .join(", ")} распознаются в тексте сами, а И в украинской азбуке — «${ukrainianRows[0].code}», как русская Ы. Чтобы прочитать украинское сообщение, выберите алфавит «Украинский».`,
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-to-binary",
+      category: "dev",
+      name: "Текст в двоичный код",
+      description: "Перевод текста в двоичный код (UTF-8 или Windows-1251) и обратно.",
+    },
+    {
+      slug: "text-encryption",
+      category: "dev",
+      name: "Шифрование текста",
+      description: "Настоящие шифры — в отличие от Морзе, которая ничего не скрывает.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Текст в речь",
+      description: "Озвучивание набранного текста прямо в браузере.",
+    },
+    {
+      slug: "roman-numeral-converter",
+      category: "convert",
+      name: "Конвертер римских цифр",
+      description: "Перевод чисел в римские цифры и обратно.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Все 33 буквы.</strong> Нажмите на букву, чтобы услышать её сигнал.
+      <a href="#cifry" class={link}>Цифры и знаки</a>, <a href="#tablica" class={link}>напевы</a>.
+    </p>
+    <div class="grid grid-cols-6 sm:grid-cols-11 gap-1" data-morse-chart>
+      {
+        alphabet33.map((r) => (
+          <MorseKey
+            char={r.char}
+            morse={r.code}
+            label={`${r.char}: ${spoken(r.code)}. Послушать`}
+          />
+        ))
+      }
+    </div>
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Перевод с азбуки Морзе на русский:</strong> вставьте код, между буквами пробел, между
+      словами «/».
+    </p>
+  </div>
+
+  <div id="morse-code-translator" class="space-y-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <select data-direction aria-label="Направление перевода" class={`${control} ${barSelect}`}>
+        <option value="encode">Текст в Морзе</option>
+        <option value="decode">Морзе в текст</option>
+      </select>
+
+      <select data-alphabet aria-label="Алфавит" class={`${control} ${barSelect}`}>
+        <option value="cyrillic" selected>Кириллица</option>
+        <option value="latin">Латиница</option>
+        <option value="ukrainian">Украинский</option>
+      </select>
+
+      <button data-swap type="button" class={secondary}>
+        <span aria-hidden="true" class="sm:hidden">⇄</span>
+        <span class="sr-only sm:not-sr-only">Поменять</span>
+      </button>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <div class="space-y-2">
+        <label for="morse-input" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Ввод
+        </label>
+        <textarea
+          data-input
+          id="morse-input"
+          rows="3"
+          spellcheck="false"
+          data-placeholder-encode="ПРИВЕТ МИР"
+          data-placeholder-decode=".--. .-. .. .-- . - / -- .. .-."
+          data-label-encode="Текст для кодирования"
+          data-label-decode="Код Морзе для расшифровки"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 md:min-h-28 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          for="morse-output"
+          class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Результат
+        </label>
+        <textarea
+          data-output
+          id="morse-output"
+          rows="3"
+          readonly
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 md:min-h-28 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <p
+      data-notice
+      role="status"
+      aria-live="polite"
+      data-label-auto-decode="Похоже на код Морзе — переключено на «Морзе в текст»."
+      data-label-no-audio="Звук недоступен в этом браузере."
+      class="hidden text-sm text-zinc-600 dark:text-zinc-400"
+    >
+    </p>
+
+    <p
+      data-alternative
+      data-label-latin="Латиницей тот же код:"
+      data-label-cyrillic="Кириллицей тот же код:"
+      class="hidden text-sm text-zinc-600 dark:text-zinc-400 [overflow-wrap:anywhere]"
+    >
+    </p>
+
+    <p data-signals class="hidden text-sm text-zinc-600 dark:text-zinc-400">
+      Служебный сигнал: <span data-signals-text></span>
+      {
+        signalRows.map((s) => (
+          <span data-signal={s.code} class="hidden">
+            {`${s.name}, ${s.meaning}`}
+          </span>
+        ))
+      }
+    </p>
+
+    <p
+      data-punctuation-note
+      data-label-read-russian="Знаки прочитаны по русской таблице: .-.-.- — запятая, --..-- — восклицательный знак. Другая таблица — в настройках."
+      data-label-read-international="Знаки прочитаны по международной таблице: .-.-.- — точка, --..-- — запятая. Другая таблица — в настройках."
+      data-label-sent-russian="Знаки переданы по русской таблице: точка ......, запятая .-.-.-. Международная — в настройках."
+      data-label-sent-international="Знаки переданы по международной таблице: точка .-.-.-, запятая --..--. Русская — в настройках."
+      class="hidden text-sm text-zinc-600 dark:text-zinc-400"
+    >
+    </p>
+
+    <div
+      data-warning
+      role="status"
+      aria-live="polite"
+      data-label-skipped="Пропущенные символы"
+      data-label-unknown="Неизвестные коды"
+      class="hidden rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 px-4 py-2 text-sm text-amber-800 dark:text-amber-200 font-mono [overflow-wrap:anywhere]"
+    >
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button data-play type="button" class={primary}>Играть</button>
+      <button data-stop type="button" class={`hidden ${primary}`}>Стоп</button>
+      <button
+        data-copy
+        data-copied-label="Скопировано!"
+        data-copy-failed-label="Выделено — нажмите Ctrl+C"
+        type="button"
+        class={secondary}
+      >
+        Копировать
+      </button>
+      <button data-clear type="button" class={secondary}>Очистить</button>
+      <button
+        data-wav
+        data-embed-hide
+        data-file-name="morze.wav"
+        data-label-too-long="Получится дольше 10 минут звука. Сократите текст или увеличьте скорость."
+        type="button"
+        disabled
+        class={secondary}
+      >
+        Скачать WAV
+      </button>
+
+      <label
+        for="morse-wpm"
+        class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300"
+      >
+        Скорость
+        <input
+          data-wpm
+          id="morse-wpm"
+          type="range"
+          min="5"
+          max="40"
+          step="1"
+          value="15"
+          class="w-32 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <span data-wpm-value class="font-mono tabular-nums">15</span> сл/мин
+      </label>
+    </div>
+
+    <div data-lamp-row class="hidden flex items-center gap-3 min-h-8">
+      <span
+        data-lamp
+        aria-hidden="true"
+        class="inline-block w-6 h-6 rounded-full border border-zinc-300 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 data-[on]:bg-amber-400 data-[on]:border-amber-500 dark:data-[on]:bg-amber-300"
+      ></span>
+      <span data-lamp-letter class="font-mono text-lg whitespace-pre"></span>
+    </div>
+
+    <details class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4">
+      <summary class="cursor-pointer py-3 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Настройки: паузы, тон, знаки препинания
+      </summary>
+      <div class="pb-4 space-y-4 text-sm text-zinc-700 dark:text-zinc-300">
+        <div>
+          <label for="morse-spacing" class="flex flex-wrap items-center gap-2">
+            Общая скорость с паузами
+            <input
+              data-spacing
+              id="morse-spacing"
+              type="range"
+              min="3"
+              max="40"
+              step="1"
+              value="15"
+              class="w-32 accent-zinc-900 dark:accent-zinc-100"
+            />
+            <span><span data-spacing-value class="font-mono tabular-nums">15</span> сл/мин</span>
+          </label>
+          <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+            Ниже основной скорости — знаки звучат так же быстро, а паузы между ними длиннее (метод
+            Фарнсворта).
+          </p>
+        </div>
+        <label for="morse-tone" class="flex flex-wrap items-center gap-2">
+          Тон
+          <input
+            data-tone
+            id="morse-tone"
+            type="range"
+            min="300"
+            max="1000"
+            step="10"
+            value="600"
+            class="w-32 accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span><span data-tone-value class="font-mono tabular-nums">600</span> Гц</span>
+        </label>
+        <label for="morse-punctuation" class="flex flex-wrap items-center gap-2">
+          Знаки препинания
+          <select data-punctuation id="morse-punctuation" class={`${control} max-w-full`}>
+            <option value="auto" selected>По языку текста</option>
+            <option value="russian">Русские (точка ......)</option>
+            <option value="international">Международные (точка .-.-.-)</option>
+          </select>
+        </label>
+      </div>
+    </details>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="tablica">
+      <h2 class={h2}>Русский алфавит Морзе с напевами</h2>
+      <p class={sectionP}>
+        <strong>Напев</strong> — слово, которое звучит как код: слог с удвоенной гласной тянут, он означает
+        тире, остальные слоги короткие, это точки. Радистов учат по напевам, потому что ухо запоминает
+        ритм буквы целиком и не считает точки.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Русский алфавит Морзе с напевами">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Буква</th>
+              <th class={th}>Код</th>
+              <th class={th}>Напев</th>
+              <th class={th}>Лат.</th>
+              <th class="py-2 font-medium">Звук</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              cyrillicRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-medium`}>{r.char === "Е" ? "Е, Ё" : r.char}</td>
+                  <td class={`${td} ${code}`}>{r.code}</td>
+                  <td class={`${td} ${muted} whitespace-nowrap`}>{r.napev ?? "—"}</td>
+                  <td class={`${td} font-mono text-[13px] text-zinc-500`}>{r.latin ?? "—"}</td>
+                  <td class="py-0.5">
+                    <MorsePlayButton morse={r.code} label={`Послушать букву ${r.char}`} />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={note}>
+        Отдельного кода у Ё нет, её передают как Е. С Ъ таблицы расходятся: здесь «--.--», в шлюпочной
+        сигнальной книге ВМФ — «.--.-.», а в эфире вместо Ъ обычно передают Ь. Напевы тоже бывают
+        разные: «ай-даа» и «ай-ваа» — оба А.
+      </p>
+    </section>
+
+    <section id="cifry">
+      <h2 class={h2}>Цифры</h2>
+      <p class={sectionP}>
+        В каждой цифре пять элементов. От 1 до 5 впереди точки, их столько, какова цифра; от 6 до 0 впереди
+        тире. Из букв пять элементов только в Э и Ъ.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Цифра</th>
+              <th class={th}>Код</th>
+              <th class={th}>Напев</th>
+              <th class="py-2 font-medium">Звук</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              digitRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-medium`}>{r.char}</td>
+                  <td class={`${td} ${code}`}>{r.code}</td>
+                  <td class={`${td} ${muted}`}>{r.napev ?? "—"}</td>
+                  <td class="py-0.5">
+                    <MorsePlayButton morse={r.code} label={`Послушать цифру ${r.char}`} />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="znaki">
+      <h2 class={h2}>Знаки препинания: русские и международные</h2>
+      <p class={sectionP}>
+        У {differing.length} знаков коды в двух таблицах разные. Самая частая ошибка: «.-.-.-»
+        в русском тексте — запятая, в английском — точка. Переводчик выбирает таблицу по языку текста, а
+        при расшифровке смотрит на коды: «......» есть только в русской, «-.-.--» только в
+        международной, и сообщение не кончается запятой.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Знаки препинания">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Знак</th>
+              <th class={th}>Русский</th>
+              <th class={th}>Междунар.</th>
+              <th class="py-2 font-medium">Напев русского кода</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              differing.map((r) => (
+                <tr class={row}>
+                  <td class={td}>
+                    <span class="font-mono font-medium">{r.char}</span>{" "}
+                    <span class={muted}>{r.name}</span>
+                  </td>
+                  <td class={`${td} ${code} font-semibold`}>{r.russian}</td>
+                  <td class={`${td} ${code}`}>{r.international}</td>
+                  <td class={`py-1 ${muted}`}>{r.napev ?? "—"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <details class="mt-3 max-w-2xl">
+        <summary class="cursor-pointer py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Ещё {same.length} знаков, одинаковых в обеих таблицах
+        </summary>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <tbody>
+              {
+                same.map((r) => (
+                  <tr class={row}>
+                    <td class={td}>
+                      <span class="font-mono font-medium">{r.char}</span>{" "}
+                      <span class={muted}>{r.name}</span>
+                    </td>
+                    <td class={`${td} ${code}`}>{r.russian}</td>
+                    <td class={`py-1 ${muted}`}>{r.napev ?? "—"}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <h3 class="text-sm font-semibold mb-2 mt-6">Служебные сигналы</h3>
+      <p class={sectionP}>
+        Передаются слитно, одной группой. Переводчик их узнаёт и подписывает под результатом; чтобы
+        закодировать сигнал, наберите его обозначение в угловых скобках, например <span
+          class="font-mono">{"<SK>"}</span
+        >.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <tbody>
+            {
+              signalRows.map((r) => (
+                <tr class={`${row} first:border-t-0`}>
+                  <td class={`${td} ${code}`}>{r.code}</td>
+                  <td class={`${td} font-medium`}>{r.name}</td>
+                  <td class={`${td} ${muted}`}>
+                    {r.meaning}
+                    {r.napev ? ` (${r.napev})` : ""}
+                  </td>
+                  <td class="py-0.5">
+                    <MorsePlayButton morse={r.code} label={`Послушать сигнал ${r.name}`} />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={note}>
+        Источники: рекомендация <a
+          href="https://www.itu.int/rec/R-REC-M.1677-1-200910-I/"
+          rel="noopener"
+          target="_blank"
+          class={link}>МСЭ-R M.1677-1</a
+        > (международные коды и служебные сигналы), <a
+          href="https://ru.wikipedia.org/wiki/%D0%90%D0%B7%D0%B1%D1%83%D0%BA%D0%B0_%D0%9C%D0%BE%D1%80%D0%B7%D0%B5"
+          rel="noopener"
+          target="_blank"
+          class={link}>таблица напевов в Википедии</a
+        > (русские знаки), <a
+          href="https://flot.com/publications/books/shelf/boatsignals/18.htm"
+          rel="noopener"
+          target="_blank"
+          class={link}>шлюпочная сигнальная книга ВМФ</a
+        > (вариант Ъ).
+      </p>
+    </section>
+
+    <section id="trenazher">
+      <h2 class={h2}>Тренажёр: узнайте букву на слух</h2>
+      <p class={sectionP}>
+        Звучит один знак, вы выбираете из четырёх. Неверные варианты подобраны похожие по звуку, а знаки,
+        в которых вы ошиблись, попадаются чаще. После ответа виден код и напев.
+      </p>
+      <MorseTrainer
+        alphabet="cyrillic"
+        napev={trainerNapev}
+        levels={[
+          "1: Е Т И М А Н",
+          "2: + С О У Д Р Г К",
+          "3: + Л П В Б З Ж",
+          "4: + Х Ф Ц Й Я Ь Ы",
+          "5: весь алфавит",
+          "6: алфавит и цифры",
+        ]}
+        labels={{
+          start: "Начать",
+          next: "Дальше",
+          right: "Верно:",
+          wrong: "Нет, вы выбрали",
+          noAudio: "Звук недоступен в этом браузере.",
+          level: "Уровень",
+          speed: "Скорость",
+          repeat: "Повторить звук",
+        }}
+      />
+    </section>
+
+    <section id="slova">
+      <h2 class={h2}>Слова и фразы азбукой Морзе</h2>
+      <p class={sectionP}>
+        Время передачи указано для 15 слов в минуту.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <tbody>
+            {
+              ruSamples.map((s) => (
+                <tr class={`${row} first:border-t-0`}>
+                  <td class={`${td} font-medium`}>{s.text}</td>
+                  <td class={`${td} font-mono text-[13px]`}>{s.code}</td>
+                  <td class={`${td} whitespace-nowrap tabular-nums ${muted}`}>
+                    {sampleSeconds(s.code, 15)} с
+                  </td>
+                  <td class="py-0.5">
+                    <MorsePlayButton morse={s.code} label={`Послушать: ${s.text}`} />
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={note}>
+        SOS приняли на берлинской радиотелеграфной конференции 1906 года за ритм: девять элементов
+        подряд ни с чем не спутать. «Save Our Souls» придумали задним числом.
+      </p>
+    </section>
+
+    <section id="kak-zapisat">
+      <h2 class={h2}>Как записать код, чтобы переводчик его прочитал</h2>
+      <p class={sectionP}>Пауза в Морзе — часть кода. Вот что принимает декодер и что у него получается. При кодировании
+        символы без кода (%, #, эмодзи) пропускаются и перечисляются под результатом.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Вы вставили</th>
+              <th class={th}>Результат</th>
+              <th class="py-2 font-medium">Почему</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              formatRows.map((r) => (
+                <tr class={`${row} align-top`}>
+                  <td class={`${td} font-mono text-[13px]`}>{r.code}</td>
+                  <td class={`${td} font-medium`}>{r.result}</td>
+                  <td class={`py-1.5 ${muted}`}>{r.text}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sovpadeniya">
+      <h2 class={h2}>Почему алфавит нужно выбирать</h2>
+      <p class={sectionP}>
+        Код не сообщает, на каком языке передача: {collisions.length} русских букв из {cyrillicRows.length} звучат
+        точно как латинские, <span class="font-mono">.... ..</span> — это и «ХИ», и «HI». Поэтому при
+        расшифровке переводчик показывает оба прочтения. Большинство пар совпадает по звуку (Х и H, Ц и
+        C, Ф и F), а путают чаще всего эти {collisionTraps.length}:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <tbody>
+            {
+              collisionTraps.map((r) => (
+                <tr class={`${row} first:border-t-0`}>
+                  <td class={`${td} ${code}`}>{r.code}</td>
+                  <td class={`py-1.5 ${muted}`}>
+                    русская <strong class="text-zinc-900 dark:text-zinc-100">{r.char}</strong>,
+                    латинская <strong class="text-zinc-900 dark:text-zinc-100">{r.latin}</strong>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="latinica">
+      <h2 class={h2}>Латинская азбука Морзе (A–Z)</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Латинская азбука Морзе">
+        <table class="text-sm border-collapse">
+          <tbody>
+            {
+              [latinRows.slice(0, 13), latinRows.slice(13)].map((half) => (
+                <>
+                  <tr class="border-b border-zinc-200 dark:border-zinc-800">
+                    <th class={rowHead}>Буква</th>
+                    {half.map((r) => (
+                      <td class={`${cell} font-medium`}>{r.char}</td>
+                    ))}
+                  </tr>
+                  <tr class="border-b border-zinc-200 dark:border-zinc-800">
+                    <th class={rowHead}>Код</th>
+                    {half.map((r) => (
+                      <td class={`${cell} ${code}`}>{r.code}</td>
+                    ))}
+                  </tr>
+                </>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="skorost">
+      <h2 class={h2}>Скорость и длительность сигналов</h2>
+      <p class={sectionP}>
+        Единица измерения — длина точки. Тире длится три единицы, пауза внутри буквы одну, между буквами
+        три, между словами семь. Эталонное слово PARIS вместе с паузой после него занимает 50 единиц,
+        отсюда скорость: 20 слов в минуту — 1000 единиц.
+      </p>
+      <details class="max-w-2xl">
+        <summary class="cursor-pointer py-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Длительность точки и тире на скоростях 5–40 слов в минуту
+        </summary>
+        <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={headRow}>
+              <th class={th}>Слов в минуту</th>
+              <th class={th}>Точка</th>
+              <th class={th}>Тире</th>
+              <th class="py-2 font-medium">Слово PARIS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              speedRows.map((r) => (
+                <tr class={row}>
+                  <td class={`${td} font-medium tabular-nums`}>{r.wpm}</td>
+                  <td class={`${td} tabular-nums`}>{r.unitMs} мс</td>
+                  <td class={`${td} tabular-nums`}>{r.dashMs} мс</td>
+                  <td class="py-1.5 tabular-nums">{String(r.parisS).replace(".", ",")} с</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        </div>
+      </details>
+    </section>
+
+    <section id="istoriya">
+      <h2 class={h2}>Откуда взялась азбука Морзе</h2>
+      <p class={sectionP}>
+        Первый код Сэмюэл Морзе и Альфред Вейл составили в 1838 году. Привычный вид с двумя длительностями
+        придал ему в 1848-м Фридрих Герке; с 1851 года его вариант приняли в Германии и Австрии, а в 1865-м
+        он стал международным. Частым в английском буквам достались короткие коды: «the» звучит 17 единиц,
+        «zyx» — 41. Русскую азбуку утвердили в 1856 году на тех же кодах.
+      </p>
+      <p class={sectionP}>
+        С 1 февраля 1999 года Морзе не обязательна для сигналов бедствия на море: их передаёт спутниковая
+        система. Сейчас ею пользуются радиолюбители и радиомаяки.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/morse-code-translator/mount";
+  import { mountTrainer } from "../../../tools/morse-code-translator/trainer";
+  const el = document.getElementById("morse-code-translator");
+  if (el) mount(el);
+  const trainer = document.querySelector<HTMLElement>("[data-morse-trainer]");
+  if (trainer) mountTrainer(trainer);
+</script>

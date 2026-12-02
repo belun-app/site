@@ -1,0 +1,202 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/remove-line-breaks"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/remove-line-breaks" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="remove-line-breaks"
+  name="Remove Line Breaks"
+  heading="Remove Line Breaks Online"
+  title="Remove Line Breaks Online | belun.app"
+  description="Remove line breaks from any text instantly. Join broken lines with a space, comma, or nothing — or keep paragraph spacing intact."
+  intro="Paste text with unwanted line breaks — copied from a PDF, an email, or a scanned document — and get clean, continuous text back. Join every line into one, or keep paragraphs separated while fixing the breaks inside them. Everything runs in your browser: your text is never uploaded anywhere."
+  faq={[
+    {
+      question: "What does the paragraph mode do?",
+      answer: "It treats a blank line as a paragraph boundary. Breaks inside a paragraph are replaced with your separator, while the blank lines between paragraphs are kept, so the text keeps its structure but each paragraph becomes one continuous line.",
+    },
+    {
+      question: "What happens to extra spaces and blank lines?",
+      answer: "Each line is trimmed before joining, so you never get double spaces where a break was removed. Empty lines are dropped in remove-all mode; in paragraph mode they collapse into a single paragraph separator.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Text Line Sorter",
+      description: "Sort lines alphabetically, by length, or numerically; remove duplicates.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, snake_case, and more.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Word Frequency Counter",
+      description: "Count how often each word appears and rank results by frequency.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Strip double spaces, trailing spaces and invisible Unicode characters.",
+    },
+  ]}
+>
+  <div id="remove-line-breaks" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label for="breaks-input" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Input text
+        </label>
+        <textarea
+          id="breaks-input"
+          data-input
+          rows="14"
+          placeholder={"Text copied from a PDF often\nbreaks in the middle of\nsentences like this.\n\nA blank line marks the next\nparagraph."}
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label for="breaks-output" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Cleaned text
+        </label>
+        <textarea
+          id="breaks-output"
+          data-output
+          rows="14"
+          readonly
+          placeholder="Text without line breaks will appear here&hellip;"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <div class="flex items-center gap-2">
+        <label for="mode" class="text-sm text-zinc-600 dark:text-zinc-400"> Mode </label>
+        <select
+          id="mode"
+          data-mode
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="all">Remove all line breaks</option>
+          <option value="paragraphs">Keep paragraph spacing</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="separator" class="text-sm text-zinc-600 dark:text-zinc-400"> Replace with </label>
+        <select
+          id="separator"
+          data-separator
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="space">Space</option>
+          <option value="none">Nothing</option>
+          <option value="comma">Comma + space</option>
+          <option value="custom">Custom&hellip;</option>
+        </select>
+      </div>
+      <div data-custom-wrap class="hidden flex items-center gap-2">
+        <label for="custom-separator" class="text-sm text-zinc-600 dark:text-zinc-400">
+          Separator
+        </label>
+        <input
+          id="custom-separator"
+          data-custom-separator
+          type="text"
+          maxlength="10"
+          placeholder="; "
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        data-copied-label="Copied!"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy result
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-lines>0</span> lines in &middot; <span data-removed>0</span> breaks removed
+        &middot; <span data-chars>0</span> characters out
+      </span>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Line break characters: CR, LF and CRLF</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The two codes come from typewriters. Carriage return sent the carriage back to the left margin, and line feed advanced the paper by one line. This tool converts all three conventions to one before joining, so files from any system give identical output.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">System</th>
+              <th class="py-2 pr-4 font-medium">Line ending</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Windows</td>
+              <td class="py-1.5 pr-4">CR+LF (<code>\r\n</code>)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Linux, macOS since OS X</td>
+              <td class="py-1.5 pr-4">LF (<code>\n</code>)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Classic Mac OS before OS X</td>
+              <td class="py-1.5 pr-4">CR (<code>\r</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        A CSV saved on Windows and parsed on a Linux server can leave a stray <code>\r</code> trailing every value. Most editors hide it, yet it can break a script.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Other sources of hard-wrapped text</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The internet message format standard advises wrapping plain-text mail at 78 characters, and many clients still do. Each forward can rewrap shorter lines and add another <code>&gt;</code> quote marker. OCR output keeps one line per scanned line, copying the column width of the paper original. Captions in an .srt subtitle file are often split across two short lines. A column of spreadsheet values joined with a comma separator is ready for an SQL <code>IN (…)</code> clause. Pasted text often also carries non-breaking or zero-width characters; the <a href="/text/whitespace-remover/" class="underline">Whitespace Remover</a> strips those first.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/remove-line-breaks/mount";
+  const el = document.getElementById("remove-line-breaks");
+  if (el) mount(el);
+</script>

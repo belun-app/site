@@ -1,0 +1,418 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/image-watermark-tool"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/image-watermark-tool" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="image-watermark-tool"
+  name="Водяной знак на фото"
+  heading="Водяной знак на фото онлайн — текст или логотип"
+  title="Водяной знак на фото онлайн | belun.app"
+  description="Водяной знак на фото онлайн: текст или логотип, позиция, размер, прозрачность, поворот и пакетная обработка."
+  intro="Загрузите одно фото или сразу пятьдесят, впишите своё имя или выберите логотип — знак появится на превью, пока вы двигаете ползунки. Поставьте его в любой из девяти точек или замостите по всему кадру под углом, а потом скачайте один файл или всю пачку архивом. Фотографии открываются и обрабатываются прямо в браузере: они никуда не отправляются, поэтому неопубликованная съёмка остаётся у вас на компьютере."
+  faq={[
+    {
+      question: "Можно поставить знак сразу на несколько фото?",
+      answer: "Да, и знак выглядит одинаково весомо на каждом снимке: его размер задаётся в процентах от ширины изображения, так что 25% составят четверть и вертикального кадра, и широкой панорамы. Кнопка «Скачать все ZIP» отдаёт всю пачку.",
+    },
+    {
+      question: "Подойдёт PNG-логотип с прозрачным фоном?",
+      answer: "Да, прозрачность логотипа сохраняется точно такой, какая она в файле. С прозрачными участками самой фотографии иначе: в JPG нет альфа-канала, поэтому при сохранении в JPG инструмент заливает их белым. Чтобы их сохранить, выбирайте PNG или WebP.",
+    },
+    {
+      question: "Фото теряет качество?",
+      answer: "Без потерь здесь сохраняет только PNG. JPG и WebP кодируются заново с качеством, заданным ползунком, по умолчанию 90%. Изображения больше 4096 px по длинной стороне перед наложением знака уменьшаются до 4096 px, и в списке файлов это отмечено.",
+    },
+    {
+      question: "Что будет с анимированным GIF?",
+      answer: "Берётся только первый кадр, и он сохраняется статичным PNG. Анимация недоступна инструменту на canvas: пришлось бы раскодировать и заново собрать каждый кадр, а GIF-кодировщика в браузере нет.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Сжатие JPEG, PNG и WebP с ползунком качества.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображений",
+      description: "Изменение размера изображений до точных пикселей.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "Удаление EXIF-метаданных",
+      description: "Удаление EXIF и GPS-координат из фотографий.",
+    },
+    {
+      slug: "meme-generator",
+      category: "image",
+      name: "Генератор мемов",
+      description: "Надписи сверху и снизу на любой картинке.",
+    },
+    {
+      slug: "online-signature",
+      category: "image",
+      name: "Подпись онлайн",
+      description: "Нарисуйте подпись и скачайте её в PNG с прозрачным фоном.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Обрезка изображений",
+      description: "Обрезка по рамке или фиксированному соотношению сторон.",
+    },
+  ]}
+>
+  <div id="image-watermark-tool" data-lang="ru" class="space-y-4">
+    <div
+      data-dropzone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-12 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors ring-zinc-900 dark:ring-zinc-100"
+    >
+      <p class="text-sm font-medium">Нажмите, чтобы выбрать фото — или перетащите их сюда</p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        JPG, PNG, WebP, GIF, AVIF · сразу несколько файлов · обработка в браузере, без загрузки
+      </p>
+      <input aria-label="Выбрать файлы" data-file-input type="file" accept="image/*" multiple class="hidden" />
+    </div>
+
+    <div
+      data-error
+      class="hidden text-xs px-3 py-2 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50"
+    >
+    </div>
+
+    <div data-workspace class="hidden space-y-4">
+      <div data-thumbs class="hidden flex gap-3 overflow-x-auto pb-2 pt-1 pr-1"></div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-zinc-900"
+      >
+        <canvas data-canvas class="block max-w-full h-auto mx-auto"></canvas>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button data-mode="text" type="button">Текст</button>
+        <button data-mode="logo" type="button">Логотип</button>
+      </div>
+
+      <div data-text-panel class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1 grow min-w-[16rem]">
+          <label for="wm-text" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Текст знака</label
+          >
+          <input
+            data-text
+            id="wm-text"
+            type="text"
+            value="© belun.app"
+            placeholder="© Ваше имя, 2026"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+
+        <div class="space-y-1">
+          <label for="wm-font" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Шрифт</label
+          >
+          <select
+            data-font
+            id="wm-font"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="Arial, Helvetica, sans-serif">Arial</option>
+            <option value="'Helvetica Neue', Helvetica, Arial, sans-serif">Helvetica</option>
+            <option value="Georgia, 'Times New Roman', serif">Georgia</option>
+            <option value="'Courier New', Courier, monospace">Courier New</option>
+            <option value="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif">Impact</option>
+            <option value="Verdana, Geneva, sans-serif">Verdana</option>
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="wm-color" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Цвет</label
+          >
+          <input
+            data-color
+            id="wm-color"
+            type="color"
+            value="#ffffff"
+            class="h-10 w-14 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+          />
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 pb-2">
+          <input
+            data-shadow
+            type="checkbox"
+            checked
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Тень
+        </label>
+      </div>
+
+      <div data-logo-panel class="hidden flex flex-wrap items-center gap-3">
+        <button
+          data-logo-pick
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Выбрать файл логотипа
+        </button>
+        <input aria-label="Выбрать файл" data-logo-input type="file" accept="image/*" class="hidden" />
+        <span data-logo-name class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></span>
+        <span class="text-xs text-zinc-500 dark:text-zinc-400"
+          >Лучше всего подходит PNG или SVG с прозрачным фоном.</span
+        >
+      </div>
+
+      <div class="grid gap-6 sm:grid-cols-[auto_1fr]">
+        <div class="space-y-1">
+          <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Позиция</span>
+          <div class="grid grid-cols-3 gap-1 w-fit">
+            <button
+              data-anchor="top-left"
+              type="button"
+              title="Сверху слева"
+              aria-label="Сверху слева"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↖</button
+            >
+            <button
+              data-anchor="top-center"
+              type="button"
+              title="Сверху по центру"
+              aria-label="Сверху по центру"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↑</button
+            >
+            <button
+              data-anchor="top-right"
+              type="button"
+              title="Сверху справа"
+              aria-label="Сверху справа"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↗</button
+            >
+            <button
+              data-anchor="middle-left"
+              type="button"
+              title="По центру слева"
+              aria-label="По центру слева"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">←</button
+            >
+            <button
+              data-anchor="center"
+              type="button"
+              title="По центру"
+              aria-label="По центру"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">•</button
+            >
+            <button
+              data-anchor="middle-right"
+              type="button"
+              title="По центру справа"
+              aria-label="По центру справа"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">→</button
+            >
+            <button
+              data-anchor="bottom-left"
+              type="button"
+              title="Снизу слева"
+              aria-label="Снизу слева"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↙</button
+            >
+            <button
+              data-anchor="bottom-center"
+              type="button"
+              title="Снизу по центру"
+              aria-label="Снизу по центру"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↓</button
+            >
+            <button
+              data-anchor="bottom-right"
+              type="button"
+              title="Снизу справа"
+              aria-label="Снизу справа"
+              class="h-9 w-9 rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">↘</button
+            >
+          </div>
+          <button
+            data-anchor="tile"
+            type="button"
+            class="mt-1 h-9 w-[7.25rem] rounded-lg border border-zinc-200 dark:border-zinc-700 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >Плитка</button
+          >
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 content-start">
+          <div class="space-y-1">
+            <label for="wm-size" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Размер <span data-size-value class="tabular-nums">25%</span></label
+            >
+            <input
+              data-size
+              id="wm-size"
+              type="range"
+              min="3"
+              max="90"
+              step="1"
+              value="25"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div class="space-y-1">
+            <label
+              for="wm-opacity"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Прозрачность <span data-opacity-value class="tabular-nums">45%</span></label
+            >
+            <input
+              data-opacity
+              id="wm-opacity"
+              type="range"
+              min="2"
+              max="100"
+              step="1"
+              value="45"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div class="space-y-1">
+            <label
+              for="wm-rotation"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Поворот <span data-rotation-value class="tabular-nums">0°</span></label
+            >
+            <input
+              data-rotation
+              id="wm-rotation"
+              type="range"
+              min="-90"
+              max="90"
+              step="1"
+              value="0"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div data-margin-group class="space-y-1">
+            <label
+              for="wm-margin"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Отступ <span data-margin-value class="tabular-nums">3%</span></label
+            >
+            <input
+              data-margin
+              id="wm-margin"
+              type="range"
+              min="0"
+              max="20"
+              step="1"
+              value="3"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+          <div data-tile-gap-group class="hidden space-y-1">
+            <label
+              for="wm-gap"
+              class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+              >Шаг плитки <span data-tile-gap-value class="tabular-nums">60%</span></label
+            >
+            <input
+              data-tile-gap
+              id="wm-gap"
+              type="range"
+              min="0"
+              max="300"
+              step="5"
+              value="60"
+              class="w-full accent-zinc-900 dark:accent-zinc-100"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1">
+          <label for="wm-format" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Сохранить как</label
+          >
+          <select
+            data-format
+            id="wm-format"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="keep">Как в оригинале</option>
+            <option value="jpeg">JPG</option>
+            <option value="png">PNG</option>
+            <option value="webp">WebP</option>
+          </select>
+        </div>
+        <div data-quality-group class="space-y-1">
+          <label for="wm-quality" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Качество <span data-quality-value class="tabular-nums">90%</span></label
+          >
+          <input
+            data-quality
+            id="wm-quality"
+            type="range"
+            min="40"
+            max="100"
+            step="1"
+            value="90"
+            class="w-40 accent-zinc-900 dark:accent-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          data-download
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Скачать фото
+        </button>
+        <button
+          data-download-all
+          type="button"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Скачать все ZIP
+        </button>
+        <button
+          data-add-more
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Добавить фото
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Начать заново
+        </button>
+        <span data-image-info class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></span>
+        <span data-output-size class="text-xs font-mono text-zinc-500 dark:text-zinc-400"></span>
+        <span
+          data-status
+          aria-live="polite"
+          class="hidden text-xs text-zinc-600 dark:text-zinc-400"></span>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/image-watermark-tool/mount";
+  const el = document.getElementById("image-watermark-tool");
+  if (el) mount(el);
+</script>

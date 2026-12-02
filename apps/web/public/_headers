@@ -1,0 +1,39 @@
+# Cloudflare Pages response headers. Rules apply in file order and a request
+# inherits the headers of every rule it matches (a repeated header is joined
+# with a comma). "! Header" detaches what an EARLIER rule added, so the embed
+# rules must stay below the site-wide one.
+#
+# Framing policy: no page of the site can be put in a frame by another site
+# (clickjacking, traffic theft), except the embed widgets, which exist to be
+# framed. Only frame-ancestors is sent, not a full CSP: a script policy would
+# have to list GTM and Metrica and could break them. Checked by
+# scripts/tests/headers.test.mjs; verify on production with curl -I.
+
+/*
+  Content-Security-Policy: frame-ancestors 'self' https://metrika.yandex.ru https://metrika.yandex.by https://metrika.yandex.kz https://metrika.yandex.com
+  X-Frame-Options: SAMEORIGIN
+
+/embed/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *
+  X-Robots-Tag: noindex
+
+/ru/embed/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: frame-ancestors *
+  X-Robots-Tag: noindex
+
+# The service worker (built from apps/web/src/sw/) is revalidated on every update check,
+# so a new worker is found right after a deploy (the zone otherwise gives .js files a
+# 4-hour browser TTL). Content-Type is left to Pages, which sends application/javascript
+# for .js; a second Content-Type here would be joined with a comma and break
+# registration. Check: curl -sI https://belun.app/sw.js | grep -iE "content-type|cache-control"
+/sw.js
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
+
+# The header search list (pages/tools-index/[lang].json.ts) is data, not a page.
+/tools-index/*
+  X-Robots-Tag: noindex

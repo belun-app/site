@@ -1,0 +1,134 @@
+---
+import { hatDrawSuccess } from "@belun/tool-engines/utility/random-name-picker";
+import RandomNamePickerTool from "../../components/RandomNamePickerTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+// Hat draws: how often nobody pulls their own name, and how many tries that takes.
+const pct = (x: number) =>
+  `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(x * 100)}%`;
+const tries = (x: number) =>
+  new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(1 / x);
+const hat = [3, 4, 5, 6, 8, 10, 20].map((n) => ({ n, p: hatDrawSuccess(n) }));
+const hat10 = hatDrawSuccess(10);
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/random-name-picker"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/utility/random-name-picker" },
+  ]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="random-name-picker"
+  name="Random Name Picker"
+  heading="Random Name Picker and Secret Santa Generator"
+  title="Random Name Picker and Secret Santa Generator"
+  description="Draw a fair winner from a list of names, or run a Secret Santa draw with exclusions for couples and a private link for each person."
+  intro="Paste a list, one name per line. In Pick a winner mode the picker names one or more people. In Secret Santa mode it decides who gives a gift to whom and gives each person a link that shows them only their own recipient. The list never leaves your browser."
+  faq={[
+    {
+      question: "How do I run Secret Santa when everyone is in a different place?",
+      answer: "Switch to Secret Santa, enter the names and, if you like, a note with the budget and the swap date. After the draw every name gets a Copy link button. Send each person their link by chat or email. When they open it and tap Show, they see whom they give to, and nobody else's pair.",
+    },
+    {
+      question: "Can the organiser see who has whom?",
+      answer: "Only by choice: by opening Show all pairs or someone else's link. The recipient's name is encoded in the link, so it cannot be read at a glance, but the browser will show it. If the organiser is taking part too, they should send the links without opening them or the pair list.",
+    },
+    {
+      question: "How do I stop partners from drawing each other?",
+      answer: "Put them on one line of the exclusions field: “Alice — Bob”. A family of three goes the same way: “Carol, Dave, Erin”. If the exclusions leave someone with nobody to give to (for example, one family is more than half the group), the generator says so and assigns nothing.",
+    },
+    {
+      question: "How do I pick a winner from comments when people commented more than once?",
+      answer: "Paste the commenters' names and tick One entry per person. Repeats are removed, and “@anna_k”, “Anna_K” and “anna_k” count as one person; the result shows how many lines were dropped. Without the tick each line is a separate ticket, which suits raffles with extra entries.",
+    },
+    {
+      question: "Can I draw more than one winner at a time?",
+      answer: "Yes, set the winners field to any number. One draw never picks the same line twice, so 3 winners from 20 names are 3 different entries, listed in the order they were drawn.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spin-the-wheel",
+      category: "utility",
+      name: "Spin the Wheel",
+      description: "Your own wheel: custom odds, knockout, prizes that run out.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Random Number Generator",
+      description: "Generate random numbers in a custom range, with a no-repeat option.",
+    },
+    {
+      slug: "chess-clock",
+      category: "utility",
+      name: "Chess Clock",
+      description: "Chess clock for the games after you draw the pairings.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Countdown timer and stopwatch with lap times and full-screen mode.",
+    },
+  ]}
+>
+  <RandomNamePickerTool lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Secret Santa from a hat: why it takes several rounds</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        When everyone pulls a slip from a hat, someone usually pulls their own name and the whole draw
+        starts again. With 10 people a hat draw works first time with a probability of {pct(hat10)}, so
+        the hat goes round {tries(hat10)} times on average. A bigger group does not help: the share of
+        good draws barely moves.
+      </p>
+      <div class="overflow-x-auto max-w-md">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500 border-b border-zinc-200 dark:border-zinc-700">
+              <th class="py-2 pr-4 font-medium">People</th>
+              <th class="py-2 pr-4 font-medium">Nobody draws themselves</th>
+              <th class="py-2 font-medium">Rounds on average</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              hat.map((r) => (
+                <tr class="border-b border-zinc-100 dark:border-zinc-800">
+                  <td class="py-1.5 pr-4 font-mono">{r.n}</td>
+                  <td class="py-1.5 pr-4 font-mono">{pct(r.p)}</td>
+                  <td class="py-1.5 font-mono">{tries(r.p)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        The generator needs no second round. It picks a draw where nobody gives to themselves and
+        nobody gives to someone on their exclusion line. When the exclusions are couples and families,
+        every such draw is equally likely. When nearly everything is excluded (teams that give only
+        outside the team), the generator still finds a valid draw, without that guarantee.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why picking by hand is rarely random</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A person choosing “at random” avoids the start and end of a list and lands on familiar names more often. Slips in a hat mix worse than they seem: the ones thrown in last stay on top. That is what happened in the 1969 US draft lottery. Capsules with birth dates went into the drum month by month, starting with January. December's ended up on top, were drawn early, and men born in December were called up noticeably more often.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Software has its own weak spots. Math.random output in older browsers could be predicted: a few past numbers were enough to work out the next ones. That is why this picker uses the browser's cryptographic generator.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How to show a giveaway was fair</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Announce the method in advance, with a date: “the winner will be drawn with a random name picker on December 20”. Run the click live or record the screen; it takes about ten seconds. Keep the original list of entrants so you can show who was in the draw if anyone asks. If the rules say one entry per person, tick One entry per person before the click, not after.
+      </p>
+    </section>
+  </div>
+</ToolPage>

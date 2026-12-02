@@ -1,0 +1,638 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  shapes: {
+    rectangle: { a: "Длина", b: "Ширина" },
+    lshape: {
+      a: "Общая длина",
+      b: "Общая ширина",
+      c: "Длина вырезанного угла",
+      d: "Ширина вырезанного угла",
+    },
+    circle: { a: "Диаметр" },
+    triangle: { a: "Сторона A", b: "Сторона B", c: "Сторона C" },
+    trapezoid: { a: "Основание A", b: "Основание B", c: "Высота между ними" },
+  },
+  problems: {
+    missing: "Заполните все размеры этой фигуры, иначе площадь не посчитается.",
+    negative: "Размеры должны быть положительными числами.",
+    "impossible-triangle":
+      "Из таких сторон треугольник не складывается: сумма двух меньших должна быть больше самой длинной.",
+    "cutout-too-big": "Вырезанный угол должен быть меньше общей длины и ширины.",
+  },
+  units: { ft: "фут", in: "дюйм", ftin: "фут", yd: "ярд", m: "м", cm: "см", mm: "мм" },
+  roomPlaceholder: "Помещение {n}",
+  copied: "Скопировано!",
+  summaryWaste: "с запасом",
+  summaryPacks: "упаковок",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const buttonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const ghostButtonClass =
+  "px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const cardLabelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardValueClass = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+const linkClass =
+  "underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+const shapeOptions = [
+  { value: "rectangle", label: "Прямоугольник / квадрат" },
+  { value: "lshape", label: "Г-образная комната" },
+  { value: "circle", label: "Круг" },
+  { value: "triangle", label: "Треугольник (три стороны)" },
+  { value: "trapezoid", label: "Трапеция" },
+];
+
+const unitOptions = [
+  { value: "m", label: "Метры" },
+  { value: "cm", label: "Сантиметры" },
+  { value: "mm", label: "Миллиметры" },
+];
+
+const dimSlots = ["a", "b", "c", "d"];
+
+// Таблицы считаются при сборке, так справочные числа не разойдутся с живым результатом.
+const n2 = new Intl.NumberFormat("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const n0 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+const n1 = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
+
+const roomTable = [
+  { label: "2,5 × 3", a: 2.5, b: 3 },
+  { label: "3 × 3", a: 3, b: 3 },
+  { label: "3 × 4", a: 3, b: 4 },
+  { label: "3,5 × 4", a: 3.5, b: 4 },
+  { label: "4 × 4", a: 4, b: 4 },
+  { label: "4 × 5", a: 4, b: 5 },
+  { label: "4,5 × 5,5", a: 4.5, b: 5.5 },
+  { label: "5 × 6", a: 5, b: 6 },
+  { label: "6 × 7", a: 6, b: 7 },
+].map((r) => ({
+  label: r.label,
+  sqm: n2.format(r.a * r.b),
+  withWaste: n2.format(Math.ceil(r.a * r.b * 1.1 * 100) / 100),
+  perimeter: n1.format(2 * (r.a + r.b)),
+}));
+
+const plotTable = [
+  { label: "20 × 30", a: 20, b: 30 },
+  { label: "25 × 40", a: 25, b: 40 },
+  { label: "30 × 40", a: 30, b: 40 },
+  { label: "30 × 50", a: 30, b: 50 },
+  { label: "40 × 50", a: 40, b: 50 },
+  { label: "100 × 100", a: 100, b: 100 },
+].map((r) => {
+  const sqm = r.a * r.b;
+  return {
+    label: r.label,
+    sqm: n0.format(sqm),
+    sotka: n1.format(sqm / 100),
+    hectare: n2.format(sqm / 10000),
+    fence: n0.format(2 * (r.a + r.b)),
+  };
+});
+
+const conversionTable = [
+  { from: "1 сотка (ар)", main: "100", other: "квадрат 10 × 10 м" },
+  { from: "1 гектар", main: "10 000", other: "100 соток, квадрат 100 × 100 м" },
+  { from: "1 км²", main: "1 000 000", other: "100 гектаров" },
+  { from: "1 см²", main: "0,0001", other: "10 000 см² в одном м²" },
+  { from: "1 акр", main: "4046,86", other: "40,47 сотки" },
+  { from: "1 фут²", main: "0,0929", other: "10,76 фут² в одном м²" },
+];
+
+const wasteTable = [
+  { material: "Ламинат, замковый винил — прямая укладка", waste: "5–8%" },
+  { material: "Массивная и инженерная доска", waste: "10%" },
+  { material: "Плитка, прямая раскладка", waste: "10%" },
+  { material: "Плитка по диагонали или «ёлочкой»", waste: "15–20%" },
+  { material: "Ковролин в рулоне", waste: "10–20%" },
+  { material: "Линолеум", waste: "10–15%" },
+  { material: "Рулонный газон", waste: "5–10%" },
+  { material: "Бетонная стяжка", waste: "5–10%" },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/square-footage-calculator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/math/square-footage-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="square-footage-calculator"
+  name="Калькулятор площади в м²"
+  heading="Калькулятор площади комнаты и участка в м² и сотках"
+  title="Калькулятор площади в м²: комната, пол и участок в сотках"
+  description="Площадь комнаты, квартиры или участка в м², сотках и гектарах. Г-образные комнаты, треугольник, стены под краску, расчёт ламината и плитки с запасом."
+  intro="Введите длину и ширину в метрах — калькулятор покажет площадь в квадратных метрах, а для участка ещё и в сотках и гектарах. Добавьте строку на каждую комнату, и внизу сложится общая площадь квартиры или этажа. Кроме прямоугольника есть Г-образная комната, круг, треугольник и трапеция. Блок материалов переводит метры в упаковки ламината или плитки с запасом на подрезку и считает стоимость в рублях."
+  faq={[
+    {
+      question: "Как посчитать площадь Г-образной комнаты?",
+      answer: "Измерьте общую длину и ширину так, будто комната — целый прямоугольник, затем измерьте вырезанный угол и вычтите его площадь. Режим «Г-образная комната» делает именно это. Периметр у такой фигуры тот же, что у описанного прямоугольника, поэтому плинтуса нужно столько же.",
+    },
+    {
+      question: "Как посчитать площадь участка неправильной формы?",
+      answer: "Разбейте его на прямоугольники и треугольники и внесите каждую часть отдельной строкой. Для треугольника хватит трёх сторон, измеренных рулеткой, — высота не нужна. Итог сверху сложит все части.",
+    },
+    {
+      question: "Входят ли балкон и лоджия в площадь квартиры?",
+      answer: "В общую площадь квартиры балконы, лоджии, веранды и террасы не входят (ч. 5 ст. 15 ЖК РФ). В договорах долевого участия их добавляют к приведённой площади с понижающим коэффициентом: 0,5 для лоджии и 0,3 для балкона (приказ Минстроя № 854/пр от 25.11.2016).",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Конвертация единиц длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Калькулятор треугольника",
+      description: "Решение треугольника по сторонам и углам, включая площадь.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение в процентах и разница.",
+    },
+    {
+      slug: "mortgage-calculator",
+      category: "math",
+      name: "Ипотечный калькулятор",
+      description: "Ежемесячный платёж по ипотеке и переплата за весь срок.",
+    },
+  ]}
+>
+  <div
+    id="square-footage-calculator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-8"
+    data-locale="ru"
+    data-currency="RUB"
+    data-metric-first="true"
+    data-storage-key="belun:square-footage:ru"
+    data-example-coverage="2.13"
+    data-example-pack-price="2400"
+    data-labels={JSON.stringify(labels)}
+  >
+    <!-- Итог по проекту -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Общая площадь</div>
+        <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-total-sqm>0,00</span> <span class="text-xl font-medium">м²</span>
+        </div>
+        <p class="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
+          помещений в расчёте: <span data-rooms-counted>0</span> · в среднем <span
+            data-average-room-m>0,00</span
+          > м² · максимум <span data-largest-room-m>0,00</span> м²
+        </p>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+      >
+        <div class={cardLabelClass}>Для участка</div>
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-1 text-sm tabular-nums">
+          <dt class="text-zinc-500 dark:text-zinc-400">Сотки</dt>
+          <dd class="font-medium text-right"><span data-total-sotka>0</span> сот.</dd>
+          <dt class="text-zinc-500 dark:text-zinc-400">Гектары</dt>
+          <dd class="font-medium text-right"><span data-total-hectare>0</span> га</dd>
+          <dt class="text-zinc-500 dark:text-zinc-400">Сторона квадрата той же площади</dt>
+          <dd class="font-medium text-right"><span data-square-side-m>0,00</span> м</dd>
+          <dt class="text-zinc-500 dark:text-zinc-400">Квадратные футы</dt>
+          <dd class="font-medium text-right"><span data-total-sqft>0,00</span> фут²</dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Помещения -->
+    <div class="space-y-4">
+      <div data-rooms class="space-y-4"></div>
+
+      <template data-row-template>
+        <div
+          data-room
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-4 relative"
+        >
+          <div class="flex flex-wrap items-end gap-4">
+            <div>
+              <span class={labelClass}>Название (необязательно)</span>
+              <input
+                data-name
+                type="text"
+                placeholder="Помещение 1"
+                aria-label="Название помещения"
+                class={`w-44 ${inputClass}`}
+              />
+            </div>
+            <div>
+              <span class={labelClass}>Фигура</span>
+              <select data-shape aria-label="Фигура" class={selectClass}>
+                {shapeOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <span class={labelClass}>Размеры в</span>
+              <select data-unit aria-label="Единицы измерения" class={selectClass}>
+                {unitOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <span class={labelClass}>Сколько таких</span>
+              <input
+                data-quantity
+                type="text" inputmode="decimal"
+                min="1"
+                value="1"
+                aria-label="Сколько одинаковых помещений"
+                class={`w-20 ${inputClass}`}
+              />
+            </div>
+            <button
+              data-remove
+              type="button"
+              aria-label="Удалить это помещение"
+              class="ml-auto px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-red-600 hover:border-red-300 transition-colors"
+              >Удалить</button
+            >
+          </div>
+
+          <div class="flex flex-wrap items-end gap-4">
+            {
+              dimSlots.map((slot) => (
+                <div data-dim={slot} class="hidden">
+                  <span class={labelClass} data-dim-label>
+                    &nbsp;
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <input
+                      data-dim-input={slot}
+                      type="text" inputmode="decimal"
+                      min="0"
+                      placeholder="0"
+                      class={`w-24 ${inputClass}`}
+                    />
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400" data-unit-suffix>
+                      м
+                    </span>
+                  </div>
+                </div>
+              ))
+            }
+            <div>
+              <span class={labelClass}>Высота потолка (для краски)</span>
+              <div class="flex items-center gap-1">
+                <input
+                  data-ceiling
+                  type="text" inputmode="decimal"
+                  min="0"
+                  placeholder="—"
+                  aria-label="Высота потолка"
+                  class={`w-24 ${inputClass}`}
+                />
+                <span class="text-xs text-zinc-500 dark:text-zinc-400" data-unit-suffix>м</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm border-t border-zinc-200 dark:border-zinc-800 pt-3"
+          >
+            <span class="tabular-nums font-semibold text-zinc-900 dark:text-zinc-100">
+              <span data-room-area-alt>—</span> м²
+            </span>
+            <span class="tabular-nums text-zinc-500 dark:text-zinc-400">
+              <span data-room-share>—</span> от общей площади
+            </span>
+          </div>
+          <p data-room-note class="hidden text-sm text-amber-600 dark:text-amber-500"></p>
+        </div>
+      </template>
+
+      <div class="flex flex-wrap gap-3">
+        <button data-add-room type="button" class={buttonClass}>Добавить помещение</button>
+        <button data-example type="button" class={ghostButtonClass}>Загрузить пример</button>
+        <button data-reset type="button" class={ghostButtonClass}>Очистить</button>
+        <button data-copy type="button" class={ghostButtonClass}>Скопировать итог</button>
+        <button data-print type="button" class={ghostButtonClass}>Печать</button>
+      </div>
+
+      <p data-problem-note class="hidden text-sm text-amber-600 dark:text-amber-500">
+        Одно или несколько помещений заполнены не полностью и в итог не вошли.
+      </p>
+    </div>
+
+    <!-- Периметр и стены -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Периметр (плинтус, забор)</div>
+        <div class={cardValueClass}><span data-total-perimeter-m>0,00</span> м</div>
+      </div>
+      <div class={cardClass} data-wall-block>
+        <div class={cardLabelClass}>Площадь стен (краска, обои)</div>
+        <div class={cardValueClass}><span data-total-wall-m>0,00</span> м²</div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">без вычета дверей и окон</p>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>К заказу с запасом</div>
+        <div class={cardValueClass}><span data-order-sqm>0,00</span> м²</div>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+          из них запас — <span data-waste-area-m>0,00</span> м²
+        </p>
+      </div>
+    </div>
+
+    <!-- Материалы -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-4">
+      <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Расчёт материалов</h2>
+      <input type="hidden" data-coverage-unit value="sqm" />
+      <input type="hidden" data-price-unit value="sqm" />
+      <div class="flex flex-wrap items-end gap-4">
+        <div>
+          <label for="sqft-waste" class={labelClass}>Запас на подрезку</label>
+          <div class="flex items-center gap-1">
+            <input
+              id="sqft-waste"
+              data-waste
+              type="text" inputmode="decimal"
+              min="0"
+              max="100"
+              value="10"
+              class={`w-20 ${inputClass}`}
+            />
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">%</span>
+          </div>
+        </div>
+        <div>
+          <label for="sqft-coverage" class={labelClass}>Площадь одной упаковки</label>
+          <div class="flex items-center gap-1">
+            <input
+              id="sqft-coverage"
+              data-coverage
+              type="text" inputmode="decimal"
+              min="0"
+              placeholder="2,13"
+              class={`w-24 ${inputClass}`}
+            />
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">м²</span>
+          </div>
+        </div>
+        <div data-pack-block class="hidden">
+          <label for="sqft-pack-price" class={labelClass}>Цена упаковки</label>
+          <div class="flex items-center gap-1">
+            <input
+              id="sqft-pack-price"
+              data-pack-price
+              type="text" inputmode="decimal"
+              min="0"
+              placeholder="2400"
+              class={`w-24 ${inputClass}`}
+            />
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">₽</span>
+          </div>
+        </div>
+        <div data-area-price-block>
+          <label for="sqft-area-price" class={labelClass}>Цена за м²</label>
+          <div class="flex items-center gap-1">
+            <input
+              id="sqft-area-price"
+              data-area-price
+              type="text" inputmode="decimal"
+              min="0"
+              placeholder="1100"
+              class={`w-24 ${inputClass}`}
+            />
+            <span class="text-xs text-zinc-500 dark:text-zinc-400">₽</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class={cardClass} data-pack-block>
+          <div class={cardLabelClass}>Упаковок купить</div>
+          <div class={cardValueClass}><span data-packs-needed>—</span></div>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Всегда с округлением вверх</p>
+        </div>
+        <div class={cardClass} data-pack-block>
+          <div class={cardLabelClass}>Останется</div>
+          <div class={cardValueClass}><span data-leftover-area-m>0,00</span> м²</div>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+            Одну упаковку стоит оставить на ремонт
+          </p>
+        </div>
+        <div class={cardClass}>
+          <div class={cardLabelClass}>Итого</div>
+          <div class={cardValueClass}><span data-total-cost>—</span></div>
+        </div>
+        <div class={cardClass}>
+          <div class={cardLabelClass}>Цена уложенного м² с запасом</div>
+          <div class={cardValueClass}><span data-cost-per-sqm>—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Площадь типовых комнат</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Размеры в метрах, площадь пола, покрытие с запасом 10% и длина плинтуса без вычета дверных
+        проёмов.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Комната, м</th>
+              <th class={th}>Площадь</th>
+              <th class={th}>С запасом 10%</th>
+              <th class="py-2 font-medium">Периметр</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              roomTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums whitespace-nowrap`}>{row.label}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.sqm} м²</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.withWaste} м²</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.perimeter} м</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Участки в сотках и гектарах</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Сотка — это 100 м², гектар — 100 соток. Последний столбец — длина забора по периметру без
+        учёта ворот.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Участок, м</th>
+              <th class={th}>Площадь</th>
+              <th class={th}>Сотки</th>
+              <th class={th}>Гектары</th>
+              <th class="py-2 font-medium">Забор</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              plotTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium tabular-nums whitespace-nowrap`}>{row.label}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.sqm} м²</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.sotka}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.hectare}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap">{row.fence} м</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Перевод единиц площади</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Единица</th>
+              <th class={th}>В м²</th>
+              <th class="py-2 font-medium">Для наглядности</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              conversionTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.from}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.main}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.other}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Какой запас брать на подрезку</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Запас уходит на обрезки, которые больше никуда не вставить. Решают раскладка и длина планки,
+        а не размер комнаты.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Материал и раскладка</th>
+              <th class="py-2 font-medium">Обычный запас</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              wasteTable.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} whitespace-nowrap`}>{row.material}</td>
+                  <td class="py-1.5 tabular-nums whitespace-nowrap font-medium">{row.waste}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Разбор примера: три помещения, один заказ ламината</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Гостиная 5,2 × 3,8 м, спальня 3,4 × 3 м и Г-образная кухня 6 × 4,5 м, из которой вырезан
+        угол 2 × 1,5 м под кладовку. Везде один ламинат, упаковка 2,13 м² за 2400 ₽. Кнопка
+        «Загрузить пример» подставит эти же числа.
+      </p>
+      <pre
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 text-xs leading-relaxed"><code>Гостиная  5,2 × 3,8           = 19,76 м²
+Спальня   3,4 × 3             = 10,20 м²
+Кухня     6 × 4,5 − 2 × 1,5   = 24,00 м²
+                       итого  = 53,96 м²
+            + запас 10%       = 59,36 м²
+      59,36 / 2,13 = 27,87 →    28 упаковок
+              28 × 2,13 м²    = 59,64 м²
+            28 × 2400 ₽       = 67 200 ₽   (1245 ₽ за уложенный м²)</code></pre>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Г-образная кухня считается как 27 м² минус 3 м² вырезанного угла. Ошибаются обычно на этом
+        шаге: вычитают не угол, а всю полосу вдоль стены. Округление до 28 упаковок оставляет 5,68 м²
+        сверх чистого пола — это 10,5% вместо заказанных 10%. Упаковки продаются целиком, поэтому
+        так и должно быть.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Для перевода длины и других единиц подойдёт <a
+          href="/ru/convert/unit-converter/"
+          class={linkClass}>конвертер единиц</a
+        >. <a href="/ru/math/percentage-calculator/" class={linkClass}>Калькулятор процентов</a>
+        поможет вычесть запас из готовой сметы. Треугольный участок, заданный углами, а не тремя
+        сторонами, решит <a href="/ru/math/triangle-calculator/" class={linkClass}
+          >калькулятор треугольника</a
+        >.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Как обмерить, чтобы числу можно было верить</h2>
+      <ul
+        class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 list-disc pl-5 max-w-2xl"
+      >
+        <li>
+          Мерьте по полу, а не на уровне пояса: стены бывают выгнуты, а плинтус забирает по
+          сантиметру с каждой стороны.
+        </li>
+        <li>
+          Длину снимайте дважды, у обоих концов комнаты, и берите большее значение — покрытие должно
+          дойти до широкой стороны.
+        </li>
+        <li>Каждый размер округляйте вверх до сантиметра, никогда вниз.</li>
+        <li>
+          Дверные проёмы и пороги считайте отдельными маленькими помещениями: проём 90 см — это
+          около 0,25 м².
+        </li>
+        <li>
+          Участок сначала пройдите шагами: шаг взрослого близок к 75 см, то есть 40 шагов — примерно
+          30 м. Такой прикидки хватает, чтобы заметить запятую не на том месте.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/square-footage-calculator/mount";
+  const el = document.getElementById("square-footage-calculator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,80 @@
+---
+/** WPM to characters per minute and back, and a speed counted by hand (tools/typing-speed-test/calc.ts). */
+import { CALC_LABELS, type TypingLang } from "../lib/typing-labels";
+
+interface Props {
+  lang: TypingLang;
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const t = ru
+  ? {
+      cpm: "Знаков в минуту",
+      title: "Посчитать по готовому тексту",
+      before:
+        "Набрали текст в Word или на бумажном тесте: впишите знаки с пробелами, время и число неисправленных ошибок. Знаки посчитает",
+      counter: "счётчик символов",
+      href: "/ru/text/character-counter/",
+      fields: ["Знаков", "Минут", "Секунд", "Ошибок"],
+    }
+  : {
+      cpm: "Characters per minute",
+      title: "From a text you have already typed",
+      before:
+        "Typed a page in Word or on a paper test? Enter the characters with spaces, the time and the errors left in the text. The characters come from the",
+      counter: "character counter",
+      href: "/text/character-counter/",
+      fields: ["Characters", "Minutes", "Seconds", "Errors"],
+    };
+const inputs: Array<[string, "numeric" | "decimal"]> = [
+  ["data-hand-chars", "numeric"],
+  ["data-hand-min", "decimal"],
+  ["data-hand-sec", "decimal"],
+  ["data-hand-errors", "numeric"],
+];
+const field =
+  "w-full min-w-0 min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+---
+
+<div
+  id="typing-calc"
+  class="max-w-2xl space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+  data-labels={JSON.stringify(CALC_LABELS[lang])}
+>
+  <div class="grid grid-cols-2 gap-3 items-end">
+    <label class="text-sm">
+      <span class="block mb-1">WPM</span>
+      <input data-conv-wpm type="text" inputmode="decimal" value="50" autocomplete="off" class={field} />
+    </label>
+    <label class="text-sm">
+      <span class="block mb-1">{t.cpm}</span>
+      <input data-conv-cpm type="text" inputmode="decimal" value="250" autocomplete="off" class={field} />
+    </label>
+  </div>
+  <p data-conv-out class="text-sm text-zinc-600 dark:text-zinc-400" aria-live="polite"></p>
+  <div>
+    <h3 class="text-base font-semibold mb-1">{t.title}</h3>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+      {t.before}
+      <a href={t.href} class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">{t.counter}</a>.
+    </p>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {
+        inputs.map(([attr, mode], i) => (
+          <label class="text-sm">
+            <span class="block mb-1">{t.fields[i]}</span>
+            <input {...{ [attr]: "" }} type="text" inputmode={mode} autocomplete="off" class={field} />
+          </label>
+        ))
+      }
+    </div>
+    <p data-hand-out class="mt-3 text-sm font-medium" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+  import { mountCalc } from "../tools/typing-speed-test/calc";
+  const el = document.getElementById("typing-calc");
+  if (el) mountCalc(el);
+</script>

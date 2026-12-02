@@ -1,0 +1,214 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/markdown-table-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/markdown-table-generator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="markdown-table-generator"
+  name="Markdown Table Generator"
+  heading="Markdown Table Generator — Build GFM Tables Visually"
+  title="Markdown Table Generator — Online Table Maker | belun.app"
+  description="Build Markdown tables in a live editable grid, set column alignment, and copy clean GitHub-flavored table syntax."
+  intro="Type your data into a spreadsheet-style grid and get GitHub-flavored Markdown out. Add or remove rows and columns as you go, set each column to left, center, or right alignment, and copy the result straight into a README, a pull request, or your docs. You can also paste an existing Markdown table, CSV, or a block copied from Excel and edit it here."
+  faq={[
+    {
+      question: "Does a Markdown table support multiple lines in one cell?",
+      answer: "No. Each table row has to stay on one line of the file, and the grid cells take one line each. A line break inside an imported cell, such as a quoted CSV field, is written as an HTML <br> tag, which renders as a new line wherever the renderer allows HTML.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "markdown-to-html",
+      category: "text",
+      name: "Markdown to HTML",
+      description: "Convert Markdown into clean HTML instantly.",
+    },
+    {
+      slug: "html-to-markdown",
+      category: "convert",
+      name: "HTML to Markdown",
+      description: "Turn HTML back into readable Markdown.",
+    },
+    {
+      slug: "csv-to-json-converter",
+      category: "convert",
+      name: "CSV to JSON Converter",
+      description: "Convert CSV rows into structured JSON.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Text Line Sorter",
+      description: "Sort, dedupe, and reverse lines of text.",
+    },
+  ]}
+>
+  <div
+    id="markdown-table-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-5"
+    data-align-none="Default"
+    data-align-left="Left"
+    data-align-center="Center"
+    data-align-right="Right"
+    data-copied-text="Copied"
+    data-header-placeholder="Header"
+    data-cell-placeholder="Cell"
+    data-remove-column-label="Remove column"
+    data-remove-row-label="Remove row"
+    data-imported-text="Table loaded into the editor."
+    data-import-failed-text="Could not read a table from that text."
+    data-column-label="Column"
+    data-row-label="Row"
+    data-size-template="{rows} data rows × {cols} columns"
+    data-sample="Package,Version,Notes;astro,5.1.1,static build;tailwindcss,3.4.17,utility CSS;biome,1.9.4,lint and format"
+  >
+    <div class="overflow-x-auto">
+      <div data-grid></div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-add-row
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Add row
+      </button>
+      <button
+        data-add-col
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Add column
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear cells
+      </button>
+      <span data-size class="text-sm text-zinc-500 dark:text-zinc-400"></span>
+    </div>
+
+    <div class="flex flex-wrap gap-4 text-sm text-zinc-600 dark:text-zinc-400">
+      <label class="flex items-center gap-2">
+        <input data-pretty type="checkbox" checked class="rounded" />
+        Pad cells so the source lines up
+      </label>
+      <label class="flex items-center gap-2">
+        <input data-outer-pipes type="checkbox" checked class="rounded" />
+        Outer pipes
+      </label>
+      <label class="flex items-center gap-2">
+        <input data-escape-pipes type="checkbox" checked class="rounded" />
+        Escape pipes in cells
+      </label>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Markdown output</h2>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Copy Markdown
+        </button>
+      </div>
+      <pre
+        data-output
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 text-xs font-mono whitespace-pre"></pre>
+    </div>
+
+    <details class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <summary class="cursor-pointer text-sm font-medium">
+        Import an existing table, CSV, or spreadsheet paste
+      </summary>
+      <div class="mt-3 space-y-2">
+        <textarea
+          data-import
+          rows="5"
+          spellcheck="false"
+          placeholder="Paste a Markdown table, CSV, or cells copied from Excel or Google Sheets"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            data-import-btn
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Load into editor
+          </button>
+          <span
+            data-import-status
+            aria-live="polite"
+            class="text-sm text-zinc-500 dark:text-zinc-400"></span>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">GFM table rules that break tables silently</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The line of dashes under the header is what turns piped text into a table. Without it, a pull request shows the rows as literal text with pipe characters. The header also fixes the column count for the whole table, and the GFM spec handles mismatched rows without any warning.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Situation</th>
+              <th class="py-2 pr-4 font-medium">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Body row has fewer cells than the header</td>
+              <td class="py-1.5 pr-4">Empty cells are added at the end</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Body row has more cells than the header</td>
+              <td class="py-1.5 pr-4">Extra cells are dropped</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Pipe inside a code span, <code>`a|b`</code></td>
+              <td class="py-1.5 pr-4">Still splits the cell; write <code>`a\|b`</code> instead</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Bold, links, images, inline code</td>
+              <td class="py-1.5 pr-4">Render normally inside a cell</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Lists, headings, fenced code blocks</td>
+              <td class="py-1.5 pr-4">Not allowed: cells take inline content only</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">One cell aligned unlike its column, or the whole table centred</td>
+              <td class="py-1.5 pr-4">Impossible in Markdown; an HTML table is needed</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Padded vs compact Markdown table source</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Padding has no effect on rendering, but it has a cost in the file. On a twelve-column table, aligned source is roughly twice the size of the compact form. Every later edit that changes a column width also rewrites the padding on each row, so diffs get noisier. Some teams switch padding off for that reason.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/markdown-table-generator/mount";
+  const el = document.getElementById("markdown-table-generator");
+  if (el) mount(el);
+</script>

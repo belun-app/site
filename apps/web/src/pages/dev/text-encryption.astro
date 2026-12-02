@@ -1,0 +1,187 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/text-encryption"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/text-encryption" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="text-encryption"
+  name="Text Encryption / Decryption"
+  heading="Encrypt Text with a Password — AES-256 Online Tool"
+  title="Text Encryption Online — AES-256 with a Password | belun.app"
+  description="Encrypt and decrypt text with a password using AES-256-GCM and PBKDF2. Free, no signup, and fully client-side — your message never leaves the browser."
+  intro="Type a message, pick a password, and get back a Base64 block that only someone with the same password can read. Encryption uses AES-256-GCM with a key derived by PBKDF2-HMAC-SHA256 over 600,000 iterations, all through the browser's built-in Web Crypto API. The text and the password stay on your device — there is no request to encrypt against."
+  faq={[
+    {
+      question: "What happens if I lose the password?",
+      answer: "Then the message cannot be decrypted. The key is derived from the password and is not stored anywhere, so there is no recovery, no reset and no backdoor. Save the password before you close the tab.",
+    },
+    {
+      question: "Why is the output so much longer than my text?",
+      answer: "Each message carries a 33-byte header (version, iteration count, salt, IV) and a 16-byte GCM authentication tag, and Base64 then adds a third on top. The word hello, 5 bytes, becomes 54 bytes and 72 characters of output.",
+    },
+    {
+      question: "Why does encrypting the same text twice give different results?",
+      answer: "A new random salt and a new random IV are generated every time. That is deliberate: identical output for identical input would tell an observer that you sent the same message twice.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text.",
+    },
+    {
+      slug: "password-strength-checker",
+      category: "utility",
+      name: "Password Strength Checker",
+      description: "Check entropy and estimated crack time for any password.",
+    },
+    {
+      slug: "random-password-generator",
+      category: "utility",
+      name: "Password Generator",
+      description: "Generate strong random passwords with custom rules.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+  ]}
+>
+  <div id="text-encryption" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." data-lang="en" class="space-y-5">
+    <div role="radiogroup" aria-label="Mode" class="flex flex-wrap gap-2">
+      <label
+        class="flex items-center gap-2 px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+      >
+        <input data-mode type="radio" name="te-mode" value="encrypt" checked />
+        Encrypt
+      </label>
+      <label
+        class="flex items-center gap-2 px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 cursor-pointer"
+      >
+        <input data-mode type="radio" name="te-mode" value="decrypt" />
+        Decrypt
+      </label>
+    </div>
+
+    <div>
+      <label
+        data-label-for="input"
+        data-encrypt-text="Text to encrypt"
+        data-decrypt-text="Encrypted message"
+        for="te-input"
+        class="block text-sm text-zinc-600 dark:text-zinc-400 mb-1">Text to encrypt</label
+      >
+      <textarea
+        data-input
+        id="te-input"
+        rows="6"
+        spellcheck="false"
+        data-encrypt-placeholder="Meet me at the usual place at 19:00."
+        data-decrypt-placeholder="AQAJJ4CvL7Yy… paste the encrypted block here"
+        placeholder="Meet me at the usual place at 19:00."
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+    </div>
+
+    <div>
+      <label for="te-password" class="block text-sm text-zinc-600 dark:text-zinc-400 mb-1"
+        >Password</label
+      >
+      <div class="flex flex-wrap gap-2">
+        <input
+          data-password
+          id="te-password"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="correct horse battery staple"
+          class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-toggle-password
+          type="button"
+          aria-pressed="false"
+          data-show-text="Show"
+          data-hide-text="Hide"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Show
+        </button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-run
+        type="button"
+        data-encrypt-text="Encrypt"
+        data-decrypt-text="Decrypt"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Encrypt
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+      <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+        <input data-wrap type="checkbox" checked class="rounded" />
+        Wrap output at 64 characters
+      </label>
+    </div>
+
+    <div data-error role="alert" class="hidden text-sm text-red-600 dark:text-red-400"></div>
+
+    <div>
+      <label
+        data-label-for="output"
+        data-encrypt-text="Encrypted output"
+        data-decrypt-text="Decrypted text"
+        for="te-output"
+        class="block text-sm text-zinc-600 dark:text-zinc-400 mb-1">Encrypted output</label
+      >
+      <textarea
+        data-output
+        id="te-output"
+        rows="6"
+        readonly
+        spellcheck="false"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="flex flex-wrap gap-2 mt-2">
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Copy result
+        </button>
+        <button
+          data-swap
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Send result back to input
+        </button>
+      </div>
+      <p data-info aria-live="polite" class="hidden text-sm text-zinc-500 mt-2"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-encryption/mount";
+  const el = document.getElementById("text-encryption");
+  if (el) mount(el);
+</script>

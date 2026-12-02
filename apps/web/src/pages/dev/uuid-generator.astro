@@ -1,0 +1,156 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/uuid-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/uuid-generator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="uuid-generator"
+  name="UUID Generator"
+  heading="UUID Generator — Generate Random UUID v4"
+  title="UUID Generator — Random UUID v4 Online | belun.app"
+  description="Generate one or more random UUID v4 identifiers instantly. Free online UUID generator — no signup, runs entirely in your browser, copy with one click."
+  intro="Generate cryptographically random UUID v4 identifiers in seconds. Useful for primary keys, correlation IDs, session tokens, and any place you need a unique identifier. Choose how many UUIDs you need, toggle uppercase, and copy them all at once. Everything runs locally in your browser — nothing is sent to a server."
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text.",
+    },
+    {
+      slug: "random-password-generator",
+      category: "utility",
+      name: "Random Password Generator",
+      description: "Generate strong random passwords with custom length and character sets.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON.",
+    },
+  ]}
+>
+  <div id="uuid-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2">
+        <label for="uuid-count" class="text-sm text-zinc-600 dark:text-zinc-400">Count</label>
+        <input
+          id="uuid-count"
+          data-count
+          type="number"
+          min="1"
+          max="100"
+          value="1"
+          aria-label="Number of UUIDs to generate"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <label class="flex cursor-pointer items-center gap-2 select-none">
+        <input data-uppercase type="checkbox" class="h-4 w-4 rounded accent-zinc-900 dark:accent-zinc-100" />
+        <span class="text-sm text-zinc-600 dark:text-zinc-400">Uppercase</span>
+      </label>
+
+      <button
+        data-btn-generate
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Generate
+      </button>
+
+      <button
+        data-btn-copy-all
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Copy All
+      </button>
+    </div>
+
+    <div data-output-wrap class="hidden">
+      <div data-output class="space-y-1.5"></div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">UUID v4 structure and alternatives</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A UUID holds 128 bits, written as 32 hex digits in five dash-separated groups. In version 4,
+        six bits mark the version and variant, and the remaining 122 are random. Browsers produce
+        them with <code>crypto.randomUUID()</code>, which draws on a cryptographically secure random
+        source. A 50% chance of a single collision needs more than 2.7 × 10¹⁸ UUIDs.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">ID type</th>
+              <th class="py-2 pr-4 font-medium">Random</th>
+              <th class="py-2 pr-4 font-medium">Sorts by time</th>
+              <th class="py-2 pr-4 font-medium">Short</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">UUID v4</td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4">no</td>
+              <td class="py-1.5 pr-4">no</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">UUID v1</td>
+              <td class="py-1.5 pr-4">no, time-based</td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4">no</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">ULID</td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4">no</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Nano ID</td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4">no</td>
+              <td class="py-1.5 pr-4">yes</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Auto-increment integer</td>
+              <td class="py-1.5 pr-4">no</td>
+              <td class="py-1.5 pr-4">yes</td>
+              <td class="py-1.5 pr-4">yes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        As a primary key, random v4 values scatter inserts across a B-tree index, which can slow
+        writes on large tables. UUID v7 and ULID put a timestamp first and avoid that. Stored as
+        <code>CHAR(36)</code>, a UUID wastes space; use the native <code>UUID</code> type in
+        PostgreSQL or <code>BINARY(16)</code> in MySQL. Unlike sequential integers, UUIDs in API
+        paths stop clients from guessing neighbouring records such as /users/2. A UUID per request,
+        written to every log line, lets you trace one call across several services.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/uuid-generator/mount";
+  const el = document.getElementById("uuid-generator");
+  if (el) mount(el);
+</script>

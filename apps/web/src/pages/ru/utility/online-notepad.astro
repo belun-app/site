@@ -1,0 +1,208 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/online-notepad"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/online-notepad" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="online-notepad"
+  name="Онлайн-блокнот"
+  heading="Онлайн-блокнот — заметки с автосохранением в браузере"
+  title="Онлайн-блокнот — бесплатные заметки с автосохранением | belun.app"
+  description="Онлайн-блокнот с автосохранением в браузере для заметок, списков и черновиков. Работает офлайн, есть счётчик слов и экспорт в .txt."
+  intro="Спокойное место для заметок, черновиков и списков дел, с базовым форматированием под рукой — полужирный, курсив, подчёркивание, маркированные и нумерованные списки. Всё, что вы печатаете, сохраняется в локальное хранилище браузера прямо по ходу дела — текст останется на месте, когда вы вернётесь, даже после закрытия вкладки. Без аккаунта, без загрузки на сервер, и всё работает офлайн."
+  faq={[
+    {
+      question: "Останется ли заметка после закрытия вкладки?",
+      answer: "Да. Заметка сохраняется в локальном хранилище и переживает перезагрузку страницы и перезапуск браузера. Она останется, пока вы её не очистите или не удалите данные сайта в браузере.",
+    },
+    {
+      question: "Могу ли я потерять заметку?",
+      answer: "Заметка пропадёт, если очистить данные браузера, открыть страницу в режиме инкогнито или в другом браузере либо на другом устройстве. Для важного текста скачайте файл .txt как резервную копию.",
+    },
+    {
+      question: "Сколько текста поместится в блокнот?",
+      answer: "Сам инструмент лимита не ставит, но браузеры дают сайту около 5 МиБ локального хранилища, а заметка хранится вместе с форматированием. Если очередное сохранение не поместится, статус сменится на «Автосохранение недоступно»: тогда скачайте .txt, иначе последние правки не сохранятся.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, символы, предложения и время чтения.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра текста",
+      description: "Конвертация текста в ВЕРХНИЙ, нижний, Title и другие.",
+    },
+    {
+      slug: "markdown-to-html",
+      category: "text",
+      name: "Markdown в HTML",
+      description: "Мгновенное преобразование Markdown-текста в HTML.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Генератор Lorem Ipsum",
+      description: "Генерация абзацев текста-заполнителя Lorem Ipsum.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Таймер Помодоро",
+      description: "Таймер работы и отдыха со списком задач и планом дня.",
+    },
+  ]}
+>
+  <div id="online-notepad" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span
+        data-save-status
+        data-saved-label="Сохранено"
+        data-saving-label="Сохранение…"
+        data-unavailable-label="Автосохранение недоступно"
+        aria-live="polite"
+        class="text-xs text-zinc-500 dark:text-zinc-400 mr-auto"
+      >Сохранено</span>
+      <button
+        data-copy
+        data-copied-label="Скопировано!"
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Копировать
+      </button>
+      <button
+        data-download
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Скачать .txt
+      </button>
+      <button
+        data-clear
+        data-confirm="Очистить заметку? Это действие нельзя отменить."
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 focus-within:ring-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-100"
+    >
+      <div
+        class="flex flex-wrap items-center gap-0.5 border-b border-zinc-200 dark:border-zinc-700 px-2 py-1.5"
+      >
+        <button
+          data-cmd="bold"
+          type="button"
+          aria-label="Полужирный"
+          title="Полужирный (Ctrl+B)"
+          class="w-8 h-8 flex items-center justify-center rounded-lg font-bold hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >Ж</button>
+        <button
+          data-cmd="italic"
+          type="button"
+          aria-label="Курсив"
+          title="Курсив (Ctrl+I)"
+          class="w-8 h-8 flex items-center justify-center rounded-lg italic font-serif hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >К</button>
+        <button
+          data-cmd="underline"
+          type="button"
+          aria-label="Подчёркнутый"
+          title="Подчёркнутый (Ctrl+U)"
+          class="w-8 h-8 flex items-center justify-center rounded-lg underline hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >Ч</button>
+        <span class="w-px h-5 bg-zinc-200 dark:bg-zinc-700 mx-1" aria-hidden="true"></span>
+        <button
+          data-cmd="insertUnorderedList"
+          type="button"
+          aria-label="Маркированный список"
+          title="Маркированный список"
+          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="4" cy="6" r="1.6"></circle><circle cx="4" cy="12" r="1.6"></circle><circle cx="4" cy="18" r="1.6"></circle><rect x="8" y="5" width="12" height="2" rx="1"></rect><rect x="8" y="11" width="12" height="2" rx="1"></rect><rect x="8" y="17" width="12" height="2" rx="1"></rect></svg>
+        </button>
+        <button
+          data-cmd="insertOrderedList"
+          type="button"
+          aria-label="Нумерованный список"
+          title="Нумерованный список"
+          class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="9" y="5" width="11" height="2" rx="1"></rect><rect x="9" y="11" width="11" height="2" rx="1"></rect><rect x="9" y="17" width="11" height="2" rx="1"></rect><text x="0.5" y="8" font-size="7" font-family="sans-serif">1</text><text x="0.5" y="14" font-size="7" font-family="sans-serif">2</text><text x="0.5" y="20" font-size="7" font-family="sans-serif">3</text></svg>
+        </button>
+      </div>
+      <div
+        data-note
+        data-placeholder="Начните печатать… заметка сохранится автоматически."
+        data-empty="true"
+        contenteditable="true"
+        role="textbox"
+        aria-multiline="true"
+        aria-label="Блокнот"
+        spellcheck="true"
+        class="min-h-[16rem] px-4 py-3 text-sm leading-relaxed focus:outline-none"
+      ></div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Слов</div>
+        <div data-words class="text-lg font-bold tabular-nums">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Символов</div>
+        <div data-chars class="text-lg font-bold tabular-nums">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Без пробелов</div>
+        <div data-chars-no-spaces class="text-lg font-bold tabular-nums">0</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Строк</div>
+        <div data-lines class="text-lg font-bold tabular-nums">0</div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<style is:global>
+  [data-note] {
+    outline: none;
+  }
+  [data-note] ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: 0.25rem 0;
+  }
+  [data-note] ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    margin: 0.25rem 0;
+  }
+  [data-note] li {
+    margin: 0.125rem 0;
+  }
+  [data-note][data-empty="true"]::before {
+    content: attr(data-placeholder);
+    color: rgb(161 161 170);
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { mount } from "../../../tools/online-notepad/mount";
+  const el = document.getElementById("online-notepad");
+  if (el) mount(el);
+</script>

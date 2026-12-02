@@ -1,0 +1,285 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+/** A paste with one of every marker the cleaner looks for. */
+const sample = [
+  "Here’s the thing — AI writing has a tell, and it’s not the vocabulary.",
+  "",
+  "• **Em dashes:** they show up two or three times a paragraph…",
+  '• **Smart quotes:** “curly” instead of "straight"',
+  "• **Invisible junk:** a non-breaking space and a zero-width one​ hide in here",
+  "",
+  "Revenue grew 10–20% in 2024–2025, which is genuinely good 🚀  Two spaces there, too.",
+].join("\n");
+
+const markers = [
+  { key: "emDashes", label: "Em dashes (—)" },
+  { key: "enDashes", label: "En dashes (–)" },
+  { key: "smartQuotes", label: "Curly quotes and apostrophes" },
+  { key: "zeroWidth", label: "Zero-width characters" },
+  { key: "unicodeSpaces", label: "Non-breaking and thin spaces" },
+  { key: "ellipses", label: "Ellipsis character (…)" },
+  { key: "bullets", label: "Bullet characters (•)" },
+  { key: "boldMarkers", label: "Markdown bold and italic" },
+  { key: "emoji", label: "Emoji" },
+  { key: "doubleSpaces", label: "Double spaces" },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/ai-text-cleaner"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/ai-text-cleaner" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="ai-text-cleaner"
+  name="AI Text Cleaner"
+  heading="AI Text Cleaner — Em Dash Remover and Formatting Fixer"
+  title="AI Text Cleaner — Em Dash Remover Online | belun.app"
+  description="Clean AI-generated text in one click: remove em dashes, straighten curly quotes, strip zero-width characters and non-breaking spaces."
+  intro="Paste text from ChatGPT, Claude, or Gemini and get a copy without the formatting fingerprints. Em dashes become commas or hyphens, curly quotes go straight, and the invisible characters that survive every copy-paste — zero-width spaces, non-breaking spaces, soft hyphens — get removed. Each fix is counted, so you can see what the model actually left behind."
+  faq={[
+    {
+      question: "What should an em dash be replaced with?",
+      answer: "A comma works in most sentences, because that is usually what the dash is standing in for. Use a spaced hyphen ( - ) for plain-text contexts like email signatures and code comments, or a plain space when the dash was only separating two clauses that read fine as one. There is no universally correct answer, so the tool lets you switch and compare.",
+    },
+    {
+      question: "Does it break dialogue dashes and number ranges?",
+      answer: "No, and this is where most find-and-replace attempts go wrong. A dash at the start of a line is dialogue punctuation in Russian, French, and Spanish, so it stays. A dash between two digits is a range, so 1990—2000 becomes 1990-2000 rather than a comma that would change the meaning.",
+    },
+    {
+      question: "What happens to the curly quotes?",
+      answer: "By default they become straight typewriter quotes, which is what plain text, code, and most CMS fields expect. If you write in Russian, French, or German, switch the quote mode to guillemets and every pair turns into «this». The opening or closing half is picked from the surrounding characters, so a single stray quote earlier in the text does not flip all the pairs after it.",
+    },
+    {
+      question: "What are zero-width and non-breaking characters doing in my text?",
+      answer: "They arrive through the clipboard. Chat interfaces render text as HTML, so copying it brings along non-breaking spaces (U+00A0), narrow no-break spaces, soft hyphens and sometimes zero-width spaces (U+200B). They look like nothing at all but break search, sorting, CSV imports and string comparison.",
+    },
+    {
+      question: "Will this make my text undetectable by AI detectors?",
+      answer: "No. The tool changes punctuation, quotes and invisible characters only and leaves every word as it was, so whatever a detector reads in the wording is still there. Treat it as a typography pass and edit the writing yourself.",
+    },
+    {
+      question: "Can I strip the Markdown bold and the emoji too?",
+      answer: "Yes. Turn on the two optional rules: Markdown markers (**like this** and _this_) are removed while the words stay, and emoji are deleted. Copyright, registered, and trademark signs are kept, since Unicode classifies them as pictographs but nobody wants them gone.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Remove extra spaces, tabs, and blank lines from any text.",
+    },
+    {
+      slug: "find-and-replace-text",
+      category: "text",
+      name: "Find and Replace Text",
+      description: "Bulk find and replace with regex support.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Switch text between upper, lower, title, and sentence case.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+  ]}
+>
+  <div id="ai-text-cleaner" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="grid gap-4 md:grid-cols-2">
+      <div class="space-y-2">
+        <label
+          for="atc-input"
+          class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          AI text
+        </label>
+        <textarea
+          id="atc-input"
+          data-input
+          rows="12"
+          spellcheck="false"
+          placeholder="Paste the text from ChatGPT, Claude, or Gemini here."
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-2">
+        <label
+          for="atc-output"
+          class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Cleaned text
+        </label>
+        <textarea
+          id="atc-output"
+          data-output
+          rows="12"
+          readonly
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <p
+      data-summary
+      data-empty="Paste some text to see what the model left in it."
+      data-clean="No AI formatting markers found in this text."
+      data-found="{n} formatting markers found."
+      class="text-sm text-zinc-500 dark:text-zinc-400"
+    >
+      Paste some text to see what the model left in it.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <label for="atc-dash" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Replace em dashes with
+      </label>
+      <select
+        id="atc-dash"
+        data-dash-mode
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="comma" selected>A comma: "word, word"</option>
+        <option value="hyphen">A spaced hyphen: "word - word"</option>
+        <option value="space">Nothing, just a space</option>
+        <option value="keep">Keep the dashes</option>
+      </select>
+      <label for="atc-quotes" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Quotes
+      </label>
+      <select
+        id="atc-quotes"
+        data-quote-mode
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="straight" selected>Straight: "like this"</option>
+        <option value="guillemets">Guillemets: &#171;like this&#187;</option>
+        <option value="keep">Keep as they are</option>
+      </select>
+    </div>
+
+    <fieldset
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 space-y-2"
+    >
+      <legend class="px-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Cleaning rules
+      </legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="removeZeroWidth" type="checkbox" checked class="rounded" />
+          Remove zero-width characters
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="fixUnicodeSpaces" type="checkbox" checked class="rounded" />
+          Fix non-breaking spaces
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="normalizeEllipsis" type="checkbox" checked class="rounded" />
+          Ellipsis to three periods
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="tidyWhitespace" type="checkbox" checked class="rounded" />
+          Collapse double spaces
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="normalizeBullets" type="checkbox" class="rounded" />
+          Bullet characters to hyphens
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="removeBoldMarkers" type="checkbox" class="rounded" />
+          Strip Markdown bold and italic
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <input data-option="removeEmoji" type="checkbox" class="rounded" />
+          Remove emoji
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Markers fixed</div>
+        <div class="text-lg font-semibold"><span data-total>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Characters</div>
+        <div class="text-lg font-semibold">
+          <span data-chars-before>0</span>
+          <span class="text-zinc-400 dark:text-zinc-500 text-sm">→</span>
+          <span data-chars-after>0</span>
+        </div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Words</div>
+        <div class="text-lg font-semibold"><span data-words>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Privacy</div>
+        <div class="text-lg font-semibold">Local</div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+      <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">
+        What was found (before → after)
+      </div>
+      <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        {
+          markers.map((marker) => (
+            <div data-marker-row class="hidden">
+              <div class="flex items-center justify-between gap-3 text-sm">
+                <span class="text-zinc-600 dark:text-zinc-400">{marker.label}</span>
+                <span data-count={marker.key} class="font-medium tabular-nums">0 → 0</span>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-copy
+        type="button"
+        data-copied-label="Copied!"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy result
+      </button>
+      <a
+        data-download
+        download="cleaned-text.txt"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Download .txt
+      </a>
+      <button
+        data-sample
+        data-sample-text={sample}
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Try an example
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/ai-text-cleaner/mount";
+  const el = document.getElementById("ai-text-cleaner");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,232 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/statistics-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/statistics-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="statistics-calculator"
+  name="Статистический калькулятор"
+  heading="Статистический калькулятор — среднее, медиана, мода"
+  title="Статистический калькулятор — среднее, медиана, СКО | belun.app"
+  description="Статистический калькулятор: вставьте числа и получите среднее, медиану, моду, размах, дисперсию, стандартное отклонение, квартили и выбросы."
+  intro="Вставьте столбец из таблицы или введите числа через запятую, пробел или с новой строки. Калькулятор сразу покажет среднее, медиану, моду, размах, квартили, дисперсию и стандартное отклонение — выборочное и по генеральной совокупности. Ничего никуда не отправляется: расчёт идёт в браузере."
+  faq={[
+    {
+      question: "Чем выборочное стандартное отклонение отличается от генерального?",
+      answer: "Для генеральной совокупности сумма квадратов делится на n, так описывают полный набор данных. Для выборки делят на n − 1: меньший знаменатель компенсирует то, что выборка занижает разброс. Калькулятор показывает оба значения.",
+    },
+    {
+      question: "По какому методу считаются квартили?",
+      answer: "По линейной интерполяции между соседними рангами — так же, как функция КВАРТИЛЬ.ВКЛ в Excel и QUARTILE в Google Таблицах. В части учебников используют метод Тьюки или «исключающий» вариант, поэтому квартиль может отличаться на доли единицы.",
+    },
+    {
+      question: "Что если ни одно число не повторяется?",
+      answer: "Тогда моды нет, и калькулятор об этом пишет. Если несколько значений встречаются одинаково часто, показываются все — набор может быть бимодальным или мультимодальным.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разность.",
+    },
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Инженерный калькулятор",
+      description: "Тригонометрия, логарифмы, степени, корни и память.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Калькулятор сложных процентов",
+      description: "Рост вклада во времени при любой ставке.",
+    },
+    {
+      slug: "grade-calculator",
+      category: "math",
+      name: "Калькулятор оценок",
+      description: "Баллы и проценты в отметку: 13 из 20, 65%, СОР и СОЧ.",
+    },
+  ]}
+>
+  <div id="statistics-calculator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-6" data-lang="ru">
+    <!-- Ввод -->
+    <div class="space-y-2">
+      <label
+        for="stats-input"
+        class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+      >
+        Ваши числа
+      </label>
+      <textarea
+        id="stats-input"
+        data-input
+        rows="5"
+        placeholder="12, 15, 15, 18, 21, 24&#10;или по одному числу в строке"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono tabular-nums resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          data-sample
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Загрузить пример
+        </button>
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Скопировать сводку
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Очистить
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <label
+            for="stats-decimals"
+            class="text-xs font-medium text-zinc-500 dark:text-zinc-400"
+          >
+            Знаков после запятой
+          </label>
+          <select
+            id="stats-decimals"
+            data-decimals
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="0">0</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="6">6</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Главные показатели -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Среднее</div>
+        <div data-mean class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Медиана</div>
+        <div data-median class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Мода</div>
+        <div data-mode class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 break-words">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Размах</div>
+        <div data-range class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+    <p data-mode-note class="text-xs text-zinc-500 dark:text-zinc-400 -mt-3"></p>
+
+    <!-- Разброс -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-3">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Разброс</h2>
+        <dl class="space-y-2 text-sm">
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Выборочное отклонение (s)</dt>
+            <dd data-sample-std-dev class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Отклонение совокупности (σ)</dt>
+            <dd data-population-std-dev class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Выборочная дисперсия (s²)</dt>
+            <dd data-sample-variance class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Дисперсия совокупности (σ²)</dt>
+            <dd data-population-variance class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Среднее абсолютное отклонение</dt>
+            <dd data-mad class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-3">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Сводка из пяти чисел</h2>
+        <dl class="space-y-2 text-sm">
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Количество (n)</dt>
+            <dd data-count class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Сумма (Σx)</dt>
+            <dd data-sum class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Минимум</dt>
+            <dd data-min class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Максимум</dt>
+            <dd data-max class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-4">
+            <dt class="text-zinc-500 dark:text-zinc-400">Q1 · Q3 · IQR</dt>
+            <dd class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
+              <span data-q1>—</span> · <span data-q3>—</span> · <span data-iqr>—</span>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Отсортированные значения и выбросы -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-3">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Отсортированный ряд</h2>
+        <p data-sorted class="mt-1 text-sm font-mono tabular-nums text-zinc-600 dark:text-zinc-400 break-words">
+          Введите или вставьте числа выше — через запятую, пробел или по одному в строке.
+        </p>
+      </div>
+      <div data-outliers-row class="hidden text-sm">
+        <span class="text-zinc-500 dark:text-zinc-400">Выбросы (за пределами 1,5 × IQR):</span>
+        <span data-outliers class="font-semibold font-mono tabular-nums text-zinc-900 dark:text-zinc-100"></span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Среднее или медиана: пример с зарплатами</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Девять человек получают по 80 000 ₽, десятый получает 10 млн ₽. Среднее выходит 1 072 000 ₽, хотя столько не зарабатывает никто из десяти. Медиана равна 80 000 ₽. Для данных с длинным хвостом (доходы, цены квартир, время отклика сервера) медиана честнее. При симметричном распределении удобнее среднее. Мода годится и для нечисловых данных, например размеров обуви или вариантов ответа, и всегда совпадает с одним из значений набора.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Разброс, поправка Бесселя и правило 1,5 × IQR</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        У двух классов средний балл 70, но в первом оценки лежат от 66 до 74, а во втором поровну 45 и 95. Различает их стандартное отклонение. Среднее выборки ближе к её значениям, чем истинное среднее, поэтому квадраты отклонений получаются чуть меньше. Деление на n − 1 вместо n называется поправкой Бесселя и убирает этот перекос. Границы 1,5 × IQR для выбросов предложил Джон Тьюки в книге «Exploratory Data Analysis» (1977). Отмеченная точка бывает и опечаткой, и настоящим экстремумом. А квартет Энскомба (1973) состоит из четырёх наборов с одинаковыми средними, дисперсией, корреляцией и линией регрессии. На графике они непохожи.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/statistics-calculator/mount";
+  const el = document.getElementById("statistics-calculator");
+  if (el) mount(el);
+</script>

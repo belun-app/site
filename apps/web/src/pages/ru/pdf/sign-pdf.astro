@@ -1,0 +1,322 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/sign-pdf"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/sign-pdf" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="sign-pdf"
+  name="Подписать PDF"
+  heading="Подписать PDF онлайн"
+  title="Подписать PDF онлайн бесплатно | belun.app"
+  description="Подписать PDF онлайн: нарисуйте или наберите подпись, поставьте её на нужное место и скачайте файл."
+  intro="Открыли договор, подписали, сохранили. Подпись рисуется мышью, тачпадом или пальцем — либо набирается текстом одним из шрифтов, которые есть в любой программе для чтения PDF. Дальше вы перетаскиваете её по живому превью настоящей страницы. Файл разбирается, подписывается и собирается заново прямо в этой вкладке, на сервер он не уходит."
+  faq={[
+    {
+      question: "Это то же самое, что цифровая подпись?",
+      answer: "Нет. Цифровая подпись привязывает к файлу сертификат, и получатель может проверить, кто подписал и не менялся ли документ после. Этот инструмент ставит только видимые чернила, без сертификата. Если другая сторона требует квалифицированную подпись, нужен сертификат удостоверяющего центра.",
+    },
+    {
+      question: "Подпись не поплывёт при печати и увеличении?",
+      answer: "Нет. Нарисованная подпись записывается в PDF как векторные кривые, а не как вставленная картинка, поэтому при 400% и на бумаге она такая же чёткая, как на экране. Набранное имя рисуется настоящим текстом встроенным шрифтом, его можно выделить и найти поиском.",
+    },
+    {
+      question: "Что будет с альбомной страницей или боком отсканированной?",
+      answer: "Инструмент читает флаг поворота страницы и применяет соответствующее преобразование, поэтому правый нижний угол страницы, как вы его видите, и есть место подписи, даже на скане, лежащем боком.",
+    },
+    {
+      question: "Почему набранная подпись не похожа на рукописную?",
+      answer: "Потому что в любой программе для PDF гарантированно есть только Helvetica, Times и Courier, а рукописного шрифта среди них нет. Поэтому режим «Текст» предлагает курсивные варианты Times: для инициалов или блока с именем этого хватает. Если нужна подпись от руки, рисуйте в поле.",
+    },
+    {
+      question: "Переносятся ли поля формы и комментарии в подписанный PDF?",
+      answer: "Нет. На выходе получается чистый документ: те же страницы плюс ваша подпись. Интерактивные поля форм, комментарии и закладки не переносятся. Если PDF — это заполняемая форма, сначала заполните её и сведите (или напечатайте в PDF), а потом подписывайте. Само содержимое страниц копируется байт в байт, так что ничего не перекодируется и качество не страдает.",
+    },
+    {
+      question: "Можно ли подписать PDF с паролем?",
+      answer: "Напрямую нет. Зашифрованные файлы отклоняются с понятным сообщением, а не молча. Откройте PDF в читалке, сохраните копию без защиты, подпишите её и при необходимости снова поставьте пароль.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-signature",
+      category: "image",
+      name: "Подпись онлайн",
+      description: "Нарисовать подпись и сохранить в PNG с прозрачным фоном или SVG.",
+    },
+    {
+      slug: "add-page-numbers-to-pdf",
+      category: "pdf",
+      name: "Нумерация страниц PDF",
+      description: "Поставить номера страниц в любом углу, без загрузки.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединить PDF",
+      description: "Склеить подписанный файл с приложениями.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Сжать PDF",
+      description: "Уменьшить подписанный договор под лимит письма.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Изображение в PDF",
+      description: "Собрать фотографии документа в PDF, который можно подписать.",
+    },
+    {
+      slug: "word-to-pdf-converter",
+      category: "pdf",
+      name: "Word в PDF",
+      description: "Документ .docx в PDF с выделяемым текстом, прямо в браузере.",
+    },
+  ]}
+>
+  <div id="sign-pdf" data-lang="ru" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        выберите файл
+        <input aria-label="Выбрать файл" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файл остаётся на вашем устройстве — никуда не загружается.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+      <!-- Page preview with the draggable signature -->
+      <div class="space-y-3">
+        <div
+          data-preview-wrap
+          class="relative inline-block rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden bg-zinc-100 dark:bg-zinc-900"
+        >
+          <canvas data-page-canvas class="block max-w-full h-auto"></canvas>
+          <div
+            data-stamp-box
+            tabindex="0"
+            role="application"
+            aria-label="Положение подписи — перетащите или используйте стрелки"
+            class="hidden absolute cursor-move touch-none rounded border border-dashed border-sky-500/70 hover:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500"
+          >
+            <canvas data-stamp-canvas class="block w-full h-full pointer-events-none"></canvas>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            data-prev-page
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            ← Назад
+          </button>
+          <span data-page-label class="text-sm text-zinc-500 dark:text-zinc-400"></span>
+          <button
+            data-next-page
+            type="button"
+            class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Вперёд →
+          </button>
+        </div>
+        <p class="text-xs text-zinc-400 dark:text-zinc-500">
+          Перетащите пунктирную рамку на линию подписи. Стрелки двигают её по пикселю, Shift +
+          стрелка — быстрее.
+        </p>
+      </div>
+
+      <!-- Signature controls -->
+      <div class="space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+        <div class="flex gap-2">
+          <button
+            data-mode="draw"
+            type="button"
+            aria-pressed="true"
+            class="flex-1 px-4 py-2 text-sm font-medium rounded-xl border transition-colors"
+          >
+            Нарисовать
+          </button>
+          <button
+            data-mode="type"
+            type="button"
+            aria-pressed="false"
+            class="flex-1 px-4 py-2 text-sm font-medium rounded-xl border transition-colors"
+          >
+            Текст
+          </button>
+        </div>
+
+        <!-- Draw -->
+        <div data-panel-draw class="space-y-3">
+          <div class="relative rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white">
+            <canvas data-pad class="block w-full h-36 touch-none cursor-crosshair"></canvas>
+            <p
+              data-pad-hint
+              class="absolute inset-0 flex items-center justify-center text-sm text-zinc-400 pointer-events-none"
+            >
+              Распишитесь здесь
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              data-undo
+              type="button"
+              class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Отменить штрих
+            </button>
+            <button
+              data-clear-pad
+              type="button"
+              class="px-3 py-1.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              Очистить поле
+            </button>
+          </div>
+          <div>
+            <label class="block text-sm mb-1" for="sign-pen">
+              Перо <span data-pen-value class="text-zinc-400"></span>
+            </label>
+            <input
+              id="sign-pen"
+              data-pen
+              type="range"
+              min="1"
+              max="8"
+              step="0.5"
+              value="2.5"
+              class="w-full"
+            />
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div data-panel-type class="hidden space-y-3">
+          <div>
+            <label class="block text-sm mb-1" for="sign-text">Имя латиницей</label>
+            <input
+              id="sign-text"
+              data-text
+              type="text"
+              maxlength="60"
+              placeholder="Ivan Petrov"
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div>
+            <label class="block text-sm mb-1" for="sign-font">Шрифт</label>
+            <select
+              id="sign-font"
+              data-font
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            >
+              <option value="times-italic" selected>Times курсив</option>
+              <option value="times-bolditalic">Times жирный курсив</option>
+              <option value="helvetica-oblique">Helvetica наклонный</option>
+              <option value="helvetica">Helvetica</option>
+              <option value="courier">Courier</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Shared -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm mb-1" for="sign-color">Чернила</label>
+            <input
+              id="sign-color"
+              data-color
+              type="color"
+              value="#16213e"
+              class="h-10 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-1 py-1"
+            />
+          </div>
+          <div>
+            <label class="block text-sm mb-1" for="sign-size">
+              Размер <span data-size-value class="text-zinc-400"></span>
+            </label>
+            <input
+              id="sign-size"
+              data-size
+              type="range"
+              min="5"
+              max="80"
+              step="1"
+              value="30"
+              class="mt-3 w-full"
+            />
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            data-every-page
+            type="checkbox"
+            class="rounded border-zinc-300 dark:border-zinc-600"
+          />
+          Ставить на каждой странице
+        </label>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-sign
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Подписать PDF
+      </button>
+      <button
+        data-btn-reset
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Начать заново
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать подписанный PDF
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/sign-pdf/mount";
+  const el = document.getElementById("sign-pdf");
+  if (el) mount(el);
+</script>

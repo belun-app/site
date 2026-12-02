@@ -1,0 +1,180 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/what-is-my-ip"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/what-is-my-ip" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="what-is-my-ip"
+  name="What Is My IP"
+  heading="What Is My IP Address? See Your Public IP"
+  title="What Is My IP Address — Show My Public IP Free | belun.app"
+  description="See your public IP address instantly, with city, country, ISP and timezone. IPv4 and IPv6, plus how to tell if your IP is shared."
+  intro="Your public IP address appears the moment this page loads — the same address every website you visit sees. Below it you get the basics tied to that IP: your city, country, internet provider, and timezone. IPv4 and IPv6 both work; for any other address, use the IP Address Lookup."
+  faq={[
+    {
+      question: "Can someone find my home address from my IP?",
+      answer: "No. An IP maps to a rough area and your provider, usually your city or a nearby routing point, not your street. A precise position needs the browser's Geolocation API and your permission, which this page does not ask for.",
+    },
+    {
+      question: "Is my IP shared or dedicated?",
+      answer: "Compare the address above with the WAN address in your router's admin page. If they match, the address is yours alone. If they differ, you are behind the provider's CGNAT and sharing it with other subscribers. Anything in 100.64.0.0 - 100.127.255.255 is always shared: that range is reserved for carrier NAT.",
+    },
+    {
+      question: "How do I find my local IP address?",
+      answer: "From the device itself, not from a website, because the browser cannot see it. On Windows run ipconfig and read the IPv4 Address line. On macOS open System Settings, Network, Details, TCP/IP. On Android and iOS tap your Wi-Fi network and read IP address.",
+    },
+    {
+      question: "Why does this show a different IP than Windows does?",
+      answer: "They are two different addresses. Windows shows the local one your router assigned, usually 192.168.x.x. This page shows the public one your provider assigned, which is the only one websites can see.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "ip-address-lookup",
+      category: "utility",
+      name: "IP Address Lookup",
+      description: "Look up any IPv4, IPv6, or domain — location and ISP.",
+    },
+    {
+      slug: "my-location",
+      category: "utility",
+      name: "My Location Finder",
+      description: "Get precise GPS coordinates from your browser.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Query A, AAAA, MX, TXT, CNAME, and NS records.",
+    },
+    {
+      slug: "what-is-my-user-agent",
+      category: "utility",
+      name: "What Is My User Agent",
+      description: "See the browser and system your user agent gives away, part by part.",
+    },
+  ]}
+>
+  <div id="what-is-my-ip" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-5 py-5"
+    >
+      <div>
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-1">Your public IP address</div>
+        <div data-ip class="text-3xl font-bold font-mono break-all">—</div>
+      </div>
+      <div class="flex gap-2">
+        <button
+          data-copy
+          data-copied-label="Copied!"
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Copy
+        </button>
+        <button
+          data-refresh
+          type="button"
+          class="px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Type</div>
+        <div data-type class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Country</div>
+        <div data-country class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">City</div>
+        <div data-city class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">ISP</div>
+        <div data-isp class="text-sm font-medium break-all">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 sm:col-span-2">
+        <div class="text-xs uppercase tracking-wide text-zinc-500 mb-0.5">Timezone</div>
+        <div data-timezone class="text-sm font-medium break-all">—</div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Reserved IP ranges that never belong to one subscriber</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        None of these blocks is a public IP of your own. Seeing 100.64.x.x here proves carrier NAT, common on mobile data.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Block</th>
+              <th class="py-2 pr-4 font-medium">Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">10.0.0.0/8</td>
+              <td class="py-1.5 pr-4">Private LAN space, RFC 1918</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">172.16.0.0 to 172.31.255.255</td>
+              <td class="py-1.5 pr-4">Private LAN space, RFC 1918</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">192.168.0.0/16</td>
+              <td class="py-1.5 pr-4">Private LAN space, RFC 1918; typical home network</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">100.64.0.0/10</td>
+              <td class="py-1.5 pr-4">Carrier-grade NAT, RFC 6598, shared by many customers</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">169.254.x.x</td>
+              <td class="py-1.5 pr-4">Link-local (APIPA): DHCP handed the device nothing</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">127.0.0.1</td>
+              <td class="py-1.5 pr-4">Loopback, the machine addressing itself</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Shared, dedicated and static IP addresses</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Behind CGNAT, outgoing traffic works but inbound connections cannot arrive, so port forwarding and game servers fail. Providers usually sell a dedicated public address as an add-on. Dedicated differs from static: a dedicated address can still change on reconnect, so owners point a DDNS hostname at it.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What an IP lookup exposes, and IPv4 format rules</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A lookup also returns the autonomous system number and the network type (residential, mobile or hosting). The city estimate often misses by tens of kilometres. Incognito mode leaves the IP untouched. With a working VPN the ISP shown above changes too; if not, the tunnel is down.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Each IPv4 octet is 8 bits, so 255 is the ceiling. A trailing :443 is a port, not part of the address. In ipconfig output, Default Gateway is the router's own address, used to open its admin page. The <a href="/dev/ip-subnet-calculator/" class="underline">IP Subnet Calculator</a> expands a CIDR block into its usable host range.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/what-is-my-ip/mount";
+  const el = document.getElementById("what-is-my-ip");
+  if (el) mount(el);
+</script>

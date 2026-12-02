@@ -1,0 +1,54 @@
+{
+  "id": "/",
+  "name": "belun.app — free tools in your browser",
+  "short_name": "belun",
+  "description": "PDF, image, text, developer and everyday tools that run in your browser. Tools you have opened keep working offline.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "PDF to Word Converter",
+      "short_name": "PDF to Word",
+      "url": "/pdf/pdf-to-word-converter/"
+    },
+    {
+      "name": "Image Compressor",
+      "short_name": "Compress image",
+      "url": "/image/image-compressor/"
+    },
+    { "name": "QR Code Generator", "short_name": "QR code", "url": "/utility/qr-code-generator/" },
+    { "name": "Word Counter", "short_name": "Word count", "url": "/text/word-counter/" }
+  ],
+  "screenshots": [
+    {
+      "src": "/images/pwa/wide-en.webp",
+      "sizes": "1280x720",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Home page: search and every tool by category"
+    },
+    {
+      "src": "/images/pwa/narrow-en.webp",
+      "sizes": "780x1688",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "The word counter on a phone"
+    }
+  ]
+}

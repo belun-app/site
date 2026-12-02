@@ -1,0 +1,317 @@
+---
+import {
+  CLOUD_PALETTES,
+  CLOUD_SHAPES,
+  STOP_LANGUAGES,
+} from "@belun/tool-engines/utility/word-cloud-generator";
+import { WORD_CLOUD_STRINGS } from "../lib/word-cloud-strings";
+import { PNG_SIZES } from "../lib/word-cloud-tables";
+
+/**
+ * The word cloud generator, one markup for EN and RU. Behaviour lives in
+ * tools/word-cloud-generator/, sentences in lib/word-cloud-strings.ts.
+ *
+ * The cloud comes right after the text box, so it is in the first screen. On wide screens the
+ * tool is wider than the text of the page: text and settings on the left, the cloud on the
+ * right, where it stays in view while a setting is changed.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const { ui: t, script, samples } = WORD_CLOUD_STRINGS[lang];
+
+const input =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const select = `w-full min-h-11 ${input}`;
+const label = "flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400 min-w-0";
+const check = "flex items-center gap-2 min-h-9 text-sm text-zinc-700 dark:text-zinc-300";
+const box = "rounded border-zinc-300 dark:border-zinc-700";
+const ctrlBtn =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const ghostBtn =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const smallBtn =
+  "min-h-9 px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const chip = `${smallBtn} aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900`;
+const panel = "rounded-xl border border-zinc-200 dark:border-zinc-800";
+const summary =
+  "cursor-pointer select-none px-4 py-3 text-sm font-medium text-zinc-800 dark:text-zinc-200";
+const hint = "text-xs text-zinc-600 dark:text-zinc-400";
+const grid = "grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-2 gap-3";
+
+const MODES = [
+  ["words", t.modeWords],
+  ["phrases", t.modePhrases],
+  ["lines", t.modeLines],
+  ["list", t.modeList],
+] as const;
+const shapeNames: Record<string, string> = t.shapes;
+const paletteNames: Record<string, string> = t.palettes;
+---
+
+<div
+  id="word-cloud-generator"
+  class="grid gap-4 scroll-mt-20 xl:-mx-36 xl:grid-cols-[24rem_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-6"
+  data-strings={JSON.stringify(script)}
+  data-samples={JSON.stringify(samples)}
+  data-copied-label={script.copied}
+  data-copy-failed-label={script.copyFailed}
+>
+  <div class="min-w-0 space-y-4 xl:col-start-1 xl:row-start-1">
+    <div role="group" aria-label={t.modes} class="flex flex-wrap items-center gap-2">
+      {
+        MODES.map(([id, name]) => (
+          <button type="button" class={chip} data-mode={id} aria-pressed={id === "words" ? "true" : "false"}>
+            {name}
+          </button>
+        ))
+      }
+      <button type="button" class={`${smallBtn} ml-auto`} data-open-file>{t.openFile}</button>
+      <input data-file-input type="file" accept=".txt,.csv,.tsv,.md,.docx,text/plain" class="hidden" aria-label={t.openFile} />
+    </div>
+
+    <textarea
+      data-textarea
+      rows="5"
+      placeholder={t.placeholder}
+      aria-label={t.textLabel}
+      class={`w-full resize-y ${input}`}
+      set:text={samples.words}
+    ></textarea>
+    <p data-hint class={hint}>{script.hint.words}</p>
+
+    <div
+      data-file-status
+      hidden
+      role="status"
+      class="flex flex-wrap items-center gap-3 text-sm text-zinc-700 dark:text-zinc-300"
+      data-big={t.fileBig}
+      data-format={t.fileFormat}
+      data-broken={t.fileBroken}
+      data-empty={t.fileEmpty}
+      data-opened-text={t.fileText}
+      data-opened-word={t.fileWord}
+      data-opened-notes={t.fileNotes}
+    >
+      <span data-file-message></span>
+      <button type="button" class={smallBtn} data-file-notes hidden>{t.notes}</button>
+      <button type="button" class={smallBtn} data-file-undo>{t.undo}</button>
+    </div>
+
+    <div data-suggest hidden class="flex flex-wrap items-center gap-3 text-sm text-zinc-700 dark:text-zinc-300">
+      <span>{t.looksLikeList}</span>
+      <button type="button" class={smallBtn} data-use-list>{t.useAsList}</button>
+    </div>
+    <div data-back hidden>
+      <button type="button" class={smallBtn} data-btn-back>{t.backToText}</button>
+    </div>
+  </div>
+
+  {/* The sticky box needs a parent as tall as the settings: it would slide over the table. */}
+  <div class="min-w-0 xl:col-start-2 xl:row-start-1 xl:row-span-2">
+    <div class="space-y-3 xl:sticky xl:top-[4.5rem]">
+      <div data-panel class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white p-2 overflow-hidden">
+        <p data-empty-note class="hidden text-sm text-zinc-600 text-center py-16">{script.empty.words}</p>
+        <canvas data-canvas width="900" height="480" role="img" aria-label={t.canvasLabel} class="block mx-auto max-w-full h-auto xl:max-w-[min(100%,calc((100dvh-22rem)*var(--wc-ratio,1.875)))]"></canvas>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 min-h-9 text-sm text-zinc-700 dark:text-zinc-300">
+        <span data-picked role="status">{t.tapHint}</span>
+        <span data-remove-wrap hidden><button type="button" class={smallBtn} data-btn-remove>{t.remove}</button></span>
+        <span data-restore-wrap hidden><button type="button" class={smallBtn} data-btn-restore>{t.restore}</button></span>
+      </div>
+      <p data-dropped hidden class="text-sm text-amber-700 dark:text-amber-400" role="status"></p>
+
+      <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <span>
+          <span data-word-count class="font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+          <span data-total-label></span>
+        </span>
+        <span>
+          <span data-unique-count class="font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+          {t.unique}
+        </span>
+        <span data-notes></span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-btn-download-png type="button" disabled class={ctrlBtn}>{t.png}</button>
+        <select data-png-size aria-label={t.pngSize} class={`min-h-11 ${input}`}>
+          {PNG_SIZES.map((px) => <option value={px} selected={px === 1800}>{px} px</option>)}
+        </select>
+        <button data-btn-download-svg type="button" disabled class={ghostBtn}>{t.svg}</button>
+        <button data-btn-copy-image type="button" disabled class={ghostBtn}>{t.copyImage}</button>
+        <button data-btn-shuffle type="button" disabled class={ghostBtn}>{t.shuffle}</button>
+      </div>
+
+      <label class={check}><input data-svg-outlines type="checkbox" class={box} />{t.svgOutlines}</label>
+    </div>
+  </div>
+
+  <div class="min-w-0 space-y-4 xl:col-start-1 xl:row-start-2">
+    <div class={grid}>
+      <label class={label}>
+        {t.maxWords}
+        <input data-max-words type="number" min="10" max="150" value="60" inputmode="numeric" class={`w-full min-h-11 text-center font-mono tabular-nums ${input}`} />
+      </label>
+      <label class={label}>
+        {t.shape}
+        <select data-shape class={select}>
+          {CLOUD_SHAPES.map((s) => <option value={s}>{shapeNames[s]}</option>)}
+          <option value="glyph">{t.shapes.glyph}</option>
+          <option value="image">{t.shapes.image}</option>
+        </select>
+      </label>
+      <label class={label}>
+        {t.direction}
+        <select data-rotation class={select}>
+          {Object.entries(t.directions).map(([id, name]) => <option value={id}>{name}</option>)}
+        </select>
+      </label>
+      <label class={label}>
+        {t.font}
+        <select data-font class={select}>
+          {Object.entries(t.fonts).map(([id, name]) => <option value={id}>{name}</option>)}
+        </select>
+      </label>
+      <label class={label}>
+        {t.palette}
+        <select data-palette class={select}>
+          {Object.keys(CLOUD_PALETTES).map((p) => <option value={p}>{paletteNames[p]}</option>)}
+          <option value="custom">{t.palettes.custom}</option>
+        </select>
+      </label>
+      <label class={label}>
+        {t.background}
+        <select data-background class={select}>
+          {Object.entries(t.backgrounds).map(([id, name]) => <option value={id}>{name}</option>)}
+        </select>
+      </label>
+    </div>
+
+    <div data-glyph-row hidden>
+      <label class={`${label} max-w-40`}>
+        {t.glyph}
+        <input data-glyph type="text" maxlength="12" value="A" autocomplete="off" class={`min-h-11 text-center ${input}`} />
+      </label>
+    </div>
+    <div data-image-row hidden>
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="button" class={ghostBtn} data-btn-image>{t.image}</button>
+        <input data-image-input type="file" accept="image/*" class="hidden" aria-label={t.image} />
+        <span class={hint}>{t.imageHint}</span>
+      </div>
+      <p data-image-error role="alert" class="mt-2 text-sm text-amber-700 dark:text-amber-400"></p>
+    </div>
+    <div data-colors-row hidden>
+      <fieldset class="flex flex-wrap items-center gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+        <legend class="mb-1">{t.ownColors}</legend>
+        {
+          ["#1d4ed8", "#dc2626", "#15803d"].map((value, i) => (
+            <input data-own-color type="color" value={value} aria-label={`${t.ownColors} ${i + 1}`} class="h-11 w-14" />
+          ))
+        }
+      </fieldset>
+    </div>
+    <div data-bg-row hidden>
+      <label class={`${label} max-w-40`}>
+        {t.ownBackground}
+        <input data-own-background type="color" value="#fef3c7" class="h-11 w-14" />
+      </label>
+    </div>
+
+    <details class={panel}>
+      <summary class={summary}>{t.wordsPanel}</summary>
+      <div class="px-4 pb-4 space-y-3">
+        <div class="flex flex-wrap gap-x-5 gap-y-1">
+          <label class={check}><input data-exclude-stopwords type="checkbox" checked class={box} />{t.filter}</label>
+          <label class={check}><input data-numbers type="checkbox" checked class={box} />{t.numbers}</label>
+          <label class={check}><input data-split-commas type="checkbox" class={box} />{t.splitCommas}</label>
+          {lang === "ru" && <label class={check}><input data-forms type="checkbox" class={box} />{t.forms}</label>}
+        </div>
+        {lang === "ru" && <p class={hint}>{t.formsHint}</p>}
+        <p data-dict-status role="status" class={hint}></p>
+        <div class={grid}>
+          <label class={label}>
+            {t.language}
+            <select data-language class={select}>
+              <option value="auto">{t.auto}</option>
+              {STOP_LANGUAGES.map((l) => <option value={l}>{t.languages[l]}</option>)}
+            </select>
+          </label>
+          <label class={label}>
+            {t.letterCase}
+            <select data-case class={select}>
+              {Object.entries(t.cases).map(([id, name]) => <option value={id}>{name}</option>)}
+            </select>
+          </label>
+          <label class={label}>
+            {t.exclude}
+            <input data-exclude type="text" placeholder={t.excludePlaceholder} autocomplete="off" class={`min-h-11 ${input}`} />
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <details class={panel}>
+      <summary class={summary}>{t.sizePanel}</summary>
+      <div class="px-4 pb-4 space-y-3">
+        <div class={grid}>
+          <label class={label}>
+            {t.scale}
+            <select data-scale class={select}>
+              {Object.entries(t.scales).map(([id, name]) => <option value={id}>{name}</option>)}
+            </select>
+          </label>
+          <label class={label}>
+            {t.colorBy}
+            <select data-color-by class={select}>
+              {Object.entries(t.colorBys).map(([id, name]) => <option value={id}>{name}</option>)}
+            </select>
+          </label>
+          <label class={label}>
+            {t.canvas}
+            <select data-canvas-size class={select}>
+              {Object.entries(t.canvases).map(([id, name]) => <option value={id}>{name}</option>)}
+            </select>
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-x-5 gap-y-1">
+          <label class={check}><input data-outline type="checkbox" checked class={box} />{t.outline}</label>
+          <label class={check}><input data-repeat type="checkbox" class={box} />{t.repeat}</label>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <details class={`min-w-0 xl:col-span-2 ${panel}`} data-table-panel>
+    <summary class={summary}>{t.table}</summary>
+    <div class="px-4 pb-4 space-y-3">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class={smallBtn} data-btn-copy-table>{t.copyTable}</button>
+        <button type="button" class={smallBtn} data-btn-csv>{t.csv}</button>
+        <button type="button" class={smallBtn} data-btn-as-list>{t.asList}</button>
+      </div>
+      <div class="max-h-96 overflow-auto relative" tabindex="0" role="region" aria-label={t.table}>
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs text-zinc-600 dark:text-zinc-400">
+              <th class="py-2 pr-4 font-medium">{t.colWord}</th>
+              <th class="py-2 pr-4 font-medium">{t.colCount}</th>
+              <th class="py-2 pr-4 font-medium">{t.colShare}</th>
+              <th class="py-2 font-medium"><span class="sr-only">{t.remove}</span></th>
+            </tr>
+          </thead>
+          <tbody data-rows></tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+</div>
+
+<script>
+  import { mount } from "../tools/word-cloud-generator/mount";
+  const el = document.getElementById("word-cloud-generator");
+  if (el) mount(el);
+</script>

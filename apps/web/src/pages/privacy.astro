@@ -1,0 +1,252 @@
+---
+import { ANALYTICS } from "../data/site-config";
+import LegalPage from "../layouts/LegalPage.astro";
+---
+
+<LegalPage
+  lang="en"
+  title="Privacy Policy"
+  description="How belun.app handles your data — what we collect, why, and your rights under GDPR and other privacy laws."
+  canonicalUrl="https://belun.app/privacy"
+  altUrl="https://belun.app/ru/privacy"
+  lastUpdated={new Date("2026-12-02")}
+>
+  <h1>Privacy Policy</h1>
+
+  <h2>Who we are</h2>
+  <p>
+    belun.app is operated by an individual developer.
+  </p>
+
+  <h2>What data we collect and how</h2>
+  <p>
+    Almost every tool works on your files and text right on your device. The tools that go
+    online, and what each of them sends, where and what is kept, are listed on
+    <a href="/privacy/server/">What is sent to the server</a>. We do not have user accounts or
+    registration.
+  </p>
+
+  <h3>Google Tag Manager (GTM) and Google Analytics 4</h3>
+  <p>
+    Google Tag Manager{ANALYTICS.gtmId && <> (<code>{ANALYTICS.gtmId}</code>)</>}, which loads Google Analytics 4, is loaded
+    <strong>only after you accept analytics</strong> in the cookie banner. Before you answer, and
+    after you decline, the script is not loaded and nothing is sent to Google.
+  </p>
+  <p>
+    After you accept, your browser sends requests to Google, which receives your
+    <strong>IP address</strong>, and Google Analytics 4 may set cookies on your device (see the
+    Cookies section below) and collect usage data such as pages visited, session duration and
+    browser type.
+  </p>
+
+  <h3>Yandex Metrica</h3>
+  <p>
+    If you <strong>accept analytics</strong>, we also load Yandex Metrica
+    {ANALYTICS.metricaCounterId && <> (counter <code>{ANALYTICS.metricaCounterId}</code>)</>} to count page views and clicks on links. It is not loaded at all if you
+    decline or have not chosen yet. Session recording (Webvisor) is <strong>switched off</strong>:
+    nothing you type into a tool or any file you open is sent to Yandex.
+  </p>
+
+  <h3>The "Report a problem" form</h3>
+  <p>
+    If you send a message with the form under a tool, we receive the message, the email address if
+    you gave one, the page, its language and your browser string as a Telegram message from the
+    site's bot, so Telegram processes it too. We use them only to answer you and fix the tool, and
+    delete the message when it is no longer needed.
+    Details: <a href="/privacy/server/#feedback">What is sent to the server</a>.
+  </p>
+
+  <h3>Page-view counts without cookies</h3>
+  <p>
+    Every page except the embed widgets and the offline page (shown when you have no connection)
+    loads Cloudflare Web Analytics, whatever you chose in the cookie banner. It stores nothing in your browser and builds no profile across sites: it reports
+    the page address, the referring page, the browser and device type,
+    the country derived from your IP address and the page load time. We see only totals.
+  </p>
+
+  <h3>Server logs</h3>
+  <p>
+    The site is served by Cloudflare Pages, and every request passes through Cloudflare. The API
+    server (Linode, Frankfurt, Germany), used by the DNS lookup, the grammar checker and the webhook
+    tester, keeps <strong>no request log</strong>: neither the API process nor nginx records
+    requests. It holds an IP address in memory for at most about two minutes to limit request rates,
+    and the webhook tester keeps captured requests in memory for at most 24 hours. Details and the
+    source code: <a href="/privacy/server/">What is sent to the server</a>.
+  </p>
+
+  <h2>Legal basis (EU/EEA visitors — GDPR)</h2>
+  <ul>
+    <li>
+      <strong>Page-view counts via Cloudflare Web Analytics:</strong> our <strong>legitimate
+      interest</strong> in knowing which pages are used (GDPR Article 6(1)(f)); no cookies or other
+      storage in your browser, no profile, totals only.
+    </li>
+    <li>
+      <strong>Analytics via GTM/GA4 and Yandex Metrica:</strong> your <strong>consent</strong> (GDPR Article 6(1)(a)).
+      You may withdraw consent at any time by clicking "Decline" in the cookie banner (refresh the
+      page if it no longer appears and you want to change your choice by clearing{" "}
+      <code>localStorage</code> key <code>belun_consent</code> in your browser's developer tools).
+    </li>
+    <li>
+      <strong>Short-lived data on the API server</strong> (rate-limit counters, webhook bins): our
+      <strong>legitimate interest</strong> (Article 6(1)(f)) in operating and securing the service.
+    </li>
+  </ul>
+
+  <h2>Who receives your data</h2>
+  <p>
+    <strong>Google LLC</strong>, 1600 Amphitheatre Parkway, Mountain View, CA 94043, USA. Google
+    acts as a data processor under a Data Processing Agreement that incorporates Standard
+    Contractual Clauses for transfers of personal data from the EU/EEA to the USA.
+  </p>
+  <p>
+    Google's privacy policy:{" "}
+    <a href="https://policies.google.com/privacy" rel="noopener noreferrer" target="_blank">
+      https://policies.google.com/privacy
+    </a>
+  </p>
+  <p>
+    <strong>YANDEX LLC</strong>, 16 Lva Tolstogo St., Moscow, 119021, Russia — only if you accept
+    analytics. Yandex's privacy policy:{" "}
+    <a href="https://yandex.com/legal/confidential/" rel="noopener noreferrer" target="_blank">
+      https://yandex.com/legal/confidential/
+    </a>
+  </p>
+  <p>
+    <strong>Cloudflare, Inc.</strong> hosts the site and proxies the API, so it processes every
+    request. Its privacy policy:{" "}
+    <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener noreferrer" target="_blank">
+      https://www.cloudflare.com/privacypolicy/
+    </a>
+  </p>
+  <p>
+    <strong>Telegram</strong> (Telegram FZ-LLC, Dubai) — only if you send a message with the
+    "Report a problem" form: it reaches the site owner as a message from the site's bot.
+    Telegram's privacy policy:{" "}
+    <a href="https://telegram.org/privacy" rel="noopener noreferrer" target="_blank">
+      https://telegram.org/privacy
+    </a>
+  </p>
+  <p>
+    Some tools call another service straight from your browser (IP lookup, exchange rates, YouTube
+    thumbnails, the OCR engine download, the browser's speech services). Each of them is named on
+    <a href="/privacy/server/">What is sent to the server</a>. No other third parties receive
+    personal data.
+  </p>
+
+  <h2>Cookies</h2>
+  <p>
+    Cookies are only set <strong>after you accept analytics</strong>. If you decline, no cookies are
+    set by belun.app, Google Analytics or Yandex Metrica.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Cookie</th>
+        <th>Purpose</th>
+        <th>Duration</th>
+        <th>Set by</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>_ga</code></td>
+        <td>Distinguishes users</td>
+        <td>2 years</td>
+        <td>Google Analytics</td>
+      </tr>
+      <tr>
+        <td><code>_gid</code></td>
+        <td>Distinguishes sessions</td>
+        <td>24 hours</td>
+        <td>Google Analytics</td>
+      </tr>
+      <tr>
+        <td><code>_ga_*</code></td>
+        <td>Session state for GA4</td>
+        <td>2 years</td>
+        <td>Google Analytics</td>
+      </tr>
+      <tr>
+        <td><code>_ym_uid</code>, <code>_ym_d</code></td>
+        <td>Distinguishes users, first visit date</td>
+        <td>1 year</td>
+        <td>Yandex Metrica</td>
+      </tr>
+      <tr>
+        <td><code>_ym_isad</code></td>
+        <td>Whether an ad blocker is present</td>
+        <td>2 days</td>
+        <td>Yandex Metrica</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    We also use <strong>browser localStorage</strong> (key: <code>belun_consent</code>) to remember
+    your cookie preference. localStorage is not a cookie and is never sent to any server.
+  </p>
+  <p>
+    So that tools keep working without a connection, your browser saves the pages you open on
+    belun.app and the files they need (scripts, fonts, dictionaries) in its own cache on your
+    device: up to 80 pages. This copy never leaves your device and is not sent to us or anyone
+    else. When you are offline, the site shows a list of the saved tools, so someone else using the
+    same browser could see which tools were opened. To remove it, clear the site data for belun.app
+    in your browser settings.
+  </p>
+
+  <h2>Data retention</h2>
+  <ul>
+    <li>Google Analytics data: event data is kept for 2 months and user data for 14 months. The 14 months start again with each new visit (the settings of the GA4 property, checked on 25 November 2026).</li>
+    <li>Yandex Metrica data: kept according to Yandex's terms of use for Metrica.</li>
+    <li>
+      Messages from the "Report a problem" form: in the site owner's Telegram chat until the
+      question is closed. The API server keeps none of them; its anti-spam counters last a day.
+    </li>
+    <li>
+      API server: no request logs. Rate-limit counters about two minutes; webhook bins at most 24
+      hours; nginx error lines, written only when nginx itself fails, about seven days.
+    </li>
+  </ul>
+
+  <h2>Your rights</h2>
+  <p>
+    If you are in the EU/EEA, you have the following rights under GDPR regarding personal data we or
+    Google process on our behalf:
+  </p>
+  <ul>
+    <li><strong>Access</strong> — request a copy of the data we hold about you.</li>
+    <li><strong>Rectification</strong> — correct inaccurate data.</li>
+    <li><strong>Erasure</strong> — request deletion of your data.</li>
+    <li><strong>Restriction</strong> — limit how we process your data.</li>
+    <li><strong>Portability</strong> — receive your data in a portable format.</li>
+    <li><strong>Objection</strong> — object to processing based on legitimate interest.</li>
+    <li><strong>Withdraw consent</strong> — at any time, without affecting prior processing.</li>
+    <li>
+      <strong>Complaint</strong> — lodge a complaint with your local data protection supervisory
+      authority.
+    </li>
+  </ul>
+  <p>
+    For data held by Google, use{" "}
+    <a href="https://myaccount.google.com/data-and-privacy" rel="noopener noreferrer" target="_blank">
+      Google's data and privacy tools
+    </a>.
+  </p>
+
+  <h2>California residents (CCPA)</h2>
+  <p>
+    We do not sell or share personal information for cross-context behavioural advertising.
+  </p>
+
+  <h2>Children</h2>
+  <p>
+    belun.app is not directed at children under 16. We do not knowingly collect personal data from
+    children.
+  </p>
+
+  <h2>Changes to this policy</h2>
+  <p>
+    We will update this page when our data practices change. The "Last updated" date at the top of
+    this page reflects the current version.
+  </p>
+</LegalPage>

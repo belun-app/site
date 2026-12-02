@@ -1,0 +1,202 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/color-contrast-checker"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/color-contrast-checker" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="color-contrast-checker"
+  name="Проверка контрастности цветов"
+  heading="Проверка контрастности цветов — тест WCAG AA и AAA онлайн"
+  title="Проверка контрастности цветов — WCAG AA и AAA | belun.app"
+  description="Проверьте коэффициент контрастности текста и фона по стандартам доступности WCAG AA и AAA. Мгновенный результат «прошёл / не прошёл», бесплатно."
+  intro="Выберите цвет текста и цвет фона, в HEX или rgb(r, g, b), — коэффициент контрастности рассчитается мгновенно, с результатом «прошёл / не прошёл» для каждого уровня WCAG: AA и AAA, обычный и крупный текст, плюс требование 3:1 для элементов интерфейса. Всё работает в браузере — данные никуда не отправляются."
+  faq={[
+    {
+      question: "Что считается крупным текстом?",
+      answer: "Текст от 24px (18pt) обычного начертания или от 18,66px (14pt) полужирного. Всё, что меньше, — обычный текст, и для него действуют более строгие пороги: 4,5:1 (AA) или 7:1 (AAA).",
+    },
+    {
+      question: "Можно ли проверить цвет с прозрачностью (alpha)?",
+      answer: "Нет. Значение rgba() читается без альфа-канала, как непрозрачный цвет, а HEX из 8 знаков не принимается. Сначала вычислите итоговый цвет после наложения на подложку, а затем проверьте его.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-color-picker",
+      category: "image",
+      name: "Пипетка цвета по картинке",
+      description: "Цвет любого пикселя фото: HEX, RGB, OKLCH и ближайшее имя CSS.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Конвертер цветов",
+      description: "Конвертация цветов между форматами HEX, RGB, HSL и HSV.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Визуальное создание линейных и радиальных CSS-градиентов.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "Генератор CSS-теней",
+      description: "Визуальный конструктор box-shadow со смещением, размытием и слоями.",
+    },
+    {
+      slug: "favicon-generator",
+      category: "dev",
+      name: "Генератор фавиконов",
+      description: "Создание фавиконов из текста или изображения во всех размерах.",
+    },
+  ]}
+>
+  <div
+    id="color-contrast-checker"
+    class="space-y-6"
+    data-labels='{"pass":"Прошёл","fail":"Не прошёл"}'
+  >
+    <div class="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+      <div class="space-y-1.5">
+        <label
+          for="ccc-fg"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Цвет текста
+        </label>
+        <div class="flex gap-2">
+          <input
+            data-fg-color
+            type="color"
+            value="#1a1a2e"
+            aria-label="Палитра цвета текста"
+            class="h-10 w-12 flex-none cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent p-0.5"
+          />
+          <input
+            data-fg-hex
+            id="ccc-fg"
+            type="text"
+            value="#1a1a2e"
+            spellcheck="false"
+            autocomplete="off"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <button
+        data-swap
+        type="button"
+        aria-label="Поменять цвета текста и фона местами"
+        class="h-10 px-4 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        ⇄ Поменять
+      </button>
+      <div class="space-y-1.5">
+        <label
+          for="ccc-bg"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Цвет фона
+        </label>
+        <div class="flex gap-2">
+          <input
+            data-bg-color
+            type="color"
+            value="#f5f0e8"
+            aria-label="Палитра цвета фона"
+            class="h-10 w-12 flex-none cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent p-0.5"
+          />
+          <input
+            data-bg-hex
+            id="ccc-bg"
+            type="text"
+            value="#f5f0e8"
+            spellcheck="false"
+            autocomplete="off"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div
+      data-preview
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-6 space-y-2"
+    >
+      <p class="text-2xl font-bold">Крупный текст — заголовок 24px</p>
+      <p class="text-sm">
+        Обычный текст — так выглядит основной текст размером 14–16px с вашей парой цветов. Если
+        вам читать комфортно, скорее всего, и вашим пользователям тоже.
+      </p>
+    </div>
+
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 text-center"
+    >
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Коэффициент контрастности
+      </div>
+      <div data-ratio class="mt-1 text-4xl font-bold tabular-nums">—</div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AA — обычный текст</div>
+          <div class="text-xs text-zinc-500">Требуется 4,5:1</div>
+        </div>
+        <span data-aa-normal></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AA — крупный текст</div>
+          <div class="text-xs text-zinc-500">Требуется 3:1</div>
+        </div>
+        <span data-aa-large></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AAA — обычный текст</div>
+          <div class="text-xs text-zinc-500">Требуется 7:1</div>
+        </div>
+        <span data-aaa-normal></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AAA — крупный текст</div>
+          <div class="text-xs text-zinc-500">Требуется 4,5:1</div>
+        </div>
+        <span data-aaa-large></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 sm:col-span-2"
+      >
+        <div>
+          <div class="text-sm font-medium">Элементы интерфейса и графика</div>
+          <div class="text-xs text-zinc-500">Требуется 3:1 (WCAG 1.4.11, нетекстовый контраст)</div>
+        </div>
+        <span data-ui-components></span>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/color-contrast-checker/mount";
+  const el = document.getElementById("color-contrast-checker");
+  if (el) mount(el);
+</script>

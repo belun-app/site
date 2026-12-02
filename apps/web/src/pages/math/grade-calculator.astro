@@ -1,0 +1,635 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import { GRADE_SCALES, calculateGrade } from "@belun/tool-engines/math/grade-calculator";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  COMMON_LENGTHS,
+  bandRange,
+  lengths,
+  missTable,
+  passingLetters,
+  plusMinusOf,
+  scoreOf,
+} from "../../lib/grade-tables";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const selectClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const smallButton =
+  "px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+// Every number below comes from the engine at build time (lib/grade-tables.ts),
+// so the tables and FAQ answers cannot disagree with the calculator.
+const en = (v: number) => formatNumber(v, "en", { maxDecimals: 2 });
+const pct = (v: number) => `${en(v)}%`;
+const tenPass = passingLetters("standard");
+const sevenPass = passingLetters("seven-point");
+const missCell = (v: number | null | undefined) => (v === null || v === undefined ? "—" : en(v));
+
+const leadRows = missTable(COMMON_LENGTHS, "standard");
+const fullTen = missTable(lengths(5, 100), "standard");
+const fullSeven = missTable(lengths(5, 100), "seven-point");
+
+// The headline question: 12 out of 15.
+const q12 = {
+  ten: scoreOf(12, 15),
+  pm: scoreOf(12, 15, "plus-minus"),
+  seven: scoreOf(12, 15, "seven-point"),
+};
+const q33 = {
+  ten: scoreOf(33, 40),
+  pm: scoreOf(33, 40, "plus-minus"),
+  seven: scoreOf(33, 40, "seven-point"),
+  rounded: calculateGrade({
+    total: 40,
+    wrong: 7,
+    decimals: 0,
+    bands: GRADE_SCALES["plus-minus"],
+  }),
+};
+const fifty = missTable([50], "standard")[0]?.maxWrong ?? {};
+const fiftySeven = missTable([50], "seven-point")[0]?.maxWrong ?? {};
+const short = missTable([12, 20, 40], "standard");
+const half15 = calculateGrade({ total: 15, wrong: 1.5 });
+
+const scaleCompare = ["A", "B", "C", "D", "F"].map((letter, i) => ({
+  letter,
+  ten: bandRange("standard", i),
+  seven: bandRange("seven-point", i),
+  pm:
+    letter === "F" ? `below ${GRADE_SCALES["plus-minus"].at(-2)?.min ?? 60}` : plusMinusOf(letter),
+}));
+
+const ex = (correct: number, total: number) => scoreOf(correct, total);
+const curved = calculateGrade({ total: 20, wrong: 3, curve: 5 });
+const examples = [
+  {
+    setup: "15 questions, 12 right",
+    math: `12 ÷ 15 = ${pct(ex(12, 15).percent)}`,
+    result: `${ex(12, 15).letter} on a 10-point scale, ${q12.pm.letter} with plus/minus, ${q12.seven.letter} on a 7-point scale`,
+  },
+  {
+    setup: "20 questions, 3 wrong",
+    math: `17 ÷ 20 = ${pct(ex(17, 20).percent)}`,
+    result: `${ex(17, 20).letter} on a 10-point scale, ${scoreOf(17, 20, "seven-point").letter} on a 7-point scale`,
+  },
+  {
+    setup: "35 questions, 4 wrong",
+    math: `31 ÷ 35 = ${pct(ex(31, 35).percent)}`,
+    result: `${ex(31, 35).letter} on a 10-point scale, ${scoreOf(31, 35, "plus-minus").letter} with plus/minus grading`,
+  },
+  {
+    setup: "50 points, 7.5 lost (half-point credit)",
+    math: `42.5 ÷ 50 = ${pct(ex(42.5, 50).percent)}`,
+    result: `${ex(42.5, 50).letter}: points and half points work the same as questions`,
+  },
+  {
+    setup: "20 questions, 3 wrong, +5 curve",
+    math: `${pct(curved.rawPercent)} + 5 = ${pct(curved.percent)}`,
+    result: `${curved.letter}: the curve is added before the letter is picked`,
+  },
+];
+
+const faq = [
+  {
+    question: "How do you calculate a test grade?",
+    answer: `Divide the number of correct answers by the total number of questions and multiply by 100. A 20-question quiz with 3 wrong is 17 ÷ 20 = 0.85, or ${pct(ex(17, 20).percent)}. The letter comes from that percentage: on the usual 10-point scale, ${pct(ex(17, 20).percent)} is a ${ex(17, 20).letter}. This calculator does both steps and shows the whole chart, so the rest of the stack can be graded without retyping anything.`,
+  },
+  {
+    question: "What grade is 12 out of 15?",
+    answer: `12 ÷ 15 = ${pct(q12.ten.percent)}. That is a ${q12.ten.letter} on the 10-point scale, a ${q12.pm.letter} with plus/minus grading (${q12.ten.letter} starts at 83%), and a ${q12.seven.letter} on a 7-point scale, where a B needs 85%. Type 12/15 into the score box above to see the same thing for your scale, plus the full chart for a 15-question test.`,
+  },
+  {
+    question: "What grade is 7 wrong out of 40?",
+    answer: `33 right out of 40 is ${pct(q33.ten.percent)}. That is a ${q33.ten.letter} on the 10-point scale, a ${q33.pm.letter} with plus/minus grading (B starts at 83%), and a ${q33.seven.letter} on the 7-point scale, where a B needs 85%. If your school rounds to whole percentages, ${pct(q33.ten.percent)} becomes ${pct(q33.rounded.percent)} and the plus/minus grade moves up to a ${q33.rounded.letter}.`,
+  },
+  {
+    question: "How many questions can you miss on a 50-question test?",
+    answer: `On the 10-point scale, ${fifty.A} for an A, ${fifty.B} for a B, ${fifty.C} for a C and ${fifty.D} to still pass with a D. Each question is worth 2%, so every miss costs two points. On a 7-point scale the margins shrink to ${fiftySeven.A} for an A and ${fiftySeven.D} to pass. For a shorter test: ${short[0]?.maxWrong.A} miss keeps an A on ${short[0]?.total} questions, ${short[1]?.maxWrong.A} on ${short[1]?.total}, ${short[2]?.maxWrong.A} on ${short[2]?.total}.`,
+  },
+  {
+    question: "Does this work for points and half points?",
+    answer: `Yes. Put the total points possible in the first field and the points lost in the second; 7.5 lost out of 50 is ${pct(ex(42.5, 50).percent)}. Switch the chart to half points and it gets a row for every half point, so partial credit can be read straight off it: on a 15-question quiz, 1.5 off is still ${pct(half15.percent)}, an ${half15.letter}.`,
+  },
+  {
+    question: "Can I use my own grading scale?",
+    answer:
+      "Yes. Pick Custom in the grading scale list and type the lowest percentage for A, B, C and D, for example 94, 86, 75 and 65. Everything below the D line is an F. The result, the thresholds table and the chart all switch to your scale, and a cut-off that is not below the letter above it is named under the fields and left out.",
+  },
+  {
+    question: "How does the curve work?",
+    answer:
+      "The curve adds flat percentage points to every score before the letter is picked, which is the most common classroom curve. A raw 85% with a +5 curve becomes 90% and moves from a B to an A. Scores are capped at 100%, so a 98% with a +5 curve shows as 100% rather than 103%. The uncurved percentage is still shown underneath so you can see what changed.",
+  },
+  {
+    question: "Why does my percentage round differently from my teacher's?",
+    answer:
+      "Rounding is where most grade disputes come from. 89.5% rounds to 90%, an A, if your school rounds to whole numbers, and stays a B if it does not round at all. Use the rounding list to match the policy in your syllabus; the letter grade is chosen from the rounded figure, exactly as a gradebook does it.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/grade-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/grade-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="grade-calculator"
+  name="Grade Calculator"
+  heading="Test Grade Calculator — Score Out of Total to Percent and Letter Grade"
+  title="Test Grade Calculator & EZ Grader: Percent and Letter Grade"
+  description="What grade is 12 out of 15? Type 12/15 or the number wrong for the percent and letter grade, plus a chart of how many you can miss for an A, B or C."
+  intro="Type a score the way it is written on the paper (12/15, 12 out of 15, -3/20) or fill in the number of questions and the number wrong. You get the percentage, the letter grade with its 4.0 grade points, and a chart of the score for every possible number of misses: the same thing an EZ-grader wheel does, with curves, half points, plus/minus and your own grading scale on top."
+  howTo={[
+    {
+      name: "Type the score, or the questions and misses",
+      text: "Write the score as 12/15, 12 out of 15 or -3/20 in the score box, or type the number of questions (or points) and the number wrong. Points and questions are scored the same way, so a 50-point exam works like a 50-question quiz.",
+    },
+    {
+      name: "Pick the grading scale",
+      text: "Choose the 10-point, 7-point or plus/minus scale, or Custom to type your school's own cut-offs. Add a curve if you are giving one and set rounding to match the syllabus.",
+    },
+    {
+      name: "Read the grade and the chart",
+      text: "Read the percentage, the letter grade, how many each grade allows you to miss, and the row-by-row chart. Switch the chart to half points for partial credit, or copy it into a spreadsheet.",
+    },
+  ]}
+  faq={faq}
+  relatedTools={[
+    {
+      slug: "gpa-calculator",
+      category: "math",
+      name: "GPA Calculator",
+      description: "Grade point average from letter grades and credit hours.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change, and difference.",
+    },
+    {
+      slug: "statistics-calculator",
+      category: "math",
+      name: "Statistics Calculator",
+      description: "Mean, median, mode, range, standard deviation, and quartiles.",
+    },
+    {
+      slug: "fraction-calculator",
+      category: "math",
+      name: "Fraction Calculator",
+      description: "Add, subtract, multiply, and divide fractions with simplification.",
+    },
+  ]}
+>
+  <p slot="lead" class="max-w-2xl text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+    <strong>Grade = number right ÷ number of questions × 100.</strong> 12 out of 15 is {
+      pct(q12.ten.percent)
+    }: a {q12.ten.letter} on the usual 10-point scale, a {q12.pm.letter} with plus/minus grading, a {
+      q12.seven.letter
+    } on a 7-point scale.
+  </p>
+
+  <div
+    id="grade-calculator"
+    class="space-y-6"
+    data-label-pass="Passing"
+    data-label-fail="Failing"
+    data-label-of="of"
+    data-label-any="any"
+    data-label-chart-note="Chart limited to the first {n} rows."
+    data-label-points="{p} grade points on a 4.0 scale"
+    data-label-quick-format="Write it as 12/15, 12 out of 15, -3/20 or 3 wrong out of 20."
+    data-label-quick-range="The score is larger than the total."
+    data-label-quick-wrong-range="There are more wrong answers than questions."
+    data-label-quick-zero="The total must be greater than zero."
+    data-label-bad-total="The total must be a number above 0."
+    data-label-bad-wrong="Number wrong must be from 0 to {total}. The nearest possible value is scored."
+    data-label-bad-right="Number right must be from 0 to {total}. The nearest possible value is scored."
+    data-label-custom-empty="{letter} has no percentage."
+    data-label-custom-range="{letter} must be above 0 and at most 100%."
+    data-label-custom-order="{letter} must be below {above} ({min}%)."
+    data-label-custom-left-out="Left out of the scale: {letters}."
+    data-copied-label="Copied"
+  >
+    <!-- Score as written on the paper -->
+    <div class="space-y-1 max-w-md">
+      <label class={labelClass} for="gc-quick">Score, as written on the test</label>
+      <input
+        id="gc-quick"
+        data-quick
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="12/15, -3/20 or 3 wrong out of 20"
+        class={`w-full ${inputClass}`}
+        aria-describedby="gc-quick-note"
+      />
+      <p
+        id="gc-quick-note"
+        data-quick-note
+        aria-live="polite"
+        class="hidden text-xs text-rose-700 dark:text-rose-400"
+      >
+      </p>
+    </div>
+
+    <!-- Inputs -->
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-total">Questions / points</label>
+        <input
+          id="gc-total"
+          data-total
+          type="text"
+          inputmode="decimal"
+          min="1"
+          value="20"
+          class={`w-36 ${inputClass}`}
+          aria-describedby="gc-field-note"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-wrong">Number wrong</label>
+        <input
+          id="gc-wrong"
+          data-wrong
+          type="text"
+          inputmode="decimal"
+          min="0"
+          value="3"
+          class={`w-32 ${inputClass}`}
+          aria-describedby="gc-field-note"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-right">Number right</label>
+        <input
+          id="gc-right"
+          data-right
+          type="text"
+          inputmode="decimal"
+          min="0"
+          class={`w-32 ${inputClass}`}
+          aria-describedby="gc-field-note"
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-curve">Curve (+ points)</label>
+        <input
+          id="gc-curve"
+          data-curve
+          type="text"
+          inputmode="text"
+          placeholder="0"
+          class={`w-28 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-scale">Grading scale</label>
+        <select id="gc-scale" data-scale class={selectClass}>
+          <option value="standard">10-point (A 90+)</option>
+          <option value="seven-point">7-point (A 93+)</option>
+          <option value="plus-minus">Plus / minus</option>
+          <option value="pass-fail">Pass / fail (60%)</option>
+          <option value="custom">Custom…</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="gc-decimals">Rounding</label>
+        <select id="gc-decimals" data-decimals class={selectClass}>
+          <option value="0">Whole %</option>
+          <option value="1">0.1%</option>
+          <option value="2" selected>0.01%</option>
+        </select>
+      </div>
+      <button
+        type="button"
+        data-reset
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >Reset</button
+      >
+    </div>
+    <p
+      id="gc-field-note"
+      data-field-note
+      aria-live="polite"
+      class="hidden text-xs text-rose-700 dark:text-rose-400"
+    >
+    </p>
+
+    <!-- Custom scale: lowest percentage for each letter -->
+    <fieldset
+      data-custom
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 pb-4 pt-2"
+    >
+      <legend class="px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Lowest % for each letter (below D is F)
+      </legend>
+      <div class="flex flex-wrap gap-4">
+        {
+          [
+            ["A", 90],
+            ["B", 80],
+            ["C", 70],
+            ["D", 60],
+          ].map(([letter, min]) => (
+            <div class="space-y-1">
+              <label class={labelClass} for={`gc-custom-${letter}`}>
+                {letter} from
+              </label>
+              <input
+                id={`gc-custom-${letter}`}
+                data-custom-min={letter}
+                type="text"
+                inputmode="decimal"
+                value={String(min)}
+                class={`w-20 ${inputClass}`}
+                aria-describedby="gc-custom-note"
+              />
+            </div>
+          ))
+        }
+      </div>
+      <p
+        id="gc-custom-note"
+        data-custom-note
+        aria-live="polite"
+        class="hidden mt-2 text-xs text-rose-700 dark:text-rose-400"
+      >
+      </p>
+    </fieldset>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" aria-live="polite" aria-atomic="true">
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Score</div>
+        <div data-percent class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Letter grade</div>
+        <div data-letter class="text-3xl font-bold text-zinc-900 dark:text-zinc-100">—</div>
+        <div data-points class="hidden mt-1 text-xs text-zinc-500 dark:text-zinc-400 tabular-nums">
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Correct answers</div>
+        <div data-score class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+      <span data-status class="hidden"></span>
+      <span data-raw-row class="hidden text-xs text-zinc-500 dark:text-zinc-400">
+        Before the curve: <span data-raw-percent class="tabular-nums font-medium">—</span>
+      </span>
+    </div>
+
+    <!-- Thresholds -->
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        What each grade needs on this test
+      </h2>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-2">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Grade</th>
+              <th class={th}>Percentage</th>
+              <th class={th}>Correct needed</th>
+              <th class={th}>Can miss</th>
+            </tr>
+          </thead>
+          <tbody data-thresholds></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Full chart -->
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Full grading chart</h2>
+        <div class="flex flex-wrap items-end gap-3">
+          <div class="space-y-1">
+            <label class={labelClass} for="gc-step">Chart rows</label>
+            <select id="gc-step" data-step class={selectClass}>
+              <option value="1" selected>Whole questions</option>
+              <option value="0.5">Half points</option>
+            </select>
+          </div>
+          <button type="button" data-copy-chart class={smallButton}>
+            <span data-copy-label>Copy chart</span>
+          </button>
+        </div>
+      </div>
+      <div
+        class="max-h-80 overflow-auto print:max-h-none print:overflow-visible rounded-xl border border-zinc-200 dark:border-zinc-700"
+        tabindex="0"
+        aria-label="Full grading chart"
+      >
+        <table class="w-full text-sm">
+          <thead class="sticky top-0 bg-white dark:bg-zinc-900">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 pl-3 font-medium">Wrong</th>
+              <th class={th}>Right</th>
+              <th class={th}>Score</th>
+              <th class={th}>Grade</th>
+            </tr>
+          </thead>
+          <tbody data-chart class="[&>tr>td:first-child]:pl-3"></tbody>
+        </table>
+      </div>
+      <p data-chart-note class="hidden text-xs text-zinc-500 dark:text-zinc-400"></p>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How many questions can you miss?</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Most questions you can miss and keep each grade on the 10-point scale, then every test
+        length from 5 to 100 on both scales: whole questions, no curve. For a curve, half points or
+        your own cut-offs, use the calculator: its "Can miss" column answers the same question for
+        any setting.
+      </p>
+      <div class="space-y-3">
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-1">
+        <table class="w-full text-sm" data-miss-lead>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-1.5 pr-4 font-medium">Questions</th>
+              {tenPass.map((b) => <th class="py-1.5 pr-4 font-medium">{b.letter}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              leadRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class="py-1 pr-4 font-medium tabular-nums">{row.total}</td>
+                  {tenPass.map((b) => (
+                    <td class="py-1 pr-4 tabular-nums text-zinc-600 dark:text-zinc-400">
+                      {missCell(row.maxWrong[b.letter])}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+        {
+          [
+            {
+              title: "5 to 100 questions, 10-point scale (A 90%, B 80%, C 70%, D 60%)",
+              rows: fullTen,
+              letters: tenPass,
+            },
+            {
+              title: "5 to 100 questions, 7-point scale (A 93%, B 85%, C 77%, D 70%)",
+              rows: fullSeven,
+              letters: sevenPass,
+            },
+          ].map((table) => (
+            <details class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-2">
+              <summary class="cursor-pointer py-1 text-sm font-medium">{table.title}</summary>
+              <div class="max-h-96 overflow-auto mt-2" tabindex="0" aria-label={table.title}>
+                <table class="w-full text-sm">
+                  <thead class="sticky top-0 bg-white dark:bg-zinc-950">
+                    <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+                      <th class={th}>Questions</th>
+                      {table.letters.map((b) => (
+                        <th class={th}>{b.letter} can miss</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {table.rows.map((row) => (
+                      <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                        <td class="py-1 pr-4 font-medium tabular-nums">{row.total}</td>
+                        {table.letters.map((b) => (
+                          <td class="py-1 pr-4 tabular-nums text-zinc-600 dark:text-zinc-400">
+                            {missCell(row.maxWrong[b.letter])}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">The three scales, side by side</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The same percentage is not the same letter everywhere. A 92% is an A on the 10-point scale, a
+        B on the 7-point scale, and an A- with plus/minus grading. The syllabus decides; this table
+        shows how far apart the three can be.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Letter</th>
+              <th class={th}>10-point</th>
+              <th class={th}>7-point</th>
+              <th class="py-2 font-medium">Plus / minus (lowest %)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              scaleCompare.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-semibold`}>{row.letter}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.ten}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.seven}</td>
+                  <td class="py-1.5 tabular-nums text-zinc-600 dark:text-zinc-400">{row.pm}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Worked examples</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Test</th>
+              <th class={th}>Arithmetic</th>
+              <th class="py-2 font-medium">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              examples.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium`}>{row.setup}</td>
+                  <td class={`${td} tabular-nums sm:whitespace-nowrap`}>{row.math}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.result}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Where grade calculators disagree</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Two calculators can show the same test as an A and a B. Four things explain nearly all of
+        it, and all four are adjustable above.
+      </p>
+      <ul
+        class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 max-w-2xl list-disc pl-5"
+      >
+        <li>
+          Rounding. 89.5% is an A under a round-to-whole policy and a B without one.
+        </li>
+        <li>
+          The scale. A 7-point scale moves the A line from 90 to 93 and the pass line from 60 to 70.
+          Strayer University's <a
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            href="https://strayer.smartcatalogiq.com/en/2025-2026/catalog/policies-and-procedures/academic-policies-and-procedures/grades/grading-scales/licensed-practical-nurse-program-grading-scale"
+            rel="noopener"
+            target="_blank">practical nursing program</a
+          > grades on exactly these cut-offs. For any others, the Custom scale takes them as they are.
+        </li>
+        <li>
+          Partial credit. A chart in whole questions cannot show 13.5 out of 15. Half-point rows can,
+          and on short quizzes that half point is often the difference between two letters.
+        </li>
+        <li>
+          Curve order. Adding the curve before choosing the letter, as here, is the common classroom
+          practice. A few gradebooks apply it to the course average instead, which produces a
+          different letter on an individual test.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/grade-calculator/mount";
+  const el = document.getElementById("grade-calculator");
+  if (el) mount(el);
+</script>

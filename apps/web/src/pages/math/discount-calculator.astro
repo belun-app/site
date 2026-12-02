@@ -1,0 +1,211 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/discount-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/discount-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="discount-calculator"
+  name="Discount Calculator"
+  heading="Discount Calculator — Sale Price, Savings & Percent Off"
+  title="Discount Calculator — Sale Price & Percent Off | belun.app"
+  description="Free discount calculator: enter a price and percent off to get the sale price and savings. Stack a second coupon or work out percent off in reverse."
+  intro="Type in the original price and the percentage off to see what you actually pay and how much you save. A second field stacks an extra coupon on top of the sale price — the way most 'extra 20% off already-reduced items' offers really work. The reverse calculator below turns an old price and a new price back into a percentage."
+  faq={[
+    {
+      question: "How do I calculate a discount by hand?",
+      answer: "Multiply the original price by the discount percentage and divide by 100 to get the discount amount, then subtract it from the original price. For $80 at 25% off: 80 × 25 ÷ 100 = $20 off, so you pay $60.",
+    },
+    {
+      question: "Do 20% off and another 20% off make 40% off?",
+      answer: "No. The second discount applies to the already-reduced price, not the original. A $100 item at 20% off becomes $80, and another 20% off $80 is $64, a combined 36%, not 40%. The calculator shows this effective percentage.",
+    },
+    {
+      question: "How do I find the percent off from two prices?",
+      answer: "Subtract the sale price from the original, divide by the original and multiply by 100: $80 down to $60 is 25% off. The reverse calculator below does this from Was and Now.",
+    },
+    {
+      question: "Does this include sales tax or VAT?",
+      answer: "No. There is no tax field, so a pre-tax price stays pre-tax. Add any sales tax to the final number yourself.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change, and difference.",
+    },
+    {
+      slug: "tip-calculator",
+      category: "math",
+      name: "Tip Calculator",
+      description: "Tip amount, total, and split the bill.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Compound Interest Calculator",
+      description: "Growth over time for any principal and rate.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Loan Calculator",
+      description: "Monthly payments, interest, and amortization.",
+    },
+  ]}
+>
+  <div id="discount-calculator" class="space-y-6">
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Original price</label>
+        <div class="flex items-center gap-2">
+          <select
+            data-currency
+            aria-label="Currency"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="₽">₽</option>
+            <option value="¥">¥</option>
+            <option value="₹">₹</option>
+          </select>
+          <input
+            data-price
+            type="text" inputmode="decimal"
+            min="0"
+            value="129.99"
+            placeholder="129.99"
+            aria-label="Original price"
+            class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Percent off</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-percent
+            type="text" inputmode="decimal"
+            min="0"
+            max="100"
+            value="25"
+            placeholder="25"
+            aria-label="Discount percentage"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">%</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Extra coupon</label>
+        <div class="flex items-center gap-2">
+          <input
+            data-extra
+            type="text" inputmode="decimal"
+            min="0"
+            max="100"
+            placeholder="0"
+            aria-label="Extra coupon percentage"
+            class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% more</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Presets -->
+    <div class="inline-flex flex-wrap gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button data-preset="10" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">10%</button>
+      <button data-preset="20" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">20%</button>
+      <button data-preset="25" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">25%</button>
+      <button data-preset="30" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">30%</button>
+      <button data-preset="50" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">50%</button>
+      <button data-preset="70" type="button" aria-pressed="false" class="px-3 py-1.5 text-sm font-medium rounded-lg transition-colors">70%</button>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">You pay</div>
+        <div data-final-price class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">You save</div>
+        <div data-savings class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Effective discount</div>
+        <div data-effective class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <!-- Stacked-coupon breakdown -->
+    <div
+      data-breakdown
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:text-zinc-400 space-y-1"
+    >
+      <div>
+        Price after the first discount: <span data-after-first class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+      </div>
+      <div>
+        The coupon then takes off: <span data-second-off class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+      </div>
+    </div>
+
+    <!-- Reverse calculator -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Reverse: what percent off is this?</h2>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Enter the old price and the new price to get the real discount.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Was</label>
+          <input
+            data-rev-original
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="200"
+            aria-label="Price before the sale"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">Now</label>
+          <input
+            data-rev-sale
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="149"
+            aria-label="Sale price"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Percent off</div>
+          <div data-rev-percent class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Savings</div>
+          <div data-rev-savings class="text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/discount-calculator/mount";
+  const el = document.getElementById("discount-calculator");
+  if (el) mount(el);
+</script>

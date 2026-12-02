@@ -1,0 +1,144 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/currency-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/currency-converter" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="currency-converter"
+  name="Currency Converter"
+  heading="Currency Converter — Daily Exchange Rates for 160+ Currencies"
+  title="Currency Converter — Daily Exchange Rates | belun.app"
+  description="Convert between 160+ world currencies at exchange rates updated once a day. See the rate, the inverse rate and the result as you type."
+  intro="Convert any amount between more than 160 world currencies using daily-refreshed exchange rates. Pick the two currencies, type an amount, and the result updates as you type — with the current rate and inverse rate shown so you can sanity-check the math. A swap button flips the direction in one click."
+  faq={[
+    {
+      question: "Where do the exchange rates come from?",
+      answer: "From the open.er-api.com service of ExchangeRate-API, which updates once a day and lists 166 currencies. If it is unreachable, the page falls back to frankfurter.dev, whose table had only 30 currencies and no rouble when checked on 26 November 2026, so the lists get much shorter.",
+    },
+    {
+      question: "How current are the exchange rates?",
+      answer: "They are a daily table, not live quotes. Under the result the page shows the update time that came with the table, so you can see how old the figures are.",
+    },
+    {
+      question: "Will I get exactly this amount at a bank or exchange office?",
+      answer: "No. The page multiplies your amount by the reference rate and adds no fee. Banks, card networks and exchange offices apply their own rate or commission, so the amount you are offered will differ, and you can compare their rate with the one shown here.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Number to Words Converter",
+      description: "Spell out numbers and money amounts for cheques and invoices.",
+    },
+    {
+      slug: "discount-calculator",
+      category: "math",
+      name: "Discount Calculator",
+      description: "Calculate sale price, discount amount, and savings.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentages, percentage change, and difference.",
+    },
+  ]}
+>
+  <div id="currency-converter" class="space-y-4">
+    <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
+      <div>
+        <label
+          for="cc-amount"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Amount</label
+        >
+        <input
+          id="cc-amount"
+          data-amount
+          type="text"
+          inputmode="decimal"
+          value="100"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-2">
+      <div class="flex-1 min-w-40">
+        <label
+          for="cc-from"
+          class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">From</label
+        >
+        <select
+          id="cc-from"
+          data-from
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></select>
+      </div>
+      <button
+        data-btn-swap
+        type="button"
+        aria-label="Swap currencies"
+        title="Swap currencies"
+        class="px-4 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        ⇄
+      </button>
+      <div class="flex-1 min-w-40">
+        <label for="cc-to" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1"
+          >To</label
+        >
+        <select
+          id="cc-to"
+          data-to
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></select>
+      </div>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+
+    <div data-results class="hidden space-y-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-5">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Result</div>
+        <div data-result class="text-3xl font-semibold tabular-nums">—</div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Rate</div>
+          <div data-rate class="text-sm font-medium tabular-nums">—</div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Inverse rate</div>
+          <div data-inverse class="text-sm font-medium tabular-nums">—</div>
+        </div>
+      </div>
+      <p data-updated class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+      <p data-source-primary class="hidden text-xs text-zinc-500 dark:text-zinc-400">
+        <a href="https://www.exchangerate-api.com" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">Rates By Exchange Rate API</a>
+      </p>
+      <p data-source-fallback class="hidden text-xs text-zinc-500 dark:text-zinc-400">
+        Rates: <a href="https://frankfurter.dev/" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">Frankfurter</a>, central-bank
+        reference rates. ExchangeRate-API did not answer, so fewer currencies are listed.
+      </p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/currency-converter/mount";
+  const el = document.getElementById("currency-converter");
+  if (el) mount(el);
+</script>

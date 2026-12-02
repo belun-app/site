@@ -1,0 +1,760 @@
+---
+import { countCharacters } from "@belun/tool-engines/text/character-counter";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+/**
+ * Все числа в примерах считает настоящий движок на этапе сборки — таблицы не могут
+ * разойтись со счётчиком выше (тот же приём, что в morse-tables.ts и roman-tables.ts).
+ */
+const stat = (text: string) => countCharacters(text);
+
+/** Где какую цифру спрашивают: самый частый источник споров об оплате. */
+const basisRows: { where: string; basis: string; why: string }[] = [
+  {
+    where: "Биржи копирайтинга, оплата за текст",
+    basis: "без пробелов",
+    why: "исторически: пробел не считался работой. «1000 знаков» в ТЗ почти всегда без пробелов",
+  },
+  {
+    where: "Бюро переводов, издательства",
+    basis: "с пробелами",
+    why: "страница 1800 знаков и авторский лист 40 000 знаков считаются с пробелами",
+  },
+  {
+    where: "Соцсети и мессенджеры",
+    basis: "с пробелами",
+    why: "лимит считает каждый введённый символ, пробел в том числе",
+  },
+  {
+    where: "SMS",
+    basis: "с пробелами",
+    why: "пробел занимает в сообщении столько же места, сколько буква",
+  },
+  {
+    where: "Формы и поля БД",
+    basis: "с пробелами",
+    why: "maxlength в HTML и varchar в базе считают всё подряд",
+  },
+  {
+    where: "Вузовские требования к объёму",
+    basis: "с пробелами",
+    why: "объём листа считается по знакопечатным позициям машинописной страницы",
+  },
+];
+
+const basisText = "Краткость — сестра таланта, но заказчик платит за тысячу знаков без пробелов.";
+const basisExample = stat(basisText);
+
+/** Лимиты, которые режут текст технически, а не по совету редактора. */
+const limits: { place: string; limit: string; note: string }[] = [
+  { place: "SMS, кириллица", limit: "70", note: "в одном сегменте; дальше по 67" },
+  { place: "SMS, только латиница", limit: "160", note: "в одном сегменте; дальше по 153" },
+  { place: "X (Twitter)", limit: "280", note: "ссылка всегда считается за 23 символа" },
+  { place: "Telegram, сообщение", limit: "4096", note: "длиннее — разрежется на несколько" },
+  { place: "Telegram, подпись к медиа", limit: "1024", note: "2048 у Premium — частая ловушка" },
+  { place: "ВКонтакте, текст записи", limit: "16 384", note: "в ленте видно первые ~350" },
+  { place: "Instagram, подпись", limit: "2200", note: "до «ещё» видно около 125 символов" },
+  { place: "Instagram, описание профиля", limit: "150", note: "переносы строк тоже считаются" },
+  { place: "LinkedIn, пост", limit: "3000", note: "у страниц компаний — 700" },
+  { place: "YouTube, заголовок", limit: "100", note: "в поиске обрезается около 60" },
+  { place: "YouTube, описание", limit: "5000", note: "до «ещё» видно около 157" },
+  {
+    place: "Title для поиска",
+    limit: "≈60",
+    note: "Яндекс показывает около 52–70, Google меряет пиксели",
+  },
+  {
+    place: "Description",
+    limit: "≈160",
+    note: "Яндекс иногда берёт до 300, Google режет по ширине",
+  },
+];
+
+/**
+ * SMS-сегменты: GSM-7 против UCS-2. Это единственное место, где «количество символов»
+ * зависит не от текста, а от алфавита, и где ошибка стоит денег.
+ */
+const smsExamples = [
+  "Здравствуйте! Ваш заказ собран и ждёт в пункте выдачи до пятницы.",
+  "Здравствуйте! Ваш заказ собран и ждёт в пункте выдачи на Ленина, 14 до пятницы. Спасибо, что выбрали нас.",
+  "Your order is ready for pickup at the Central Street store. We will keep it on the shelf until Friday evening. Thanks for shopping with us.",
+  "Your order is ready for pickup at the Central Street store. We will keep it on the shelf until Friday evening. Thanks for shopping with us. 🙂",
+];
+
+/** Один и тот же текст в четырёх разных «количествах символов». */
+const unicodeExamples = ["привет", "ё", "🙂", "👨‍👩‍👧", "café"];
+
+const referenceCounts = unicodeExamples.map((text) => ({ text, ...stat(text) }));
+
+const breakdownRows: { tile: string; what: string; example: string }[] = [
+  {
+    tile: "Символы",
+    what: "кодовые точки Unicode — цифра, которую считают соцсети и лимиты полей",
+    example: "«Привет, мир!» → 12",
+  },
+  {
+    tile: "Без пробелов",
+    what: "то же самое минус пробелы, табуляции и переносы строк",
+    example: "«Привет, мир!» → 11",
+  },
+  {
+    tile: "Видимые",
+    what: "то, что читатель считает одним знаком: 👨‍👩‍👧 — один, а не пять",
+    example: "«Привет 👨‍👩‍👧 мир» → 12 видимых при 16 символах",
+  },
+  {
+    tile: "Кириллица",
+    what: "буквы кириллического алфавита, включая ё и украинские і, ї, є, ґ",
+    example: "«Привет, мир!» → 9",
+  },
+  {
+    tile: "Латиница",
+    what: "буквы латинского алфавита, включая é, ö, ñ",
+    example: "«café» → 4",
+  },
+  {
+    tile: "Цифры",
+    what: "десятичные цифры любой письменности",
+    example: "«100%» → 3",
+  },
+  {
+    tile: "Пробелы",
+    what: "пробелы, табуляции и переносы строк",
+    example: "«Привет, мир!» → 1",
+  },
+  {
+    tile: "Прочие",
+    what: "всё остальное: знаки препинания, %, ₽, эмодзи, невидимые служебные символы",
+    example: "«Привет, мир!» → 2 (запятая и восклицательный знак)",
+  },
+  {
+    tile: "Байты UTF-8",
+    what: "сколько места текст занимает в файле или в колонке базы данных",
+    example: "«Привет, мир!» → 21 байт при 12 символах",
+  },
+];
+
+const byteText = "Привет, мир!";
+const cyrillicByte = stat(byteText);
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/character-counter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/character-counter" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="character-counter"
+  name="Счётчик символов"
+  heading="Количество символов в тексте — счётчик знаков онлайн"
+  title="Количество символов в тексте — счётчик онлайн | belun.app"
+  description="Счётчик символов с пробелами и без: буквы кириллицы и латиницы, цифры и пробелы. Покажет, сколько осталось до лимита и на сколько SMS разобьётся текст."
+  intro="Вставьте текст — счётчик покажет, сколько в нём символов с пробелами и без, отдельно буквы кириллицы и латиницы, цифры, пробелы и знаки препинания. Рядом видно, сколько символов осталось до лимита X, Telegram, Instagram и title, и на сколько SMS разобьётся сообщение. Всё считается в браузере, текст никуда не отправляется."
+  faq={[
+    {
+      question: "Почему русское SMS в два раза короче английского?",
+      answer: "Стандарт GSM-7 — это таблица на 128 знаков: латиница, цифры, пунктуация и горстка европейских букв, кириллицы в ней нет. Одна русская буква переключает всё сообщение на двухбайтовую UCS-2, и вместимость падает со 160 до 70 символов, а длинный текст режется на сегменты по 67 вместо 153.",
+    },
+    {
+      question: "Считает ли счётчик эмодзи за один символ?",
+      answer:
+        "Плитка «Символы» считает кодовые точки Unicode: простое эмодзи 🙂 — это один символ, а семья 👨‍👩‍👧 — пять (три человечка и два невидимых соединителя). Плитка «Видимые» считает так, как видит читатель: 👨‍👩‍👧 там один знак. Площадки ведут себя по-разному, поэтому обе цифры показаны рядом.",
+    },
+    {
+      question: "Почему Word показывает другое количество знаков?",
+      answer:
+        "Чаще всего из-за того, что попадает в подсчёт. Word по умолчанию не считает сноски, колонтитулы и надписи, пока не включена галочка «Учитывать надписи и сноски». Скрытый текст и содержимое некоторых таблиц тоже учитываются не всегда. И в Word «Знаков (без пробелов)» вычитает только пробелы, а мы вычитаем ещё табуляции и переносы строк — на тексте с разбивкой на строки это даёт расхождение в несколько знаков.",
+    },
+    {
+      question: "Что такое байты UTF-8 и зачем их считать?",
+      answer: "Ограничения в базах данных и API часто заданы в байтах, а не в символах. В UTF-8 латинская буква занимает 1 байт, кириллическая 2, иероглиф 3, эмодзи 4. Поэтому «Привет, мир!» содержит 12 символов, но 21 байт, и в поле с лимитом 15 байт не поместится, хотя по символам запас есть.",
+    },
+    {
+      question: "Считаются ли переносы строк?",
+      answer:
+        "Да, перенос строки — обычный символ и входит в «Символы», но не входит в «Без пробелов». В Windows конец строки исторически состоит из двух символов (CR и LF), поэтому один и тот же файл может давать разное число знаков на разных системах. Плитка «Строки» считает только непустые строки — так же, как счётчик слов, чтобы два инструмента не спорили друг с другом.",
+    },
+    {
+      question: "Есть ли ограничение на длину текста?",
+      answer:
+        "Нет. Подсчёт идёт в вашем браузере, поэтому единственный предел — память устройства. Диплом на 150 000 знаков считается мгновенно.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Проверка орфографии",
+      description: "Опечатки, тся/ться, запятые и лишние пробелы в тексте.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, предложения, страницы по 1800 знаков и авторские листы.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Убрать двойные пробелы и пустые строки перед подсчётом.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Генератор мета-тегов",
+      description: "Title и description с проверкой длины сниппета.",
+    },
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Тест скорости печати",
+      description: "WPM (ВПМ) и знаки в минуту, слабые буквы и рекорды.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Сколько символов в тексте?</strong> Вставьте его в поле — количество появится сразу,
+      без кнопок и регистрации. Отдельно показываем <strong>с пробелами</strong> и
+      <strong>без пробелов</strong>: это разные цифры, и в ТЗ почти всегда имеют в виду вторую.
+    </p>
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      На обычном русском тексте пробелы занимают <strong>14–18% объёма</strong> — тем меньше, чем
+      длиннее слова. В строке
+      «{basisText}» — <strong>{basisExample.characters} знаков</strong> с пробелами и
+      <strong>{basisExample.charactersNoSpaces}</strong> без них.
+    </p>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+      <a
+        href="#s-probelami"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >с пробелами или без ↓</a
+      > ·
+      <a
+        href="#limity"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >лимиты площадок ↓</a
+      > ·
+      <a
+        href="#sms"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >сколько символов в SMS ↓</a
+      > ·
+      <a
+        href="#word"
+        class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >как посчитать в Word ↓</a
+      >
+    </p>
+  </div>
+
+  <div
+    id="character-counter"
+    class="space-y-4"
+    data-gsm7-label="GSM-7 (латиница)"
+    data-ucs2-label="UCS-2 (кириллица или эмодзи)"
+  >
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Вставьте или введите текст здесь…"
+      aria-label="Текстовое поле для подсчёта символов"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3" role="region" aria-label="Статистика символов">
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-characters class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Символы</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-characters-no-spaces class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Без пробелов</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-letters class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Буквы</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-digits class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Цифры</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-words class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Слова</span>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 py-4 px-2"
+      >
+        <span data-lines class="text-2xl font-bold tabular-nums">0</span>
+        <span class="text-xs text-zinc-500 mt-1 text-center">Строки</span>
+      </div>
+    </div>
+
+    <!-- Сколько осталось до лимита: цифра, за которой сюда и приходят -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Осталось до лимита</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+        {
+          [
+            { label: "X (Twitter) · 280", limit: 280 },
+            { label: "Telegram, подпись · 1024", limit: 1024 },
+            { label: "Instagram · 2200", limit: 2200 },
+            { label: "Title · 60", limit: 60 },
+          ].map((l) => (
+            <div data-limit={l.limit}>
+              <div class="flex items-baseline gap-2">
+                <span data-limit-value class="text-xl font-bold tabular-nums">
+                  {l.limit}
+                </span>
+                <span class="text-xs text-zinc-500 dark:text-zinc-400">{l.label}</span>
+              </div>
+              <div class="mt-1.5 h-1 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <span data-limit-bar class="block h-full w-0 bg-zinc-900 dark:bg-zinc-100" />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- SMS: единственная площадка, где лимит зависит от алфавита -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">SMS</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+        <div class="flex items-baseline gap-2">
+          <span data-sms-segments class="text-xl font-bold tabular-nums">0</span>
+          <span class="text-zinc-500 dark:text-zinc-400">сегментов</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span data-sms-remaining class="text-xl font-bold tabular-nums">160</span>
+          <span class="text-zinc-500 dark:text-zinc-400">символов до следующего</span>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-zinc-500 dark:text-zinc-400">кодировка</span>
+          <span data-sms-encoding class="font-semibold">GSM-7 (латиница)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Полная раскладка -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+      <p class="text-sm font-medium text-zinc-600 dark:text-zinc-400 mb-3">Полная раскладка</p>
+      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 text-sm">
+        <div>
+          <dt class="text-xs text-zinc-500">Кириллица</dt>
+          <dd data-cyrillic class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Латиница</dt>
+          <dd data-latin class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Пробелы</dt>
+          <dd data-spaces class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Прочие знаки</dt>
+          <dd data-punctuation class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Видимые символы</dt>
+          <dd data-graphemes class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Эмодзи</dt>
+          <dd data-emoji class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Уникальных символов</dt>
+          <dd data-unique-characters class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Байты UTF-8</dt>
+          <dd data-utf8-bytes class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Предложения</dt>
+          <dd data-sentences class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Абзацы</dt>
+          <dd data-paragraphs class="font-semibold tabular-nums">0</dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">UTF-16 (String.length)</dt>
+          <dd data-utf16-units class="font-semibold tabular-nums">0</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="s-probelami">
+      <h2 class="text-xl font-semibold mb-2">Знаки с пробелами и без: какую цифру брать</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Это самый дорогой вопрос на странице. Разница между двумя плитками на русском тексте —
+        14–18% объёма: на заказе в 20 000 знаков это около трёх тысяч знаков работы, то есть
+        целая статья. Единицу стоит уточнять до начала работы, а не при сдаче.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Где спрашивают</th>
+              <th class={th}>Считается</th>
+              <th class="py-2 font-medium">Почему так</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              basisRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium`}>{r.where}</td>
+                  <td class={`${td} whitespace-nowrap`}>{r.basis}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{r.why}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Отдельная тонкость: «без пробелов» у нас означает без всех пробельных символов — обычных
+        пробелов, табуляций и переносов строк. В Word под «знаками без пробелов» понимаются только
+        пробелы, поэтому на тексте, разбитом на много коротких строк, Word насчитает чуть больше.
+        Если текст пришёл из вёрстки и в нём двойные пробелы,
+        <a href="/ru/text/whitespace-remover/" class="underline underline-offset-2">
+          сначала уберите лишние пробелы</a
+        > — иначе за них заплатят, а читатель их не увидит.
+      </p>
+    </section>
+
+    <section id="limity">
+      <h2 class="text-xl font-semibold mb-2">Лимиты символов: соцсети, мессенджеры, SEO, SMS</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Жёсткие лимиты обрезают текст технически. Мягкие (помечены «≈») ничего не ломают, но всё,
+        что за границей, читатель просто не увидит. Все значения — в символах с пробелами.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Где</th>
+              <th class={th}>Символов</th>
+              <th class="py-2 font-medium">Что важно знать</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limits.map((l) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium`}>{l.place}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{l.limit}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{l.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Заметьте разрыв между лимитом и видимой частью: у записи ВКонтакте лимит 16 384 символа, а
+        в ленте до «Показать полностью» читается около 350. Лимит говорит, сколько поместится;
+        видимая часть — сколько прочитают.
+      </p>
+    </section>
+
+    <section id="sms">
+      <h2 class="text-xl font-semibold mb-2">Сколько символов в одном SMS: 70 или 160</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Это единственный случай, когда «количество символов» зависит не от текста, а от алфавита.
+        Стандарт GSM-7 — таблица на 128 знаков: латиница, цифры, пунктуация и горстка европейских
+        букв. <strong>Кириллицы в ней нет.</strong> Одна русская буква, одна «умная» кавычка или
+        одно эмодзи переключают <em>всё</em> сообщение на двухбайтовую UCS-2, и вместимость падает
+        со 160 символов до 70. Длинный текст режется на сегменты — по 153 в GSM-7 и по 67 в UCS-2,
+        потому что заголовок склейки занимает место в каждом сегменте. Платят за сегменты.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Текст</th>
+              <th class={th}>Символов</th>
+              <th class={th}>Кодировка</th>
+              <th class="py-2 font-medium">Сегментов</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              smsExamples.map((text) => {
+                const s = stat(text);
+                return (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{text}</td>
+                    <td class={`${td} font-mono whitespace-nowrap`}>{s.characters}</td>
+                    <td class={`${td} font-mono whitespace-nowrap`}>
+                      {s.sms.encoding === "gsm7" ? "GSM-7" : "UCS-2"}
+                    </td>
+                    <td class="py-1.5 font-mono">{s.sms.segments}</td>
+                  </tr>
+                );
+              })
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Третья и четвёртая строки отличаются ровно одним смайликом — и это превращает одно
+        сообщение в три. Английский текст на 139 знаков укладывается в один сегмент GSM-7; тот же
+        текст с эмодзи уходит в UCS-2, где на сегмент остаётся 67 символов, и рассылка на миллион
+        номеров дорожает втрое. В русском сообщении эмодзи не меняет ничего: кириллица и так
+        заставляет использовать UCS-2.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Тихая ловушка — знаки, пришедшие из Word. Длинное тире «—», «ёлочки» и «кавычки-лапки»
+        в GSM-7 отсутствуют, а обычный дефис и прямые кавычки в нём есть. Одна автозамена в
+        редакторе способна урезать вместимость латинской рассылки со 160 символов до 70. Если
+        бюджет важен, транслитерация русского текста в латиницу возвращает 160 символов на
+        сегмент — ценой того, что читать его будет неприятно.
+      </p>
+    </section>
+
+    <section id="razbivka">
+      <h2 class="text-xl font-semibold mb-2">Что считает каждая плитка</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Счётчики расходятся не потому, что кто-то ошибается, а потому, что считают разные вещи.
+        Ниже — точное правило для каждой цифры на этой странице.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Плитка</th>
+              <th class={th}>Что входит</th>
+              <th class="py-2 font-medium">Пример</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              breakdownRows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{r.tile}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{r.what}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{r.example}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Разделение на кириллицу и латиницу удобно не только для статистики. Если в русском слове
+        случайно осталась латинская «c» или «a» — а это классическая беда текстов, прошедших через
+        автозамену, — сумма букв кириллицы и латиницы это сразу покажет.
+      </p>
+    </section>
+
+    <section id="unicode">
+      <h2 class="text-xl font-semibold mb-2">Символы, видимые знаки и байты — три разных числа</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Для обычного русского текста все три совпадают с точностью до кодировки. Расходятся они на
+        эмодзи и на буквах с диакритикой — и именно эти расхождения ломают формы, поля баз данных и
+        лимиты площадок.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Текст</th>
+              <th class={th}>Символов</th>
+              <th class={th}>Видимых</th>
+              <th class={th}>UTF-16</th>
+              <th class="py-2 font-medium">Байт UTF-8</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              referenceCounts.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-mono`}>{r.text}</td>
+                  <td class={`${td} font-mono`}>{r.characters}</td>
+                  <td class={`${td} font-mono`}>{r.graphemes}</td>
+                  <td class={`${td} font-mono`}>{r.utf16Units}</td>
+                  <td class="py-1.5 font-mono">{r.utf8Bytes}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Читается так. <strong>Символы</strong> — кодовые точки Unicode, цифра площадок и полей
+        ввода. <strong>Видимые</strong> — то, что человек считает одним знаком: семья 👨‍👩‍👧
+        собрана из трёх человечков и двух невидимых соединителей, но выглядит как один символ.
+        <strong>UTF-16</strong> — то, что вернёт <code class="font-mono text-xs">String.length</code>
+        в JavaScript и <code class="font-mono text-xs">LEN()</code> в SQL Server.
+        <strong>Байты UTF-8</strong> — место в файле и в колонке базы: «{byteText}» занимает
+        {cyrillicByte.utf8Bytes} байт при {cyrillicByte.characters} символах,
+        потому что каждая кириллическая буква — это два байта. Отсюда классическая ошибка:
+        <code class="font-mono text-xs">varchar(15)</code> с лимитом в байтах не примет текст, который
+        по символам помещается с запасом.
+      </p>
+    </section>
+
+    <section id="word">
+      <h2 class="text-xl font-semibold mb-2">Как посчитать символы в Word, Google Документах и Excel</h2>
+      <div class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Word.</strong> Вкладка
+          «Рецензирование» → «Статистика», либо клик по счётчику слов в строке состояния. В окне
+          есть и «Знаков (с пробелами)», и «Знаков (без пробелов)». Галочка «Учитывать надписи,
+          сноски и концевые сноски» по умолчанию снята — из-за неё Word и показывает меньше нашего
+          на документах с примечаниями. Чтобы посчитать не весь документ, а фрагмент, выделите его:
+          статистика пересчитается по выделению.
+        </p>
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Google Документы.</strong> «Инструменты» →
+          «Статистика» или Ctrl+Shift+C (на Mac — Cmd+Shift+C). В окне четыре строки: страницы,
+          слова, символы и символы без пробелов. Там же галочка «Показывать статистику при вводе
+          текста» — после неё счётчик висит в углу документа постоянно.
+        </p>
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">LibreOffice Writer.</strong> «Сервис» →
+          «Статистика», либо клик по блоку статистики в строке состояния. Если фрагмент выделен,
+          окно показывает его отдельно от документа целиком.
+        </p>
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Excel и Google Таблицы.</strong> Длина
+          строки — <code class="font-mono text-xs">=ДЛСТР(A1)</code> в русском интерфейсе и
+          <code class="font-mono text-xs">=LEN(A1)</code> в английском. Без пробелов —
+          <code class="font-mono text-xs">=ДЛСТР(ПОДСТАВИТЬ(A1;" ";""))</code>, то есть
+          <code class="font-mono text-xs">=LEN(SUBSTITUTE(A1," ",""))</code>. Сумма по столбцу —
+          <code class="font-mono text-xs">=СУММПРОИЗВ(ДЛСТР(A1:A100))</code>.
+        </p>
+        <p>
+          <strong class="text-zinc-900 dark:text-zinc-100">Командная строка.</strong> В Linux и
+          macOS <code class="font-mono text-xs">wc -m file.txt</code> считает символы, а
+          <code class="font-mono text-xs">wc -c</code> — байты; на русском тексте они разойдутся
+          ровно вдвое, и это не ошибка.
+        </p>
+      </div>
+      <div class="overflow-x-auto mt-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Способ</th>
+              <th class="py-2 pr-4 font-medium">Как вызвать</th>
+              <th class="py-2 pr-4 font-medium">С пробелами</th>
+              <th class="py-2 pr-4 font-medium">Без пробелов</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">Этот счётчик</td>
+              <td class="py-1.5 pr-4">вставить текст</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">да</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">Word</td>
+              <td class="py-1.5 pr-4">строка состояния</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">да</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">Google Документы</td>
+              <td class="py-1.5 pr-4">Ctrl+Shift+C</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">да</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">LibreOffice Writer</td>
+              <td class="py-1.5 pr-4">строка состояния</td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">да</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">Excel, Google Таблицы</td>
+              <td class="py-1.5 pr-4"><code class="font-mono text-xs">=ДЛСТР(A1)</code></td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">через ПОДСТАВИТЬ</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-medium">Терминал</td>
+              <td class="py-1.5 pr-4"><code class="font-mono text-xs">wc -m</code></td>
+              <td class="py-1.5 pr-4">да</td>
+              <td class="py-1.5 pr-4">нет</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dalshe">
+      <h2 class="text-xl font-semibold mb-2">Что делать с текстом дальше</h2>
+      <ul class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed space-y-2 max-w-2xl">
+        <li>
+          Нужен объём для сдачи, а не для формы —
+          <a href="/ru/text/word-counter/" class="underline underline-offset-2">счётчик слов</a>
+          переводит текст в
+          <a href="/ru/text/word-counter/#edinicy" class="underline underline-offset-2"
+            >страницы по 1800 знаков и авторские листы</a
+          >.
+        </li>
+        <li>
+          Объём задан в знаках, а оценить надо в словах —
+          <a href="/ru/text/word-counter/#znaki-slova" class="underline underline-offset-2"
+            >таблица «1000 знаков — это сколько слов»</a
+          > считает коэффициент по измеренному корпусу, а не по догадке.
+        </li>
+        <li>
+          Текст на пару знаков длиннее лимита —
+          <a href="/ru/text/whitespace-remover/" class="underline underline-offset-2"
+            >удалите лишние пробелы</a
+          >: двойные пробелы и пустые строки часто дают те самые недостающие символы.
+        </li>
+        <li>
+          Считаете длину title и description —
+          <a href="/ru/seo/meta-tag-generator/" class="underline underline-offset-2"
+            >генератор мета-тегов</a
+          > покажет их сразу в виде сниппета.
+        </li>
+        <li>
+          Проверяете, какие слова раздули объём —
+          <a href="/ru/text/word-frequency-counter/" class="underline underline-offset-2"
+            >частотный анализ</a
+          > покажет повторы, водность и тошноту.
+        </li>
+        <li>
+          Эмодзи считаются не так, как ожидалось —
+          <a href="/ru/utility/emoji-picker/" class="underline underline-offset-2">подборщик эмодзи</a
+          > показывает, из скольких кодовых точек собран каждый знак.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/character-counter/mount";
+  const el = document.getElementById("character-counter");
+  if (el) mount(el);
+</script>

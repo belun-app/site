@@ -1,0 +1,411 @@
+---
+import { AI_CRAWLERS, AI_CRAWLERS_CHECKED } from "@belun/tool-engines/seo/robots-txt-generator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const aiCount = AI_CRAWLERS.length;
+const aiChecked = new Date(`${AI_CRAWLERS_CHECKED}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/seo/robots-txt-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/seo/robots-txt-generator" }]}
+  category="seo"
+  categoryLabel="SEO Tools"
+  slug="robots-txt-generator"
+  name="Robots.txt Generator"
+  heading="Robots.txt Generator — Build the File, Test a URL"
+  title="Robots.txt Generator: Block AI Bots, Test URLs | belun.app"
+  description="Build robots.txt with allow and disallow rules, groups for Googlebot or Bingbot, AI crawler blocking and a sitemap line, then test any URL against it."
+  intro={`Pick a preset or list the paths you want crawlers to skip, and get a robots.txt for your site root. One checkbox blocks ${aiCount} AI training and AI search crawlers. Paste a URL under the file to see whether Googlebot, Bingbot or Yandex may fetch it and which rule decides.`}
+  faq={[
+    {
+      question: "Where do I put the robots.txt file?",
+      answer: "In the top-level directory of the host, so it loads at https://example.com/robots.txt. Google ignores a file at /blog/robots.txt, and a robots.txt is valid only for its own subdomain, protocol and port, so blog.example.com needs its own file.",
+    },
+    {
+      question: "Does Disallow stop a page from appearing in Google?",
+      answer: "Not reliably. Disallow stops crawling, not indexing: Google says it may still index a disallowed URL if it is linked from other places on the web. To keep a page out of results, let Googlebot crawl it and serve a noindex meta tag or an X-Robots-Tag header.",
+    },
+    {
+      question: "Does the AI crawler checkbox also block ChatGPT search?",
+      answer: `Yes. Its ${aiCount} user agents include OAI-SearchBot and ChatGPT-User next to training bots such as GPTBot and CCBot, and OpenAI says sites opted out of OAI-SearchBot will not be shown in ChatGPT search answers. Google-Extended covers Gemini training and grounding only: Google says it does not affect inclusion in Google Search.`,
+    },
+    {
+      question: "Does Crawl-delay work in Google or Yandex?",
+      answer: "No. Google lists crawl-delay among the fields it does not support, and Yandex stopped reading it on 22 February 2018. Google also removed its Search Console crawl rate limiter in January 2024, so the way to slow Googlebot is server responses: persistent HTTP 500 errors make it crawl less.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "XML Sitemap Generator",
+      description: "Build a sitemap.xml from a URL list — no page cap, split into an index past 50,000.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Meta Tag Generator",
+      description: "Generate SEO, Open Graph, and Twitter Card meta tags with a live preview.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "UTM Campaign URL Builder",
+      description: "Build trackable campaign URLs for Google Analytics.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "URL Slug Generator",
+      description: "Turn any title into a clean, SEO-friendly URL slug.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "DNS Lookup",
+      description: "Query A, AAAA, MX, TXT, CNAME, and NS records.",
+    },
+  ]}
+>
+  <div
+    id="robots-txt-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-6"
+    data-labels='{"copied":"Copied!","group":"group","groups":"groups","rule":"rule","rules":"rules","sitemap":"sitemap","sitemaps":"sitemaps","groupForms":"group|groups","ruleForms":"rule|rules","sitemapForms":"sitemap|sitemaps","allowed":"allowed","blocked":"blocked","noRule":"no rule matches"}'
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <label
+          for="rtg-preset"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Starting point
+        </label>
+        <select
+          data-preset
+          id="rtg-preset"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="custom">Custom rules</option>
+          <option value="allow-all">Allow all crawlers, everything</option>
+          <option value="disallow-all">Block all crawlers, everything</option>
+          <option value="wordpress">WordPress site</option>
+          <option value="shop">Online store</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="rtg-crawl-delay"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Crawl-delay (seconds, optional)
+        </label>
+        <input
+          data-crawl-delay
+          id="rtg-crawl-delay"
+          type="text"
+          inputmode="decimal"
+          placeholder="10"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div data-custom-fields class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <label
+          for="rtg-disallow"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Disallow paths (one per line)
+        </label>
+        <textarea
+          data-disallow
+          id="rtg-disallow"
+          rows="6"
+          spellcheck="false"
+          placeholder="/tmp/&#10;/*?sort=&#10;/*&amp;sort="
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >/tmp/</textarea>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="rtg-allow"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Allow exceptions (one per line)
+        </label>
+        <textarea
+          data-allow
+          id="rtg-allow"
+          rows="6"
+          spellcheck="false"
+          placeholder="/admin/public/"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <label
+          for="rtg-sitemaps"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Sitemap URLs (one per line)
+        </label>
+        <textarea
+          data-sitemaps
+          id="rtg-sitemaps"
+          rows="2"
+          spellcheck="false"
+          placeholder="https://example.com/sitemap.xml"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="rtg-clean-param"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Clean-param, Yandex only (one per line)
+        </label>
+        <textarea
+          data-clean-param
+          id="rtg-clean-param"
+          rows="2"
+          spellcheck="false"
+          placeholder="utm_source&amp;utm_medium&amp;utm_campaign"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <label
+        class="inline-flex items-center gap-2 text-sm cursor-pointer"
+      >
+        <input data-block-ai type="checkbox" class="accent-zinc-900 dark:accent-zinc-100" />
+        <span>Block AI training and AI search crawlers ({aiCount} user agents)</span>
+      </label>
+      <details class="text-xs text-zinc-500">
+        <summary class="cursor-pointer">Which agents (list checked {aiChecked})</summary>
+        <p class="mt-1 font-mono leading-relaxed" data-ai-list>{AI_CRAWLERS.join(", ")}</p>
+        <p class="mt-1 leading-relaxed">
+          Perplexity-User and Meta-ExternalFetcher fetch pages when a person asks for them, and
+          their vendors say such fetches may ignore robots.txt.
+        </p>
+      </details>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Groups for single crawlers
+        </div>
+        <p class="text-xs text-zinc-500 max-w-2xl">
+          A crawler with a group of its own skips the * rules, so they are copied in unless you
+          untick the box.
+        </p>
+        <div data-groups class="space-y-3"></div>
+        <button
+          data-add-group
+          type="button"
+          class="px-4 py-1.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          + Add a group for a crawler
+        </button>
+        <datalist id="rtg-agents">
+          <option value="Googlebot"></option>
+          <option value="Googlebot-Image"></option>
+          <option value="Bingbot"></option>
+          <option value="Yandex"></option>
+          <option value="YandexImages"></option>
+          <option value="Applebot"></option>
+          <option value="DuckDuckBot"></option>
+        </datalist>
+        <template data-group-template>
+          <fieldset
+            data-group
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3 space-y-3"
+          >
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="flex-1 min-w-[12rem] space-y-1.5">
+                <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  User-agent
+                </span>
+                <input
+                  data-group-agent
+                  type="text"
+                  list="rtg-agents"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Googlebot"
+                  class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+                />
+              </label>
+              <button
+                data-group-remove
+                type="button"
+                class="px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              >
+                Remove
+              </button>
+            </div>
+            <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+              <input
+                data-group-inherit
+                type="checkbox"
+                checked
+                class="accent-zinc-900 dark:accent-zinc-100"
+              />
+              <span>Also apply the * rules and Crawl-delay</span>
+            </label>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="space-y-1.5">
+                <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  Extra Disallow paths
+                </span>
+                <textarea
+                  data-group-disallow
+                  rows="2"
+                  spellcheck="false"
+                  class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+                ></textarea>
+              </label>
+              <label class="space-y-1.5">
+                <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  Extra Allow paths
+                </span>
+                <textarea
+                  data-group-allow
+                  rows="2"
+                  spellcheck="false"
+                  class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+                ></textarea>
+              </label>
+            </div>
+          </fieldset>
+        </template>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Block SEO crawlers
+        </div>
+        <div data-bots class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <div data-issues class="hidden space-y-2"></div>
+
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Your robots.txt — <span data-stats class="font-mono normal-case tracking-normal"></span>
+        </div>
+        <div class="flex gap-2">
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Copy
+          </button>
+          <a
+            data-download
+            href="#"
+            download="robots.txt"
+            class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Download
+          </a>
+        </div>
+      </div>
+      <pre
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed"><code data-output></code></pre>
+    </div>
+
+    <div class="space-y-2">
+      <label
+        for="rtg-test-url"
+        class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+      >
+        Test a URL against this file
+      </label>
+      <input
+        data-test-url
+        id="rtg-test-url"
+        type="text"
+        inputmode="url"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="https://example.com/catalog?page=2&amp;sort=price"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <ul data-test-results class="hidden space-y-1 text-sm" aria-live="polite"></ul>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Robots.txt directives and how crawlers apply them</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Rules live in groups. A group opens with one or more User-agent lines in a row, and every rule below them covers each of those agents. When several rules match a URL, the major engines pick the most specific one by path length, whatever its position in the file. If an Allow and a Disallow rule are equally long, Google sides with Allow.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Directive</th>
+              <th class="py-2 pr-4 font-medium">Effect</th>
+              <th class="py-2 pr-4 font-medium">Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">User-agent</td>
+              <td class="py-1.5 pr-4">Starts a group for one crawler, or * for all of them</td>
+              <td class="py-1.5 pr-4">Consecutive agent lines share one rule set</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Disallow</td>
+              <td class="py-1.5 pr-4">Stops fetching of a path prefix</td>
+              <td class="py-1.5 pr-4">Left empty, it blocks nothing</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Allow</td>
+              <td class="py-1.5 pr-4">Reopens part of a blocked path</td>
+              <td class="py-1.5 pr-4">Wins when its path is the longer match</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Sitemap</td>
+              <td class="py-1.5 pr-4">Names a sitemap file</td>
+              <td class="py-1.5 pr-4">Needs an absolute URL; read apart from any group</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Noindex</td>
+              <td class="py-1.5 pr-4">Once used to drop pages from results</td>
+              <td class="py-1.5 pr-4">Google stopped reading it in robots.txt on 1 September 2019</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Robots.txt size limit and other gotchas</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Google parses the first 500 KiB of the file and drops whatever follows. Only auto-generated files packed with per-URL rules tend to get that big. Anyone can open the file in a browser, so a Disallow line for a secret folder hands out its exact address. The $ anchor is strict about endings: Disallow: /*.pdf$ catches /files/report.pdf yet leaves /pdf-guide/ open to crawling.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/robots-txt-generator/mount";
+  const el = document.getElementById("robots-txt-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,429 @@
+---
+import {
+  ASCII_ART_FONTS,
+  MAX_INPUT_LENGTH,
+  generateAsciiArt,
+} from "@belun/tool-engines/text/text-to-ascii-art-generator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+/** Рендерится при сборке, поэтому галерея — настоящий текст в HTML, а не обещание скрипта. */
+const gallery = ASCII_ART_FONTS.map((font) => ({
+  ...font,
+  sample: generateAsciiArt("belun", { font: font.id }).text,
+}));
+
+const previewSample = ASCII_ART_FONTS.map((font) => ({
+  ...font,
+  sample: generateAsciiArt("Abc", { font: font.id }).text,
+}));
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/text-to-ascii-art-generator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/text/text-to-ascii-art-generator" },
+  ]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="text-to-ascii-art-generator"
+  name="Генератор ASCII-арта из текста"
+  heading="Генератор ASCII-арта: большие буквы из символов"
+  title="Генератор ASCII-арта из текста — 7 шрифтов | belun.app"
+  description="Генератор ASCII-арта: превратите слово в баннер из символов. Семь шрифтов в стиле FIGlet, кириллица, рамки, копирование и скачивание."
+  intro="Напишите слово — и получите баннер, собранный из обычных символов. Такие надписи ставят в шапку README, в заставку консольной программы и в приветствие сервера. Встроено семь шрифтов: от классических косых чёрточек FIGlet до сплошных блочных букв с тенью. Шесть шрифтов знают кириллицу. Всё считается прямо в браузере, текст никуда не отправляется."
+  faq={[
+    {
+      question: "Какой максимальный размер текста?",
+      answer: `${MAX_INPUT_LENGTH} символов. Ограничение не случайное: одна буква шрифта Block при стандартном интервале занимает около двенадцати колонок, поэтому даже слово из двадцати букв растянется на 240 колонок — втрое шире привычного терминала на 80 знаков. Длинную фразу лучше разбить полем «перенос» на несколько строк баннера.`,
+    },
+    {
+      question: "Почему текст становится заглавными буквами?",
+      answer: "Во встроенных шрифтах есть только прописные начертания, поэтому строчные буквы поднимаются в верхний регистр, а не выбрасываются. Так эти шрифты и используют: крупная надпись почти всегда набирается капслоком, а смешанный регистр в семистрочном шрифте читается плохо. Цифры и знаки препинания проходят без изменений.",
+    },
+    {
+      question: "Работает ли генератор с кириллицей?",
+      answer: "Да, в шести растровых шрифтах (Block, Banner, Stars, Shadow, Slant, Mini) есть полный русский алфавит, включая Ё, Ъ, Ы и Щ. Линейный шрифт Standard нарисован только для латиницы. Символы, которых нет в выбранном шрифте, заменяются пробелом и перечисляются под результатом.",
+    },
+    {
+      question: "Можно ли вставить ASCII-арт в README на GitHub?",
+      answer: "Можно, но только внутри блока кода. В обычном абзаце Markdown схлопывает подряд идущие пробелы и переносит строки, и баннер рассыпается. Оберните результат в тройные обратные кавычки без указания языка, чтобы подсветка синтаксиса не пыталась его раскрасить, — и GitHub покажет надпись моноширинным шрифтом ровно такой, какой вы её сделали.",
+    },
+    {
+      question: "Почему при вставке надпись разъезжается?",
+      answer: "Почти всегда из-за пропорционального шрифта: в нём «и» уже, чем «ш», и колонки перестают совпадать. ASCII-арт держит форму только в моноширинном шрифте. В Discord и Slack оборачивайте его в тройные кавычки, в Word или Google Docs выделите текст и поставьте Courier New либо Consolas, в письме отправляйте простым текстом, а не HTML.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-repeater",
+      category: "text",
+      name: "Повторитель текста",
+      description: "Повтор слова, фразы или эмодзи X раз.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра",
+      description: "ВЕРХНИЙ, нижний, Заголовочный, camelCase и другие.",
+    },
+    {
+      slug: "text-reverser",
+      category: "text",
+      name: "Отзеркалить текст",
+      description: "Зеркальные буквы, текст задом наперёд и вверх ногами.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, символы, предложения и время чтения.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Генератор Lorem Ipsum",
+      description: "Текст-рыба для макетов и вёрстки.",
+    },
+    {
+      slug: "emoji-picker",
+      category: "utility",
+      name: "Подбор эмодзи",
+      description: "Поиск и копирование эмодзи по названию и категории.",
+    },
+  ]}
+>
+  <div id="text-to-ascii-art-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="space-y-1">
+      <label for="aa-input" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Ваш текст
+      </label>
+      <textarea
+        id="aa-input"
+        data-input
+        rows="2"
+        maxlength={MAX_INPUT_LENGTH}
+        placeholder="belun"
+        aria-label="Текст для перевода в ASCII-арт"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      >belun</textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-4 items-end">
+      <div class="space-y-1">
+        <label for="aa-font" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Шрифт
+        </label>
+        <select
+          id="aa-font"
+          data-font
+          aria-label="Шрифт ASCII-арта"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          {ASCII_ART_FONTS.map((font) => <option value={font.id}>{font.name}</option>)}
+        </select>
+      </div>
+
+      <div data-fill-wrap class="hidden space-y-1">
+        <label for="aa-fill" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Символ заливки
+        </label>
+        <input
+          id="aa-fill"
+          data-fill
+          type="text"
+          maxlength="2"
+          placeholder="#"
+          aria-label="Символ заливки"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono text-center focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-spacing" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Интервал
+        </label>
+        <input
+          id="aa-spacing"
+          data-spacing
+          type="number"
+          min="0"
+          max="10"
+          placeholder="авто"
+          aria-label="Межбуквенный интервал в колонках"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-wrap" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Перенос
+        </label>
+        <input
+          id="aa-wrap"
+          data-wrap
+          type="number"
+          min="0"
+          max="400"
+          value="0"
+          aria-label="Ширина переноса в колонках, 0 отключает перенос"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-align" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Выравнивание
+        </label>
+        <select
+          id="aa-align"
+          data-align
+          aria-label="Выравнивание"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="left">По левому краю</option>
+          <option value="center">По центру</option>
+          <option value="right">По правому краю</option>
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-border" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Рамка
+        </label>
+        <select
+          id="aa-border"
+          data-border
+          aria-label="Стиль рамки"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none">Без рамки</option>
+          <option value="single">Одинарная</option>
+          <option value="double">Двойная</option>
+          <option value="ascii">Обычный ASCII</option>
+          <option value="stars">Звёздочки</option>
+        </select>
+      </div>
+    </div>
+
+    <div
+      data-notice
+      data-truncated-msg={`Отрисованы только первые ${MAX_INPUT_LENGTH} символов.`}
+      data-unsupported-msg="В этом шрифте нет символов: {chars}"
+      aria-live="polite"
+      class="hidden rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 text-sm text-amber-800 dark:text-amber-200"
+    >
+    </div>
+
+    <div class="space-y-1">
+      <div class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Результат</div>
+      <pre
+        data-output
+        aria-live="polite"
+        aria-label="Результат в ASCII-арте"
+        class="w-full overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-[11px] leading-[1.15] font-mono whitespace-pre">{generateAsciiArt("belun", { font: "standard" }).text}</pre>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Шрифт</div>
+        <div class="text-lg font-semibold"><span data-stat-font>Standard</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Колонок</div>
+        <div class="text-lg font-semibold"><span data-stat-width>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Строк</div>
+        <div class="text-lg font-semibold"><span data-stat-height>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Символов</div>
+        <div class="text-lg font-semibold"><span data-stat-characters>0</span></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-copy
+        data-copied-label="Скопировано!"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать
+      </button>
+      <button
+        data-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Скачать .txt
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div class="space-y-2">
+      <div class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Шрифты — нажмите, чтобы переключить
+      </div>
+      <div data-font-preview class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {
+          previewSample.map((font) => (
+            <button
+              type="button"
+              data-preview-font={font.id}
+              aria-pressed={font.id === "standard"}
+              class:list={[
+                "rounded-xl border px-3 py-2 text-left overflow-hidden hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors",
+                font.id === "standard"
+                  ? "border-zinc-900 dark:border-zinc-100"
+                  : "border-zinc-200 dark:border-zinc-700",
+              ]}
+            >
+              <span class="block text-xs font-medium mb-1">{font.name}</span>
+              <pre
+                data-preview-sample
+                class="text-[7px] leading-[1.1] font-mono whitespace-pre overflow-hidden"
+              >{font.sample}</pre>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="fonts">
+      <h2 class="text-xl font-semibold mb-2">Семь шрифтов рядом</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Все примеры ниже нарисованы тем же кодом, который отрисовывает ваш текст, — что видите, то и
+        получите. Высота указана в строках, а поддержка кириллицы помечена отдельно: это главное, чем
+        шрифты отличаются на практике.
+      </p>
+      <div class="space-y-6">
+        {
+          gallery.map((font) => (
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
+                <h3 class="text-sm font-semibold">{font.name}</h3>
+                <span class="text-xs text-zinc-500 dark:text-zinc-400">
+                  строк: {font.height} ·{" "}
+                  {font.fillable ? "свой символ заливки" : "линейный рисунок"} ·{" "}
+                  {font.cyrillic ? "латиница и кириллица" : "только латиница"}
+                </span>
+              </div>
+              <pre class="overflow-x-auto text-[10px] leading-[1.15] font-mono whitespace-pre">{font.sample}</pre>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="where-to-use">
+      <h2 class="text-xl font-semibold mb-2">Где ASCII-баннер действительно к месту</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Формат жив потому, что ему не нужно ничего, кроме моноширинного шрифта. Вот места, где он до
+        сих пор полезен, и правило для каждого.
+      </p>
+      <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Шапка README.</strong> Оберните баннер в
+          блок кода без указания языка. Картинку пришлось бы где-то хостить, а надпись из символов
+          видна и при обычном <code>cat README.md</code> в терминале.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Заставка консольной утилиты.</strong> Так
+          делают Docker, Vagrant и половина сборщиков на Node. Держите ширину до 80 колонок и не
+          печатайте баннер, когда вывод идёт не в терминал, — иначе он попадёт в лог CI.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Приветствие сервера.</strong> Файл
+          <code>/etc/motd</code> по определению состоит из простого текста, так что баннер — вообще
+          единственное доступное там оформление.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Разделители в коде.</strong> Заголовок
+          блочными буквами в комментарии находится глазами в файле на три тысячи строк, а
+          <code>// ---- config ----</code> — нет.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Discord и Slack.</strong> Только тройные
+          обратные кавычки. Без них пропорциональный шрифт платформы разрушит выравнивание.
+        </li>
+      </ul>
+    </section>
+
+    <section id="figlet-format">
+      <h2 class="text-xl font-semibold mb-2">Как устроены шрифты FIGlet и сколько колонок занимает каждый</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Название FIGlet означает «буквы Фрэнка, Иэна и Глена». Программу написал
+        Глен Чаппелл в 1991 году, и её формат шрифтов <code>.flf</code> по-прежнему понимает почти
+        любой генератор баннеров. Внутри <code>.flf</code> лежит обычный текст: для каждого знака
+        перечислены строки его рисунка. Там же записаны правила наложения соседних букв, по-английски
+        smushing. Благодаря им буква V заходит под перекладину стоящей перед ней T. Опубликованы сотни
+        таких шрифтов, но чаще всего берут Doom, Big, Block, Banner, Slant и Standard.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Здесь вручную нарисован только Standard. Остальные шесть увеличивают одну точечную сетку 5×7,
+        как на недорогом светодиодном табло, и меняют символ заливки. При выборе важнее всего ширина:
+        терминал по умолчанию открывается на 80 колонок, и это число досталось ему от перфокарт IBM.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Шрифт</th>
+              <th class="py-2 pr-4 font-medium">Колонок на букву</th>
+              <th class="py-2 pr-4 font-medium">Сколько влезает в 80 колонок</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Block, Banner, Stars</td>
+              <td class="py-1.5 pr-4">около 12</td>
+              <td class="py-1.5 pr-4">6 букв</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Slant</td>
+              <td class="py-1.5 pr-4">около 12 и ещё 6 колонок на наклон всей надписи</td>
+              <td class="py-1.5 pr-4">6 букв</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Shadow</td>
+              <td class="py-1.5 pr-4">около 13 и ещё 1 колонка тени</td>
+              <td class="py-1.5 pr-4">6 букв</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Standard</td>
+              <td class="py-1.5 pr-4">в среднем 7–8</td>
+              <td class="py-1.5 pr-4">короткое слово</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Mini</td>
+              <td class="py-1.5 pr-4">6</td>
+              <td class="py-1.5 pr-4">13 букв, хватает на короткую фразу</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/text-to-ascii-art-generator/mount";
+  const el = document.getElementById("text-to-ascii-art-generator");
+  if (el) mount(el);
+</script>

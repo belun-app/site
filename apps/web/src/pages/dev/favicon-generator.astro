@@ -1,0 +1,562 @@
+---
+import { buildFaviconHtml, buildWebManifest } from "@belun/tool-engines/dev/favicon-generator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+/** The snippet, the .ico line and the manifest icons come from the engine that builds the ZIP. */
+const faviconSnippet = buildFaviconHtml();
+
+const tabBase =
+  "px-3 py-1.5 text-sm font-medium rounded-lg border transition-colors cursor-pointer";
+const tabActive = "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 border-transparent";
+const tabIdle =
+  "border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+/** Every favicon size a site can be asked for, and who asks for it. */
+const sizes = [
+  {
+    size: "16×16",
+    file: "favicon.ico, favicon-16x16.png",
+    where: "Browser tab, bookmark bar, history list",
+    need: "Essential",
+  },
+  {
+    size: "32×32",
+    file: "favicon.ico, favicon-32x32.png",
+    where: "High-DPI browser tab, Windows taskbar and shortcuts",
+    need: "Essential",
+  },
+  {
+    size: "48×48",
+    file: "favicon.ico, favicon-48x48.png",
+    where: "Google Search result icon, Windows desktop shortcut",
+    need: "Recommended",
+  },
+  {
+    size: "64×64",
+    file: "favicon-64x64.png",
+    where: "Windows site pins, older desktop shortcuts",
+    need: "Optional",
+  },
+  {
+    size: "96×96",
+    file: "favicon-96x96.png",
+    where: "Google TV, older Android home screens",
+    need: "Optional",
+  },
+  {
+    size: "120×120",
+    file: "favicon-120x120.png",
+    where: "Yandex Search result icon, legacy iPhone touch icon",
+    need: "Recommended",
+  },
+  {
+    size: "128×128",
+    file: "favicon-128x128.png",
+    where: "Chrome Web Store, browser extensions",
+    need: "Optional",
+  },
+  {
+    size: "180×180",
+    file: "apple-touch-icon.png",
+    where: "iPhone and iPad home screen (iOS 8 and later)",
+    need: "Essential",
+  },
+  {
+    size: "192×192",
+    file: "android-chrome-192x192.png",
+    where: "Android home screen, read from the web app manifest",
+    need: "Essential for PWA",
+  },
+  {
+    size: "256×256",
+    file: "favicon-256x256.png",
+    where: "Windows tiles, high-DPI desktop surfaces",
+    need: "Optional",
+  },
+  {
+    size: "512×512",
+    file: "android-chrome-512x512.png",
+    where: "PWA install prompt and Android splash screen",
+    need: "Essential for PWA",
+  },
+  {
+    size: "Vector",
+    file: "favicon.svg",
+    where: "Modern browsers and Yandex — one file, every size",
+    need: "Nice to have",
+  },
+];
+
+/** What the two search engines that matter here actually ask for. */
+const engines = [
+  {
+    engine: "Google Search",
+    min: "8×8",
+    best: "A multiple of 48 — 48×48 or 96×96",
+    formats: "ICO, PNG, JPEG, GIF, BMP, PPM, TIFF",
+    note: "One icon per hostname. SVG is not on Google's accepted list, so never ship SVG only.",
+  },
+  {
+    engine: "Yandex Search",
+    min: "16×16",
+    best: "120×120, or an SVG",
+    formats: "SVG, ICO, PNG, JPEG, GIF, BMP",
+    note: "SVG is Yandex's own recommendation. Animation is ignored.",
+  },
+];
+
+const icoSnippet = faviconSnippet.split("\n")[0];
+const pngSnippet = `<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">`;
+const appleSnippet = `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">`;
+const manifestSnippet = JSON.stringify(
+  { icons: JSON.parse(buildWebManifest("My Site")).icons },
+  null,
+  2,
+);
+const svgSnippet = `<link rel="icon" type="image/svg+xml" href="/favicon.svg">`;
+
+const pre =
+  "overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 text-xs font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/favicon-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/favicon-generator" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="favicon-generator"
+  name="Favicon Generator"
+  heading="Favicon Generator — Every Favicon Size from 16×16 to 512×512"
+  title="Favicon Generator: ICO, PNG & Every Favicon Size | belun.app"
+  description="What size should a favicon be? 16×16 and 32×32 for the tab, 48×48 for Google, 120×120 for Yandex, 180×180 for Apple. Full size table plus a free generator."
+  intro="The size table above is the short answer; this generator is the rest of it. Type a couple of letters or drop in a logo and get every size in one download — favicon.ico plus PNGs from 16×16 to 512×512, an Apple touch icon, a web app manifest, and the exact HTML to paste into your head. Everything is drawn in your browser, so nothing is uploaded anywhere."
+  faq={[
+    {
+      question: "How do I convert a PNG to favicon.ico?",
+      answer: "Switch to Image, drop in a square PNG of 512×512 or larger and press Download .ico only. The file holds 16×16, 32×32 and 48×48 versions, each scaled down from your image, so a small source gets blurry.",
+    },
+    {
+      question: "Why do I only see the first two letters?",
+      answer: "A favicon is tiny, often 16 pixels wide, so only one or two characters stay legible. The generator takes the initials of what you type: 'belun.app' becomes BE, 'Acme' becomes AC. The app name under an installed icon comes from the Site name field (or the full text), not from the initials.",
+    },
+    {
+      question: "How do I make a favicon from an emoji?",
+      answer: "Type or paste the emoji into Letters or text, for example 🚀. When the text starts with an emoji, the generator draws that emoji on its own, whole, with skin tones and flags intact. Pick a background colour or the Square shape and download the set as usual. The emoji is drawn with the system emoji font, so it looks the way your operating system draws it.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-to-base64",
+      category: "dev",
+      name: "Image to Base64",
+      description: "Convert an image to a data URI for HTML, CSS, or email.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial CSS gradients visually.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact dimensions in the browser.",
+    },
+  ]}
+>
+  <div slot="lead" class="space-y-5">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>A favicon is not one size — it is a set.</strong> The five that carry the load:
+        <strong>16×16</strong> and <strong>32×32</strong> for the browser tab,
+        <strong>180×180</strong> for the iPhone home screen, and <strong>192×192</strong> +
+        <strong>512×512</strong> for Android and installable web apps. Put 16, 32 and 48 inside a
+        single <span class="font-mono text-[13px]">favicon.ico</span> and everything else is covered.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Search engines add their own numbers: Google draws the result icon at
+        <strong>48×48</strong> and wants a multiple of 48 at a stable URL; Yandex recommends
+        <strong>120×120</strong> or an SVG. Every image must be square — a 1:1 ratio.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        Source resolution to design from: 512×512 · Smallest Google will accept: 8×8 ·
+        <a
+          href="#favicon-sizes"
+          class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+        >
+          full size table ↓
+        </a>
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="favicon-generator"
+    data-copied-label="Copied!"
+    data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    data-msg-not-image="Please choose an image file (PNG, JPG, SVG, WebP)."
+    data-msg-bad-image="Could not read that image. Try a PNG or JPG."
+    data-msg-rendering="Rendering all sizes…"
+    data-msg-building-ico="Building favicon.ico…"
+    data-msg-zip-done="Downloaded favicons.zip — {count} {files}, ready to drop into your site root."
+    data-msg-ico-done="Downloaded favicon.ico (16 + 32 + 48 px)."
+    data-forms-files="file|files"
+    class="space-y-5"
+  >
+    <div data-mode class="inline-flex gap-1.5">
+      <button type="button" data-value="text" class={`${tabBase} ${tabActive}`}>Text</button>
+      <button type="button" data-value="image" class={`${tabBase} ${tabIdle}`}>Image</button>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-start">
+      <div class="space-y-4 min-w-0">
+        <div data-text-controls class="space-y-4">
+          <div>
+            <label
+              for="fav-text"
+              class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300"
+            >
+              Letters or text
+            </label>
+            <input
+              id="fav-text"
+              data-text
+              type="text"
+              maxlength="24"
+              value="B"
+              placeholder="e.g. belun.app"
+              class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-3">
+            <label
+              for="fav-bg"
+              class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >
+              Background
+            </label>
+            <input
+              id="fav-bg"
+              data-bg
+              type="color"
+              value="#2563eb"
+              aria-label="Background colour"
+              class="h-9 w-14 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div data-image-controls class="hidden space-y-2">
+          <div
+            data-dropzone
+            tabindex="0"
+            role="button"
+            aria-describedby="fav-file-hint"
+            class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 px-4 py-8 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 dark:focus-visible:ring-zinc-100 transition-colors"
+          >
+            <p class="text-sm font-medium">Drop an image or click to upload</p>
+            <p id="fav-file-hint" data-file-hint class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+              PNG, JPG, SVG, or WebP — a square logo works best
+            </p>
+          </div>
+          <input aria-label="Choose a file" data-file type="file" accept="image/*" class="hidden" />
+        </div>
+
+        <div>
+          <span class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300">
+            Shape
+          </span>
+          <div data-shape class="inline-flex flex-wrap gap-1.5">
+            <button type="button" data-value="square" class={`${tabBase} ${tabIdle}`}>Square</button>
+            <button type="button" data-value="rounded" class={`${tabBase} ${tabActive}`}>Rounded</button>
+            <button type="button" data-value="circle" class={`${tabBase} ${tabIdle}`}>Circle</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="fav-site-name" class="block text-sm font-medium mb-1.5 text-zinc-700 dark:text-zinc-300">
+            Site name (for the app manifest, optional)
+          </label>
+          <input
+            id="fav-site-name"
+            data-site-name
+            type="text"
+            maxlength="45"
+            placeholder="e.g. Acme Store"
+            autocomplete="off"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col items-center gap-2 justify-self-center">
+        <canvas
+          data-preview
+          role="img"
+          aria-label="Favicon preview"
+          width="256"
+          height="256"
+          class="w-40 h-40 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
+        ></canvas>
+        <span class="text-xs text-zinc-500">Live preview</span>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        type="button"
+        data-btn-generate
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Download favicon package (.zip)
+      </button>
+      <button
+        type="button"
+        data-btn-ico
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Download .ico only
+      </button>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500 min-h-5"></p>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Paste this into your &lt;head&gt;
+        </span>
+        <button
+          type="button"
+          data-copy-html
+          class="text-xs px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Copy
+        </button>
+      </div>
+      <pre
+        data-html
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-4 text-xs font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed"
+      >{faviconSnippet}</pre>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="favicon-sizes">
+      <h2 class="text-xl font-semibold mb-2">Every favicon size, and what asks for it</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        “Essential” means something visibly breaks without it. “Optional” sizes are cheap to
+        include and occasionally requested, which is why they are in the download — but no
+        mainstream surface fails if you skip them.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Size</th>
+              <th class={th}>File</th>
+              <th class={th}>Where it shows up</th>
+              <th class="py-2 font-medium">Need it?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              sizes.map((s) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-mono whitespace-nowrap font-semibold`}>{s.size}</td>
+                  <td class={`${td} font-mono text-[13px]`}>{s.file}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{s.where}</td>
+                  <td class="py-1.5 whitespace-nowrap">{s.need}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        The generator above produces every row except the last one: eleven PNGs plus a
+        multi-resolution <span class="font-mono">favicon.ico</span> holding 16, 32 and 48. An SVG
+        favicon has to come from a vector logo, so it is not something a raster generator can
+        invent — author it by hand and add the one extra
+        <span class="font-mono">&lt;link&gt;</span> shown further down.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Favicon size rules for Google and Yandex</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        These two are the only surfaces where the wrong size costs you something visible — a blank
+        square next to your result. Both read the icon from the home page, so the
+        <span class="font-mono text-[13px]">&lt;link&gt;</span> has to be present there, and both want
+        the URL to stay put once they have crawled it.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Engine</th>
+              <th class={th}>Minimum</th>
+              <th class={th}>Recommended</th>
+              <th class="py-2 font-medium">Formats</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              engines.map((e) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{e.engine}</td>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{e.min}</td>
+                  <td class={td}>{e.best}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{e.formats}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <ul class="mt-3 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
+        {engines.map((e) => <li>· {e.note}</li>)}
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">Which sizes do you actually need?</h2>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+          <h3 class="text-sm font-semibold">Blog or landing page</h3>
+          <p class="font-mono text-[13px] text-zinc-700 dark:text-zinc-300">
+            favicon.ico (16/32/48)
+          </p>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            One file, one line of HTML, and the tab plus both search engines are covered. This is
+            the floor, not a compromise.
+          </p>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+          <h3 class="text-sm font-semibold">Normal website</h3>
+          <p class="font-mono text-[13px] text-zinc-700 dark:text-zinc-300">
+            + 16, 32, 120, 180 PNG
+          </p>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Adds crisp high-DPI tabs, the iPhone home-screen icon and Yandex's preferred 120×120.
+            Five lines of markup.
+          </p>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-2">
+          <h3 class="text-sm font-semibold">Installable web app</h3>
+          <p class="font-mono text-[13px] text-zinc-700 dark:text-zinc-300">+ 192, 512 + manifest</p>
+          <p class="text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+            Android reads these two from the manifest for the home screen and the splash. Without
+            512×512 the install prompt will not appear at all.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">The HTML for each size</h2>
+      <div class="space-y-5 max-w-2xl">
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">favicon.ico — 16×16, 32×32, 48×48</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <span class="font-mono text-[13px]">sizes="32x32"</span> names the size browsers take
+            from this multi-resolution file. Avoid <span class="font-mono text-[13px]">sizes="any"</span>
+            here: with it Chrome picks the .ico even when an SVG icon is declared. Browsers request
+            <span class="font-mono text-[13px]">/favicon.ico</span> from the site root anyway, so
+            the file has to live there even if you also declare it.
+          </p>
+          <pre class={pre}>{icoSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">PNG — 16×16 and 32×32</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Sharper than the .ico on high-DPI screens, and the sizes attribute is what the browser
+            matches against its device pixel ratio.
+          </p>
+          <pre class={pre}>{pngSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">Apple touch icon — 180×180</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            No transparency here: iOS flattens the icon onto black, so a transparent background
+            turns a light logo invisible. Give it a solid fill.
+          </p>
+          <pre class={pre}>{appleSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">Android and PWA — 192×192 and 512×512</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            These are declared in <span class="font-mono text-[13px]">site.webmanifest</span>, not
+            in link tags. The generator writes this file for you.
+          </p>
+          <pre class={pre}>{manifestSnippet}</pre>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-sm font-semibold">SVG — any size</h3>
+          <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Optional, and it goes on top of the raster set rather than replacing it. Chrome and
+            Firefox prefer it when present; Safari and Google Search fall back to the .ico.
+          </p>
+          <pre class={pre}>{svgSnippet}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-4">Four ways a favicon goes wrong</h2>
+      <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">One big PNG for everything.</strong> A
+          512×512 squeezed into 16 pixels turns into mush. Each size needs its own render, which is
+          why the download has eleven files rather than one.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">A non-square source.</strong> Google
+          requires a 1:1 ratio and ignores anything else. If your logo is a wide wordmark, crop out
+          the symbol or set it on a square background — the
+          <a
+            href="/image/image-cropper/"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >image cropper</a
+          > does the crop, and the
+          <a
+            href="/math/aspect-ratio-calculator/"
+            class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100"
+            >aspect ratio calculator</a
+          > tells you whether you are already at 1:1.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Too much detail.</strong> At 16 pixels
+          you have room for one shape or two letters. Full wordmarks, gradients and thin outlines
+          all disappear. Test by looking at the 16×16 file at its real size, not zoomed in.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Assuming it did not deploy.</strong>
+          Browsers cache favicons far more aggressively than pages, and Google can take weeks to
+          refresh the search-result icon. Open
+          <span class="font-mono text-[13px]">/favicon.ico</span> directly before concluding
+          anything is broken.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/favicon-generator/mount";
+  const el = document.getElementById("favicon-generator");
+  if (el) mount(el);
+</script>

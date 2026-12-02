@@ -1,0 +1,506 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import { RU5_TO_GPA, gpaToLetter, letterScaleTable } from "@belun/tool-engines/math/gpa-calculator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+// Both tables come from the calculator's engine, so they always match it.
+const ru = (n: number) => formatNumber(n, "ru", { decimals: 1 });
+const MARK_WORD: Record<number, string> = {
+  5: "отлично",
+  4: "хорошо",
+  3: "удовлетворительно",
+  2: "неудовлетворительно",
+};
+const ru5Rows = RU5_TO_GPA.map((r) => ({
+  mark: r.mark,
+  word: MARK_WORD[r.mark],
+  gpa: ru(r.points),
+  letter: gpaToLetter(r.points),
+}));
+const letterRows = letterScaleTable();
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/gpa-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/gpa-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="gpa-calculator"
+  name="Калькулятор GPA"
+  heading="Калькулятор GPA и среднего балла: перевод оценок 5, 4, 3 в шкалу 4.0"
+  title="Калькулятор GPA — перевод оценок 5-балльной шкалы в GPA"
+  description="Переведите оценки из диплома или аттестата (5, 4, 3) в GPA по шкале 4.0. Учитывает кредиты, honors и AP, считает накопленный GPA."
+  intro="Впишите оценки из диплома, аттестата или зачётки: пятибалльные (5, 4, 3), американские буквы, проценты или баллы. Калькулятор переведёт их в GPA по шкале 4.0 (5 = 4,0, 4 = 3,0, 3 = 2,0) и покажет средний балл по пятибалльной шкале. Если у курсов есть кредиты или часы, укажите их: крупный предмет весит больше. Зачёты в GPA не входят. Для американской школы есть надбавки Honors и AP и накопленный GPA за несколько семестров."
+  howTo={[
+    {
+      name: "Добавьте курсы",
+      text: "Впишите предмет, оценку и кредиты (часы). Оценку можно указать цифрой пятибалльной шкалы (5, 4, 3, 2), буквой (A-, B+), процентом (92%) или баллом (3.7). Кредиты для пятибалльных оценок необязательны: без них все предметы весят одинаково, как в аттестате. Зачёты и курсы с 0 кредитов не учитываются.",
+    },
+    {
+      name: "Уровень курса — только для американской школы",
+      text: "Для диплома, аттестата или зачётки оставьте «Обычный». В табеле американской школы курс Honors даёт +0,5, курс AP или IB +1,0; калькулятор покажет GPA и с надбавками, и без них.",
+    },
+    {
+      name: "Посчитайте накопленный GPA",
+      text: "Укажите прежний результат и число кредитов, чтобы увидеть, каким он станет после этого семестра. В списке «Шкала результата» можно выбрать GPA или пятибалльный средний балл. Для пересдачи отметьте галочку и впишите старую оценку: она уйдёт из накопленного.",
+    },
+    {
+      name: "Узнайте, какой балл нужен для цели",
+      text: "Впишите цель (например, 3,5 GPA или средний балл 4,5) и сколько кредитов впереди. Калькулятор покажет нужный средний балл и скажет, достижима ли цель.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как перевести оценки из российского диплома в GPA?",
+      answer: "Обычно по такой схеме: «5» = 4,0, «4» = 3,0, «3» = 2,0, «2» = 0. Каждую оценку умножают на кредиты или часы предмета, суммируют и делят на общее число кредитов. Зачёты в GPA не входят. Сервисы оценки дипломов (WES и другие) и сами вузы иногда пересчитывают по своим таблицам, поэтому результат калькулятора — ориентир, а не официальная цифра.",
+    },
+    {
+      question: "Какой GPA у красного диплома?",
+      answer: "Для красного диплома нужно не меньше 75% оценок «отлично», остальные — «хорошо», без троек. По схеме 5 = 4,0 и 4 = 3,0 это GPA не ниже 3,75 при равных кредитах; если все оценки отличные, получится ровно 4,0. Введите свои оценки, и калькулятор покажет точное значение с учётом часов.",
+    },
+    {
+      question: "Учитываются ли зачёты в GPA?",
+      answer: "Нет. Зачёт не говорит, насколько хорошо сдан предмет, поэтому в средний балл он не входит, как и американские Pass/Fail. Впишите в поле оценки «зачёт» или P: строка останется в списке, но на GPA не повлияет. То же с курсами, у которых 0 кредитов.",
+    },
+    {
+      question: "Как считается GPA?",
+      answer: "Каждая оценка переводится в баллы (A = 4,0, B = 3,0 и так далее) и умножается на количество кредитов курса — получаются quality points. Их сумму делят на общее число кредитов. Оценка A за курс в 4 кредита и C за курс в 1 кредит дадут 3,6, а не 3,0: более «тяжёлый» курс тянет сильнее.",
+    },
+    {
+      question: "Чем взвешенный GPA отличается от невзвешенного?",
+      answer: "В невзвешенном варианте потолок любого курса — 4,0 независимо от сложности. Во взвешенном к сложным курсам добавляют надбавку: обычно +0,5 за honors и +1,0 за AP или IB, поэтому отличник с такими курсами может выйти выше 4,0. Школы указывают взвешенный балл, а многие университеты пересчитывают невзвешенный, чтобы сравнивать абитуриентов на равных.",
+    },
+    {
+      question: "Можно ли вводить проценты вместо букв?",
+      answer: "Да. Введите 92 или 92%, это соответствует A- по стандартной американской шкале (93 и выше — A, 90–92 — A-). Можно ввести и сам балл, например 3.7.",
+    },
+    {
+      question: "Считается ли A+ выше, чем 4,0?",
+      answer: "Зависит от учебного заведения. В большинстве американских вузов A+ ограничен 4,0, но некоторые дают 4,3. Нужный вариант выбирается в списке «Шкала».",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "grade-calculator",
+      category: "math",
+      name: "Калькулятор оценок",
+      description: "Баллы за тест в процент и отметку: 5, 4, 3 или СОР/СОЧ.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разность.",
+    },
+    {
+      slug: "statistics-calculator",
+      category: "math",
+      name: "Статистический калькулятор",
+      description: "Среднее, медиана, мода и стандартное отклонение.",
+    },
+    {
+      slug: "scientific-calculator",
+      category: "math",
+      name: "Инженерный калькулятор",
+      description: "Тригонометрия, логарифмы, степени, корни и память.",
+    },
+  ]}
+>
+  <div id="gpa-calculator" class="space-y-6" data-example-courses="Математический анализ|5|6;Физика|4|4;История|5|2;Английский язык|3|3;Физкультура|зачёт|2">
+    <!-- Шкала и действия -->
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="flex items-center gap-2">
+        <label for="gpa-scale" class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Шкала
+        </label>
+        <select
+          id="gpa-scale"
+          data-scale
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="4.0">4.0 (A+ = 4,0)</option>
+          <option value="4.3">4.3 (A+ = 4,3)</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="gpa-system" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Оценки
+        </label>
+        <select id="gpa-system" data-system class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="ru5" selected>Пятибалльные (5, 4, 3, 2) и буквы</option>
+          <option value="us">Только США: буквы, баллы, %</option>
+        </select>
+      </div>
+      <button
+        data-example
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Загрузить пример
+      </button>
+      <button
+        data-reset
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить всё
+      </button>
+    </div>
+
+    <!-- Строки курсов -->
+    <div class="space-y-3">
+      <div class="hidden sm:flex items-center gap-2 px-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        <span class="flex-1 min-w-32">Курс</span>
+        <span class="w-20">Оценка</span>
+        <span class="w-20">Кредиты</span>
+        <span class="w-36">Уровень</span>
+        <span data-replaces-head class="hidden w-24">Старая оценка</span>
+        <span class="w-14 text-right">Баллы</span>
+        <span class="w-11"></span>
+      </div>
+
+      <div data-rows class="space-y-2"></div>
+
+      <button
+        data-add
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Добавить курс
+      </button>
+    </div>
+
+    <!-- Результаты -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-live="polite">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          GPA<span data-gpa-label class="hidden"> (взвешенный)</span>
+        </div>
+        <div data-gpa class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Буквенный эквивалент</div>
+        <div data-letter class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Всего кредитов</div>
+        <div data-total-credits class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Баллы × кредиты</div>
+        <div data-quality-points class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+      </div>
+    </div>
+
+    <p
+      data-ru5-note
+      class="hidden text-sm text-amber-800 dark:text-amber-300"
+      role="status"
+    >
+      «5» выше американской шкалы, строка не учитывается. Для российских оценок выберите в списке «Оценки» пятибалльные, а отлично за курс AP впишите как A с уровнем AP / IB.
+    </p>
+    <p
+      data-scale-note
+      class="hidden text-sm text-amber-800 dark:text-amber-300"
+      role="status"
+      data-msg-us="{value} выше шкалы {scale}, строка не учитывается. Взвешенный балл впишите буквой и выберите Honors или AP, к проценту добавьте знак %."
+      data-msg-ru5="{value} нет ни в пятибалльной шкале, ни в шкале {scale}, строка не учитывается. Впишите 5, 4, 3 или 2, букву либо процент со знаком %."
+    >
+    </p>
+
+    <div
+      data-five-avg-row
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:text-zinc-400"
+    >
+      Средний балл по пятибалльной шкале:
+      <span data-five-avg class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+    </div>
+
+    <div
+      data-unweighted-row
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 text-sm text-zinc-600 dark:text-zinc-400"
+    >
+      Невзвешенный GPA (без надбавок за honors и AP):
+      <span data-unweighted-gpa class="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+    </div>
+
+    <!-- Накопленный результат -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            <span data-for-record="gpa">Накопленный GPA</span><span data-for-record="five" class="hidden">Накопленный средний балл</span>
+          </h2>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            Укажите результат и кредиты за прошлые семестры. Нет кредитов — считайте предметы.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="record-scale" class="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            Шкала результата
+          </label>
+          <select
+            id="record-scale"
+            data-record-scale
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="gpa" selected>GPA</option>
+            <option value="five">Пятибалльная</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label for="prior-gpa" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span data-for-record="gpa">Прежний GPA</span><span data-for-record="five" class="hidden">Прежний средний балл</span>
+          </label>
+          <input
+            id="prior-gpa"
+            data-prior-gpa
+            type="text"
+            inputmode="decimal"
+            min="0"
+            max="5"
+            placeholder="напр. 3,42"
+            data-ph-gpa="напр. 3,42"
+            data-ph-five="напр. 4,42"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="prior-credits" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Прежние кредиты
+          </label>
+          <input
+            id="prior-credits"
+            data-prior-credits
+            type="text"
+            inputmode="decimal"
+            min="0"
+            placeholder="напр. 45"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span data-for-record="gpa">Новый накопленный GPA</span><span data-for-record="five" class="hidden">Новый средний балл</span>
+          </div>
+          <div data-cumulative-gpa class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+        <div class="space-y-1">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Кредиты с прежними</div>
+          <div data-cumulative-credits class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">—</div>
+        </div>
+      </div>
+      <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300 cursor-pointer">
+        <input
+          data-retake-toggle
+          type="checkbox"
+          class="mt-0.5 h-4 w-4 rounded border-zinc-300 dark:border-zinc-600"
+        />
+        <span>
+          Есть пересдачи: показать поле «Старая оценка», она уйдёт из прежнего результата
+        </span>
+      </label>
+      <p
+        data-retake-note
+        class="hidden text-sm text-zinc-600 dark:text-zinc-400"
+        role="status"
+        data-msg-applied="Из прежнего результата вычтены старые попытки: кредиты — {credits}, баллы × кредиты — {points}."
+        data-msg-no-prior="Пересдачи меняют только накопленный результат: впишите выше прежний результат и кредиты."
+        data-msg-overflow="Старых попыток больше, чем вмещает прежний результат, поэтому они не вычтены. Проверьте прежний результат и кредиты."
+      >
+      </p>
+    </div>
+
+    <!-- Какой балл нужен для цели -->
+    <div
+      data-planner
+      class="rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4"
+      data-msg-base="Сейчас GPA {gpa}, кредиты: {credits} (этот семестр и прошлые, если вы их указали)."
+      data-msg-base-five="Сейчас средний балл {gpa}, кредиты: {credits} (этот семестр и прошлые, если вы их указали; считаются только оценки 5, 4, 3, 2)."
+      data-msg-empty="Впишите выше оценки или прежний результат с кредитами."
+      data-msg-need="Для {target} нужен средний GPA {gpa} ({letter}), кредиты впереди: {credits}."
+      data-msg-need-five="Для {target} нужен средний балл {gpa}, кредиты впереди: {credits}."
+      data-msg-safe="{target} уже обеспечено: даже с нулевыми оценками (F или «2») останется {worst}."
+      data-msg-safe-five="{target} уже обеспечено: даже с одними двойками останется {worst}."
+      data-msg-out="{target} не набрать: если везде {max}, выйдет {best}. Кредиты впереди: {credits}."
+      data-msg-above="{target} больше максимума GPA ({max}). Для пятибалльной цели выберите выше шкалу результата «Пятибалльная»."
+      data-msg-above-weighted="{target} больше максимума взвешенного GPA ({max})."
+      data-msg-above-five="{target} больше максимума пятибалльной шкалы ({max})."
+      data-msg-as="Если получать только A или «5», до {target} понадобятся кредиты: {n}."
+      data-msg-as-five="Если получать только пятёрки, до {target} понадобятся кредиты: {n}."
+    >
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Какой балл нужен для цели</h2>
+        <p data-plan-base class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          Впишите выше оценки или прежний результат с кредитами.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-5 items-end">
+        <div class="space-y-1">
+          <label for="target-gpa" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span data-for-record="gpa">Цель, GPA</span><span data-for-record="five" class="hidden">Цель, средний балл</span>
+          </label>
+          <input
+            id="target-gpa"
+            data-target-gpa
+            type="text"
+            inputmode="decimal"
+            placeholder="напр. 3,5"
+            data-ph-gpa="напр. 3,5"
+            data-ph-five="напр. 4,5"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1">
+          <label for="next-credits" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Кредиты впереди
+          </label>
+          <input
+            id="next-credits"
+            data-next-credits
+            type="text"
+            inputmode="decimal"
+            placeholder="напр. 15"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div aria-live="polite" class="space-y-1">
+        <p data-plan class="text-base font-semibold text-zinc-900 dark:text-zinc-100">—</p>
+        <p data-plan-as class="hidden text-sm text-zinc-600 dark:text-zinc-400"></p>
+      </div>
+    </div>
+
+    <template data-row-template>
+      <div data-row class="flex flex-wrap items-center gap-2">
+        <input
+          data-name
+          type="text"
+          placeholder="Название курса"
+          aria-label="Название курса"
+          class="flex-1 min-w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <input
+          data-grade
+          type="text"
+          placeholder="Оценка"
+          aria-label="Оценка"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <input
+          data-credits
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="Кредиты"
+          aria-label="Кредиты"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <select
+          data-level
+          aria-label="Уровень курса"
+          class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="regular">Обычный</option>
+          <option value="honors">Honors +0,5</option>
+          <option value="ap">AP / IB +1,0</option>
+        </select>
+        <input
+          data-replaces
+          type="text"
+          placeholder="Старая"
+          aria-label="Старая оценка, которую заменяет пересдача"
+          class="hidden w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <span data-points class="w-14 text-right text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">—</span>
+        <button
+          data-remove
+          type="button"
+          aria-label="Удалить курс"
+          class="w-11 h-11 flex items-center justify-center rounded-lg text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          ×
+        </button>
+      </div>
+    </template>
+  </div>
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Перевод пятибалльных оценок в GPA</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Самая распространённая схема для российских и других пятибалльных оценок. Буквенный
+        эквивалент — та буква, которую калькулятор показывает для такого среднего балла.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Оценка</th>
+              <th class={th}>GPA</th>
+              <th class="py-2 font-medium">Буква</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ru5Rows.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>
+                    <span class="font-semibold tabular-nums">{r.mark}</span>{r.word ? ` (${r.word})` : ""}
+                  </td>
+                  <td class={`${td} tabular-nums`}>{r.gpa}</td>
+                  <td class="py-1.5 font-semibold">{r.letter}</td>
+                </tr>
+              ))
+            }
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <td class={td}>зачёт / незачёт</td>
+              <td class={td} colspan="2">не входит в GPA</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Американская шкала: буква, процент и балл</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Буква</th>
+              <th class={th}>Процент</th>
+              <th class="py-2 font-medium">Балл (4.0)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              letterRows.map((r, i) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={`${td} font-semibold`}>{r.letter}</td>
+                  <td class={`${td} tabular-nums`}>
+                    {i === 0
+                      ? `${r.minPercent}–100`
+                      : r.minPercent === 0
+                        ? `ниже ${letterRows[i - 1].minPercent}`
+                        : `${r.minPercent}–${letterRows[i - 1].minPercent - 1}`}
+                  </td>
+                  <td class="py-1.5 tabular-nums">{ru(r.points)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/gpa-calculator/mount";
+  const el = document.getElementById("gpa-calculator");
+  if (el) mount(el);
+</script>

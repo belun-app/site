@@ -1,0 +1,260 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/color-contrast-checker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/color-contrast-checker" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="color-contrast-checker"
+  name="Color Contrast Checker"
+  heading="Color Contrast Checker — Test WCAG AA & AAA Compliance"
+  title="Color Contrast Checker — WCAG AA & AAA Test | belun.app"
+  description="Check the contrast ratio between text and background colors against WCAG AA and AAA accessibility standards. Live pass/fail results, free, no signup."
+  intro="Pick a text color and a background color, as HEX or rgb(r, g, b), to see their contrast ratio instantly, with pass/fail results for every WCAG level: AA and AAA, normal and large text, plus the 3:1 requirement for UI components. Everything runs in your browser — nothing is uploaded."
+  faq={[
+    {
+      question: "What contrast ratio does WCAG require?",
+      answer: "WCAG AA requires 4.5:1 for normal text and 3:1 for large text. WCAG AAA is stricter: 7:1 for normal text and 4.5:1 for large text. Interface components like buttons, borders, and icons need at least 3:1 against adjacent colors.",
+    },
+    {
+      question: "What counts as large text?",
+      answer: "Text that is at least 24px (18pt) regular weight, or at least 18.66px (14pt) bold. Everything smaller is normal text and must meet the stricter 4.5:1 (AA) or 7:1 (AAA) thresholds.",
+    },
+    {
+      question: "Can I check a color with transparency (alpha)?",
+      answer: "No. An rgba() value is read without its alpha, as if the color were opaque, and an 8-digit HEX is rejected. Work out the flattened color after blending with what is behind it, then test that color here.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-color-picker",
+      category: "image",
+      name: "Image Color Picker",
+      description: "Pick a color from any image: HEX, RGB, OKLCH and the closest CSS name.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial CSS gradients visually.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "CSS Box Shadow Generator",
+      description: "Build box-shadow code visually with offset, blur, and layers.",
+    },
+    {
+      slug: "favicon-generator",
+      category: "dev",
+      name: "Favicon Generator",
+      description: "Generate favicons from text or an image in every size.",
+    },
+  ]}
+>
+  <div
+    id="color-contrast-checker"
+    class="space-y-6"
+    data-labels='{"pass":"Pass","fail":"Fail"}'
+  >
+    <div class="grid gap-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+      <div class="space-y-1.5">
+        <label
+          for="ccc-fg"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Text color
+        </label>
+        <div class="flex gap-2">
+          <input
+            data-fg-color
+            type="color"
+            value="#1a1a2e"
+            aria-label="Text color picker"
+            class="h-10 w-12 flex-none cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent p-0.5"
+          />
+          <input
+            data-fg-hex
+            id="ccc-fg"
+            type="text"
+            value="#1a1a2e"
+            spellcheck="false"
+            autocomplete="off"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <button
+        data-swap
+        type="button"
+        aria-label="Swap text and background colors"
+        class="h-10 px-4 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        ⇄ Swap
+      </button>
+      <div class="space-y-1.5">
+        <label
+          for="ccc-bg"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Background color
+        </label>
+        <div class="flex gap-2">
+          <input
+            data-bg-color
+            type="color"
+            value="#f5f0e8"
+            aria-label="Background color picker"
+            class="h-10 w-12 flex-none cursor-pointer rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent p-0.5"
+          />
+          <input
+            data-bg-hex
+            id="ccc-bg"
+            type="text"
+            value="#f5f0e8"
+            spellcheck="false"
+            autocomplete="off"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div
+      data-preview
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-6 space-y-2"
+    >
+      <p class="text-2xl font-bold">Large text — 24px bold headline</p>
+      <p class="text-sm">
+        Normal text — this is what body copy at 14–16px looks like with your color pair. If you
+        can read this comfortably, your users probably can too.
+      </p>
+    </div>
+
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 text-center"
+    >
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Contrast ratio</div>
+      <div data-ratio class="mt-1 text-4xl font-bold tabular-nums">—</div>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AA — normal text</div>
+          <div class="text-xs text-zinc-500">Requires 4.5:1</div>
+        </div>
+        <span data-aa-normal></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AA — large text</div>
+          <div class="text-xs text-zinc-500">Requires 3:1</div>
+        </div>
+        <span data-aa-large></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AAA — normal text</div>
+          <div class="text-xs text-zinc-500">Requires 7:1</div>
+        </div>
+        <span data-aaa-normal></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div>
+          <div class="text-sm font-medium">AAA — large text</div>
+          <div class="text-xs text-zinc-500">Requires 4.5:1</div>
+        </div>
+        <span data-aaa-large></span>
+      </div>
+      <div
+        class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 sm:col-span-2"
+      >
+        <div>
+          <div class="text-sm font-medium">UI components &amp; graphics</div>
+          <div class="text-xs text-zinc-500">Requires 3:1 (WCAG 1.4.11 non-text contrast)</div>
+        </div>
+        <span data-ui-components></span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Contrast ratios of familiar color pairs</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Relative luminance weights the channels unevenly: green supplies about 71% of perceived brightness, red about 21% and blue only 7%. Two equally saturated colors can therefore land at opposite ends of the scale, as the last two rows show.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Text</th>
+              <th class="py-2 pr-4 font-medium">Background</th>
+              <th class="py-2 pr-4 font-medium">Ratio</th>
+              <th class="py-2 pr-4 font-medium">Verdict</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">#777777</td>
+              <td class="py-1.5 pr-4 font-mono">#ffffff</td>
+              <td class="py-1.5 pr-4">4.48:1</td>
+              <td class="py-1.5 pr-4">Misses AA for body text by a hair</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">#767676</td>
+              <td class="py-1.5 pr-4 font-mono">#ffffff</td>
+              <td class="py-1.5 pr-4">4.54:1</td>
+              <td class="py-1.5 pr-4">One step darker, passes AA</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">#ffffff</td>
+              <td class="py-1.5 pr-4 font-mono">#ff6600</td>
+              <td class="py-1.5 pr-4">≈2.9:1</td>
+              <td class="py-1.5 pr-4">White label on an orange button fails even 3:1</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">#0000ff</td>
+              <td class="py-1.5 pr-4 font-mono">#000000</td>
+              <td class="py-1.5 pr-4">≈2.4:1</td>
+              <td class="py-1.5 pr-4">Fails every level</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">#00ff00</td>
+              <td class="py-1.5 pr-4 font-mono">#000000</td>
+              <td class="py-1.5 pr-4">≈15.3:1</td>
+              <td class="py-1.5 pr-4">Clears AAA easily</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Where low contrast usually hides</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">WebAIM audits the top million home pages every year, and low-contrast text has topped the failure list in each edition, turning up on roughly four pages in five. Frequent offenders include form placeholders, which browsers render light gray by default, text over hero photos and gray footer links on a slightly different gray.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Fixing a failing pair seldom needs a new palette. Keep the hue, move the lightness a step at a time and retest after each change. A brand color that cannot change still works for headings of 24px or more, where 3:1 is enough, paired with a darker variant for paragraphs.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/color-contrast-checker/mount";
+  const el = document.getElementById("color-contrast-checker");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,227 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/system/gamepad-tester"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/system/gamepad-tester" }]}
+  category="system"
+  categoryLabel="Системные инструменты"
+  slug="gamepad-tester"
+  name="Тест геймпада"
+  heading="Тест геймпада онлайн — кнопки, стики и вибрация"
+  title="Проверка геймпада онлайн — тест джойстика | belun.app"
+  description="Проверьте геймпад онлайн: подсветка кнопок, аналоговые триггеры, положение стиков, проверка на дрифт стика и тест вибрации."
+  intro="Подключите геймпад, нажмите любую кнопку — и все нажатия видны сразу: кнопки подсвечиваются, триггеры показывают аналоговое значение от 0 до 1, а оба стика рисуются точкой внутри круга. Проверка дрифта две секунды снимает показания отпущенных стиков и считает, насколько далеко от центра они стоят: именно это число отвечает на вопрос, виноват ли геймпад в том, что персонаж уходит в стену. Работает с Xbox, PlayStation, Switch Pro и обычными USB-геймпадами, и ничего никуда не загружается."
+  faq={[
+    {
+      question: "Почему геймпад не определяется?",
+      answer: "Нажмите на нём любую кнопку. Gamepad API скрывает геймпады до первого реального нажатия, чтобы сайт не мог опознать вас по набору железа. Если нажатия ничего не меняют, подключите геймпад в другой USB-порт напрямую, а не через хаб. Геймпад Xbox по Bluetooth должен быть сопряжён в системе, а не просто включён.",
+    },
+    {
+      question: "Как понять, что у стика действительно дрифт?",
+      answer: "Отпустите стик и запустите проверку дрифта. Две секунды она читает отпущенные стики: меньше 0,05 от центра считается чистым результатом, от 0,05 до 0,15 слабым дрифтом, 0,15 и больше дрифтом. Заодно проверка считает минимальную мёртвую зону, которая его скрыла бы, то есть сколько хода стика отнимет программная компенсация.",
+    },
+    {
+      question: "Что означают X, Y, R и угол?",
+      answer: "X и Y означают исходные значения осей от −1 до 1, причём −1 по Y значит «до упора вверх». R показывает расстояние от центра после мёртвой зоны, от 0 до 1, и у края стика должно доходить до 1,00 в любую сторону: 0,80 влево при 1,00 вправо говорит об износе или сбитой калибровке. По углу удобно проверять, что диагонали попадают примерно в 45°.",
+    },
+    {
+      question: "Почему триггеры показывают число, а не просто подсвечиваются?",
+      answer: "На геймпаде со стандартной раскладкой LT и RT аналоговые и отдают значение от 0 до 1. Жмите медленно, и число должно плавно расти с 0,00 до 1,00. Рывки, значение выше 0,05 в покое или потолок ниже 1,00 обычно значат, что триггер износился.",
+    },
+    {
+      question: "Тест вибрации ничего не даёт. Геймпад сломан?",
+      answer: "Не обязательно. Вибрация из браузера работает через эффект dual-rumble в Gamepad API, а его поддерживают не все браузеры: если панель пишет, что вибрация недоступна, дело в браузере. Когда кнопка работает, а геймпад молчит, виноваты моторчики или соединение: по Bluetooth геймпад иногда подключается для кнопок, но не для вибрации.",
+    },
+    {
+      question: "Что значит «нестандартная» раскладка?",
+      answer: "Стандарт W3C Standard Gamepad закрепляет номера: кнопка 0 всегда нижняя лицевая, оси 0 и 1 всегда левый стик. Аркадные стики, рули, джойстики для авиасимов и старые USB-переходники часто отвечают иначе, поэтому их входы здесь подписаны B0, B1, B2 и так далее, без догадок.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Тест клавиатуры",
+      description: "Подсветка нажатых клавиш на схеме — ищем мёртвые и залипшие.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Индикатор громкости, осциллограмма и запись с прослушиванием.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Проверка веб-камеры",
+      description: "Живой предпросмотр камеры, разрешение, частота кадров и снимок.",
+    },
+    {
+      slug: "click-speed-test",
+      category: "utility",
+      name: "Тест скорости клика",
+      description: "Сколько кликов в секунду вы делаете за 1, 5, 10, 30 или 60 секунд.",
+    },
+  ]}
+>
+  <div
+    id="gamepad-tester"
+    class="space-y-5"
+    data-locale="ru"
+    data-labels='{"waiting":"Геймпад не найден. Подключите его и нажмите любую кнопку.","connected":"Подключён: ","disconnected":"Геймпад отключён. Нажмите кнопку, чтобы разбудить его снова.","unsupported":"Этот браузер не поддерживает Gamepad API.","complete":"Все кнопки и оси отозвались. С геймпадом всё в порядке.","reset":"Тест сброшен. Нажмите любую кнопку, чтобы начать заново.","none":"—","yes":"Есть","no":"Нет","remainingNone":"Ничего не осталось — отозвалось всё.","nonStandard":"нестандартная","driftIdle":"Отпустите оба стика и запустите проверку.","driftRunning":"Снимаем показания — не трогайте стики…","driftDone":"Проверка завершена.","verdictClean":"Дрифта нет","verdictMinor":"Небольшой сдвиг","verdictDrifting":"Дрифт","verdictPending":"Не проверено","vibrateUnsupported":"Этот геймпад не отдаёт вибрацию через браузер.","vibrateRunning":"Вибрируем…","vibrateDone":"Команда отправлена. Ничего не почувствовали — дело в моторчиках или в соединении.","stickNames":["Левый стик","Правый стик"],"driftMax":"Максимум","driftAverage":"Среднее","driftDeadZone":"Нужна мёртвая зона"}'
+  >
+    <div data-status aria-live="polite" class="text-sm text-zinc-600 dark:text-zinc-300">
+      Геймпад не найден. Подключите его и нажмите любую кнопку.
+    </div>
+
+    <div
+      data-empty
+      data-first-control
+      class="rounded-xl border border-dashed border-zinc-300 dark:border-zinc-600 p-6 text-center text-sm text-zinc-500 dark:text-zinc-400"
+    >
+      Ждём геймпад. Браузер показывает его только после первого настоящего нажатия — нажмите
+      любую кнопку.
+    </div>
+
+    <div data-live hidden class="space-y-5">
+      <div class="flex flex-wrap items-end gap-4">
+        <label data-pad-select-wrap hidden class="flex flex-col gap-1 text-sm">
+          <span class="text-zinc-600 dark:text-zinc-300">Геймпад</span>
+          <select
+            data-pad-select
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          ></select>
+        </label>
+
+        <label class="flex flex-col gap-1 text-sm">
+          <span class="text-zinc-600 dark:text-zinc-300">Подписи кнопок</span>
+          <select
+            data-style-select
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="auto">Определить автоматически</option>
+            <option value="xbox">Xbox (A/B/X/Y)</option>
+            <option value="playstation">PlayStation (×/○/□/△)</option>
+            <option value="nintendo">Nintendo (B/A/Y/X)</option>
+            <option value="generic">Номера входов</option>
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-1 text-sm">
+          <span class="text-zinc-600 dark:text-zinc-300">
+            Мёртвая зона <span data-deadzone-value class="font-semibold tabular-nums">10%</span>
+          </span>
+          <input
+            data-deadzone
+            type="range"
+            min="0"
+            max="40"
+            step="1"
+            value="10"
+            class="h-10 w-48 accent-zinc-900 dark:accent-zinc-100"
+          />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Геймпад</div>
+          <span data-name class="text-sm font-semibold break-words">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Слот</div>
+          <span data-index class="text-lg font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Раскладка</div>
+          <span data-mapping class="text-sm font-semibold">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Vendor:Product</div>
+          <span data-vendor class="text-sm font-semibold tabular-nums">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Кнопки / оси</div>
+          <span class="text-lg font-semibold tabular-nums">
+            <span data-buttons-count>0</span> / <span data-axes-count>0</span>
+          </span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Вибрация</div>
+          <span data-vibration class="text-lg font-semibold">—</span>
+        </div>
+      </div>
+
+      <div data-buttons class="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-9"></div>
+
+      <div data-sticks class="grid gap-3 sm:grid-cols-2"></div>
+
+      <div class="space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            data-btn-drift
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Проверить дрифт стиков
+          </button>
+          <span data-drift-status aria-live="polite" class="text-sm text-zinc-600 dark:text-zinc-300"
+          ></span>
+        </div>
+        <div data-drift-results class="space-y-2"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          data-btn-vibrate
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40"
+        >
+          Проверить вибрацию
+        </button>
+        <span data-vibrate-status aria-live="polite" class="text-sm text-zinc-600 dark:text-zinc-300"
+        ></span>
+      </div>
+
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-300">
+          <span>
+            Проверено <span data-tested class="font-semibold tabular-nums">0</span> из
+            <span data-total class="font-semibold tabular-nums">0</span> входов
+          </span>
+          <span data-percent class="font-semibold tabular-nums">0%</span>
+        </div>
+        <div class="h-3 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+          <div data-bar class="h-full w-0 rounded-full bg-emerald-500 transition-[width]"></div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Ещё не проверено</div>
+        <div data-remaining class="mt-1 text-sm text-zinc-700 dark:text-zinc-200"></div>
+      </div>
+
+      <details class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+        <summary class="cursor-pointer text-sm font-medium">Исходные значения осей</summary>
+        <div data-axes class="mt-3 space-y-2"></div>
+      </details>
+
+      <button
+        data-btn-reset
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Сбросить тест
+      </button>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/gamepad-tester/mount";
+  const el = document.getElementById("gamepad-tester");
+  if (el) mount(el);
+</script>

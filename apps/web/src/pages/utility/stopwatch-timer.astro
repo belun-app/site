@@ -1,0 +1,338 @@
+---
+import StopwatchTool from "../../components/StopwatchTool.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  countdownRows,
+  exampleLap,
+  handErrorRows,
+  handErrorSeconds,
+  lapPaceRows,
+} from "../../lib/stopwatch-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-2 pr-4 align-top";
+const num = `${td} font-mono tabular-nums whitespace-nowrap`;
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const chip =
+  "inline-flex items-center min-h-8 px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+
+const countdowns = countdownRows("en");
+const errors = handErrorRows("en");
+const errorSeconds = handErrorSeconds("en");
+const paces = lapPaceRows("en");
+const example = exampleLap("en");
+
+/** Where the error comes from: two rows of our own code, the rest is NIST SP 960-12, 5.C.2. */
+const ACCURACY = [
+  {
+    source: "The browser's clock the count runs on",
+    size: "about 1 ms",
+    note: "Both the stopwatch and the timer read the system clock, so a background tab does not throw the count off.",
+  },
+  {
+    source: "Redrawing the digits",
+    size: "33 ms",
+    note: "Changes what you can read on the run. On pause the display shows exactly what was measured.",
+  },
+  {
+    source: "Constant bias of one person",
+    size: "up to 120 ms",
+    note: "Some people press a little before the signal, some a little after.",
+  },
+  {
+    source: "Spread between that person's attempts",
+    size: "up to 230 ms",
+    note: "Standard deviation of the worst of four operators.",
+  },
+  {
+    source: "The worst single press",
+    size: "over 700 ms",
+    note: "The worst of forty measurements in the same test.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/stopwatch-timer"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/utility/stopwatch-timer" }]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="stopwatch-timer"
+  name="Stopwatch / Timer"
+  heading="Online Stopwatch & Timer with Laps"
+  title="Online Stopwatch & Timer — Laps, Alarm, Full Screen"
+  description="Online stopwatch with laps, pace, interval beeps and CSV export, plus a countdown timer with an alarm. Your time survives a page reload."
+  intro="A combined stopwatch and countdown timer that runs entirely in your browser. Time anything to the hundredth of a second, record unlimited laps with the fastest and slowest marked, add a beep every 30 seconds, or enter the lap length to see the pace of every lap. The countdown timer has presets from 1 to 30 minutes and an alarm that is scheduled the moment you press Start. Full-screen mode keeps the buttons with the clock."
+  howTo={[
+    {
+      name: "Start the stopwatch",
+      text: "Press Start or Space. The L key or the Lap button marks a split, the same button pauses, and Reset goes back to zero and clears the laps.",
+    },
+    {
+      name: "Add a beep and the lap length",
+      text: "In Beep every choose from 10 seconds to 10 minutes or a custom interval. In Lap length type the metres: every lap gets its pace in minutes per kilometre.",
+    },
+    {
+      name: "Take the result away",
+      text: "The line under the table gives the number of laps, the average lap and the spread. Copy table puts the laps on the clipboard for Excel or Google Sheets, Download CSV saves a file.",
+    },
+    {
+      name: "Open Timer for a countdown",
+      text: "Tap a preset or type hours, minutes and seconds, then press Start. Full screen stretches the clock together with its buttons, and Escape brings the page back. Safari on iPhone cannot do that, so the button is hidden there.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Does the stopwatch keep running if I switch tabs?",
+      answer: "Yes. The timing is based on the system clock, not on screen redraws, so the elapsed time stays accurate even if the browser tab is in the background or the screen sleeps. The display catches up when you return.",
+    },
+    {
+      question: "Is my time saved if I reload or close the page?",
+      answer: "After a reload the stopwatch goes on from the same time with all its laps: the measurement is stored in your browser. If the tab was closed, the page offers to continue that measurement or delete it the next time you open it, for 24 hours. Reset erases the stored copy too.",
+    },
+    {
+      question: "How do I get a beep every 30 seconds?",
+      answer: "Under the stopwatch choose Beep every: 30 s and press Start. The custom option takes any interval from 5 seconds to an hour. The count does not stop, and the beeps sound in a background tab as well.",
+    },
+    {
+      question: "Will the timer make a sound when it finishes?",
+      answer: "Yes. Three beeps are queued on the browser's audio clock the moment you press Start, so they sound on time even if the tab is in the background, and the display flashes red. The tab must stay open. After a reload the browser blocks sound until the first click, and the page says so.",
+    },
+    {
+      question: "Why does it show hundredths and not milliseconds?",
+      answer: "A third digit would be made up. The clock itself is good to about a millisecond, but in the test described in the NIST guide the spread of hand timing reached 230 ms. Trust tenths and read hundredths as detail.",
+    },
+    {
+      question: "Can I copy or save the lap times?",
+      answer: "Yes, as a table or a CSV file. The Split, s column holds plain seconds, so a spreadsheet can calculate with it. With a lap length entered, pace and speed columns are added.",
+    },
+    {
+      question: "Will the timer go off if my phone screen locks?",
+      answer: "While a timer or the stopwatch runs, the page asks the browser to keep the screen on, so most phones do not lock by themselves. If you lock it, the phone pauses the page and its sound, so the alarm cannot ring while locked. After unlocking, the countdown shows the correct time and any overdue beeps sound at once. For an alarm on a locked phone, use the built-in Clock app.",
+    },
+    {
+      question: "Are there keyboard shortcuts?",
+      answer: "Yes. Space starts and pauses, L records a lap, R resets and F switches full screen, on whichever tab is open. Shortcuts are ignored while you type in the time fields.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes Calculator",
+      description: "Speaking time for a script at slow, average and fast pace.",
+    },
+    {
+      slug: "pomodoro-timer",
+      category: "utility",
+      name: "Pomodoro Timer",
+      description: "25 minutes of work and 5 of rest, with the phases switching on their own.",
+    },
+    {
+      slug: "pace-calculator",
+      category: "math",
+      name: "Pace Calculator",
+      description: "Running pace, finish time and a split table for any distance.",
+    },
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Online Metronome",
+      description: "Tempo in BPM with subdivisions and accents.",
+    },
+    {
+      slug: "chess-clock",
+      category: "utility",
+      name: "Chess Clock",
+      description: "Two-player chess clock with increment, delay and full screen.",
+    },
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Time Duration Calculator",
+      description: "Time between two clock times, across midnight too.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Timestamp Converter",
+      description: "Convert Unix timestamps to readable dates.",
+    },
+  ]}
+>
+  <StopwatchTool lang="en" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="lap-pace">
+      <h2 class="text-xl font-semibold mb-2">What pace is a 400 m lap?</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A 400 m lap in 1:36 is {example.pace} per kilometre, {example.mile} per mile, or {
+          example.kmh
+        } km/h. Type the lap length under the clock to get the pace per kilometre for every lap
+        you record.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse" data-lap-pace>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th scope="col" class={th}>400&nbsp;m lap</th>
+              <th scope="col" class={th}>Min/km</th>
+              <th scope="col" class={th}>Min/mile</th>
+              <th scope="col" class={th}>Km/h</th>
+              <th scope="col" class={th}>5 km</th>
+              <th scope="col" class={th}>10 km</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              paces.map((row) => (
+                <tr class={rowCls}>
+                  <td class={num}>{row.lap}</td>
+                  <td class={num}>{row.pace}</td>
+                  <td class={num}>{row.mile}</td>
+                  <td class={num}>{row.kmh}</td>
+                  <td class={num}>{row.run5}</td>
+                  <td class={num}>{row.run10}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        400 metres is the inside lane; a lap in the outer lanes is longer. For other distances and
+        splits there is the <a
+          href="/math/pace-calculator/"
+          class="underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900"
+          >pace calculator</a
+        >.
+      </p>
+    </section>
+
+    <section id="accuracy">
+      <h2 class="text-xl font-semibold mb-2">Hundredths, milliseconds and your reaction time</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Nearly every online stopwatch promises millisecond accuracy. On paper that is true, since
+        the browser's clock does know the time that finely. In practice your finger sits between
+        the event and the button. In a test described in the NIST guide, four operators timed a
+        reference signal ten times each; this is how they compare with the program itself.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>Source of error</th>
+              <th class={th}>Size</th>
+              <th class={th}>What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ACCURACY.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.source}</td>
+                  <td class={`${td} font-mono whitespace-nowrap text-zinc-500 dark:text-zinc-400`}>{row.size}</td>
+                  <td class={`${td} text-zinc-500 dark:text-zinc-400`}>{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-6 mb-4 max-w-2xl">
+        The NIST examples allow {errorSeconds} s for a hand-timed measurement. The longer the
+        measurement, the smaller its share:
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse" data-hand-error>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>Measured time</th>
+              <th class={th}>{errorSeconds} s is</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              errors.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.measured}</td>
+                  <td class={`${td} font-mono`}>{row.percent}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Two practical rules follow. Trust tenths, treat hundredths as detail, and do not compare
+        two people's times more finely than half a second: that compares their reactions, not
+        the event. And the running total is more accurate than any single lap. A late Lap tap
+        lengthens one split and shortens the next by exactly as much, so the Total column only
+        carries the error of the start and of the last tap, however many laps lie between.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Source: <a
+          href="https://www.nist.gov/publications/stopwatch-and-timer-calibrations-2009-edition"
+          class="underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900"
+          rel="noopener">NIST SP 960-12, Stopwatch and Timer Calibrations (2009)</a
+        >, sections 5.B.2 and 5.C.2.
+      </p>
+    </section>
+
+    <section id="intervals">
+      <h2 class="text-xl font-semibold mb-2">How long to set the countdown</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The presets cover 1, 3, 5, 10, 15, 25 and 30 minutes, and anything else can be typed in, up
+        to 99 hours. These are common lengths, not rules. Tap one to load it into the timer above.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-2xl text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+              <th class={th}>For</th>
+              <th class={th}>How long</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              countdowns.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.what}</td>
+                  <td class={td}>
+                    <span class="flex flex-wrap gap-2">
+                      {row.links.map((item) => (
+                        <a
+                          href={item.href}
+                          class={chip}
+                          aria-label={`Timer for ${item.label}: ${row.what}`}
+                        >
+                          {item.label}
+                        </a>
+                      ))}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        Interval training and work-and-break cycles need the countdown restarted after every
+        phase. With more than two phases, the
+        <a
+          href="/utility/pomodoro-timer/"
+          class="underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900">Pomodoro
+          Timer</a
+        > switches between them on its own.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/stopwatch-timer/mount";
+  const el = document.getElementById("stopwatch-timer");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,142 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/unit-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/unit-converter" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="unit-converter"
+  name="Unit Converter"
+  heading="Unit Converter — Length, Weight, Temperature & Volume"
+  title="Unit Converter — Length, Weight, Temperature & Volume | belun.app"
+  description="Convert between units of length, weight, temperature, and volume instantly. Metric and imperial."
+  intro="Enter a value and pick a unit to see instant conversions across all related units. Covers length (mm to miles), weight (mg to tonnes), temperature (°C, °F, K), and volume (ml to gallons). Everything runs in your browser — nothing is sent to any server."
+  faq={[
+    {
+      question: "Does this use US or UK gallons?",
+      answer: "US gallons (1 gal = 3.78541 l). UK imperial gallons are larger (4.54609 l). If you need UK gallons, multiply the US gallon result by 0.8327.",
+    },
+    {
+      question: "Are the unit conversions exact?",
+      answer: "Results are rounded to 7 significant digits. The factors themselves are exact by definition: 1 inch is 0.0254 m and 1 pound is 0.45359237 kg, so that rounding is the only difference from the exact value.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Calculate percentage of a number, change, and difference.",
+    },
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Triangle Calculator",
+      description: "Calculate area, perimeter, and angles from three sides.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+  ]}
+>
+  <div id="unit-converter" class="space-y-5">
+    <div class="flex flex-wrap items-center gap-3">
+      <label
+        for="uc-category"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300 shrink-0"
+      >
+        Category
+      </label>
+      <select
+        id="uc-category"
+        data-category
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="length">Length</option>
+        <option value="weight">Weight / Mass</option>
+        <option value="temperature">Temperature</option>
+        <option value="volume">Volume</option>
+      </select>
+    </div>
+
+    <div class="flex flex-wrap gap-3">
+      <input
+        data-value
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        value="1"
+        aria-label="Value to convert"
+        class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <select
+        data-from-unit
+        aria-label="From unit"
+        class="flex-1 min-w-44 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+      </select>
+    </div>
+
+    <div data-results class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Unit conversion reference points</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Imperial units remain in daily use in the US, Myanmar and Liberia. Kelvin starts at absolute
+        zero (−273.15 °C), so it never goes negative; add 273.15 to a Celsius value to get kelvins.
+      </p>
+      <div class="overflow-x-auto mb-4">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Scale</th>
+              <th class="py-2 pr-4 font-medium">Water freezes</th>
+              <th class="py-2 pr-4 font-medium">Human body</th>
+              <th class="py-2 pr-4 font-medium">Water boils</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Celsius</td>
+              <td class="py-1.5 pr-4">0 °C</td>
+              <td class="py-1.5 pr-4">37 °C</td>
+              <td class="py-1.5 pr-4">100 °C</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Fahrenheit</td>
+              <td class="py-1.5 pr-4">32 °F</td>
+              <td class="py-1.5 pr-4">98.6 °F</td>
+              <td class="py-1.5 pr-4">212 °F</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Kelvin</td>
+              <td class="py-1.5 pr-4">273.15 K</td>
+              <td class="py-1.5 pr-4">310.15 K</td>
+              <td class="py-1.5 pr-4">373.15 K</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A 5K is 3.107 miles and a 42.195 km marathon 26.22 miles. UK body weight often comes in
+        stone: 1 stone is 14 lb or 6.35 kg. A US cup holds 236.6 ml; the 250 ml cup is the Australian
+        one. A US tablespoon is 14.79 ml and a US fluid ounce 29.57 ml. The UK gallon is about 20%
+        larger, so British miles-per-gallon figures run about 20% higher for the same car.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/unit-converter/mount";
+  const el = document.getElementById("unit-converter");
+  if (el) mount(el);
+</script>

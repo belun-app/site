@@ -1,0 +1,226 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/credit-card-validator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/credit-card-validator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="credit-card-validator"
+  name="Проверка номера банковской карты"
+  heading="Проверка номера карты — алгоритм Луна и определение платёжной системы"
+  title="Проверка номера карты онлайн — алгоритм Луна | belun.app"
+  description="Проверка номера карты по алгоритму Луна и определение платёжной системы: Visa, Mastercard, Amex, Discover, «Мир». Номер не покидает браузер."
+  intro="Вставьте номер карты и посмотрите, корректен ли он структурно: контрольная сумма по алгоритму Луна, количество цифр и платёжная система, определённая по префиксу IIN. Пригодится, чтобы протестировать форму оплаты, разобраться со сбоем на кассе или поймать опечатку до того, как платёж не пройдёт. Всё считается в браузере — номер не покидает страницу."
+  faq={[
+    {
+      question: "Что такое алгоритм Луна?",
+      answer: "Контрольная сумма, опубликованная инженером IBM Хансом Петером Луном в 1954 году. Справа налево каждая вторая цифра удваивается (из результата больше 9 вычитается 9), всё складывается, и у корректного номера сумма делится на 10. Так ловятся все ошибки в одной цифре и почти все перестановки соседних.",
+    },
+    {
+      question: "Если проверка пройдена, карта рабочая?",
+      answer: "Нет. Контрольная сумма Луна показывает только внутреннюю согласованность цифр — она ловит опечатки и переставленные символы. Существует ли счёт, есть ли на нём деньги и не истёк ли срок, ответит лишь банк-эмитент через платёжного провайдера.",
+    },
+    {
+      question: "Какие платёжные системы распознаются?",
+      answer: "Visa, Mastercard, American Express, Discover, JCB, Diners Club, UnionPay, Maestro и «Мир». Определение идёт по опубликованным диапазонам IIN, поэтому корректный номер системы вне этого списка покажется нераспознанным.",
+    },
+    {
+      question: "Почему у моей карты определилась не та система?",
+      answer: "Диапазоны IIN периодически переназначают, а часть кобрендовых и региональных карт использует префиксы вне опубликованных диапазонов своей системы. Результаты проверки Луна и длины при этом остаются верными.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "MD5, SHA-1 и SHA-256 прямо в браузере.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Тестер регулярных выражений",
+      description: "Проверка регулярок на живом тексте.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "Генератор UUID",
+      description: "UUID версии 4 по одному или пачкой.",
+    },
+    {
+      slug: "password-strength-checker",
+      category: "utility",
+      name: "Проверка надёжности пароля",
+      description: "Оценка того, сколько пароль продержится при подборе.",
+    },
+  ]}
+>
+  <div
+    id="credit-card-validator"
+    class="space-y-5"
+    data-valid-text="Номер корректен"
+    data-invalid-text="Номер некорректен"
+    data-waiting-text="Введите номер карты для проверки"
+    data-pass-text="Пройдена"
+    data-fail-text="Не пройдена"
+    data-unknown-text="Не распознана"
+    data-digits-word="цифр"
+    data-expected-word="допустимо"
+    data-cvv-template="{n} цифры"
+    data-issue-non-digits="Учитываются только цифры, пробелы и дефисы."
+    data-issue-unknown-brand="Ни одна крупная платёжная система не использует такой префикс, так что номер не мог быть выпущен."
+    data-issue-bad-length="Неверное количество цифр для этой платёжной системы."
+    data-issue-luhn="Контрольная сумма Луна не сходится — обычно это опечатка или переставленные цифры."
+  >
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-input
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="4111 1111 1111 1111"
+        aria-label="Номер карты"
+        class="flex-1 min-w-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-lg font-mono tracking-wider focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div
+      data-verdict
+      aria-live="polite"
+      class="rounded-xl border px-4 py-3 border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400"
+    >
+      <p data-verdict-text class="text-base font-medium"></p>
+      <p data-issue class="mt-1 text-sm"></p>
+    </div>
+
+    <div data-details class="hidden">
+      <dl class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Платёжная система
+          </dt>
+          <dd data-brand class="mt-1 text-sm font-medium">—</dd>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Контрольная сумма Луна
+          </dt>
+          <dd data-luhn class="mt-1 text-sm font-medium">—</dd>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Длина</dt>
+          <dd data-length class="mt-1 text-sm font-medium">—</dd>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            IIN (первые 6 цифр)
+          </dt>
+          <dd data-iin class="mt-1 text-sm font-mono font-medium">—</dd>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <dt class="text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Код безопасности
+          </dt>
+          <dd data-cvv class="mt-1 text-sm font-medium">—</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class="space-y-2">
+      <h2 class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        Попробуйте опубликованный тестовый номер
+      </h2>
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-sample="4111111111111111"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Visa
+        </button>
+        <button
+          data-sample="5555555555554444"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Mastercard
+        </button>
+        <button
+          data-sample="378282246310005"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Amex
+        </button>
+        <button
+          data-sample="6011111111111117"
+          type="button"
+          class="px-3 py-1.5 text-xs font-mono rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Discover
+        </button>
+      </div>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">
+        Это номера из песочниц, опубликованные платёжными провайдерами. Реального счёта за ними нет.
+      </p>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что ловит контрольная цифра Луна, а что пропускает</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Патент на метод Лун подал в 1954 году, срок его давно истёк. Та же контрольная цифра стоит в IMEI телефонов, в канадских номерах социального страхования и в американских идентификаторах медработников (NPI). Для 4111 1111 1111 1111 удвоенные цифры дают 8 + 7 × 2 = 22, остальные 8, итог 30 делится на 10.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Ошибка в любой одной цифре ловится всегда. Перестановка двух соседних тоже, кроме единственного случая: 09 и 90 дают одинаковую сумму. Секретного ключа нет, поэтому форма оплаты отсеивает опечатку ещё до обращения к платёжной сети.</p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что кодируют первые цифры номера карты</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Нумерацию карт задаёт ISO/IEC 7812, и первая цифра там обозначает отрасль. Номер эмитента (IIN) раньше состоял из шести цифр. В 2017 году стандарт удлинил его до восьми, а Visa и Mastercard перевели свои сети в апреле 2022-го, и BIN-справочники с жёстко прописанной шестёркой перестали работать. Для определения платёжной системы шести цифр в разборе выше по-прежнему хватает.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Начало номера</th>
+              <th class="py-2 pr-4 font-medium">Отрасль</th>
+              <th class="py-2 pr-4 font-medium">Системы</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">3</td>
+              <td class="py-1.5 pr-4">Путешествия и развлечения</td>
+              <td class="py-1.5 pr-4">Amex, JCB, Diners Club</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">4</td>
+              <td class="py-1.5 pr-4">Банки и финансы</td>
+              <td class="py-1.5 pr-4">Visa</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">5</td>
+              <td class="py-1.5 pr-4">Банки и финансы</td>
+              <td class="py-1.5 pr-4">Mastercard</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/credit-card-validator/mount";
+  const el = document.getElementById("credit-card-validator");
+  if (el) mount(el);
+</script>

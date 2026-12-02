@@ -1,0 +1,192 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/pdf/pdf-page-rotator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/pdf/pdf-page-rotator" }]}
+  category="pdf"
+  categoryLabel="PDF Tools"
+  slug="pdf-page-rotator"
+  name="PDF Page Rotator"
+  heading="Rotate PDF Pages Online"
+  title="Rotate PDF Pages Online | belun.app"
+  description="Rotate individual pages or a whole PDF by 90°, 180°, or 270° and download the fixed file, right in your browser."
+  intro="Fix a PDF that opens sideways, or turn a few scanned pages the right way up. Choose 90°, 180°, or 270°, apply it to every page or just the ones you name, and download the corrected file. The rotation runs in your browser on a PDF engine written from scratch, so nothing is uploaded."
+  faq={[
+    {
+      question: "Can I rotate a password-protected PDF?",
+      answer: "Not directly. Encrypted files are rejected with a clear message. Open the PDF in a reader, save an unprotected copy, then rotate that.",
+    },
+    {
+      question: "How large a PDF can I rotate?",
+      answer: "The tool sets no size limit. The whole file is held in memory while it is processed, so the ceiling is your device's RAM: a phone gives up on a large scan sooner than a laptop.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "PDF Splitter",
+      description: "Split a PDF or extract page ranges, no upload.",
+    },
+    {
+      slug: "pdf-to-word-converter",
+      category: "pdf",
+      name: "PDF to Word Converter",
+      description: "Convert PDF files to editable Word documents.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "PDF Merger",
+      description: "Combine several PDFs into one file, no upload.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+  ]}
+>
+  <div id="pdf-page-rotator" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-reading-text="Reading…"
+      data-rotating-text="Rotating…"
+      data-not-pdf-text="Please choose a PDF file."
+      data-pages-text="pages"
+      data-page-text="page"
+      data-done-text="Rotated"
+      data-download-text="Download PDF"
+      data-need-file-text="Add a PDF first."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop a PDF file here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose file
+        <input aria-label="Choose a file" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files stay on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <p data-file-info class="text-sm font-medium"></p>
+
+    <!-- Controls -->
+    <div data-controls class="hidden space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4">
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-semibold mb-1">Rotation (clockwise)</legend>
+        <div class="flex flex-wrap gap-4">
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input data-angle type="radio" name="rotate-angle" value="90" checked class="accent-zinc-900 dark:accent-zinc-100" />
+            90° right
+          </label>
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input data-angle type="radio" name="rotate-angle" value="180" class="accent-zinc-900 dark:accent-zinc-100" />
+            180° flip
+          </label>
+          <label class="flex items-center gap-2 text-sm cursor-pointer">
+            <input data-angle type="radio" name="rotate-angle" value="270" class="accent-zinc-900 dark:accent-zinc-100" />
+            270° left
+          </label>
+        </div>
+      </fieldset>
+
+      <div>
+        <label class="block text-sm mb-1" for="pdf-rotate-ranges">Pages to rotate</label>
+        <input
+          id="pdf-rotate-ranges"
+          data-ranges-input
+          type="text"
+          placeholder="all pages"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-1">
+          Leave empty for the whole PDF, or use a range like 2, 4-6.
+        </p>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-rotate
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Rotate PDF
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download PDF
+      </a>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Viewer rotation vs. saved PDF rotation</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Turning a page inside most PDF viewers only changes how it is displayed on that screen. The file itself is unchanged, so the next reader, or a fresh reopen, shows the original orientation. A permanent fix has to be written into the document.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Each PDF page stores its orientation as a <code>/Rotate</code> number. This tool rewrites that number and adds your angle to the old one: a page already at 90° that gets another 90° ends up at 180°. Because the output is rebuilt from its pages, the bookmark outline of the original is not kept.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Problem page</th>
+              <th class="py-2 pr-4 font-medium">Angle to pick</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Portrait sheet scanned as landscape</td>
+              <td class="py-1.5 pr-4">90° (or 270° if it leans the other way)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Sheet fed into the scanner upside down</td>
+              <td class="py-1.5 pr-4">180°</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pdf-page-rotator/mount";
+  const el = document.getElementById("pdf-page-rotator");
+  if (el) mount(el);
+</script>

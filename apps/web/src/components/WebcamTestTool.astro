@@ -1,0 +1,566 @@
+---
+/**
+ * The webcam test widget, one markup for EN and RU. Behaviour lives in tools/webcam-test/mount.ts;
+ * the EN messages are its defaults, the RU ones come from here.
+ */
+import { formatNumber } from "@belun/tool-engines/_num";
+import { CALL_PROFILES, type CallProfile } from "@belun/tool-engines/system/webcam-test";
+import { LIGHT_NAMES, NOISE_NAMES } from "../lib/webcam-tables";
+
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const ruMessages = {
+  unsupported:
+    "Ваш браузер не поддерживает доступ к камере. Откройте страницу в Chrome, Яндекс Браузере, Firefox или Safari.",
+  insecure: "Браузеры дают камеру только страницам с HTTPS. Откройте этот адрес через https://.",
+  waiting: "Ожидание разрешения на доступ к камере…",
+  blocked:
+    "Доступ к камере заблокирован. Разрешите его в настройках сайта в браузере и попробуйте снова.",
+  dismissed:
+    "Запрос камеры закрыт без ответа. Нажмите «Начать проверку» ещё раз и выберите «Разрешить».",
+  blockedSystem:
+    "Сайту камера разрешена, но операционная система не даёт её браузеру. Включите доступ в настройках системы.",
+  notFound: "Камера не найдена. Подключите её или проверьте, что она включена.",
+  busy: "Камера занята другим приложением. Закройте его и попробуйте снова.",
+  failed: "Не удалось получить доступ к камере. Проверьте устройство и попробуйте снова.",
+  live: "Камера включена. Смотрите картинку, вывод под ней и показатели.",
+  device: "Камера",
+  stopped: "Проверка остановлена. Камера и её индикатор должны быть выключены.",
+  snapshotReady: "Снимок готов — скачайте его ниже или сделайте новый.",
+  mp: "Мп",
+  fps: "к/с",
+  ended:
+    "Камера отключилась или её забрала другая программа. Нажмите «Начать проверку», чтобы проверить снова.",
+  hidden:
+    "Проверка остановлена, пока вкладка была в фоне, — камера выключена. Нажмите «Начать проверку», чтобы продолжить.",
+  checkWait: "Оцениваем картинку…",
+  checkOk: "Камера исправна: картинка живая, света хватает, кадры идут ровно.",
+  checkWarn: "Камера работает, но картинку можно улучшить:",
+  checkFail: "Камера включилась, но с картинкой проблема:",
+  issues: {
+    noFrames:
+      "Кадры не идут. Камеру держит другая программа либо её нужно переподключить или перезагрузить компьютер.",
+    black:
+      "Кадр чёрный. Откройте шторку на объективе, потом закройте другие программы с камерой и выберите другую камеру в списке.",
+    flat: "Весь кадр одного цвета. Объектив закрыт или в списке выбрана виртуальная камера без источника.",
+    frozen:
+      "Картинка не меняется совсем. Это неподвижное изображение виртуальной камеры или камера зависла: переподключите её.",
+    slowDark:
+      "Мало света и всего {fps} к/с: в темноте камера удлиняет выдержку. Включите лампу перед собой.",
+    slowMode:
+      "Камера сама отдаёт в этом режиме {reported} к/с. Запустите «Проверить разрешения» и выберите режим поменьше.",
+    slow: "{fps} к/с вместо {reported}. Закройте тяжёлые вкладки и воткните камеру прямо в компьютер, без хаба.",
+    dark: "Темно. Поставьте лампу перед собой, за монитором.",
+    bright: "Пересвет. Уберите лампу или солнце от объектива и от лица.",
+    backlit: "Фон ярче вас: похоже, за спиной окно. Повернитесь к нему лицом.",
+    lowRes: "Низкое разрешение ({resolution}). Проверьте, та ли камера и тот ли режим выбраны.",
+  },
+  light: LIGHT_NAMES.ru,
+  noise: NOISE_NAMES.ru,
+  micStart: "Проверить микрофон",
+  micStop: "Выключить микрофон",
+  micWaiting: "Ожидание разрешения на микрофон…",
+  micSpeak: "Скажите что-нибудь.",
+  micSilent: "Тишина. Микрофон выключен кнопкой или в системе выбрано другое устройство.",
+  micBlocked: "Доступ к микрофону запрещён. Разрешите его там же, где и камеру.",
+  micNotFound: "Микрофон не найден.",
+  micFailed: "Не удалось открыть микрофон: возможно, его держит другая программа.",
+  micEnded: "Микрофон отключился.",
+  micLevels: {
+    clipping: "Перегрузка. Уменьшите громкость микрофона.",
+    silent: "Тишина.",
+    "very-quiet": "Очень тихо. Подвиньтесь ближе или прибавьте громкость микрофона.",
+    quiet: "Тихо, но слышно.",
+    good: "Вас хорошо слышно.",
+    loud: "Громко, почти перегрузка.",
+  },
+  recording: "Остановить запись ({left} с)",
+  recordUnsupported: "Этот браузер не умеет записывать видео с камеры.",
+  recordReady: "Клип готов: включите его ниже и проверьте картинку, микрофон и динамики.",
+  recordSilent: "Клип готов, но без звука: нет доступа к микрофону.",
+  scanning: "Проверяем режим {n} из {total}…",
+  scanDone: "Работают {n} из {total} стандартных размеров. Самый большой: {max}.",
+  scanNone: "Камера не приняла ни один стандартный размер.",
+  scanYes: "есть",
+  scanNo: "нет",
+  scanFps: "измерено {measured} к/с, обещано {reported}",
+  scanFpsOnly: "измерено {measured} к/с",
+  scanPromised: "обещано {reported} к/с",
+  scanBest: "Самый большой плавный размер: {best}, {fps} к/с.",
+  scanNoBest: "Ни один размер не дал {full} к/с. Включите лампу и проверьте ещё раз.",
+  scanSlowCamera: "Сама камера ни в одном размере не обещает больше {fps} к/с.",
+  scanScaled:
+    "Этот браузер может масштабировать кадр сам, поэтому размеры меньше максимума не всегда режимы камеры.",
+  callStarting: "Соединяем…",
+  callReading: "{size}, {fps} к/с, {mbps} Мбит/с.",
+  callCpu:
+    "Компьютер не успевает сжимать столько и снижает качество. Закройте тяжёлые программы или выберите размер меньше.",
+  callDrops:
+    "Часть кадров теряется: камера даёт {camera} к/с. Мало битов для такой картинки или занят процессор.",
+  callOk: "Компьютер успевает.",
+  callFailed: "Браузер не смог запустить вид со стороны.",
+  controls: {
+    names: {
+      brightness: "Яркость",
+      contrast: "Контраст",
+      saturation: "Насыщенность",
+      sharpness: "Резкость",
+      exposureCompensation: "Поправка экспозиции",
+      exposureTime: "Выдержка",
+      colorTemperature: "Цветовая температура",
+      focusDistance: "Фокус",
+      zoom: "Зум",
+      exposureMode: "Автоэкспозиция",
+      whiteBalanceMode: "Автобаланс белого",
+      focusMode: "Автофокус",
+      torch: "Фонарик",
+    },
+    failed: "Камера не приняла это значение.",
+  },
+  savedRemove: "Убрать замер",
+  report: {
+    title: "Проверка веб-камеры",
+    camera: "Камера",
+    resolution: "Разрешение",
+    max: "Максимум драйвера",
+    fps: "Кадров в секунду",
+    measured: "измерено",
+    reported: "заявлено",
+    light: "Яркость кадра",
+    noise: "Шум",
+    verdict: "Вывод",
+    scan: "Работающие размеры",
+    mic: "Микрофон",
+  },
+};
+
+const t = ru
+  ? {
+      ready:
+        "Нажмите «Начать проверку» и разрешите доступ к камере. Видео не покидает ваше устройство.",
+      start: "Начать проверку",
+      stop: "Остановить",
+      camera: "Камера",
+      quality: "Разрешение",
+      quality1080: "До 1080p",
+      qualityMax: "Максимальное (до 4K)",
+      mirror: "Зеркалить",
+      grid: "Сетка кадра",
+      preview: "Картинка с камеры",
+      checking: "Оцениваем картинку…",
+      mic: "Проверить микрофон",
+      record: "Записать 10 секунд",
+      scan: "Проверить разрешения",
+      snapshot: "Сделать снимок",
+      fullscreen: "На весь экран",
+      save: "Запомнить замер",
+      report: "Скопировать отчёт",
+      call: "Как вас увидят на звонке",
+      callOff: "Выключено",
+      callVideo: "Картинка после сжатия, как на звонке",
+      callHint: "Первые секунды картинка может быть мягче: кодировщик подстраивается под поток.",
+      controls: "Настройки камеры",
+      controlsHint: "Действуют, пока камера открыта: закрыли тест — камера может их забыть.",
+      controlsReset: "Вернуть как было",
+      clip: "Записанный клип",
+      clipDownload: "Скачать клип",
+      snapshotDownload: "Скачать снимок (PNG)",
+      savedTitle: "Замеры",
+      savedHead: ["Кадр", "Камера", "Размер", "FPS", "Яркость", "Шум", "Вывод"],
+      tiles: {
+        resolution: "Разрешение",
+        label: "Качество",
+        max: "Максимум драйвера",
+        ratio: "Соотношение сторон",
+        megapixels: "Мегапиксели",
+        reported: "Заявленный FPS",
+        measured: "Измеренный FPS",
+        light: "Яркость кадра",
+        noise: "Шум",
+        focus: "Резкость от лучшей",
+      },
+    }
+  : {
+      ready:
+        "Press Start webcam test and allow the camera when the browser asks. The video stays on your device.",
+      start: "Start webcam test",
+      stop: "Stop test",
+      camera: "Camera",
+      quality: "Resolution",
+      quality1080: "Up to 1080p",
+      qualityMax: "Maximum (up to 4K)",
+      mirror: "Mirror",
+      grid: "Framing grid",
+      preview: "Camera preview",
+      checking: "Checking the picture…",
+      mic: "Check microphone",
+      record: "Record 10 seconds",
+      scan: "Scan resolutions",
+      snapshot: "Take snapshot",
+      fullscreen: "Full screen",
+      save: "Save this reading",
+      report: "Copy report",
+      call: "How a call shows you",
+      callOff: "Off",
+      callVideo: "Your picture after call compression",
+      callHint: "The first seconds may look softer while the encoder settles on the bit rate.",
+      controls: "Camera settings",
+      controlsHint:
+        "They hold while the camera is open; the camera may forget them after the test.",
+      controlsReset: "Put everything back",
+      clip: "Recorded clip",
+      clipDownload: "Download clip",
+      snapshotDownload: "Download snapshot (PNG)",
+      savedTitle: "Saved readings",
+      savedHead: ["Frame", "Camera", "Size", "FPS", "Light", "Noise", "Verdict"],
+      tiles: {
+        resolution: "Resolution",
+        label: "Quality",
+        max: "Driver maximum",
+        ratio: "Aspect ratio",
+        megapixels: "Megapixels",
+        reported: "Reported FPS",
+        measured: "Measured FPS",
+        light: "Light",
+        noise: "Noise",
+        focus: "Sharpness vs best",
+      },
+    };
+
+/** Reading tiles: the attribute mount.ts writes to and the caption. */
+const tiles = [
+  { attr: "data-resolution", name: t.tiles.resolution },
+  { attr: "data-resolution-label", name: t.tiles.label },
+  { attr: "data-max", name: t.tiles.max },
+  { attr: "data-ratio", name: t.tiles.ratio },
+  { attr: "data-megapixels", name: t.tiles.megapixels },
+  { attr: "data-reported-fps", name: t.tiles.reported },
+  { attr: "data-measured-fps", name: t.tiles.measured },
+  { attr: "data-light", name: t.tiles.light },
+  { attr: "data-noise", name: t.tiles.noise },
+  { attr: "data-focus", name: t.tiles.focus },
+];
+
+const callHints: Record<CallProfile["id"], string> = ru
+  ? { "240": "слабая связь", "360": "обычное видео", "720": "HD", "1080": "Full HD" }
+  : { "240": "weak connection", "360": "standard video", "720": "HD", "1080": "Full HD" };
+const mbit = (kbps: number) => formatNumber(kbps / 1000, lang, { maxDecimals: 2 });
+
+const primaryBtn =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const secondaryBtn =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const selectCls =
+  "min-h-11 max-w-full rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 text-sm";
+const caption = "block text-xs text-zinc-500 dark:text-zinc-400 mb-1";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<div
+  id="webcam-test"
+  class="space-y-4"
+  data-labels={ru ? JSON.stringify(ruMessages) : undefined}
+>
+  <div data-status aria-live="polite" class="text-sm text-zinc-600 dark:text-zinc-300">
+    {t.ready}
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <button data-btn-start type="button" class={primaryBtn}>{t.start}</button>
+    <button data-btn-stop type="button" class={`hidden ${secondaryBtn}`}>{t.stop}</button>
+  </div>
+
+  <div
+    data-help
+    hidden
+    class="max-w-2xl rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200 space-y-2"
+  >
+    {
+      ru ? (
+        <Fragment>
+          <div data-help-code="blocked dismissed" hidden class="space-y-2">
+            <p data-help-browser="chromium">
+              Нажмите значок слева от адреса страницы, включите «Камера» и обновите страницу.
+            </p>
+            <p data-help-browser="yandex">
+              В Умной строке нажмите значок соединения слева от адреса, включите «Камера» и нажмите
+              «Обновить страницу».
+            </p>
+            <p data-help-browser="firefox">
+              Нажмите перечёркнутую камеру слева от адреса, уберите блокировку и начните проверку
+              снова.
+            </p>
+            <p data-help-browser="safari">
+              Откройте Safari → Настройки → Веб-сайты → Камера, выберите для belun.app «Разрешить» и
+              обновите страницу.
+            </p>
+            <p data-help-browser="ios">
+              Откройте меню страницы в адресной строке → Настройки веб-сайта → Камера → Разрешить.
+              Если запрещено всем сайтам: Настройки → Приложения → ваш браузер → Камера.
+            </p>
+            <p data-help-browser="android">
+              Нажмите значок слева от адреса → Разрешения → Камера. Если пункта нет, разрешите камеру
+              самому браузеру: Настройки → Приложения → браузер → Разрешения.
+            </p>
+          </div>
+          <div data-help-code="blockedSystem" hidden>
+            <p>
+              Windows: Параметры → Конфиденциальность → Камера, включите доступ для приложений и для
+              классических приложений. macOS: Системные настройки → Конфиденциальность и безопасность
+              → Камера, включите браузер. Потом перезапустите браузер.
+            </p>
+          </div>
+          <div data-help-code="busy" hidden>
+            <p>
+              Закройте Zoom, Teams, Discord, OBS и другие вкладки с камерой. Программы в трее у часов
+              тоже держат камеру: правый клик → «Выйти».
+            </p>
+          </div>
+          <div data-help-code="notFound" hidden>
+            <p>
+              Нажмите клавишу с камерой на клавиатуре (иногда с Fn), проверьте кабель. В Windows
+              посмотрите диспетчер устройств: Win + R, devmgmt.msc, раздел «Камеры».
+            </p>
+          </div>
+          <p>
+            <a href="#razresheniya" class={link}>
+              Где разрешить камеру в каждом браузере и системе
+            </a>
+          </p>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <div data-help-code="blocked dismissed" hidden class="space-y-2">
+            <p data-help-browser="chromium yandex">
+              Click the icon at the left of the address bar, switch Camera on and reload the page.
+            </p>
+            <p data-help-browser="firefox">
+              Click the crossed-out camera at the left of the address bar, clear the block and start
+              the test again.
+            </p>
+            <p data-help-browser="safari">
+              Open Safari → Settings → Websites → Camera, choose Allow for belun.app and reload the
+              page.
+            </p>
+            <p data-help-browser="ios">
+              Open the page menu in the address bar → Website Settings → Camera → Allow. If every
+              site is refused: Settings → Privacy &amp; Security → Camera, switch your browser on.
+            </p>
+            <p data-help-browser="android">
+              Tap the icon at the left of the address → Permissions → Camera. If it is not there,
+              allow the browser itself: Settings → Apps → your browser → Permissions.
+            </p>
+          </div>
+          <div data-help-code="blockedSystem" hidden>
+            <p>
+              Windows 11: Settings → Privacy &amp; security → Camera, switch on Camera access and Let
+              desktop apps access your camera. macOS: System Settings → Privacy &amp; Security →
+              Camera, switch on your browser. Then restart the browser.
+            </p>
+          </div>
+          <div data-help-code="busy" hidden>
+            <p>
+              Quit Zoom, Teams, Discord, OBS and other tabs with the camera. Apps in the tray next to
+              the clock hold the camera too: right-click → Quit.
+            </p>
+          </div>
+          <div data-help-code="notFound" hidden>
+            <p>
+              Press the camera key on the keyboard (sometimes with Fn) and check the cable. On Windows
+              look into Device Manager: Win + R, devmgmt.msc, section Cameras.
+            </p>
+          </div>
+          <p>
+            <a href="#permissions" class={link}>
+              Where to allow the camera in every browser and system
+            </a>
+          </p>
+        </Fragment>
+      )
+    }
+  </div>
+
+  <div data-panel class="hidden space-y-4">
+    <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+      <label data-camera-wrap hidden class="text-sm min-w-0 max-w-full">
+        <span class={caption}>{t.camera}</span>
+        <select data-camera class={selectCls}></select>
+      </label>
+      <label class="text-sm">
+        <span class={caption}>{t.quality}</span>
+        <select data-quality class={selectCls}>
+          <option value="1080">{t.quality1080}</option>
+          <option value="max">{t.qualityMax}</option>
+        </select>
+      </label>
+      <label class="flex min-h-11 items-center gap-2 text-sm">
+        <input data-mirror type="checkbox" checked class="h-4 w-4" />
+        {t.mirror}
+      </label>
+      <label class="flex min-h-11 items-center gap-2 text-sm">
+        <input data-grid type="checkbox" class="h-4 w-4" />
+        {t.grid}
+      </label>
+    </div>
+    <div
+      data-video-wrap
+      class="relative rounded-xl overflow-hidden bg-zinc-900 [&:fullscreen]:rounded-none [&:fullscreen>video]:h-full [&:fullscreen>video]:object-contain"
+    >
+      <video data-video playsinline muted aria-label={t.preview} class="block w-full"></video>
+      <div data-grid-overlay hidden aria-hidden="true" class="absolute inset-0 pointer-events-none">
+        <div class="absolute inset-y-0 left-1/3 w-px bg-white/60"></div>
+        <div class="absolute inset-y-0 left-2/3 w-px bg-white/60"></div>
+        <div class="absolute inset-x-0 top-1/3 h-px bg-white/60"></div>
+        <div class="absolute inset-x-0 top-2/3 h-px bg-white/60"></div>
+      </div>
+    </div>
+
+    <div
+      data-check
+      data-state="wait"
+      aria-live="polite"
+      class="scroll-mb-4 min-h-32 rounded-xl border border-zinc-300 dark:border-zinc-700 p-4 text-sm leading-relaxed data-[state=ok]:border-emerald-500 data-[state=warn]:border-amber-500 data-[state=fail]:border-red-500"
+    >
+      <p data-check-title class="font-medium">{t.checking}</p>
+      <ul data-check-list class="list-disc pl-5 text-zinc-700 dark:text-zinc-300"></ul>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button data-btn-mic type="button" class={secondaryBtn}>{t.mic}</button>
+      <button data-btn-record type="button" class={secondaryBtn}>{t.record}</button>
+      <button data-btn-scan type="button" class={secondaryBtn}>{t.scan}</button>
+      <button data-btn-snapshot type="button" class={secondaryBtn}>{t.snapshot}</button>
+      <button data-btn-save type="button" class={secondaryBtn}>{t.save}</button>
+      <button data-btn-fullscreen type="button" class={secondaryBtn}>{t.fullscreen}</button>
+      <button data-btn-report type="button" class={secondaryBtn}>{t.report}</button>
+    </div>
+
+    <div data-mic-row hidden class="space-y-2">
+      <div class="h-3 rounded-full overflow-hidden bg-zinc-200 dark:bg-zinc-800">
+        <div data-mic-meter class="h-full w-0 bg-emerald-500"></div>
+      </div>
+      <p data-mic-text aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+    </div>
+
+    <div data-scan-wrap class="hidden space-y-2">
+      <p data-scan-text aria-live="polite" class="text-sm font-medium"></p>
+      <p data-scan-best aria-live="polite" class="text-sm"></p>
+      <ul
+        data-scan-list
+        class="grid gap-x-6 gap-y-1 text-sm tabular-nums sm:grid-cols-2 [&>[data-ok=false]]:text-zinc-500"
+      >
+      </ul>
+    </div>
+
+    <div class="text-xs text-zinc-500 dark:text-zinc-400">
+      {t.camera}: <span data-device class="font-medium text-zinc-700 dark:text-zinc-200">—</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-5">
+      {
+        tiles.map((tile) => (
+          <div class="min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <div class="text-xs text-zinc-500 dark:text-zinc-400">{tile.name}</div>
+            <span
+              {...{ [tile.attr]: "" }}
+              class="text-base font-semibold tabular-nums [overflow-wrap:anywhere]"
+            >
+              —
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <label class="block text-sm">
+      <span class={caption}>{t.call}</span>
+      <select data-call class={selectCls} autocomplete="off">
+        <option value="">{t.callOff}</option>
+        {
+          CALL_PROFILES.map((p) => (
+            <option value={p.id}>
+              {`${p.lines}p, ${mbit(p.kbps)} ${ru ? "Мбит/с" : "Mbit/s"} (${callHints[p.id]})`}
+            </option>
+          ))
+        }
+      </select>
+    </label>
+    <div data-call-wrap class="hidden scroll-mb-4 space-y-2">
+      <video
+        data-call-video
+        playsinline
+        muted
+        aria-label={t.callVideo}
+        class="block w-full rounded-xl bg-zinc-900"
+      >
+      </video>
+      <p data-call-text class="text-sm font-medium tabular-nums"></p>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400">{t.callHint}</p>
+    </div>
+
+    <details
+      data-controls-wrap
+      hidden
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+    >
+      <summary class="min-h-6 cursor-pointer text-sm font-medium">{t.controls}</summary>
+      <div data-controls class="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2"></div>
+      <p data-controls-note aria-live="polite" class="text-sm text-red-600 dark:text-red-400"></p>
+      <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{t.controlsHint}</p>
+      <button data-controls-reset type="button" class={`mt-3 ${secondaryBtn}`}>
+        {t.controlsReset}
+      </button>
+    </details>
+  </div>
+
+  <div data-saved-wrap class="hidden space-y-2">
+    <p class="text-sm font-medium">{t.savedTitle}</p>
+    <div class="overflow-x-auto" tabindex="0" role="region" aria-label={t.savedTitle}>
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+            {t.savedHead.map((name) => <th class="py-2 pr-4 font-medium">{name}</th>)}
+            <th class="py-2"></th>
+          </tr>
+        </thead>
+        <tbody data-saved-body></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div data-record-wrap class="hidden scroll-mb-4 space-y-3">
+    <video
+      data-record-video
+      controls
+      playsinline
+      aria-label={t.clip}
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-900"
+    >
+    </video>
+    <a data-record-download href="#" download="webcam-test.webm" class={`inline-block ${secondaryBtn}`}>
+      {t.clipDownload}
+    </a>
+  </div>
+
+  <div data-snapshot-wrap class="hidden space-y-3">
+    <canvas
+      data-snapshot
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+    >
+    </canvas>
+    <a data-download href="#" download="webcam-snapshot.png" class={`inline-block ${secondaryBtn}`}>
+      {t.snapshotDownload}
+    </a>
+  </div>
+</div>
+
+<script>
+  import { mount } from "../tools/webcam-test/mount";
+  const el = document.getElementById("webcam-test");
+  if (el) mount(el);
+</script>

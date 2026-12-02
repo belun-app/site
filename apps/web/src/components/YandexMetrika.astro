@@ -1,0 +1,51 @@
+---
+/**
+ * Yandex.Metrica, gated on the same consent as Google Analytics.
+ *
+ * Nothing is loaded and no cookie is set until the visitor accepts analytics in
+ * CookieBanner (localStorage `belun_consent` === "granted"). The banner calls
+ * `window.belunLoadMetrika()` on Accept so the current page view is counted
+ * without a reload. Webvisor is deliberately off: it records what people type
+ * into fields, and text typed into a tool must not leave the page.
+ */
+import { ANALYTICS } from "../data/site-config";
+
+// The ID comes from data/site-config.ts. Forks and self-hosted copies must remove or
+// replace it there, or their visitors' page views go to belun.app's account; null
+// renders nothing.
+const COUNTER_ID = ANALYTICS.metricaCounterId;
+---
+
+{COUNTER_ID && (
+<script is:inline define:vars={{ COUNTER_ID }}>
+  window.belunLoadMetrika = function () {
+    if (window.__belunMetrikaLoaded) return;
+    // A Secret Santa link carries a recipient in its #santa= fragment: never report that URL.
+    if (typeof location !== "undefined" && /^#santa(=|%3D)/i.test(location.hash)) return;
+    window.__belunMetrikaLoaded = true;
+    (function (m, e, t, r, i, k, a) {
+      m[i] =
+        m[i] ||
+        function () {
+          (m[i].a = m[i].a || []).push(arguments);
+        };
+      m[i].l = 1 * new Date();
+      k = e.createElement(t);
+      a = e.getElementsByTagName(t)[0];
+      k.async = 1;
+      k.src = r;
+      a.parentNode.insertBefore(k, a);
+    })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js?id=" + COUNTER_ID, "ym");
+    window.ym(COUNTER_ID, "init", {
+      ssr: true,
+      clickmap: true,
+      trackLinks: true,
+      accurateTrackBounce: true,
+      webvisor: false,
+    });
+  };
+  try {
+    if (localStorage.getItem("belun_consent") === "granted") window.belunLoadMetrika();
+  } catch (_) {}
+</script>
+)}

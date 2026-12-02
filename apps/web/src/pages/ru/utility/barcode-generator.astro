@@ -1,0 +1,548 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import BarcodeTool from "../../../components/BarcodeTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  AI_COUNT,
+  AI_ROWS,
+  FORMAT_ROWS,
+  GS1_ROWS,
+  SHEET_ROWS,
+  SIZE_ROWS,
+  checkWorked,
+  code128SetRows,
+  fitRows,
+  prefixRows,
+  weightWorked,
+} from "../../../lib/barcode-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const headCls = "text-left text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400";
+const table = "w-full text-sm border-collapse";
+const h2 = "text-xl font-semibold mb-2";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const make =
+  "min-h-11 sm:min-h-8 px-3 py-1 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap";
+
+const summary =
+  "cursor-pointer min-h-11 flex items-center text-sm font-medium text-zinc-700 dark:text-zinc-300 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-600";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+
+const num = (n: number | string, maxDecimals = 3) => formatNumber(Number(n), "ru", { maxDecimals });
+
+const LEAD = [
+  {
+    what: "Этикетка на полку, деталь, посылку, бейдж",
+    type: "Code 128",
+    enter: "любой текст латиницей",
+    load: "code128|PART-00482-A",
+  },
+  {
+    what: "Товар в рознице России и большинства стран",
+    type: "EAN-13",
+    enter: "12 или 13 цифр от GS1",
+    load: "ean13|460123456789",
+  },
+  {
+    what: "Товар в рознице США или Канады",
+    type: "UPC-A",
+    enter: "11 или 12 цифр",
+    load: "upca|03600029145",
+  },
+  {
+    what: "Короб с одним товаром",
+    type: "ITF-14",
+    enter: "13 или 14 цифр",
+    load: "itf14|1460123456789",
+  },
+  {
+    what: "Паллета или короб с партией и сроком",
+    type: "GS1-128 (EAN-128)",
+    enter: "(01)…(17)…(10)…",
+    load: "gs1128|(01)09521234543213(17)261231(10)ABC123",
+  },
+];
+const SET_ROWS = code128SetRows(["PART-00482-A", "12345678", "SN00012345678", "Hello World 123"]);
+const EAN = checkWorked("460123456789");
+const charset: Record<string, string> = {
+  code128: "Все 128 символов ASCII",
+  gs1128: "Идентификаторы применения и данные, до 48",
+  ean13: "13 цифр",
+  ean8: "8 цифр",
+  upca: "12 цифр",
+  upce: "8 цифр, внутри UPC-A из 12",
+  isbn: "13 цифр на 978 или 979",
+  itf14: "14 цифр",
+  itf: "Цифры, чётное количество",
+  code39: "A–Z, 0–9, пробел, - . $ / + %",
+  code93: "Все 128 символов ASCII",
+  codabar: "0–9, - $ : / . +, по краям буквы A–D",
+  msi: "Цифры",
+  pharmacode: "Число от 3 до 131070",
+};
+const usage: Record<string, string> = {
+  code128: "Склад, посылки, билеты, этикетки маркетплейсов",
+  gs1128: "Паллеты и короба: данные с обозначением",
+  ean13: "Товары в магазинах",
+  ean8: "Совсем маленькие упаковки",
+  upca: "Товары в США и Канаде",
+  upce: "Маленькие упаковки в США и Канаде",
+  isbn: "Книги",
+  itf14: "Короба, печать прямо на гофрокартоне",
+  itf: "Старые складские этикетки",
+  code39: "Промышленность, пропуска",
+  code93: "Более плотная замена Code 39",
+  codabar: "Библиотеки, станции крови",
+  msi: "Ценники в старых системах учёта",
+  pharmacode: "Контроль упаковки на фармпроизводстве",
+};
+const checkName: Record<string, string> = {
+  auto: "добавляется",
+  optional: "по желанию",
+  none: "нет",
+};
+const aiName: Record<string, string> = {
+  "00": "SSCC, номер паллеты или короба",
+  "01": "GTIN этого товара или короба",
+  "02": "GTIN товара внутри",
+  "10": "Партия",
+  "11": "Дата производства",
+  "17": "Годен до",
+  "21": "Серийный номер",
+  "37": "Сколько товаров внутри",
+  "310n": "Масса нетто, кг",
+};
+const AI_RU = AI_ROWS.filter((r) => aiName[r.ai]);
+const gs1Name: Record<string, string> = {
+  carton: "Короб: товар, срок, количество, партия",
+  pallet: "Паллета: SSCC",
+  weight: "Весовая упаковка: GTIN, 1,250 кг, срок",
+};
+// 1,250 кг, вес в граммах.
+const WEIGHT = weightWorked("12345", "01250", "ean13-plain", "22");
+const FITS = fitRows("roll-58x40", [
+  ["4601234567893", "ean13"],
+  ["2012345678903", "code128"],
+  ["ABC1234567890", "code128"],
+  ["ABCDEFGH-1234567890X", "code128"],
+]);
+const fitText = (f: (typeof FITS)[number]["dpi203"]) =>
+  f ? `${num(f.mm, 1)} мм, штрих ${num(f.xMm)} мм` : "не помещается";
+const PREFIXES = prefixRows("ru");
+const SHEETS_RU = SHEET_ROWS.filter(
+  (s) => s.page[0] === 210 || ["roll-58x40", "roll-43x25"].includes(s.id),
+);
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/barcode-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/barcode-generator" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="barcode-generator"
+  name="Генератор штрихкодов"
+  heading="Генератор штрихкодов: Code 128, EAN‑13, GS1‑128 и этикетки"
+  title="Генератор штрихкодов онлайн: Code 128, EAN-13, GS1-128"
+  description="Штрихкоды Code 128, EAN-13, ITF-14, GS1-128 в SVG, PNG и PDF: контрольная цифра, размер в мм, этикетки списком на A4 и 58×40."
+  intro="Четырнадцать линейных форматов в одной форме. Полный номер проверяется до построения, готовую картинку читает встроенный декодер, размер задаётся в миллиметрах под ваш принтер. Список до 2000 значений превращается в PDF с этикетками, ZIP или CSV."
+  howTo={[
+    {
+      name: "Выберите тип штрихкода",
+      text: "Code 128 — для любого текста, EAN-13 — для номера товара, GS1-128 — для данных в скобках. Что принимает формат, написано под полем.",
+    },
+    {
+      name: "Введите текст или номер",
+      text: "Контрольную цифру можно не вводить, она рассчитается; введённая проверяется. «Случайный номер» берёт значения только из диапазонов для внутренней нумерации.",
+    },
+    {
+      name: "Задайте размер",
+      text: "Пиксели для экрана, миллиметры и dpi принтера для бумаги. В миллиметрах штрихи подгоняются под целое число точек и сверяются с правилами GS1.",
+    },
+    {
+      name: "Скачайте или напечатайте",
+      text: "SVG или PDF для печати, PNG для документа. Для списка откройте «Много, этикетки», вставьте столбец и скачайте PDF.",
+    },
+  ]}
+  faq={[
+    {
+      question: "В чём разница между Code 128, EAN-13 и UPC-A?",
+      answer: "Code 128 кодирует любой текст из символов ASCII и годится для складских и транспортных этикеток. EAN-13 и UPC-A — номера товаров фиксированной длины: EAN-13 в большинстве стран, UPC-A в США и Канаде.",
+    },
+    {
+      question: "Нужно ли самому вводить контрольную цифру?",
+      answer: "Нет. Для EAN-13 введите 12 цифр, для UPC-A 11, последняя рассчитается. Если вставить полный код, генератор сверит последнюю цифру: при несовпадении он покажет, какой она должна быть, и не построит штрихкод — иначе получился бы код чужого товара.",
+    },
+    {
+      question: "Чем GS1-128 (EAN-128) отличается от Code 128?",
+      answer: "Штрихи одни и те же. GS1-128 начинается с символа FNC1 и несёт идентификаторы применения: (01) для товара, (17) для срока годности, (10) для партии. Обычный артикул или трек-номер кодируется простым Code 128.",
+    },
+    {
+      question: "Какой набор Code 128 выбрать: A, B или C?",
+      answer: "Авто, если в требованиях не назван конкретный. В наборе B заглавные и строчные буквы, в A — заглавные и управляющие символы, C кладёт по две цифры в символ. Авто смешивает их так, чтобы код вышел самым коротким.",
+    },
+    {
+      question: "Где взять настоящий номер EAN-13 для товара?",
+      answer: "В организации GS1 своей страны, в России это ГС1 РУС. Генератор рисует номер, но не выдаёт его. Для внутреннего учёта подойдут номера на 2: в мировой торговле они не используются.",
+    },
+    {
+      question: "Можно ли закодировать русские буквы?",
+      answer: "В линейном штрихкоде — нет: в Code 128 и остальных форматах только символы ASCII. Русский текст можно напечатать подписью под кодом, а закодировать — в QR-код.",
+    },
+    {
+      question: "Какой размер выбрать для печати?",
+      answer: "EAN-13 в номинале занимает 37,29 мм в ширину с полями и 22,85 мм в высоту без цифр; GS1 допускает от 80 до 200 %. Печатайте из SVG или PDF в масштабе 100 %: при растягивании PNG штрихи перестают попадать в точки принтера.",
+    },
+    {
+      question: "Почему сканер не читает штрихкод?",
+      answer: "Чаще всего обрезаны белые поля по бокам, картинку растянули после скачивания, штрихи красные или оранжевые, светлый код стоит на тёмном фоне или этикетка изогнута вдоль штрихов. Загрузите фото на вкладке «Прочитать»: если код читается там, проверьте список форматов в настройках сканера.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "Генератор QR-кодов",
+      description: "Создание QR-кодов из любого URL или текста в браузере.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Генератор случайных чисел",
+      description: "Случайные целые числа в любом диапазоне, с повторами и без.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "Генератор UUID",
+      description: "Генерация случайных идентификаторов UUID v4 для разработки и тестирования.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Миллиметры, дюймы и другие единицы.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Введите значение, и штрихкод появится. Для текста берите Code 128, для номера товара — EAN-13.
+  </p>
+
+  <BarcodeTool lang="ru" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="which-type" class="scroll-mt-20">
+      <h2 class={h2}>Какой формат выбрать</h2>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Что маркируете</th>
+              <th scope="col" class={th}>Формат</th>
+              <th scope="col" class={th}>Что ввести</th>
+              <th scope="col" class={th}><span class="sr-only">Попробовать</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LEAD.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class={td}>{r.what}</td>
+                  <td class={`${td} font-semibold`}>{r.type}</td>
+                  <td class={td}>{r.enter}</td>
+                  <td class={td}>
+                    <button type="button" class={make} data-barcode-load={r.load}>
+                      Пример<span class="sr-only"> {r.type}</span>
+                    </button>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        Магазины ждут номер на префиксе компании от GS1 (в России его выдаёт ГС1 РУС). Генератор
+        регистрацию не проверяет.
+      </p>
+    </section>
+
+    <section id="code-128" class="scroll-mt-20">
+      <h2 class={h2}>Code 128: наборы A, B и C</h2>
+      <p class={p}>
+        Набор — это способ читать одни и те же 106 рисунков штрихов. Ширина ниже в модулях вместе с полями
+        по 10 модулей; модуль — самый узкий штрих, в последнем столбце 0,33 мм. Прочерк — таких символов в
+        наборе нет.
+      </p>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Значение</th>
+              <th scope="col" class={th}>A</th>
+              <th scope="col" class={th}>B</th>
+              <th scope="col" class={th}>C</th>
+              <th scope="col" class={th}>Авто</th>
+              <th scope="col" class={th}>На печати</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SET_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{r.value}</td>
+                  <td class={`${td} tabular-nums`}>{r.a ?? "—"}</td>
+                  <td class={`${td} tabular-nums`}>{r.b ?? "—"}</td>
+                  <td class={`${td} tabular-nums`}>{r.c ?? "—"}</td>
+                  <td class={`${td} tabular-nums font-semibold`}>{r.auto}</td>
+                  <td class={`${td} whitespace-nowrap`}>{num(r.mm, 1)} мм</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="ean-13" class="scroll-mt-20">
+      <h2 class={h2}>Контрольная цифра EAN-13</h2>
+      <p class={p}>
+        Цифры по очереди умножают на 1 и 3 так, чтобы последняя умножилась на 3, складывают и вычитают
+        сумму из ближайшего десятка. Для {EAN.data}:
+        <span class="font-mono">{EAN.expr} = {EAN.sum}</span>, {EAN.ten} − {EAN.sum} =
+        <strong>{EAN.check}</strong>, полный номер {EAN.full}. UPC-A считается так же и по штрихам равен
+        EAN-13 с нулём впереди.
+      </p>
+      <details>
+        <summary class={summary}>Чей номер: префиксы GS1 по странам</summary>
+        <p class={`${p} pt-2`}>
+          Первые три цифры называют организацию GS1, которая выдала номер, а не страну производства.
+        </p>
+        <ul class="columns-2 sm:columns-3 text-sm gap-6">
+          {
+            PREFIXES.map((r) => (
+              <li class="break-inside-avoid py-0.5">
+                <span class="font-mono tabular-nums">{r.range}</span> {r.name}
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </section>
+
+    <section id="gs1-128" class="scroll-mt-20">
+      <h2 class={h2}>GS1-128 для короба и паллеты</h2>
+      <p class={p}>
+        Каждое данное пишут с идентификатором применения в скобках. Скобки видны под штрихами, но не
+        кодируются. Генератор знает все идентификаторы списка GS1 ({AI_COUNT}): проверяет длину,
+        контрольную цифру и дату, ставит FNC1 после поля переменной длины. В одном коде до 48 символов.
+      </p>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Код</th>
+              <th scope="col" class={th}>Что значит</th>
+              <th scope="col" class={th}>Формат</th>
+              <th scope="col" class={th}>FNC1 после него</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              AI_RU.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-mono`}>({r.ai})</td>
+                  <td class={td}>{aiName[r.ai]}</td>
+                  <td class={`${td} font-mono`}>{r.format}</td>
+                  <td class={td}>{r.fnc1 ? "да" : "нет"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        N — цифры, X — буквы и знаки, две точки значат «до»; n в 310n — сколько знаков после запятой. В
+        «Честном знаке» код транспортной упаковки — это <a class={link} href="https://markirovka.ru/knowledge/tovarnye-gruppy/obschie-voprosy-gis/formirovanie-koda-transportnoy-upakovki-sscc" rel="noopener">SSCC
+        с идентификатором (00)</a> в линейном штрихкоде, а не Data Matrix. SSCC строят на своём префиксе GS1.
+      </p>
+      <ul class="space-y-2 text-sm">
+        {
+          GS1_ROWS.map((r) => (
+            <li class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="text-zinc-600 dark:text-zinc-400">{gs1Name[r.id]}:</span>
+              <span class="font-mono break-all">{r.value}</span>
+              <button type="button" class={make} data-barcode-load={`gs1128|${r.value}`}>
+                Пример<span class="sr-only"> {gs1Name[r.id]}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section id="random-weight" class="scroll-mt-20">
+      <h2 class={h2}>Весовой штрихкод: префикс 2</h2>
+      <p class={p}>
+        Номера на 20–29 GS1 оставила магазинам для внутреннего учёта, и весы печатают в них вес. Частая
+        структура — <a class={link} href="https://www.cleverence.ru/kb/rtl15/working-with-weighed-goods-retail-15/" rel="noopener">2 + 5 + 5 + 1</a>:
+      </p>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Часть</th>
+              <th scope="col" class={th}>Цифры</th>
+              <th scope="col" class={th}>Откуда</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class={rowCls}><td class={td}>Префикс</td><td class={`${td} font-mono`}>{WEIGHT.prefix}</td><td class={td}>От 20 до 29, как настроена касса</td></tr>
+            <tr class={rowCls}><td class={td}>Товар</td><td class={`${td} font-mono`}>{WEIGHT.item}</td><td class={td}>Код в вашей базе</td></tr>
+            <tr class={rowCls}><td class={td}>Вес</td><td class={`${td} font-mono`}>{WEIGHT.field}</td><td class={td}>1,250 кг в граммах</td></tr>
+            <tr class={rowCls}><td class={td}>Контрольная</td><td class={`${td} font-mono`}>{WEIGHT.check}</td><td class={td}>Обычная для EAN-13</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        Вместе <span class="font-mono">{WEIGHT.digits}</span>. Единицу веса и префикс задают в настройках весов
+        и кассы, сверьте их. В генераторе: EAN-13, затем «Этикетка с ценой или весом». Другой магазин такой
+        код не прочтёт.
+      </p>
+      <button type="button" class={make} data-barcode-load={`ean13|${WEIGHT.digits}`}>Пример весового кода</button>
+    </section>
+
+    <section id="labels" class="scroll-mt-20">
+      <h2 class={h2}>Этикетки 58×40 для маркетплейсов</h2>
+      <p class={p}>
+        Номер берут из карточки товара в личном кабинете. Wildberries пишет в <a class={link} href="https://static-basket-02.wbbasket.ru/vol20/portal/education/instruction/Markirovka_tovara.pdf" rel="noopener">инструкции
+        по маркировке</a>: до 30 символов, только английские буквы, цифры и знаки, рекомендован Code 128,
+        баркод на бирке тот же, что в карточке. На транспортный короб баркод товара не клеят. Вставьте
+        столбец баркодов на вкладке «Много, этикетки», выберите Code 128 и рулон 58 × 40 мм, скачайте PDF.
+        Файл CSV с заголовками откроется сам: столбцы «Баркод» и «Наименование» генератор узнаёт.
+      </p>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>На этикетке 58 × 40</th>
+              <th scope="col" class={th}>Принтер 203 dpi</th>
+              <th scope="col" class={th}>Принтер 300 dpi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FITS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    {r.name}, <span class="font-mono break-all">{r.value}</span>
+                  </td>
+                  <td class={`${td} tabular-nums`}>{fitText(r.dpi203)}</td>
+                  <td class={`${td} tabular-nums`}>{fitText(r.dpi300)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        Ширина — вместе с белыми полями. Чем длиннее значение, тем тоньше штрих: если он уже 0,25 мм, печатайте
+        на 300 dpi и проверьте сканером.
+      </p>
+    </section>
+
+    <section id="print-size" class="scroll-mt-20">
+      <h2 class={h2}>Размеры по правилам GS1</h2>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Формат</th>
+              <th scope="col" class={th}>Где сканируют</th>
+              <th scope="col" class={th}>Штрих, мин.</th>
+              <th scope="col" class={th}>Номинал</th>
+              <th scope="col" class={th}>Макс.</th>
+              <th scope="col" class={th}>Высота, мин. / номинал</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SIZE_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.name}</td>
+                  <td class={td}>{r.use === "retail" ? "на кассе" : "на складе"}</td>
+                  <td class={`${td} tabular-nums`}>{num(r.min)} мм</td>
+                  <td class={`${td} tabular-nums`}>{num(r.target)} мм</td>
+                  <td class={`${td} tabular-nums`}>{num(r.max)} мм</td>
+                  <td class={`${td} tabular-nums`}>{num(r.heightMin, 2)} / {num(r.heightTarget, 2)} мм</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${p} mt-4`}>
+        Источник: <a class="underline underline-offset-2" href="https://ref.gs1.org/standards/genspecs/" rel="noopener">GS1 General Specifications</a>, выпуск 26.0, таблицы 5.12.3. На этикетке штрих занимает целое число точек принтера:
+      </p>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Этикетка</th>
+              <th scope="col" class={th}>На листе</th>
+              <th scope="col" class={th}>Штрих EAN-13 при 300 dpi</th>
+              <th scope="col" class={th}>Code 128, 10 символов</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SHEETS_RU.map((s) => (
+                <tr class={rowCls}>
+                  <td class={td}>
+                    {num(s.label[0], 1)} × {num(s.label[1], 1)} мм{s.per > 1 ? `, A4 (${s.stock})` : ", рулон"}
+                  </td>
+                  <td class={`${td} tabular-nums`}>{s.per}</td>
+                  <td class={`${td} tabular-nums`}>
+                    {s.ean ? `${num(s.ean)} мм${s.eanOk ? "" : ", мельче минимума для кассы"}` : "не помещается"}
+                  </td>
+                  <td class={`${td} tabular-nums`}>{s.code128 ? `${num(s.code128)} мм` : "не помещается"}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="formats" class="scroll-mt-20">
+      <h2 class={h2}>Все 14 форматов</h2>
+      <div class="relative overflow-x-auto" tabindex="0">
+        <table class={table}>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Формат</th>
+              <th scope="col" class={th}>Что вмещает</th>
+              <th scope="col" class={th}>Контрольный знак</th>
+              <th scope="col" class={th}>Где встречается</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FORMAT_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} font-semibold`}>{r.name}</td>
+                  <td class={td}>{charset[r.id]}</td>
+                  <td class={td}>{checkName[r.check]}</td>
+                  <td class={td}>{usage[r.id]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>

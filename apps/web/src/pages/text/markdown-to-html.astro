@@ -1,0 +1,125 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/markdown-to-html"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/markdown-to-html" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="markdown-to-html"
+  name="Markdown to HTML"
+  heading="Markdown to HTML Converter"
+  title="Markdown to HTML Converter | belun.app"
+  description="Convert Markdown to HTML instantly in your browser: headings, bold, italic, links, lists, code blocks, blockquotes, and more."
+  intro="Paste Markdown text and get clean HTML output in real time. Supports all common syntax: headings, bold and italic, links, images, unordered and ordered lists, inline code, fenced code blocks, blockquotes, and horizontal rules. Everything runs in your browser — nothing is uploaded anywhere."
+  faq={[
+    {
+      question: "Which Markdown syntax does the converter support?",
+      answer: "Headings, paragraphs, bold, italic, bold-italic, strikethrough, inline code, fenced code blocks, links, images, bulleted and numbered lists, blockquotes and horizontal rules. Tables are not converted: a pipe table comes out as one plain paragraph with the pipes in it, and task-list boxes stay as [ ] text.",
+    },
+    {
+      question: "What happens to raw HTML in Markdown?",
+      answer: "HTML tags typed in the Markdown are escaped, so <br> becomes &lt;br&gt; and shows as text. Links with a javascript: address are written with href=\"#\" instead, and the output never gets script, style or link elements.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "text-diff",
+      category: "text",
+      name: "Text Diff",
+      description: "Compare two texts and highlight what changed.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON in the browser.",
+    },
+  ]}
+>
+  <div id="markdown-to-html" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label
+          for="md-input"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Markdown input
+        </label>
+        <textarea
+          id="md-input"
+          data-input
+          rows="16"
+          placeholder={"# Hello World\n\nType or paste your **Markdown** here.\n\n- Item one\n- Item two\n\n```js\nconsole.log('hello');\n```"}
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <span class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          HTML preview
+        </span>
+        <div
+          data-preview
+          class="md-preview w-full min-h-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-5 py-4 text-sm overflow-auto"
+        >
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy HTML
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-lines>0</span> lines &middot; <span data-chars>0</span> chars
+      </span>
+    </div>
+
+    <div class="space-y-2">
+      <label
+        for="md-output"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        HTML source
+      </label>
+      <textarea
+        id="md-output"
+        data-output
+        rows="8"
+        readonly
+        placeholder="Generated HTML will appear here…"
+        spellcheck="false"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/markdown-to-html/mount";
+  const el = document.getElementById("markdown-to-html");
+  if (el) mount(el);
+</script>

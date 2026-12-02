@@ -1,0 +1,206 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/text-line-sorter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/text-line-sorter" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="text-line-sorter"
+  name="Text Line Sorter"
+  heading="Sort Text Lines Online — Alphabetical, Length, Numeric"
+  title="Text Line Sorter — Sort Lines Alphabetically Online | belun.app"
+  description="Sort lines of text alphabetically, by length, or numerically, and remove duplicate lines in one click. Free online line sorter, no signup."
+  intro="Paste a list and sort it instantly — A to Z, Z to A, shortest to longest, or by the numbers inside each line. Duplicate removal, trimming, and blank-line cleanup are one checkbox each. Everything runs in your browser, so even a 50,000-line list never leaves your machine."
+  faq={[
+    {
+      question: "How does numeric sorting differ from alphabetical?",
+      answer: "Alphabetical sorting compares text character by character, so \"10\" lands before \"9\" because \"1\" comes before \"9\". Numeric sorting reads the first number in each line and compares its value, so 9 correctly comes before 10. Lines with no number at all are pushed to the bottom.",
+    },
+    {
+      question: "Does it remove duplicates case-sensitively?",
+      answer: "Not by default: \"Apple\" and \"apple\" count as the same line and only the first is kept. Tick Case sensitive if you want them treated as two different entries.",
+    },
+    {
+      question: "Does it sort non-English text correctly?",
+      answer: "Yes. Sorting uses the browser's locale-aware comparison, so Cyrillic, accented Latin and other alphabets sort by alphabet, not by raw code. The browser language decides the edge cases: Å comes right after A in English but after Z in Swedish.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+    {
+      slug: "text-diff",
+      category: "text",
+      name: "Text Diff",
+      description: "Compare two texts and highlight the differences.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Word Frequency Counter",
+      description: "Count how often each word appears and rank by frequency.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, and more.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Strip double spaces, trailing spaces and invisible Unicode characters.",
+    },
+  ]}
+>
+  <div id="text-line-sorter" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <select
+        data-mode
+        aria-label="Sort order"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="alpha-asc">Alphabetical (A–Z)</option>
+        <option value="alpha-desc">Alphabetical (Z–A)</option>
+        <option value="length-asc">Length (shortest first)</option>
+        <option value="length-desc">Length (longest first)</option>
+        <option value="numeric-asc">Numeric (low to high)</option>
+        <option value="numeric-desc">Numeric (high to low)</option>
+        <option value="reverse">Reverse current order</option>
+      </select>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-remove-duplicates type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Remove duplicates
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-trim type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Trim whitespace
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-remove-empty type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Remove empty lines
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input data-case-sensitive type="checkbox" class="rounded border-zinc-300 dark:border-zinc-600" />
+        Case sensitive
+      </label>
+    </div>
+
+    <div class="grid gap-3 md:grid-cols-2">
+      <div class="space-y-2">
+        <label for="line-sorter-input" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Input
+        </label>
+        <textarea
+          data-input
+          id="line-sorter-input"
+          rows="14"
+          spellcheck="false"
+          placeholder={"banana\napple\ncherry\napple"}
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label for="line-sorter-output" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Sorted output
+        </label>
+        <textarea
+          data-output
+          id="line-sorter-output"
+          rows="14"
+          readonly
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Lines in</div>
+        <span data-input-lines class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Lines out</div>
+        <span data-output-lines class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Duplicates removed</div>
+        <span data-duplicates-removed class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Line sorter modes compared with Unix sort and uniq</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Task</th>
+              <th class="py-2 pr-4 font-medium">Command line</th>
+              <th class="py-2 pr-4 font-medium">This tool</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Drop duplicates</td>
+              <td class="py-1.5 pr-4"><span class="font-mono">uniq</span> merges only repeats on adjacent lines; <span class="font-mono">sort -u</span> catches them all</td>
+              <td class="py-1.5 pr-4">Scans the whole list, keeps the first copy of each line</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Alphabetical order</td>
+              <td class="py-1.5 pr-4"><span class="font-mono">LC_ALL=C sort</span> compares raw bytes: capitals first, accented letters after Z, Zebra above apple</td>
+              <td class="py-1.5 pr-4">Locale-aware: upper and lower case interleave, Ё sits beside Е</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Numbered items</td>
+              <td class="py-1.5 pr-4">Plain text order gives item 10, item 2, item 9</td>
+              <td class="py-1.5 pr-4">Numeric mode compares the first number by value</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What sorting lines by length is good for</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Length order pushes truncated entries to the top and oversized ones to the bottom. That makes it quick to find the single overlong URL in a redirect map, or an ID that breaks the expected format. Lines of equal length fall back to alphabetical order, so the result is the same on every run. The sorter moves whole lines and leaves the characters inside them alone. To flip the text within a line, use the <a href="/text/text-reverser/" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">Text Reverser</a>.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-line-sorter/mount";
+  const el = document.getElementById("text-line-sorter");
+  if (el) mount(el);
+</script>

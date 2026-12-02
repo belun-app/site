@@ -1,0 +1,197 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const labels = {
+  unsupported: "This browser cannot record audio. Try the latest Chrome, Edge, Firefox, or Safari.",
+  idle: "Press Record and allow microphone access when your browser asks.",
+  waiting: "Waiting for microphone permission…",
+  blocked: "Microphone access was blocked. Allow it in the site permissions and try again.",
+  notFound: "No microphone was found. Plug one in or check that it is enabled.",
+  busy: "The microphone is busy in another app. Close it and try again.",
+  failed: "Could not start recording. Check your microphone and try again.",
+  recording: "Recording…",
+  paused: "Paused — press Resume to continue the same file.",
+  ready: "Recording finished. Play it back below, then download WebM or WAV.",
+  encoding: "Converting to WAV…",
+  encodeFailed: "WAV conversion failed in this browser. The original file still downloads fine.",
+  pause: "Pause",
+  resume: "Resume",
+  device: "Microphone",
+};
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/media/voice-recorder"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/media/voice-recorder" }]}
+  category="media"
+  categoryLabel="Media Tools"
+  slug="voice-recorder"
+  name="Online Voice Recorder"
+  heading="Online Voice Recorder — Record Audio in Your Browser"
+  title="Online Voice Recorder | belun.app"
+  description="Record your voice online with a live waveform, pause and resume, then download the file as WebM or WAV."
+  intro="Record audio straight from your microphone with a live waveform, a running timer, and pause/resume so one take can span several sittings. When you stop, play the take back in the page and download it as WebM or as an uncompressed WAV. Everything happens inside the browser tab — the audio is never uploaded, so there is no file-size cap and no queue."
+  faq={[
+    {
+      question: "What is the maximum recording length?",
+      answer: "The tool sets no limit. The whole take is held in memory until you download it, so the ceiling is your device's free RAM. The Size and Bitrate readouts show how fast the file grows while you record.",
+    },
+    {
+      question: "Should I download WebM or WAV?",
+      answer: "Keep the original for sharing: it is the small compressed file the browser recorded. Take WAV when an editor or transcription tool wants PCM. It is 16-bit and uncompressed, so a minute of 48 kHz mono is 5.76 MB, and it cannot bring back detail the original codec dropped.",
+    },
+    {
+      question: "Can I record system audio or a video call?",
+      answer: "No. getUserMedia only exposes microphone input, so anything playing through your speakers is captured only if the mic hears it in the room. Recording a call cleanly requires screen or tab capture with audio sharing, which is a different browser permission.",
+    },
+    {
+      question: "Which browsers support this recorder?",
+      answer: "Any browser with MediaRecorder. The page asks for WebM with Opus first, then Ogg, then MP4 with AAC, which is what Safari returns, and names the download after the format it actually got.",
+    },
+    {
+      question: "The timer runs but the waveform stays flat. What is wrong?",
+      answer: "The browser is recording from a device that hears nothing: usually a muted mic, a hardware mute switch on a headset, or the wrong default input. Check your system sound settings, then confirm the device name shown next to the timer is the microphone you expect.",
+    },
+    {
+      question: "Does pausing create separate files?",
+      answer: "No. Pause and Resume drive the same MediaRecorder session, so the paused gap is dropped and the result is one continuous file. The timer reflects recorded time only, not the wall-clock time you spent paused.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Online Metronome",
+      description: "BPM click with tap tempo, time signatures and per-beat accents.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Check levels and clipping before you record for real.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Text to Speech",
+      description: "Turn typed text into spoken audio in the browser.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Webcam Test",
+      description: "Live camera preview with resolution and frame rate.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Online Notepad",
+      description: "Jot down a script or notes that autosave in your browser.",
+    },
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Words to Minutes Calculator",
+      description: "Speaking time of a script before you record it.",
+    },
+  ]}
+>
+  <div id="voice-recorder" class="space-y-5" data-labels={JSON.stringify(labels)}>
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-5 py-6"
+    >
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <div class="text-4xl font-semibold tabular-nums" data-timer>0:00</div>
+        <div class="text-xs uppercase tracking-wide text-zinc-400">
+          Input: <span data-device class="normal-case text-zinc-500">Not started</span>
+        </div>
+      </div>
+
+      <canvas
+        data-waveform
+        aria-label="Live microphone waveform"
+        class="mt-4 h-24 w-full rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
+      ></canvas>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-btn-record
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Record
+      </button>
+      <button
+        data-btn-pause
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Pause
+      </button>
+      <button
+        data-btn-stop
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Stop
+      </button>
+      <button
+        data-btn-reset
+        type="button"
+        class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500"></p>
+
+    <div data-result class="hidden space-y-4">
+      <audio data-playback controls class="w-full"></audio>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Length</div>
+          <div class="text-lg font-semibold"><span data-stat-duration>0:00</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Size</div>
+          <div class="text-lg font-semibold"><span data-stat-size>0 B</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Format</div>
+          <div class="text-lg font-semibold"><span data-stat-format>—</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Bitrate</div>
+          <div class="text-lg font-semibold"><span data-stat-bitrate>0 kbps</span></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-webm
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Download original
+        </button>
+        <button
+          data-btn-wav
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Download WAV
+        </button>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/voice-recorder/mount";
+  const el = document.getElementById("voice-recorder");
+  if (el) mount(el);
+</script>

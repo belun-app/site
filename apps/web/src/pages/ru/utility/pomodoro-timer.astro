@@ -1,0 +1,441 @@
+---
+import PomodoroTool from "../../../components/PomodoroTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { classicFacts, countRows, patternRows, spanRows } from "../../../lib/pomodoro-tables";
+import { STACKED } from "../../../lib/stacked-table";
+
+const facts = classicFacts("ru");
+const counts = countRows("ru");
+const spans = spanRows("ru");
+const patterns = patternRows("ru");
+
+const th = "py-2 pr-3 sm:pr-4 font-medium";
+const td = "py-2 pr-3 sm:pr-4 align-top";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const headCls = "text-left text-xs text-zinc-600 dark:text-zinc-400";
+/** The wide tables stack on phones. */
+const stackRow = `${rowCls} ${STACKED.row}`;
+const stackTd = `${td} ${STACKED.cell}`;
+const labelTd = `${stackTd} ${STACKED.inline}`;
+/** Presets: the button on the left, its note and four figures beside it. */
+const presetRow = `${rowCls} max-md:grid max-md:grid-cols-[4.5rem_1fr_1fr] sm:max-md:grid-cols-[4.5rem_repeat(4,1fr)] max-md:gap-x-2 max-md:py-3`;
+const presetTd = `${stackTd} ${STACKED.above}`;
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const link = "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900";
+const chip =
+  "inline-flex items-center min-h-8 px-3 py-1 text-xs font-medium tabular-nums rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+
+/** Francesco Cirillo, The Pomodoro Technique, версия 1.3 (2007); номера разделов его. */
+const RULES = [
+  {
+    rule: "25 минут работы, потом 3–5 минут отдыха",
+    paper: "Обычный помидор длится 30 минут: 25 работы и 5 перерыва (2.1, 2.1.1)",
+    timer: "Такие длины стоят по умолчанию, перерыв начинается сам.",
+  },
+  {
+    rule: "После каждых четырёх длинный перерыв",
+    paper: "От 15 до 30 минут, и ничего сложного в это время (2.1.2)",
+    timer: "По умолчанию 15 минут после того числа сессий, которое вы задали.",
+  },
+  {
+    rule: "Помидор неделим",
+    paper: "Половинок не бывает. Прерванный не считается, будто его не заводили (2.1.1)",
+    timer: "«Пропустить» и «Сбросить» в счёт не идут и длинный перерыв не приближают.",
+  },
+  {
+    rule: "Прозвенел — остановитесь",
+    paper: "Никаких «ещё пары минут», даже если уверены, что успеете (2.1.1)",
+    timer: "Сигнал переводит на перерыв. Если правило мешает, есть «+5 мин».",
+  },
+  {
+    rule: "Закончили раньше? Работайте до звонка",
+    paper: "Остаток уходит на проверку и мелкие улучшения (2.1.3)",
+    timer: "Отметьте задачу выполненной, отсчёт продолжится.",
+  },
+  {
+    rule: "Больше 5–7 помидоров: разбейте задачу",
+    paper: "Крупная оценка всегда неточна. Меньше одного: объедините мелочи (2.3)",
+    timer: "Если задача оценена больше чем в 7 сессий, появится подсказка.",
+  },
+  {
+    rule: "Отвлечения записывают",
+    paper: "Отметьте каждое и вернитесь к задаче (2.2)",
+    timer: "Кнопка «Отвлекли» или клавиша I. Число попадает в журнал.",
+  },
+];
+
+const STUDIES = [
+  {
+    href: "https://doi.org/10.1111/bjep.12593",
+    name: "Бивер и др., 2023",
+    who: "87 студентов, день самостоятельной учёбы",
+    what: "Перерывы 24/6 и 12/3 против перерывов по желанию",
+    result:
+      "Кто отдыхал по желанию, работал и отдыхал дольше, сильнее уставал и отвлекался, хуже держал внимание. Число сделанных заданий не различалось.",
+  },
+  {
+    href: "https://doi.org/10.3390/bs15070861",
+    name: "Смитс и др., 2025",
+    who: "94 студента, два часа учёбы",
+    what: "25/5 против метода Flowtime и свободных перерывов",
+    result:
+      "С 25/5 усталость росла, а мотивация падала быстрее, но общий уровень не отличался. Продуктивность, объём и погружённость одинаковы.",
+  },
+  {
+    href: "https://doi.org/10.3390/bs16071158",
+    name: "Гёксу и др., 2026",
+    who: "176 студентов, чтение и тест",
+    what: "Короткие перерывы по часам против свободных",
+    result:
+      "Со свободными перерывами лучше настроение, больше сил и внимания. Результаты теста значимо не различались.",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/pomodoro-timer"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/pomodoro-timer" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="pomodoro-timer"
+  name="Таймер Помодоро"
+  heading="Таймер Помодоро онлайн: 25 минут работы, 5 минут отдыха"
+  title="Таймер Помодоро онлайн: 25/5, задачи и план дня"
+  description="Таймер Помодоро звонит вовремя и в фоновой вкладке. Схемы 25/5, 50/10 и свои, список задач со временем окончания, расписание дня в календарь."
+  intro="Таймер сам переходит от работы к короткому и длинному перерыву, ведёт список задач с числом сессий и показывает, во сколько вы закончите. Ещё он составляет расписание на день: назовите время, до которого работаете, и получите все сессии и перерывы по часам, чтобы скопировать или добавить в календарь. Перезагрузка страницы отсчёт не сбивает."
+  howTo={[
+    {
+      name: "Выберите длину отрезков",
+      text: "Начните с 25/5 или нажмите 50/10, 52/17, 90/20. Любую другую длину от 1 до 180 минут впишите в поля под часами.",
+    },
+    {
+      name: "Запишите задачи",
+      text: "Название и сколько сессий она займёт. Строка под часами покажет, когда вы закончите весь список с учётом перерывов.",
+    },
+    {
+      name: "Нажмите «Старт» или пробел",
+      text: "Сигнал ставится в очередь сразу. По звонку сам начнётся перерыв, а после него следующая сессия. Автозапуск отключается в разделе «Звук».",
+    },
+    {
+      name: "Составьте расписание",
+      text: "Откройте «Расписание на сегодня», укажите время окончания или число сессий, затем скопируйте список или скачайте файл .ics для Google Календаря, Outlook или календаря Apple.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Почему именно 25 минут?",
+      answer: "Чирилло пришёл к этой длине опытом. По его записям, команды начинали с часа, переходили на два, потом на 45 и 10 минут и остановились на 30 минутах. Лучшей он называет длину 20–35 минут, пределом — 40. Исследования на этой странице число 25 ничем не выделили.",
+    },
+    {
+      question: "Сколько помидоров в часе и в рабочем дне?",
+      answer: `В часе два (${spans[0].classicFocus} работы), в восьми часах ${facts.inEightHours}, если после каждых четырёх отдыхать 15 минут: это ${facts.focusInEightHours} чистой работы. Столько получается редко, часть дня уходит на звонки, почту и обед. Запланируйте меньше и посмотрите, сколько выйдет на деле.`,
+    },
+    {
+      question: "Работает ли таймер в фоновой вкладке?",
+      answer: "Да. Отсчёт идёт по системным часам, а сигнал заранее поставлен на аудиочасы браузера, поэтому звонит вовремя даже в Chrome, который будит таймеры давно скрытой вкладки раз в минуту. Спящий ноутбук или телефон, где открыто другое приложение, звук подать не может: когда вы вернётесь, таймер скажет, во сколько закончилась сессия, и подождёт, а не придумает пропущенные.",
+    },
+    {
+      question: "Сбросится ли отсчёт при перезагрузке страницы?",
+      answer: "Нет, он продолжится, нужно только один раз нажать на страницу, чтобы вернулся звук. Задачи, настройки и журнал хранятся в этом браузере и после закрытия вкладки. Идущий отсчёт принадлежит своей вкладке: в новой начнётся другой.",
+    },
+    {
+      question: "Останавливаться ли по звонку посреди дела?",
+      answer: "По правилам да: отдых готовит следующую сессию. Если осталось дописать предложение, допишите. Если времени не хватает каждый раз, 25 минут коротки для вашей работы, переходите на 50/10.",
+    },
+    {
+      question: "Какая сессия считается завершённой?",
+      answer: "Только та, что дошла до звонка. «Пропустить» и «Сбросить» отменяют текущую, как требует метод, а длинный перерыв наступает после четырёх настоящих. В статистике видны сессии, минуты работы и отвлечения по дням, журнал скачивается в CSV.",
+    },
+    {
+      question: "Какие есть горячие клавиши?",
+      answer: "Пробел запускает и ставит на паузу, S переходит к следующему отрезку, R начинает заново, I отмечает отвлечение, F открывает полный экран, M выключает и включает звук. Клавиши определяются по месту, поэтому работают и в русской раскладке.",
+    },
+    {
+      question: "Можно ли держать часы поверх других окон?",
+      answer: "Да, на компьютере в Chrome, Edge и новых версиях Firefox: «Мини-окно» открывает маленькие часы с кнопкой паузы поверх всех окон. В браузерах без этой возможности кнопки нет, но остаток времени везде виден в заголовке вкладки.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / таймер",
+      description: "Секундомер с кругами и обычный обратный отсчёт с сигналом.",
+    },
+    {
+      slug: "time-duration-calculator",
+      category: "math",
+      name: "Калькулятор времени",
+      description: "Сколько времени между двумя моментами, в том числе через полночь.",
+    },
+    {
+      slug: "online-notepad",
+      category: "utility",
+      name: "Онлайн-блокнот",
+      description: "Заметки без отвлечений с автосохранением в браузере.",
+    },
+    {
+      slug: "words-to-minutes-calculator",
+      category: "text",
+      name: "Слова в минуты",
+      description: "Сколько времени займёт прочитать или произнести текст.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Калькулятор сна",
+      description: "Когда лечь и когда встать: расчёт по 90-минутным циклам сна.",
+    },
+    {
+      slug: "typing-speed-test",
+      category: "utility",
+      name: "Тест скорости печати",
+      description: "Сколько слов и знаков в минуту вы печатаете.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-base leading-relaxed text-zinc-700 dark:text-zinc-300">
+    Работа 25 минут, отдых 5. После четырёх кругов отдых 15–30. Четыре круга занимают {facts.setWork}.
+  </p>
+
+  <PomodoroTool lang="ru" />
+
+  <div slot="reference" class="space-y-12">
+    <section id="skolko">
+      <h2 class="text-xl font-semibold mb-2">Сколько длятся 4, 8 или 12 помидоров</h2>
+      <p class={prose}>
+        Четыре помидора — это {facts.setFocus} работы и {facts.setWork} вместе с тремя перерывами
+        между ними, а с длинным перерывом {facts.setFull}. Восемь занимают {facts.eight}. В таблице
+        схема 25/5 с отдыхом 15 минут после каждого четвёртого.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Сколько длятся помидоры">
+        <table class="w-full max-w-xl text-sm border-collapse tabular-nums" data-count-table>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Помидоров</th>
+              <th scope="col" class={th}>Работа</th>
+              <th scope="col" class={th}>С перерывами</th>
+              <th scope="col" class={th}>Начали в 9:00, конец в</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              counts.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.n}</td>
+                  <td class={td}>{row.focus}</td>
+                  <td class={td}>{row.total}</td>
+                  <td class={td}>{row.finish}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-6`}>И наоборот: сколько целых сессий помещается в ваше время.</p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Сколько помидоров помещается">
+        <table class="w-full max-w-xl text-sm border-collapse tabular-nums" data-span-table>
+          <thead>
+            <tr class={headCls}>
+              <th scope="col" class={th}>Есть времени</th>
+              <th scope="col" class={th}>25/5</th>
+              <th scope="col" class={th}>Работа</th>
+              <th scope="col" class={th}>50/10</th>
+              <th scope="col" class={th}>Работа</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              spans.map((row) => (
+                <tr class={rowCls}>
+                  <td class={td}>{row.span}</td>
+                  <td class={td}>{row.classic}</td>
+                  <td class={td}>{row.classicFocus}</td>
+                  <td class={td}>{row.fifty}</td>
+                  <td class={td}>{row.fiftyFocus}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="intervaly">
+      <h2 class="text-xl font-semibold mb-2">25/5, 50/10, 52/17: какой интервал выбрать</h2>
+      <p class={prose}>
+        25/5 берите для дела, за которое не хочется садиться: короткий отрезок легко начать. 50/10
+        подходит там, где нужен разгон, для кода или большого текста. Нажмите на строку, и схема
+        загрузится в таймер, а в адресе страницы появятся длины: ссылку можно сохранить или
+        отправить.
+      </p>
+      <div class="overflow-x-auto">
+        <table role="table" class={`${STACKED.table} tabular-nums`} data-pattern-table>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={headCls}>
+              <th role="columnheader" scope="col" class={th}>Работа/отдых</th>
+              <th role="columnheader" scope="col" class={th}>Длинный перерыв</th>
+              <th role="columnheader" scope="col" class={th}>Вся серия</th>
+              <th role="columnheader" scope="col" class={th}>Доля работы</th>
+              <th role="columnheader" scope="col" class={th}>За 8 часов</th>
+              <th role="columnheader" scope="col" class={th}>Откуда схема и кому подходит</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              patterns.map((row) => (
+                <tr role="row" class={presetRow}>
+                  <td role="cell" class={`${stackTd} max-md:order-first max-md:row-span-3`}>
+                    <a href={row.href} class={chip} aria-label={`Поставить таймер на ${row.name} с длинным перерывом ${row.long} минут`}>
+                      {row.name}
+                    </a>
+                  </td>
+                  <td role="cell" data-label="Длинный перерыв" class={`${presetTd} md:whitespace-nowrap`}>
+                    {row.long} мин после {row.every}
+                  </td>
+                  <td role="cell" data-label="Вся серия" class={`${presetTd} md:whitespace-nowrap`}>
+                    {row.set}
+                  </td>
+                  <td role="cell" data-label="Доля работы" class={presetTd}>
+                    {row.share}
+                  </td>
+                  <td role="cell" data-label="За 8 часов" class={`${presetTd} md:whitespace-nowrap`}>
+                    {row.sessions8h} ({row.focus8h})
+                  </td>
+                  <td
+                    role="cell"
+                    class={`${stackTd} text-zinc-600 dark:text-zinc-400 md:min-w-48 max-md:order-first max-md:col-span-2 sm:max-md:col-span-4`}
+                  >
+                    {row.note}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Цифры DeskTime — средние из приложения для учёта времени по самым продуктивным
+        пользователям. Они описывают привычку, а не предписывают её. Источник: <a
+          href="https://desktime.com/blog/17-52-ratio-most-productive-people"
+          class={link}
+          rel="noopener">DeskTime, 2014 и 2021</a
+        >.
+      </p>
+    </section>
+
+    <section id="pravila">
+      <h2 class="text-xl font-semibold mb-2">Правила техники по тексту самого Чирилло</h2>
+      <p class={prose}>
+        Здесь правила из работы Франческо Чирилло «The Pomodoro Technique» (2006, версия 1.3 от
+        2007 года), в скобках номера её разделов. В пересказах длина перерывов гуляет, у автора она
+        такая.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Правила техники">
+        <table role="table" class={STACKED.table}>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={headCls}>
+              <th role="columnheader" scope="col" class={th}>Правило</th>
+              <th role="columnheader" scope="col" class={th}>У Чирилло</th>
+              <th role="columnheader" scope="col" class={th}>В этом таймере</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              RULES.map((row) => (
+                <tr role="row" class={stackRow}>
+                  <td role="cell" class={`${stackTd} font-medium md:min-w-36`}>
+                    {row.rule}
+                  </td>
+                  <td role="cell" data-label="У Чирилло" class={`${labelTd} md:min-w-44`}>
+                    {row.paper}
+                  </td>
+                  <td
+                    role="cell"
+                    data-label="В этом таймере"
+                    class={`${labelTd} text-zinc-600 dark:text-zinc-400 md:min-w-44`}
+                  >
+                    {row.timer}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        О длине он пишет, что лучше всего 20–35 минут, а 40 — предел (3.2), и что перерывы между
+        помидорами, которые раз за разом длиннее 5–10 минут, сбивают ритм (3.3). Таймер, по его
+        мнению, должен тикать (3.10): тиканье включается в разделе «Звук». Сейчас метод живёт на
+        сайте <a href="https://www.pomodorotechnique.com/what-is-the-pomodoro-technique/" class={link} rel="noopener">pomodorotechnique.com</a>,
+        Pomodoro — товарный знак Чирилло, и этот таймер с ним не связан.
+      </p>
+      <p class={prose}>
+        Длинный перерыв после бессонной ночи можно отдать сну на 10–20 минут. Время будильника с
+        запасом на засыпание считает <a href="/ru/math/sleep-calculator/" class={link}
+          >калькулятор сна</a
+        > в режиме «Дневной сон».
+      </p>
+    </section>
+
+    <section id="issledovaniya">
+      <h2 class="text-xl font-semibold mb-2">Помогает ли метод: три исследования</h2>
+      <p class={prose}>
+        Перерывы по часам сравнивали с перерывами по желанию. Объём сделанного и оценки за тест ни разу значимо не различались, а самочувствие зависело от
+        исследования.
+      </p>
+      <div class="overflow-x-auto">
+        <table role="table" class={STACKED.table}>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={headCls}>
+              <th role="columnheader" scope="col" class={th}>Работа</th>
+              <th role="columnheader" scope="col" class={th}>Участники</th>
+              <th role="columnheader" scope="col" class={th}>Что сравнивали</th>
+              <th role="columnheader" scope="col" class={th}>Результат</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              STUDIES.map((row) => (
+                <tr role="row" class={stackRow}>
+                  <td role="cell" class={`${stackTd} whitespace-nowrap`}>
+                    <a href={row.href} class={link} rel="noopener">
+                      {row.name}
+                    </a>
+                  </td>
+                  <td role="cell" data-label="Участники" class={`${labelTd} md:min-w-32`}>
+                    {row.who}
+                  </td>
+                  <td role="cell" data-label="Что сравнивали" class={`${labelTd} md:min-w-36`}>
+                    {row.what}
+                  </td>
+                  <td
+                    role="cell"
+                    data-label="Результат"
+                    class={`${labelTd} text-zinc-600 dark:text-zinc-400 md:min-w-56`}
+                  >
+                    {row.result}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Таймер нужен тем, кто работает до изнеможения или никак не может начать. Если вы и без него
+        вовремя отдыхаете, ничего не потеряете. Для одного отсчёта без фаз хватит <a
+          href="/ru/utility/stopwatch-timer/"
+          class={link}>секундомера с таймером</a
+        >.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/pomodoro-timer/mount";
+  const el = document.getElementById("pomodoro-timer");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,851 @@
+---
+import { formatNumber } from "@belun/tool-engines/_num";
+import { CHECK_LIMITS, type LightBand } from "@belun/tool-engines/system/webcam-test";
+import WebcamTestTool from "../../../components/WebcamTestTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { STACKED } from "../../../lib/stacked-table";
+import {
+  CALL_ROWS,
+  FPS_ROWS,
+  LIGHT_NAMES,
+  LIGHT_ROWS,
+  NOISE_NAMES,
+  NOISE_ROWS,
+  RAW_FULL_HD_MBIT,
+  RESOLUTION_ROWS,
+  USB2_MBIT,
+  frameMs,
+  resolutionRow,
+} from "../../../lib/webcam-tables";
+
+const num = (n: number) => formatNumber(n, "ru", { maxDecimals: 1 });
+
+const thead = "text-left text-xs uppercase tracking-wide text-zinc-500";
+const th = "py-2 pr-4 font-medium";
+const tr = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const td = "py-1.5 pr-4";
+const muted = "py-1.5 text-zinc-600 dark:text-zinc-400";
+/** Два значения в одной ячейке: на телефоне друг под другом, шире — рядом. */
+const first = "block sm:inline-block";
+const second = "block sm:inline";
+const comma = "max-sm:after:content-[',']";
+const advice = "sm:grid sm:grid-cols-[9rem_1fr] sm:gap-4";
+const grade = "block font-medium text-zinc-900 dark:text-zinc-100";
+const stackTd = `${td} ${STACKED.cell}`;
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const lightNames = LIGHT_NAMES.ru;
+
+/** Сообщения теста и ответ на каждое. */
+const outcomes = [
+  {
+    see: "Видно вас",
+    means: "Камера работает. Через три секунды появится вывод о свете и плавности.",
+    href: "#vyvod",
+    more: "что в нём",
+  },
+  {
+    see: "«Доступ заблокирован»",
+    means: "Камеру запретили этому сайту. Значок слева от адреса → Камера → Разрешить.",
+    href: "#razresheniya",
+    more: "все браузеры",
+  },
+  {
+    see: "«Система не даёт браузеру»",
+    means: "Доступ закрыт в Windows или macOS, а не на сайте.",
+    href: "#razresheniya",
+    more: "где включить",
+  },
+  {
+    see: "«Камера занята»",
+    means: "Её держит Zoom, Teams, OBS или другая вкладка. Выйдите из программы целиком.",
+    href: "#zanyata",
+    more: "как найти какая",
+  },
+  {
+    see: "«Камера не найдена»",
+    means: "Система не видит камеру: кнопка на клавиатуре, кабель или драйвер.",
+    href: "#noutbuk",
+    more: "проверка ноутбука",
+  },
+  {
+    see: "Чёрный кадр",
+    means: "Если индикатор горит, сначала откройте шторку на объективе.",
+    href: "#chernyy-ekran",
+    more: "остальные причины",
+  },
+];
+
+/** Пороги вывода: числа берутся из движка. */
+const limits = [
+  {
+    name: "Кадры не идут",
+    how: "Три секунды не приходит ни одного нового кадра.",
+  },
+  {
+    name: "Чёрный кадр",
+    how: `Средняя яркость ниже ${LIGHT_ROWS[1].min} %, и нет ни одной точки ярче ${CHECK_LIMITS.blackPeak} %. Тёмная комната с огоньком роутера сюда не попадёт.`,
+  },
+  {
+    name: "Весь кадр одного цвета",
+    how: `Разброс яркости меньше ${num(CHECK_LIMITS.flatSpread)} %.`,
+  },
+  {
+    name: "Картинка не меняется",
+    how: `${CHECK_LIMITS.frozenFrames} замеров подряд совпали до последней точки. Живой сенсор шумит, у него так не бывает.`,
+  },
+  {
+    name: "Мало кадров",
+    how: `Меньше ${FPS_ROWS[1].min} к/с. Если столько же обещает драйвер, виноват режим камеры. Если нет, тест смотрит на яркость: ниже ${LIGHT_ROWS[3].min} % винит свет, иначе нагрузку или USB.`,
+  },
+  {
+    name: "Фон ярче вас",
+    how: `Края кадра светлее середины на ${CHECK_LIMITS.backlitGap} пунктов или больше, а середина темнее ${CHECK_LIMITS.backlitCenter} %.`,
+  },
+  {
+    name: "Темно",
+    how: `Средняя яркость ниже ${LIGHT_ROWS[2].min} %.`,
+  },
+  {
+    name: "Пересвет",
+    how: `Средняя яркость от ${LIGHT_ROWS[4].min} % или больше ${CHECK_LIMITS.blownShare * 100} % точек выбиты в белое.`,
+  },
+  {
+    name: "Низкое разрешение",
+    how: `Короткая сторона меньше ${CHECK_LIMITS.minLines} точек.`,
+  },
+];
+
+const lightAdvice: Record<LightBand["id"], string> = {
+  none: "Шторка, чужая программа или не та камера.",
+  dark: "Лицо теряется в шуме, частота кадров падает. Нужна лампа.",
+  dim: "Видно, но с шумом. Добавьте свет спереди.",
+  good: "Так и оставьте.",
+  bright: "Светлые места теряют детали. Отодвиньте лампу.",
+};
+
+const fpsMeaning: Record<string, { name: string; what: string }> = {
+  full: { name: "Норма", what: "Движение плавное. 24, 25 и 30 к/с для звонка одинаково хороши." },
+  slightlyLow: {
+    name: "Чуть ниже нормы",
+    what: "На звонке почти незаметно. Добавьте света или закройте лишние вкладки.",
+  },
+  low: {
+    name: "Заметно на движении",
+    what: "Обычно темно: камере нужна выдержка длиннее. Включите лампу и посмотрите на плитку снова.",
+  },
+  choppy: {
+    name: "Рывки",
+    what: "Занят процессор, камера сидит на общем USB-хабе или работает в несжатом режиме. Выберите разрешение меньше.",
+  },
+};
+
+const fpsRange = (row: (typeof FPS_ROWS)[number]) =>
+  row.below === null
+    ? `${row.min} и больше`
+    : row.min === 0
+      ? `меньше ${row.below}`
+      : `${row.min}–${row.below}`;
+const lightRange = (row: (typeof LIGHT_ROWS)[number]) =>
+  row.below === null
+    ? `от ${row.min} %`
+    : row.min === 0
+      ? `до ${row.below} %`
+      : `${row.min}–${row.below} %`;
+
+/** Для чего хватает размера. Подписи берутся из движка, здесь только вывод. */
+const enough: Record<string, string> = {
+  "640x480": "Звонок в маленьком окне. На большом экране картинка мягкая.",
+  "1280x720": "Звонки и собеседования. Больше для них обычно не нужно.",
+  "1920x1080": "Запись видео, крупный план, обрезка кадра.",
+  "2560x1440": "Запись с запасом на кадрирование.",
+  "3840x2160": "Запись в 4K. На звонке такой поток всё равно ужмут.",
+};
+
+const fullHd = resolutionRow("1920x1080");
+const hd = resolutionRow("1280x720");
+const vga = resolutionRow("640x480");
+
+/** Где лежит разрешение на камеру. */
+const permissions = [
+  {
+    place: "Chrome, Edge, Opera",
+    path: "Значок слева от адреса → Камера",
+    note: "Список сайтов: Настройки → Конфиденциальность и безопасность → Настройки сайтов → Камера.",
+  },
+  {
+    place: "Яндекс Браузер",
+    path: "Значок соединения в Умной строке → Камера → Обновить страницу",
+    note: "Список сайтов: Настройки → Сайты → Расширенные настройки сайтов → Доступ к камере.",
+  },
+  {
+    place: "Firefox",
+    path: "Значок камеры слева от адреса → снять блокировку",
+    note: "Список сайтов: Настройки → Приватность и Защита → Разрешения → Камера → Параметры.",
+  },
+  {
+    place: "Safari на Mac",
+    path: "Safari → Настройки → Веб-сайты → Камера",
+    note: "Для сайта выберите «Разрешить», иначе Safari спрашивает или молча запрещает.",
+  },
+  {
+    place: "iPhone и iPad",
+    path: "Меню страницы в адресной строке → Настройки веб-сайта → Камера",
+    note: "Запрет для всех сайтов: Настройки → Приложения → Safari → Камера (до iOS 18: Настройки → Safari → Камера).",
+  },
+  {
+    place: "Android",
+    path: "Значок слева от адреса → Разрешения → Камера",
+    note: "Плюс разрешение самому браузеру: Настройки Android → Приложения → браузер → Разрешения.",
+  },
+  {
+    place: "Windows 11",
+    path: "Параметры → Конфиденциальность и безопасность → Камера",
+    note: "Нужны доступ для приложений и «Разрешить классическим приложениям доступ к камере»: браузер Windows считает классическим приложением.",
+  },
+  {
+    place: "Windows 10",
+    path: "Параметры → Конфиденциальность → Камера",
+    note: "Те же переключатели. Отдельно включить или выключить один браузер нельзя, он подчиняется общему.",
+  },
+  {
+    place: "macOS",
+    path: "Системные настройки → Конфиденциальность и безопасность → Камера",
+    note: "Включите свой браузер в списке. Если система просит его перезапустить, согласитесь.",
+  },
+];
+
+/** Причины чёрной картинки, когда разрешение уже выдано. */
+const blackScreen = [
+  {
+    name: "Закрыта шторка",
+    text: "У части ноутбуков и внешних камер объектив закрывается задвижкой в пару миллиметров, она сдвигается при переноске. Признак: индикатор горит, а кадр чёрный или серый. Наклейку на объективе проверьте тогда же.",
+  },
+  {
+    name: "Выбрана не та камера",
+    text: "Список «Камера» над картинкой появляется, когда камер больше одной. Там попадаются виртуальные камеры (OBS, эффекты для звонков), которые без источника дают чёрный кадр или заставку, и инфракрасная камера для входа по лицу.",
+  },
+  {
+    name: "Картинку забрала другая программа",
+    text: "Обычно в таком случае тест пишет «Камера занята», но некоторые драйверы отдают второй программе пустой кадр. Выйдите из Zoom, Teams, Discord и OBS через значок у часов, а не крестиком.",
+  },
+  {
+    name: "Ноутбук закрыт",
+    text: "С внешним монитором и опущенной крышкой браузер может открыть встроенную камеру, которая смотрит в клавиатуру. Выберите внешнюю в списке.",
+  },
+  {
+    name: "Драйвер или сама камера",
+    text: "Если приложение «Камера» в Windows или Photo Booth на Mac тоже показывают чёрное, браузер ни при чём. Переподключите USB-камеру в другой порт, обновите или откатите драйвер.",
+  },
+];
+
+/** Коды приложения «Камера» в Windows (справка Microsoft). */
+const windowsCodes = [
+  {
+    code: "0xA00F4244",
+    what: "Камера не найдена",
+    act: "Кнопка камеры на клавиатуре, кабель, диспетчер устройств",
+  },
+  { code: "0xA00F4243", what: "Камера занята другим приложением", act: "Закрыть это приложение" },
+  { code: "0x80070005", what: "Доступ запрещён", act: "Параметры → Конфиденциальность → Камера" },
+  { code: "0xA00F4292", what: "Запрещено политикой", act: "Рабочий компьютер: к администратору" },
+  {
+    code: "0xA00F4246",
+    what: "Заблокировала программа защиты",
+    act: "Настройки камеры в антивирусе",
+  },
+  { code: "0xA00F4294", what: "Видео не запустилось", act: "Перезагрузка, затем драйвер" },
+  { code: "0xC00D7167", what: "Нужна перезагрузка", act: "Перезагрузить компьютер" },
+];
+
+/** Программы для звонков: цифры из их справки. */
+const callApps = [
+  {
+    name: "Zoom",
+    sends: "Вдвоём: 720p при 1,2 Мбит/с, 1080p при 3,8. В группе 720p при 2,6 Мбит/с на отдачу.",
+    where: "Настройки → Видео",
+  },
+  {
+    name: "Microsoft Teams",
+    sends: "Рекомендуют 1,5 Мбит/с вдвоём и 2,5 на встрече (отдача). Видео до 1080p и 30 к/с.",
+    where: "«…» → Параметры → Устройства",
+  },
+  {
+    name: "Google Meet",
+    sends: "360p, 720p или 1080p на выбор. 1080p не работает в Firefox и Safari.",
+    where: "Настройки → Видео → Камера",
+  },
+  {
+    name: "Яндекс Телемост",
+    sends: "3072 Кбит/с в каждую сторону на звонке вдвоём. Разрешение в справке не названо.",
+    where: "Камеру выбирает сам",
+  },
+];
+
+const sources = [
+  {
+    href: "https://support.microsoft.com/ru-ru/windows/87ebc757-1f87-7bbf-84b5-0686afb6ca6b",
+    text: "Microsoft: доступ приложений к камере в Windows",
+  },
+  {
+    href: "https://support.microsoft.com/en-us/windows/camera-doesn-t-work-in-windows-32adb016-b29c-a928-0073-53d31da0dad5",
+    text: "Microsoft: камера не работает, коды ошибок (англ.)",
+  },
+  {
+    href: "https://support.microsoft.com/en-us/windows/manage-cameras-with-camera-settings-in-windows-11-97997ed5-bb98-47b6-a13d-964106997757",
+    text: "Microsoft: камеры в Windows 11, режим нескольких приложений (англ.)",
+  },
+  {
+    href: "https://support.google.com/chrome/answer/2693767?hl=ru",
+    text: "Google: камера и микрофон в Chrome",
+  },
+  {
+    href: "https://yandex.com/support/browser/ru/personal-data-protection/do-not-follow",
+    text: "Яндекс Браузер: доступ к микрофону и камере",
+  },
+  {
+    href: "https://support.apple.com/ru-ru/guide/safari/ibrwe2159f50/mac",
+    text: "Apple: настройки веб-сайтов в Safari",
+  },
+  {
+    href: "https://support.apple.com/ru-ru/guide/mac-help/mchlf6d108da/mac",
+    text: "Apple: доступ к камере на Mac",
+  },
+  {
+    href: "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0060748",
+    text: "Zoom: системные требования и скорость (англ.)",
+  },
+  {
+    href: "https://learn.microsoft.com/en-us/microsoftteams/prepare-network",
+    text: "Teams: требования к сети (англ.)",
+  },
+  {
+    href: "https://support.google.com/meet/answer/9302964?hl=ru",
+    text: "Google Meet: качество видео",
+  },
+  {
+    href: "https://yandex.ru/support/telemost/ru/requirements",
+    text: "Яндекс Телемост: системные требования",
+  },
+  {
+    href: "https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia",
+    text: "MDN: ошибки getUserMedia (англ.)",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/system/webcam-test"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/system/webcam-test" }]}
+  category="system"
+  categoryLabel="Системные инструменты"
+  slug="webcam-test"
+  name="Проверка веб-камеры"
+  heading="Проверка веб-камеры и звука онлайн"
+  title="Проверка веб-камеры онлайн: тест камеры ноутбука и звука"
+  description="Проверить камеру и звук перед звонком: картинка, вывод «исправна», «темно» или «рывки», реальный FPS, все разрешения камеры и запись 10 секунд."
+  intro="Тест открывает камеру в браузере, показывает картинку и через три секунды пишет вывод: исправна, темно, рывки, чёрный кадр или картинка застыла. Рядом разрешение, мегапиксели, заявленный и измеренный FPS, яркость и резкость. Микрофон включается отдельной кнопкой, а десятисекундный клип со звуком покажет, каким вас увидит и услышит собеседник."
+  howTo={[
+    {
+      name: "Включите камеру",
+      text: "Нажмите «Начать проверку» и разрешите доступ, когда браузер спросит. Если доступа нет, под кнопкой появится подсказка именно для вашего браузера.",
+    },
+    {
+      name: "Прочитайте вывод под картинкой",
+      text: "Тест три секунды смотрит на кадры и пишет, что не так и что сделать. Плитки ниже показывают цифры, по которым он это решил.",
+    },
+    {
+      name: "Проверьте звук",
+      text: "Нажмите «Проверить микрофон» и скажите пару слов: полоска покажет громкость. «Записать 10 секунд» сохранит клип с картинкой и звуком, включите его и проверьте заодно динамики.",
+    },
+    {
+      name: "Узнайте пределы камеры и выключите её",
+      text: "«Проверить разрешения» перебирает размеры от 320 × 240 до 4K и считает реальные кадры в каждом. «Как вас увидят на звонке» сжимает картинку до потока Zoom или Teams. «Запомнить замер» ставит рядом две камеры или свет до и после. После «Остановить» индикатор должен погаснуть.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как проверить камеру и звук одновременно?",
+      answer:
+        "Запустите проверку камеры, затем нажмите «Записать 10 секунд»: браузер спросит про микрофон и запишет клип с картинкой и звуком. Включите его. Видно и слышно — работают камера, микрофон и динамики сразу. Если звука нет, нажмите «Проверить микрофон» и посмотрите, двигается ли полоска: так станет ясно, молчит микрофон или динамики.",
+    },
+    {
+      question: "Как проверить камеру на ноутбуке?",
+      answer:
+        "Нажмите «Начать проверку» и разрешите доступ. Если картинка появилась, встроенная камера исправна. Если тест её не нашёл, нажмите клавишу с камерой в верхнем ряду клавиатуры (на части моделей вместе с Fn), проверьте шторку над экраном, затем откройте диспетчер устройств и раздел «Камеры».",
+    },
+    {
+      question: "Почему браузер не спрашивает разрешение на камеру?",
+      answer:
+        "Он помнит прежний ответ. Если вы когда-то нажали «Запретить», сайт получает отказ без вопроса. Нажмите значок слева от адреса, верните камере «Разрешить» и обновите страницу. Встроенные браузеры Telegram и соцсетей могут не давать камеру вовсе, тогда откройте страницу в обычном браузере.",
+    },
+    {
+      question: "Почему измеренный FPS меньше заявленного?",
+      answer: `Заявленное число обещает драйвер, измеренное считает пришедшие кадры. Чаще всего мешает темнота: при 30 к/с на кадр есть не больше ${frameMs(30)} мс, а при 15 к/с уже ${frameMs(15)} мс, и в полумраке камера берёт время за счёт кадров. Другие причины: занятый процессор и общий USB-хаб.`,
+    },
+    {
+      question: "Как узнать, сколько мегапикселей у веб-камеры?",
+      answer: `Плитка «Мегапиксели» считает их для текущего режима: ${hd.resolution} — это ${num(hd.megapixels)} Мп, ${fullHd.resolution} — ${num(fullHd.megapixels)} Мп. Чтобы увидеть предел, выберите «Максимальное (до 4K)» или нажмите «Проверить разрешения». Число на коробке бывает больше: иногда там указан размер снимка с программным увеличением.`,
+    },
+    {
+      question: "Увидит ли собеседник меня зеркально?",
+      answer:
+        "Нет. Зеркальной бывает только ваша собственная картинка, чтобы было удобно поправлять причёску. Снимите флажок «Зеркалить» или посмотрите клип: он записан так, как вас видят другие, и надписи на нём читаются нормально.",
+    },
+    {
+      question: "Как проверить фронтальную и основную камеру телефона?",
+      answer:
+        "Откройте страницу в браузере телефона, запустите проверку и переключите камеру в списке над картинкой. Обычно первой включается фронтальная. Для основной снимите флажок «Зеркалить», иначе текст в кадре будет задом наперёд.",
+    },
+    {
+      question: "Камера не определяется вообще. Что делать?",
+      answer:
+        "USB-камеру воткните прямо в компьютер, без хаба и док-станции, и смените порт. Для встроенной откройте диспетчер устройств (Win + R, devmgmt.msc). Стрелка вниз на значке значит «отключена»: правый клик → «Включить». Жёлтый треугольник означает драйвер, его лучше взять с сайта производителя ноутбука. Если камеры нет и после «Обновить конфигурацию оборудования», дело в шлейфе или модуле, это ремонт.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Громкость в децибелах, осциллограмма, шумоподавление и выбор устройства.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Запись экрана",
+      description: "Запись экрана, окна или вкладки со звуком в браузере.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Диктофон онлайн",
+      description: "Запись с микрофона с осциллограммой и скачиванием в WebM или WAV.",
+    },
+    {
+      slug: "dead-pixel-test",
+      category: "system",
+      name: "Тест битых пикселей",
+      description: "Заливки на весь экран, чтобы проверить монитор или ноутбук.",
+    },
+    {
+      slug: "keyboard-tester",
+      category: "system",
+      name: "Тест клавиатуры",
+      description: "Подсветка нажатых клавиш на схеме.",
+    },
+  ]}
+>
+  <div slot="lead" class="max-w-2xl space-y-2">
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Нажмите «Начать проверку» и разрешите доступ.</strong> Видите себя — камера работает.
+      Для звука после запуска нажмите «Проверить микрофон» или «Записать 10 секунд»: один клип
+      проверит камеру, микрофон и динамики.
+    </p>
+    <p class="text-sm text-zinc-600 dark:text-zinc-400">
+      <a href="#itog" class={link}>Что значит сообщение теста</a> ·
+      <a href="#chernyy-ekran" class={link}>чёрный экран</a> ·
+      <a href="#razresheniya" class={link}>где разрешить камеру</a> ·
+      <a href="#noutbuk" class={link}>проверка ноутбука без сайта</a>
+    </p>
+  </div>
+
+  <WebcamTestTool lang="ru" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="itog" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-4">Что показал тест и что делать</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Что показал тест</th>
+              <th class="py-2 font-medium">Что это значит</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              outcomes.map((o) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{o.see}</td>
+                  <td class={muted}>
+                    {o.means}{" "}
+                    <a href={o.href} class={`${link} whitespace-nowrap`}>
+                      {o.more}
+                    </a>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="vyvod" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">По каким порогам тест пишет вывод</h2>
+      <p class={`${prose} mb-4`}>
+        Раз в 0,4 секунды тест уменьшает кадр до 64 × 36 точек и считает яркость и её разброс, а
+        частоту берёт по времени прихода кадров. Первые секунды уходят на автоэкспозицию, поэтому
+        вывод появляется не сразу. Пороги подобраны для этого теста, отраслевого стандарта для них
+        нет.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Вывод</th>
+              <th class="py-2 font-medium">Когда появляется</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limits.map((l) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{l.name}</td>
+                  <td class={muted}>{l.how}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <h3 class="text-base font-semibold mt-6 mb-2">Яркость кадра</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Яркость</th>
+              <th class={th}>Подпись</th>
+              <th class="py-2 font-medium">Что делать</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              LIGHT_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={`${td} font-mono whitespace-nowrap`}>{lightRange(row)}</td>
+                  <td class={`${td} font-medium`}>{lightNames[row.id]}</td>
+                  <td class={muted}>{lightAdvice[row.id]}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        <strong>Резкость</strong> сравнивает середину кадра с самой резкой за последние 15 секунд.
+        Держите перед камерой страницу с текстом и крутите кольцо фокуса: пока число растёт, вы идёте в
+        нужную сторону. Сравнивать так две разные камеры нельзя, число зависит от того, что в кадре.
+      </p>
+      <p class={`${prose} mt-4`}>
+        <strong>Шум</strong> — дрожание точек между двумя кадрами в самых спокойных местах у верхнего
+        края, в процентах от белого. До {num(NOISE_ROWS[1].min)} % подпись «{NOISE_NAMES.ru.low}»,
+        до {num(NOISE_ROWS[2].min)} % «{NOISE_NAMES.ru.visible}», выше «{NOISE_NAMES.ru.strong}».
+        Лампа снижает шум сильнее, чем настройки камеры. Камера с мощным шумоподавлением покажет
+        мало, но и мелкие детали размажет.
+      </p>
+    </section>
+
+    <section id="razreshenie" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Разрешения веб-камер: мегапиксели и предел USB</h2>
+      <p class={`${prose} mb-4`}>
+        Эти {RESOLUTION_ROWS.length} размеров перебирает кнопка «Проверить разрешения». В каждом она
+        секунду считает кадры, поэтому видно и то, что обещает драйвер, и то, что приходит. Внизу
+        остаётся самый большой размер, где вышло не меньше {FPS_ROWS[0].min} к/с. Обычный запуск просит
+        1920 × 1080 и опускается до того, что камера умеет.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Таблица разрешений">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-32`}>Пиксели</span>
+                <span class={second}>Подпись</span>
+              </th>
+              <th class={`${th} max-sm:hidden`}>Стороны</th>
+              <th class={`${th} max-sm:hidden`}>Мп</th>
+              <th class={th}>
+                <span class="max-sm:hidden">Без сжатия по</span> USB 2.0
+              </th>
+              <th class="py-2 font-medium">Для чего хватает</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              RESOLUTION_ROWS.map((r) => (
+                <tr class={tr}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} font-mono sm:w-32`}>{r.resolution}</span>{" "}
+                    <span class={second}>{r.label}</span>
+                  </td>
+                  <td class={`${td} max-sm:hidden font-mono`}>{r.ratio}</td>
+                  <td class={`${td} max-sm:hidden font-mono`}>{formatNumber(r.megapixels, "ru", { maxDecimals: 2 })}</td>
+                  <td class={`${td} whitespace-nowrap`}>до {num(r.usb2Fps)} к/с</td>
+                  <td class={muted}>{enough[r.key] ?? ""}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Столбец про USB объясняет частую загадку: «в 720p плавно, а в 1080p слайд-шоу». Видео Full HD
+        без сжатия (YUY2, 16 бит на точку) при 30 к/с занимает {RAW_FULL_HD_MBIT} Мбит/с, а одному
+        изохронному потоку USB 2.0 достаётся не больше {USB2_MBIT} Мбит/с. Отсюда предел:
+        {num(vga.usb2Fps)} к/с в 640 × 480, {num(hd.usb2Fps)} в 720p и {num(fullHd.usb2Fps)} в 1080p. Чтобы дать 30 кадров,
+        камера сжимает поток в MJPEG или H.264. Если тест показал в 1080p около пяти кадров, она отдаёт
+        несжатый режим: возьмите 720p или меньше.
+      </p>
+    </section>
+
+    <section id="fps" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Измеренный FPS: что означает ваше число</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Таблица частоты кадров">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-36`}>Измеренный FPS</span>
+                <span class={second}>На кадр</span>
+              </th>
+              <th class="py-2 font-medium">
+                <div class={advice}>
+                  <span class={`block ${comma}`}>Оценка</span>
+                  <span class="block">Что делать</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              FPS_ROWS.map((row) => (
+                <tr class={tr}>
+                  <td class={`${td} whitespace-nowrap`}>
+                    <span class={`${first} font-mono sm:w-36`}>{fpsRange(row)}</span>{" "}
+                    <span class={second}>
+                      {row.min ? `до ${frameMs(row.min)} мс` : `больше ${frameMs(row.below ?? 1)} мс`}
+                    </span>
+                  </td>
+                  <td class={muted}>
+                    <div class={advice}>
+                      <span class={grade}>{fpsMeaning[row.id].name}</span>{" "}
+                      <span class="block">{fpsMeaning[row.id].what}</span>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            }
+            <tr class={tr}>
+              <td class={`${td} font-mono`}>—</td>
+              <td class={muted}>
+                <div class={advice}>
+                  <span class={grade}>Кадров нет</span>
+                  <span class="block">
+                    Поток открыт, но пуст. Закройте другие программы с камерой или переподключите её.
+                  </span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        «На кадр» — верхняя граница выдержки: кадр не может копить свет дольше, чем длится. В темноте
+        камера выбирает длинную выдержку, и частота падает вместе с ней. Одна и та же камера днём у окна
+        даёт 30 к/с, а вечером без лампы вдвое меньше.
+      </p>
+    </section>
+
+    <section id="chernyy-ekran" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Чёрный экран вместо картинки</h2>
+      <p class={`${prose} mb-4`}>
+        Запрещённый доступ чёрного экрана не даёт, вместо него тест пишет ошибку. Если камера включилась, а
+        кадр чёрный, идите по списку сверху вниз.
+      </p>
+      <ol class="space-y-4 max-w-2xl">
+        {
+          blackScreen.map((item, i) => (
+            <li class="flex gap-4 items-start">
+              <span class="flex-none mt-0.5 w-7 h-7 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+                {i + 1}
+              </span>
+              <div>
+                <strong class="block text-sm font-semibold mb-0.5">{item.name}</strong>
+                <span class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.text}</span>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <h3 id="zanyata" class="scroll-mt-20 text-base font-semibold mt-6 mb-2">Камера занята: как найти программу</h3>
+      <p class={prose}>
+        В Windows откройте «Параметры → Конфиденциальность → Камера»: рядом с программами указано, когда
+        они обращались к камере. На Mac зелёная точка в строке меню открывает Пункт управления, там
+        написано, кто сейчас снимает. В Windows 11 начиная с 24H2 камеру можно отдать нескольким программам
+        сразу: Параметры → Bluetooth и устройства → Камеры → ваша камера → дополнительные параметры
+        камеры → изменить.
+      </p>
+    </section>
+
+    <section id="razresheniya" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Где разрешить доступ к камере</h2>
+      <p class={`${prose} mb-4`}>
+        Разрешений два: система пускает к камере браузер, браузер пускает сайт. В Chrome, Edge и Яндекс
+        Браузере тест различает их по тексту ошибки и пишет, какое закрыто. Firefox и Safari причину не
+        сообщают, поэтому там проверьте оба.
+      </p>
+      <div class="overflow-x-auto">
+        <table role="table" class={STACKED.table}>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class={thead}>
+              <th role="columnheader" scope="col" class={th}>Где</th>
+              <th role="columnheader" scope="col" class={th}>Путь</th>
+              <th role="columnheader" scope="col" class="py-2 font-medium">На что смотреть</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              permissions.map((r) => (
+                <tr role="row" class={`${tr} ${STACKED.row}`}>
+                  <td role="cell" class={`${stackTd} font-medium`}>{r.place}</td>
+                  <td role="cell" class={stackTd}>{r.path}</td>
+                  <td role="cell" class={`${muted} ${STACKED.cell}`}>{r.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="noutbuk" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Как проверить камеру на ноутбуке без сайта</h2>
+      <p class={`${prose} mb-4`}>
+        Если браузер камеру не показал, проверьте её без него. Так видно, на каком уровне обрыв.
+      </p>
+      <ol class="list-decimal pl-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Клавиша и шторка.</strong> Найдите клавишу с камерой
+          в ряду F, на части моделей она нажимается с Fn. После неё камера может пропасть из системы целиком,
+          вместе со строкой в диспетчере устройств.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Приложение «Камера» в Windows, Photo Booth на Mac.</strong>
+          Есть картинка — камера исправна, вернитесь к разрешениям браузера. На Mac подойдёт и QuickTime
+          Player: Файл → Новая видеозапись.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Диспетчер устройств.</strong> Win + R,
+          <span class="font-mono text-[13px]">devmgmt.msc</span>, раздел «Камеры», на старых системах
+          «Устройства обработки изображений». Стрелка вниз на значке значит, что камера отключена, жёлтый
+          треугольник указывает на драйвер. Камеры нет: «Действие → Обновить конфигурацию оборудования».
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Средство устранения неполадок.</strong> Windows 11:
+          Параметры → Система → Устранение неполадок → Другие средства → Камера → Запустить.
+        </li>
+      </ol>
+      <h3 class="text-base font-semibold mt-6 mb-2">Коды ошибок приложения «Камера»</h3>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Таблица кодов ошибок">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>
+                <span class={`${first} ${comma} sm:w-28`}>Код</span>
+                <span class={second}>Значение</span>
+              </th>
+              <th class="py-2 font-medium">Куда смотреть</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              windowsCodes.map((c) => (
+                <tr class={tr}>
+                  <td class={td}>
+                    <span class={`${first} font-mono sm:w-28`}>{c.code}</span>{" "}
+                    <span class={second}>{c.what}</span>
+                  </td>
+                  <td class={muted}>{c.act}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Покупаете подержанный ноутбук? Вместе с камерой проверьте
+        <a href="/ru/system/dead-pixel-test/" class={link}>экран на битые пиксели</a>,
+        <a href="/ru/system/keyboard-tester/" class={link}>клавиатуру</a> и
+        <a href="/ru/system/microphone-test/" class={link}>микрофон</a>: это ещё минут пять.
+      </p>
+    </section>
+
+    <section id="zoom-teams" class="scroll-mt-20">
+      <h2 class="text-xl font-semibold mb-2">Камера есть в тесте, но не в Zoom или Teams</h2>
+      <p class={`${prose} mb-4`}>
+        Раз браузер получил картинку, камера исправна, и искать надо в программе. Сначала откройте её список
+        камер: после подключения монитора с камерой или телефона она могла переключиться сама. Камера с
+        большим разрешением на звонке помогает не всегда: программа отправляет столько, сколько позволяет
+        канал.
+      </p>
+      <p class={`${prose} mb-4`}>
+        Список «Как вас увидят на звонке» показывает это на вашей картинке: браузер сжимает её
+        встроенным движком звонков (WebRTC) и тут же разворачивает обратно, сервера между ними нет.
+        {CALL_ROWS[2].lines}p при {num(CALL_ROWS[2].kbps / 1000)} Мбит/с — это в {CALL_ROWS[2].times} раз меньше
+        несжатого потока, {CALL_ROWS[0].lines}p при {formatNumber(CALL_ROWS[0].kbps / 1000, "ru", { maxDecimals: 2 })} — минимум Teams. Если процессор
+        не успевает сжимать, тест так и напишет. У Zoom и Teams свои кодеки, поэтому картинка похожая, но не
+        точь-в-точь.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class={thead}>
+              <th class={th}>Программа</th>
+              <th class={th}>Какое видео уходит</th>
+              <th class="py-2 font-medium">Где выбрать камеру</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              callApps.map((a) => (
+                <tr class={tr}>
+                  <td class={`${td} font-medium`}>{a.name}</td>
+                  <td class={td}>{a.sends}</td>
+                  <td class={muted}>{a.where}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Skype в списке нет: Microsoft закрыла его 5 мая 2025 года. Если Zoom или Teams в Windows пишут, что
+        доступа нет, проверьте переключатель для классических приложений в
+        <a href="#razresheniya" class={link}>таблице разрешений</a>: он общий для браузеров и программ.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Источники</h2>
+      <p class={`${prose} mb-3`}>
+        Коды ошибок, требования программ и пути в Windows, macOS, Chrome, Яндекс Браузере, Safari для Mac,
+        Teams и Meet взяты из справки производителей, проверено в ноябре 2026 года. В Firefox, iOS, Android и
+        Zoom названия пунктов меняются от версии к версии. Предел USB 2.0 посчитан по спецификации: три пакета по 1024 байта в каждом из 8000
+        микрокадров секунды.
+      </p>
+      <ul class="list-disc pl-5 space-y-1 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
+        {
+          sources.map((s) => (
+            <li>
+              <a href={s.href} rel="noopener" class={link}>
+                {s.text}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</ToolPage>

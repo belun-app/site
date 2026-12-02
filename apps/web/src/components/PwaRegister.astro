@@ -1,0 +1,112 @@
+---
+/**
+ * Registers the service worker (/sw.js, built from src/sw/) after the page has loaded,
+ * and drives the two small PWA affordances:
+ *
+ *   [data-pwa-install]   the "Install app" button in the footer: hidden until the
+ *                        browser offers installation (beforeinstallprompt), so it shows
+ *                        only where installing is possible. No banner of our own.
+ *   [data-offline-note]  "Works offline" under a local tool: its line is reserved
+ *                        (invisible) and shown once the worker confirms that this page
+ *                        and every build file it needs are stored ("status" message).
+ *
+ * On the very first visit the worker starts after the page loaded, so the page asks it
+ * to store this page and the files it already fetched ("warm" message, src/sw/sw.js).
+ * Production builds only: `astro dev` has no /sw.js. Not rendered on embed widgets
+ * (components/HeadIcons.astro).
+ *
+ * Kill switch (src/sw/switch.json { "off": true }): nothing is registered, and any
+ * worker of this site is unregistered and its caches deleted from the page as well.
+ */
+---
+
+<script>
+  import { off as switchedOff } from "../sw/switch.json";
+
+  type InstallPrompt = Event & { prompt: () => Promise<void>; userChoice: Promise<unknown> };
+
+  const sw = "serviceWorker" in navigator ? navigator.serviceWorker : null;
+
+  // ── install ──
+  let offer: InstallPrompt | null = null;
+  const showInstall = (on: boolean) => {
+    for (const b of document.querySelectorAll<HTMLElement>("[data-pwa-install]")) b.hidden = !on;
+  };
+  addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); // no mini-infobar: the footer button is the only offer
+    offer = e as InstallPrompt;
+    showInstall(true);
+  });
+  addEventListener("appinstalled", () => {
+    offer = null;
+    showInstall(false);
+  });
+  document.addEventListener("click", async (e) => {
+    const button = (e.target as Element | null)?.closest?.("[data-pwa-install]");
+    if (!button || !offer) return;
+    const prompt = offer;
+    offer = null;
+    showInstall(false); // the browser fires beforeinstallprompt again if it is dismissed
+    await prompt.prompt().catch(() => {});
+  });
+
+  // ── offline ──
+  const note = document.querySelector<HTMLElement>("[data-offline-note]");
+  const showNote = () => {
+    if (!note) return;
+    note.classList.remove("invisible");
+    note.removeAttribute("aria-hidden");
+  };
+
+  /** Ask the worker; answers { offline: boolean } on a MessageChannel. */
+  function ask(worker: ServiceWorker, message: object, timeoutMs: number) {
+    const channel = new MessageChannel();
+    const answer = new Promise<boolean>((resolve) => {
+      channel.port1.onmessage = (e) => resolve(e.data?.offline === true);
+      setTimeout(() => resolve(false), timeoutMs);
+    });
+    worker.postMessage(message, [channel.port2]);
+    return answer;
+  }
+
+  const loadedFiles = () =>
+    performance
+      .getEntriesByType("resource")
+      .map((e) => e.name)
+      .filter((u) => u.startsWith(`${location.origin}/`));
+
+  async function start() {
+    if (!sw) return;
+    const firstVisit = !sw.controller;
+    try {
+      await sw.register("/sw.js", { updateViaCache: "none" });
+    } catch {
+      return; // blocked storage, private mode or an old browser: the site works as before
+    }
+    const reg = await sw.ready;
+    const worker = reg.active;
+    if (!worker) return;
+    if (firstVisit) {
+      const urls = [location.href, ...loadedFiles()];
+      if (await ask(worker, { type: "warm", urls }, 60_000)) showNote();
+      return;
+    }
+    if (!note) return;
+    // The worker stores a page in the background after showing it: ask again later.
+    for (const wait of [0, 3000, 10000]) {
+      await new Promise((r) => setTimeout(r, wait));
+      if (await ask(worker, { type: "status", url: location.href }, 15_000)) return showNote();
+    }
+  }
+
+  async function removeWorkers() {
+    for (const reg of await sw?.getRegistrations?.() ?? []) await reg.unregister();
+    for (const name of await caches.keys()) if (name.startsWith("belun-")) await caches.delete(name);
+  }
+
+  if (sw && import.meta.env.PROD) {
+    const run = () => void (switchedOff ? removeWorkers().catch(() => {}) : start());
+    if (document.readyState === "complete") run();
+    else addEventListener("load", run, { once: true });
+  }
+</script>

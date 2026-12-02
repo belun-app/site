@@ -1,0 +1,251 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/file/invoice-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/file/invoice-generator" }]}
+  category="file"
+  categoryLabel="Файловые инструменты"
+  slug="invoice-generator"
+  name="Генератор счетов"
+  heading="Генератор счетов — создать PDF-счёт онлайн"
+  title="Генератор счетов онлайн — PDF без регистрации | belun.app"
+  description="Создайте профессиональный PDF-счёт прямо в браузере: позиции, налог, скидка, 14 валют. Без регистрации, без водяных знаков, данные никуда не отправляются."
+  intro="Заполните реквизиты, добавьте позиции — и скачайте аккуратный PDF-счёт. Суммы, налог и скидка пересчитываются на лету, поддерживаются 14 валют. Всё работает в браузере: без аккаунта, без водяных знаков, и данные клиентов не покидают ваше устройство."
+  faq={[
+    {
+      question: "Как считаются налог и скидка?",
+      answer: "Сначала к промежуточному итогу применяется процент скидки, затем на уменьшенную сумму начисляется налог. Обе строки видны в счёте отдельно, ставка указана в скобках.",
+    },
+    {
+      question: "Можно ли сделать счёт с большим числом позиций?",
+      answer: "Да. Добавляйте сколько нужно строк: если они не помещаются на одну страницу A4, PDF продолжится на следующих, а шапка таблицы повторится на каждой.",
+    },
+    {
+      question: "Можно ли выделить или найти текст в PDF-счёте?",
+      answer: "Нет. Каждая страница рисуется как картинка JPEG с разрешением 144 dpi и вставляется в PDF, поэтому текст нельзя выделить, скопировать или найти поиском, а программы, которые читают текст счетов, увидят только изображение.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Склейте несколько PDF в один файл без загрузки на сервер.",
+    },
+    {
+      slug: "sales-tax-calculator",
+      category: "math",
+      name: "Калькулятор НДС",
+      description: "Начислите или выделите НДС из суммы по нужной ставке.",
+    },
+    {
+      slug: "number-to-words-converter",
+      category: "convert",
+      name: "Число прописью",
+      description: "Перевод чисел и сумм в слова для счетов, договоров и платёжек.",
+    },
+    {
+      slug: "word-to-pdf-converter",
+      category: "pdf",
+      name: "Конвертер Word в PDF",
+      description: "Конвертация документов Word (.docx) в PDF без загрузки на сервер.",
+    },
+  ]}
+>
+  <div
+    id="invoice-generator"
+    class="space-y-6"
+    data-locale="ru-RU"
+    data-invoice-text="СЧЁТ"
+    data-from-text="Исполнитель"
+    data-bill-to-text="Плательщик"
+    data-number-text="Счёт №"
+    data-issued-text="Дата выставления"
+    data-due-text="Оплатить до"
+    data-description-text="Описание"
+    data-qty-text="Кол-во"
+    data-price-text="Цена"
+    data-amount-text="Сумма"
+    data-subtotal-text="Промежуточный итог"
+    data-discount-text="Скидка"
+    data-tax-text="Налог"
+    data-total-text="Итого"
+    data-notes-text="Примечания"
+    data-item-placeholder-text="Описание услуги или товара"
+    data-generating-text="Создаётся PDF…"
+    data-remove-item-text="Удалить позицию"
+    data-failed-text="Не удалось сформировать PDF. Попробуйте ещё раз."
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Исполнитель</div>
+        <input
+          data-from-name
+          type="text"
+          placeholder="Название вашей компании"
+          aria-label="Название вашей компании"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <textarea
+          data-from-details
+          rows="3"
+          placeholder="Адрес, email, телефон, УНП/ИНН…"
+          aria-label="Реквизиты исполнителя"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Плательщик</div>
+        <input
+          data-to-name
+          type="text"
+          placeholder="Имя клиента или компания"
+          aria-label="Имя клиента"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <textarea
+          data-to-details
+          rows="3"
+          placeholder="Адрес клиента, email…"
+          aria-label="Реквизиты клиента"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Счёт №</span>
+        <input
+          data-invoice-number
+          type="text"
+          placeholder="2026-001"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Дата выставления</span>
+        <input
+          data-issue-date
+          type="date"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Оплатить до</span>
+        <input
+          data-due-date
+          type="date"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Валюта</span>
+        <select
+          data-currency
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="RUB">RUB (₽)</option>
+          <option value="BYN">BYN (Br)</option>
+          <option value="UAH">UAH (₴)</option>
+          <option value="KZT">KZT (₸)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="PLN">PLN (zł)</option>
+          <option value="INR">INR (₹)</option>
+          <option value="JPY">JPY (¥)</option>
+          <option value="CNY">CNY (¥)</option>
+          <option value="CHF">CHF (CHF)</option>
+          <option value="CAD">CAD ($)</option>
+          <option value="AUD">AUD ($)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="space-y-2">
+      <div class="text-xs font-semibold uppercase text-zinc-500 dark:text-zinc-400">Позиции</div>
+      <div data-items class="space-y-2"></div>
+      <button
+        data-btn-add-item
+        type="button"
+        class="px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        + Добавить позицию
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:max-w-xs">
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Налог, %</span>
+        <input
+          data-tax-rate
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="text-xs text-zinc-500 dark:text-zinc-400">Скидка, %</span>
+        <input
+          data-discount
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0"
+          class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+    </div>
+
+    <label class="block">
+      <span class="text-xs text-zinc-500 dark:text-zinc-400">Примечания (условия оплаты, банковские реквизиты…)</span>
+      <textarea
+        data-notes
+        rows="2"
+        class="mt-1 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+    </label>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 sm:max-w-xs sm:ml-auto space-y-1 text-sm">
+      <div class="flex justify-between">
+        <span class="text-zinc-500 dark:text-zinc-400">Промежуточный итог</span>
+        <span data-subtotal class="tabular-nums">0,00 ₽</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-zinc-500 dark:text-zinc-400">Скидка</span>
+        <span data-discount-amount class="tabular-nums">−0,00 ₽</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-zinc-500 dark:text-zinc-400">Налог</span>
+        <span data-tax-amount class="tabular-nums">0,00 ₽</span>
+      </div>
+      <div class="flex justify-between border-t border-zinc-200 dark:border-zinc-700 pt-1 font-semibold">
+        <span>Итого</span>
+        <span data-total class="tabular-nums">0,00 ₽</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button
+        data-btn-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Скачать PDF
+      </button>
+      <div data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400"></div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/invoice-generator/mount";
+  const el = document.getElementById("invoice-generator");
+  if (el) mount(el);
+</script>

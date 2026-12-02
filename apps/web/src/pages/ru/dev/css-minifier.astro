@@ -1,0 +1,167 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/css-minifier"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/css-minifier" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="css-minifier"
+  name="Минификатор CSS"
+  heading="Минификатор CSS — сжатие CSS-кода онлайн"
+  title="Минификатор CSS — сжатие CSS-кода онлайн бесплатно | belun.app"
+  description="Минифицируйте и сжимайте CSS-код прямо в браузере. Удаляет комментарии, пробелы и лишние символы для уменьшения размера файла."
+  intro="Вставьте CSS — и получите минифицированную версию мгновенно. Инструмент удаляет комментарии, лишние пробелы и ненужные символы, обычно уменьшая размер файла на 20–50%. Всё работает в браузере: код никуда не отправляется."
+  faq={[
+    {
+      question: "Минифицированный CSS работает так же, как исходный?",
+      answer: "Да. Удаляются только символы, которые браузер и так игнорирует: пробелы, комментарии и последняя точка с запятой в блоке. Значимые пробелы остаются, так что calc(100% - 10px) и строки в кавычках не меняются.",
+    },
+    {
+      question: "Работает ли инструмент с SCSS или Less?",
+      answer: "Нет, только с чистым CSS. Сначала скомпилируйте препроцессорные файлы в CSS, а затем минифицируйте результат.",
+    },
+    {
+      question: "Сохраняет ли минификатор CSS комментарии /*! с лицензией?",
+      answer: "Нет. Удаляются все комментарии, в том числе начинающиеся с /*! с текстом лицензии. Если лицензия должна остаться в файле, вставьте её обратно в начало минифицированного кода.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON в браузере.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512 из текста.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик / декодировщик",
+      description: "Процентное кодирование и декодирование URL.",
+    },
+  ]}
+>
+  <div id="css-minifier" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="space-y-2">
+      <label
+        for="css-minifier-input"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        CSS для минификации
+      </label>
+      <textarea
+        id="css-minifier-input"
+        data-input
+        rows="10"
+        placeholder="Вставьте CSS сюда…"
+        spellcheck="false"
+        autocorrect="off"
+        autocomplete="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-btn-minify
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Минифицировать CSS
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Копировать
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+    </div>
+
+    <div class="flex flex-wrap gap-6 text-sm text-zinc-600 dark:text-zinc-400">
+      <div>
+        Исходный: <span
+          data-original-bytes
+          class="font-medium text-zinc-900 dark:text-zinc-100">0</span
+        > байт
+      </div>
+      <div>
+        Минифицированный: <span
+          data-minified-bytes
+          class="font-medium text-zinc-900 dark:text-zinc-100">0</span
+        > байт
+      </div>
+      <div>
+        Экономия: <span data-savings class="font-medium text-zinc-900 dark:text-zinc-100"
+          >0</span
+        >%
+      </div>
+    </div>
+
+    <div class="space-y-2">
+      <label
+        for="css-minifier-output"
+        class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Результат минификации
+      </label>
+      <textarea
+        id="css-minifier-output"
+        data-output
+        rows="6"
+        readonly
+        placeholder="Минифицированный CSS появится здесь…"
+        spellcheck="false"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      ></textarea>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Чего минификация CSS не делает</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Убирается только форматирование. Неиспользуемые правила остаются, их вычищает PurgeCSS или похожий
+        инструмент. Одинаковые селекторы не сливаются, longhand-свойства не сворачиваются в shorthand,
+        специфичность не меняется. Файл после сборщика обычно теряет ещё 3–8%, в основном за счёт точек
+        с запятой и случайных пробелов.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Минификация и gzip</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Эффекты складываются: сжатый минификатором файл ещё и лучше пакуется gzip, ведь повторяющегося
+        текста в нём меньше. Webpack, Vite, Parcel и esbuild минифицируют CSS в production-режиме сами.
+        Ручной проход нужен там, где сборщика нет: статический сайт, встроенный блок &lt;style&gt;,
+        сторонняя таблица стилей перед встраиванием в страницу.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/css-minifier/mount";
+  const el = document.getElementById("css-minifier");
+  if (el) mount(el);
+</script>

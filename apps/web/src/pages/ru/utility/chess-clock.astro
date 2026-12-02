@@ -1,0 +1,554 @@
+---
+import { PRESETS, formatDuration, presetReference } from "@belun/tool-engines/utility/chess-clock";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import "../../../tools/chess-clock/chess-clock.css";
+
+const groups = [
+  { id: "bullet", label: "Пуля" },
+  { id: "blitz", label: "Блиц" },
+  { id: "rapid", label: "Рапид" },
+  { id: "classical", label: "Классика" },
+  { id: "delay", label: "Задержка" },
+];
+
+/** Preset labels that need translating; the rest are plain notation. */
+const presetLabels: Record<string, string> = {
+  "90/40+30,30+30": "ФИДЕ 90/40+30",
+};
+
+const modes = [
+  { id: "fischer", name: "Добавление по Фишеру", help: "бонус прибавляется после каждого хода" },
+  {
+    id: "bronstein",
+    name: "Задержка Бронштейна",
+    help: "после хода возвращается потраченное время, но не больше бонуса",
+  },
+  {
+    id: "delay",
+    name: "Простая задержка",
+    help: "первые секунды хода часы стоят и только потом начинают идти",
+  },
+  { id: "none", name: "Без добавления", help: "только основное время до конца партии" },
+];
+
+const labels = {
+  start: "Запустить часы",
+  vs: "против",
+  idleHint: "Играете чёрными? Нажмите на свою половину — пойдут часы белых",
+  paused: "Пауза",
+  flag: "Флаг упал",
+  moves: "Ходов: {n}",
+  toControl: "до контроля: {n}",
+  delay: "Задержка {s}",
+  pause: "Пауза",
+  resume: "Продолжить",
+  mute: "Выключить звук",
+  unmute: "Включить звук",
+  fullscreen: "Во весь экран",
+  exitFullscreen: "Выйти из полноэкранного режима",
+  rotateOn: "Развернуть верхние часы к сопернику",
+  rotateOff: "Показать оба циферблата одинаково",
+  wakeHint: "Браузер может погасить экран — отключите засыпание в настройках",
+  copied: "Ссылка скопирована",
+  copyFailed: "Скопируйте ссылку:",
+  resumeText: "Незаконченная партия {tc}: {a} – {b}",
+  errInvalid: "Введите числа от нуля и больше.",
+  errZeroBase: "Основное время должно быть больше нуля (ноль допустим только с простой задержкой).",
+  errTooLargeTime: "Основное время и добавка за этап — не больше 10 часов каждое.",
+  errTooLargeBonus: "Добавление за ход — не больше 300 секунд.",
+  errOrder:
+    "Каждый этап должен начинаться с более позднего хода, чем предыдущий (не дальше 500-го).",
+  stagesDiffer:
+    "По этой ссылке у игроков разные этапы. Если изменить форму, этапы левого игрока применятся к обоим.",
+  white: "Белые",
+  black: "Чёрные",
+  resumeHint: "Нажмите ▶, чтобы продолжить",
+};
+
+// «Сколько длится партия при каждом контроле» — считает движок при сборке.
+const categoryNames = { blitz: "Блиц", rapid: "Рапид", standard: "Классика" };
+const units = { h: "ч", min: "мин", s: "с" };
+const reference = presetReference().map((row) => ({
+  label: presetLabels[row.preset.tc] ?? row.preset.label,
+  per40: formatDuration(row.per40Ms, units),
+  per60: formatDuration(row.per60Ms, units),
+  game: formatDuration(row.game60Ms, units),
+  category: categoryNames[row.category],
+}));
+const labelAttrs = Object.fromEntries(
+  Object.entries(labels).map(([k, v]) => [
+    `data-label-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`,
+    v,
+  ]),
+);
+
+const presetBtn =
+  "min-w-[3.75rem] px-3 py-2.5 text-base font-semibold tabular-nums rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors aria-pressed:bg-zinc-900 aria-pressed:border-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:border-zinc-100 dark:aria-pressed:text-zinc-900";
+const ghostBtn =
+  "px-4 py-2.5 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const numInput =
+  "w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-center text-base tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 aria-invalid:border-rose-500 aria-invalid:ring-1 aria-invalid:ring-rose-500 disabled:opacity-40";
+const selectInput =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const fieldLabel = "flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400";
+const panel = "rounded-xl border border-zinc-200 dark:border-zinc-800";
+const summary =
+  "cursor-pointer select-none px-4 py-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/chess-clock"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/chess-clock" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="chess-clock"
+  name="Шахматные часы"
+  heading="Шахматные часы онлайн — с добавлением и задержкой"
+  title="Шахматные часы онлайн — Фишер, Бронштейн, задержка"
+  description="Шахматные часы онлайн для игры за доской: пресеты от пули до контроля ФИДЕ, Фишер, Бронштейн, задержка, фора по времени, отмена хода, экран не гаснет."
+  intro="Шахматные часы — таймер на двоих для телефона или ноутбука, который лежит на столе между игроками. Выберите контроль времени — от пули 1+0 до классики ФИДЕ 90/40+30 — или соберите свой: добавление по Фишеру, задержка Бронштейна или простая задержка, второй этап после 40-го хода, разное время у соперников. Часы разворачиваются на весь экран, не дают телефону уснуть и считают время по системному таймеру, поэтому не отстают, даже если вкладка ушла в фон."
+  faq={[
+    {
+      question: "Чем отличаются добавление по Фишеру, задержка Бронштейна и простая задержка?",
+      answer: "По Фишеру бонус прибавляется после каждого хода, и время может накапливаться: при 5+3 у игрока было 4:00, он сходил за секунду, стало 4:02. Задержка Бронштейна возвращает потраченное на ход время, но не больше бонуса, поэтому выше значения на начало хода часы не поднимутся. Простая задержка сначала отсчитывает бонус и только потом списывает основное время. По итогу обе задержки списывают одинаково.",
+    },
+    {
+      question: "Как поставить классический контроль ФИДЕ?",
+      answer: "Нажмите «ФИДЕ 90/40+30» в группе «Классика». Это 90 минут на 40 ходов, затем ещё 30 минут до конца партии и добавление 30 секунд за каждый ход начиная с первого. Полчаса прибавляются в тот момент, когда игрок делает свой 40-й ход, а на каждой половине видно, сколько ходов осталось до контроля. Старые контроли вроде «2 часа на 40 ходов, час на 20, потом 15 минут» собираются в «Своём контроле времени» кнопкой «Добавить этап».",
+    },
+    {
+      question: "Работают ли часы без интернета и в фоновой вкладке?",
+      answer: "Да. После загрузки связь не нужна. Время считается по отметкам системного таймера, а не по «тикам», поэтому если вы переключились на другое приложение или браузер притормозил вкладку, при возвращении на экране сразу точное время, а упавший за это время флаг показан упавшим. После перезагрузки страницы партия возвращается на паузе.",
+    },
+    {
+      question: "Как сделать, чтобы экран телефона не гас во время партии?",
+      answer: "С момента, когда часы открылись, и до паузы или падения флага страница держит блокировку засыпания экрана (Wake Lock) и снимает её на паузе и после партии. По данным MDN, это умеют Chrome и Edge с версии 84, Firefox со 126 и Safari с 16.4 на Mac и с 18.4 на iPhone и iPad. Если браузер не умеет, часы покажут подсказку: увеличьте тайм-аут экрана.",
+    },
+    {
+      question: "Можно ли отменить ошибочное нажатие на часы?",
+      answer: "Да. Кнопка отмены на средней панели или клавиша U возвращают оба циферблата и оба счётчика ходов к моменту до последнего нажатия и ставят часы на паузу — проверьте позицию и продолжайте. Так же отменяется и поправка времени кнопками ±. Отменять можно сколько угодно шагов подряд, кроме случая, когда флаг уже упал: это конец партии до сброса.",
+    },
+    {
+      question: "Как поделиться контролем времени?",
+      answer: "Нажмите «Скопировать ссылку». Контроль времени записан прямо в адресе, и по ссылке на другом телефоне откроется та же настройка. В адресе ?tc=5+3 означает 5 минут плюс 3 секунды по Фишеру, ?tc=G5d2 означает 5 минут с простой задержкой 2 секунды, 3b2 задаёт задержку Бронштейна, ?tc=90/40+30,30+30 задаёт контроль ФИДЕ, а тильда разделяет игроков при форе: ?tc=10+0~3+0.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Секундомер / таймер",
+      description: "Секундомер с кругами и таймер обратного отсчёта с полноэкранным режимом.",
+    },
+    {
+      slug: "coin-flip",
+      category: "utility",
+      name: "Орёл или решка",
+      description: "Подбросьте монету, чтобы решить, кто играет белыми.",
+    },
+    {
+      slug: "dice-roller",
+      category: "utility",
+      name: "Бросок кубиков",
+      description: "Виртуальные кубики от d4 до d20 для нард и настольных игр.",
+    },
+    {
+      slug: "random-name-picker",
+      category: "utility",
+      name: "Случайный выбор имени",
+      description: "Случайная жеребьёвка из списка имён — для пар или клубного розыгрыша.",
+    },
+  ]}
+>
+  <div id="chess-clock" class="space-y-5" {...labelAttrs}>
+    <!-- Незаконченная партия после перезагрузки -->
+    <div
+      data-cc-resume
+      hidden
+      class="flex flex-wrap items-center gap-3 rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 px-4 py-3"
+    >
+      <p data-cc-resume-text class="flex-1 min-w-[12rem] text-sm text-zinc-800 dark:text-zinc-200"></p>
+      <button
+        data-cc-resume-go
+        type="button"
+        class="px-4 py-2.5 text-sm font-semibold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 transition-colors"
+        >Продолжить партию</button
+      >
+      <button data-cc-resume-discard type="button" class={ghostBtn}>Удалить</button>
+    </div>
+
+    <!-- Пресеты -->
+    <div class="space-y-2.5" role="group" aria-label="Пресеты контроля времени">
+      {
+        groups.map((g) => (
+          <div class="grid grid-cols-[5rem_minmax(0,1fr)] sm:grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-2">
+            <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{g.label}</p>
+            <div class="flex flex-wrap gap-2">
+              {PRESETS.filter((p) => p.group === g.id).map((p) => (
+                <button type="button" data-cc-preset={p.tc} aria-pressed="false" class={presetBtn}>
+                  {presetLabels[p.tc] ?? p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Запуск и ссылка -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-cc-start
+        type="button"
+        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 min-w-[12rem] px-6 py-3.5 text-base font-semibold rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <svg viewBox="0 0 24 24" class="h-5 w-5" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg>
+        <span>Запустить часы</span>
+        <span data-cc-start-tc class="tabular-nums">5+3</span>
+      </button>
+      <button data-cc-copy type="button" class={ghostBtn}>Скопировать ссылку</button>
+      <p data-cc-copy-status role="status" hidden class="w-full text-sm text-zinc-500 dark:text-zinc-400 break-all"></p>
+    </div>
+    <p data-cc-stages-note hidden class="text-sm text-amber-700 dark:text-amber-400">
+      По этой ссылке у игроков разные этапы. Если изменить форму, этапы левого игрока применятся к обоим.
+    </p>
+
+    <!-- Свой контроль времени -->
+    <details data-cc-custom class={panel}>
+      <summary class={summary}>Свой контроль времени</summary>
+      <div data-cc-form class="space-y-5 px-4 pb-5 pt-1">
+        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <input data-cc-odds type="checkbox" class="h-4 w-4 rounded" />
+          Разное время у соперников (фора по времени)
+        </label>
+
+        <div class="grid gap-6 md:grid-cols-2">
+          {
+            [0, 1].map((i) => (
+              <fieldset data-cc-side={i} hidden={i === 1} class="min-w-0 space-y-3">
+                <legend class="mb-2 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+                  {i === 0 ? (
+                    <>
+                      <span data-cc-legend-both>Оба игрока</span>
+                      <span data-cc-legend-left hidden>
+                        Левый игрок (на телефоне — верхний)
+                      </span>
+                    </>
+                  ) : (
+                    "Правый игрок (на телефоне — нижний)"
+                  )}
+                </legend>
+                <div class="flex flex-wrap items-end gap-3">
+                  <label class={fieldLabel}>
+                    Часы
+                    <input data-cc-h type="number" min="0" max="10" step="1" inputmode="numeric" class={numInput} />
+                  </label>
+                  <label class={fieldLabel}>
+                    Минуты
+                    <input data-cc-m type="number" min="0" max="600" step="1" inputmode="numeric" class={numInput} />
+                  </label>
+                  <label class={fieldLabel}>
+                    Секунды
+                    <input data-cc-s type="number" min="0" max="59" step="1" inputmode="numeric" class={numInput} />
+                  </label>
+                  <label class={fieldLabel}>
+                    Добавление, с
+                    <input data-cc-bonus type="number" min="0" max="300" step="1" inputmode="numeric" class={numInput} />
+                  </label>
+                </div>
+                <div role="radiogroup" aria-label="Тип добавления" class="space-y-1.5">
+                  {modes.map((m) => (
+                    <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                      <input type="radio" name={`cc-mode-${i}`} value={m.id} data-cc-mode class="mt-1 h-4 w-4" />
+                      <span>
+                        <span class="font-medium text-zinc-900 dark:text-zinc-100">{m.name}</span>
+                        <span class="text-zinc-500 dark:text-zinc-400"> — {m.help}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            ))
+          }
+        </div>
+
+        <div class="space-y-3">
+          {
+            [1, 2].map((k) => (
+              <div data-cc-stage={k} hidden class="space-y-2 rounded-xl border border-zinc-200 dark:border-zinc-800 p-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">Этап {k + 1}</span>
+                  <button
+                    data-cc-remove-stage
+                    type="button"
+                    class="px-3 py-1.5 text-xs font-medium rounded-lg text-zinc-500 hover:text-rose-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                    >Убрать</button
+                  >
+                </div>
+                <div class="flex flex-wrap items-end gap-3">
+                  <label class={fieldLabel}>
+                    После хода
+                    <input data-cc-after type="number" min="1" max="500" step="1" inputmode="numeric" class={numInput} />
+                  </label>
+                  <label class={fieldLabel}>
+                    Добавить, мин
+                    <input data-cc-add type="number" min="0" max="600" step="1" inputmode="numeric" class={numInput} />
+                  </label>
+                  <label class={fieldLabel}>
+                    Добавление, с
+                    <input data-cc-sbonus type="number" min="0" max="300" step="1" inputmode="numeric" class={numInput} />
+                  </label>
+                  <label class={fieldLabel}>
+                    Тип добавления
+                    <select data-cc-smode class={selectInput}>
+                      {modes.map((m) => (
+                        <option value={m.id}>{m.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                {modes.map((m) => (
+                  <p data-cc-smode-help={m.id} hidden class="text-xs text-zinc-500 dark:text-zinc-400">
+                    {m.name}: {m.help}.
+                  </p>
+                ))}
+              </div>
+            ))
+          }
+          <button data-cc-add-stage type="button" class={ghostBtn}>+ Добавить этап</button>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">
+            Этап прибавляет время, когда игрок сделал указанное число ходов, и с этого момента действует его
+            добавление. Этапы общие для обоих игроков. Классика ФИДЕ — 90 минут с добавлением 30 секунд и второй
+            этап после 40-го хода: плюс 30 минут.
+          </p>
+        </div>
+
+        <p data-cc-error role="alert" hidden class="text-sm font-medium text-rose-600 dark:text-rose-400"></p>
+      </div>
+    </details>
+
+    <!-- Настройки -->
+    <details class={panel}>
+      <summary class={summary}>Настройки часов</summary>
+      <div class="grid gap-4 px-4 pb-5 pt-1 sm:grid-cols-2">
+        <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <input data-cc-opt-rotate type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+          Развернуть верхние часы к сопернику (телефон вертикально)
+        </label>
+        <label class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <input data-cc-opt-sound type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+          Звуки: щелчок хода, сигнал цейтнота, флаг
+        </label>
+        <label data-cc-vibrate-row class="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <input data-cc-opt-vibrate type="checkbox" class="mt-0.5 h-4 w-4 rounded" />
+          Вибрация при каждом нажатии
+        </label>
+        <span class="hidden sm:block"></span>
+        <label class="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
+          Имя левого игрока (необязательно)
+          <input data-cc-name="0" type="text" autocomplete="off" class={selectInput} placeholder="Слева / сверху" />
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
+          Имя правого игрока (необязательно)
+          <input data-cc-name="1" type="text" autocomplete="off" class={selectInput} placeholder="Справа / снизу" />
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
+          Показывать десятые доли секунды
+          <select data-cc-opt-tenths class={selectInput}>
+            <option value="0">Никогда</option>
+            <option value="10">Меньше 10 секунд</option>
+            <option value="20">Меньше 20 секунд</option>
+            <option value="60">Меньше минуты</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1 text-sm text-zinc-700 dark:text-zinc-300">
+          Цвет цейтнота
+          <select data-cc-opt-low class={selectInput}>
+            <option value="auto">Меньше 20 с или 10 % основного времени</option>
+            <option value="10">Меньше 10 секунд</option>
+            <option value="30">Меньше 30 секунд</option>
+            <option value="60">Меньше минуты</option>
+            <option value="off">Выключен</option>
+          </select>
+        </label>
+      </div>
+    </details>
+
+    <p class="text-xs text-zinc-500 dark:text-zinc-400">
+      Клавиатура: <kbd>пробел</kbd> завершает ход того, чьи часы идут;
+      левый игрок <kbd>Q</kbd> <kbd>A</kbd> <kbd>Z</kbd> <kbd>левый Shift</kbd>,
+      правый — <kbd>P</kbd> <kbd>L</kbd> <kbd>M</kbd> <kbd>правый Shift</kbd>
+      (на русской раскладке это те же физические клавиши, например Й и Ф у левого игрока, З и Д у правого);
+      <kbd>Enter</kbd> пауза, <kbd>U</kbd> отмена, <kbd>F</kbd> полный экран, <kbd>Esc</kbd> назад.
+    </p>
+
+    <!-- Экран игры: скрипт переносит его в <body>, он закрывает всю страницу -->
+    <div
+      data-cc-play
+      class="cc-play"
+      hidden
+      tabindex="-1"
+      role="region"
+      aria-label="Шахматные часы"
+      data-layout="stacked"
+      data-rotate="1"
+      data-status="idle"
+    >
+      {
+        [0, 1].map((i) => (
+          <section class="cc-side" data-cc-side-view={i} data-state="idle" data-low="0">
+            <button
+              type="button"
+              class="cc-tap"
+              data-cc-tap
+              tabindex="-1"
+              aria-label={i === 0 ? "Часы левого игрока: нажмите, чтобы завершить ход" : "Часы правого игрока: нажмите, чтобы завершить ход"}
+            >
+              <span class="cc-hint" data-cc-hint hidden></span>
+              <span class="cc-time" data-cc-time>5:00</span>
+              <span class="cc-meta" data-cc-meta></span>
+              <span class="cc-delay" data-cc-delay hidden></span>
+              <span class="cc-resume-hint" data-cc-resume-hint hidden></span>
+              <span class="cc-who" data-cc-who hidden></span>
+            </button>
+            <div
+              class="cc-adjust"
+              data-cc-adjust
+              hidden
+              role="group"
+              aria-label={i === 0 ? "Поправить левые часы" : "Поправить правые часы"}
+            >
+              <button type="button" class="cc-adj" data-cc-adj="-60000" aria-label="Снять минуту">−1:00</button>
+              <button type="button" class="cc-adj" data-cc-adj="-10000" aria-label="Снять 10 секунд">−0:10</button>
+              <button type="button" class="cc-adj" data-cc-adj="10000" aria-label="Добавить 10 секунд">+0:10</button>
+              <button type="button" class="cc-adj" data-cc-adj="60000" aria-label="Добавить минуту">+1:00</button>
+            </div>
+          </section>
+        ))
+      }
+
+      <div class="cc-bar" role="toolbar" aria-label="Управление часами">
+        <button type="button" class="cc-btn" data-cc-pause data-mode="pause" aria-label="Пауза" title="Пауза (Enter)">
+          <svg class="cc-i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="3"></path></svg>
+          <svg class="cc-i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"></path></svg>
+        </button>
+        <button type="button" class="cc-btn" data-cc-undo aria-label="Отменить последнее нажатие" title="Отменить последнее нажатие (U)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+        </button>
+        <button type="button" class="cc-btn" data-cc-reset aria-label="Сброс" title="Сброс (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg>
+        </button>
+        <button type="button" class="cc-btn" data-cc-rotate aria-label="Показать оба циферблата одинаково">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V4M4 7l3-3 3 3M17 4v16M14 17l3 3 3-3"></path></svg>
+        </button>
+        <button type="button" class="cc-btn" data-cc-sound data-muted="0" aria-label="Выключить звук" title="Выключить звук (V)">
+          <svg class="cc-i-sound" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path></svg>
+          <svg class="cc-i-muted" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"></path><path d="m22 9-6 6M16 9l6 6"></path></svg>
+        </button>
+        <button type="button" class="cc-btn" data-cc-fs data-on="0" aria-label="Во весь экран" title="Во весь экран (F)">
+          <svg class="cc-i-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"></path></svg>
+          <svg class="cc-i-compress" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"></path></svg>
+        </button>
+        <button type="button" class="cc-btn" data-cc-help aria-label="Горячие клавиши и справка" title="Справка (H)">?</button>
+        <button type="button" class="cc-btn" data-cc-exit aria-label="Назад к настройкам" title="Назад к настройкам (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <p class="cc-toast" data-cc-toast role="status" hidden></p>
+      <div class="cc-backdrop" data-cc-backdrop hidden></div>
+
+      <div class="cc-dialog" data-cc-help-dialog hidden role="dialog" aria-modal="true" aria-labelledby="cc-help-title">
+        <p class="cc-dialog-title" id="cc-help-title">Горячие клавиши</p>
+        <dl class="cc-keys">
+          <dt><kbd>Пробел</kbd></dt>
+          <dd>Завершить ход того, чьи часы идут (до начала партии — запустить левые часы)</dd>
+          <dt><kbd>Q</kbd> <kbd>A</kbd> <kbd>Z</kbd> <kbd>⇧ лев.</kbd></dt>
+          <dd>Левый игрок завершает ход (на русской раскладке это те же физические клавиши, например Й и Ф)</dd>
+          <dt><kbd>P</kbd> <kbd>L</kbd> <kbd>M</kbd> <kbd>⇧ прав.</kbd></dt>
+          <dd>Правый игрок завершает ход (например, З и Д)</dd>
+          <dt><kbd>Enter</kbd></dt>
+          <dd>Пауза / продолжить</dd>
+          <dt><kbd>U</kbd></dt>
+          <dd>Отменить последнее нажатие (Г)</dd>
+          <dt><kbd>R</kbd></dt>
+          <dd>Сброс или смена цветов; во время партии — пауза и подтверждение (К)</dd>
+          <dt><kbd>F</kbd></dt>
+          <dd>Полный экран (А)</dd>
+          <dt><kbd>V</kbd></dt>
+          <dd>Звук вкл. / выкл. (М)</dd>
+          <dt><kbd>H</kbd></dt>
+          <dd>Этот список (Р)</dd>
+          <dt><kbd>Esc</kbd></dt>
+          <dd>Выйти из полноэкранного режима, затем — к настройкам</dd>
+        </dl>
+        <p>
+          Клавиши работают по расположению, поэтому на QWERTY, AZERTY и русской раскладке это одни и те же кнопки.
+          Клавиша игрока завершает только его собственный ход. На паузе на каждой половине появляются кнопки ± для
+          поправки времени.
+        </p>
+        <p data-cc-fs-hint hidden>
+          В этом браузере полноэкранный режим недоступен. На iPhone нажмите «Поделиться» → «На экран „Домой“» и
+          открывайте часы с иконки — тогда они займут весь экран.
+        </p>
+        <div class="cc-dialog-actions">
+          <button type="button" data-cc-help-close>Закрыть</button>
+        </div>
+      </div>
+
+      <div class="cc-dialog" data-cc-confirm hidden role="alertdialog" aria-modal="true" aria-labelledby="cc-confirm-title">
+        <p class="cc-dialog-title" id="cc-confirm-title">Сбросить часы?</p>
+        <p>Оба циферблата вернутся к стартовому времени, счётчики ходов — к нулю. История отмен очистится.</p>
+        <div class="cc-dialog-actions">
+          <button type="button" data-cc-confirm-no>Отмена</button>
+          <button type="button" data-cc-confirm-swap hidden>Поменять цвета</button>
+          <button type="button" class="cc-danger" data-cc-confirm-yes>Сбросить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Сколько длится партия при каждом контроле</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Сколько времени один игрок может потратить на 40 и на 60 ходов с учётом всех добавлений и задержек и
+        сколько максимум идёт партия в 60 ходов, если оба выберут своё время до конца. Категория — по ФИДЕ:
+        основное время плюс 60 добавлений.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Сколько длится партия при каждом контроле">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+              <th class="py-2 pr-4 font-medium">Контроль</th>
+              <th class="py-2 pr-4 font-medium">40 ходов, на игрока</th>
+              <th class="py-2 pr-4 font-medium">60 ходов, на игрока</th>
+              <th class="py-2 pr-4 font-medium">Партия в 60 ходов, максимум</th>
+              <th class="py-2 pr-4 font-medium">Категория ФИДЕ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              reference.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class="py-1.5 pr-4 font-medium tabular-nums whitespace-nowrap">{row.label}</td>
+                  <td class="py-1.5 pr-4 tabular-nums whitespace-nowrap">{row.per40}</td>
+                  <td class="py-1.5 pr-4 tabular-nums whitespace-nowrap">{row.per60}</td>
+                  <td class="py-1.5 pr-4 tabular-nums whitespace-nowrap">{row.game}</td>
+                  <td class="py-1.5 pr-4">{row.category}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/chess-clock/mount";
+  const el = document.getElementById("chess-clock");
+  if (el) mount(el);
+</script>

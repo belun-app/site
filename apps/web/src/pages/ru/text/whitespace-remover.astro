@@ -1,0 +1,529 @@
+---
+import MarkedSpaces from "../../../components/MarkedSpaces.astro";
+import PhoneFold from "../../../components/PhoneFold.astro";
+import PhoneFoldScript from "../../../components/PhoneFoldScript.astro";
+import WhitespaceTool from "../../../components/WhitespaceTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  CHARACTERS,
+  CHARACTER_COUNT,
+  COPY_CHARACTERS,
+  EXAMPLE,
+  LEAD_MODES,
+  MISSED_BY_REGEX,
+  MODES,
+  NBSP_ROWS,
+  codeOf,
+} from "../../../lib/whitespace-tables";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const h2 = "text-xl font-semibold mb-2";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl";
+const code = "font-mono text-[13px] [overflow-wrap:anywhere]";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+
+const rules: { key: string; label: string; checked?: boolean }[] = [
+  { key: "collapseSpaces", label: "Схлопнуть повторяющиеся пробелы", checked: true },
+  { key: "trimLines", label: "Обрезать каждую строку", checked: true },
+  { key: "collapseBlankLines", label: "Объединить пустые строки", checked: true },
+  { key: "removeEmptyLines", label: "Удалить пустые строки" },
+  { key: "fixPunctuation", label: "Убрать пробелы перед знаками препинания", checked: true },
+  { key: "addPunctuationSpaces", label: "Добавить пробелы после знаков препинания" },
+  { key: "normalizeUnicode", label: "Заменить неразрывные и невидимые пробелы", checked: true },
+  { key: "typographicNbsp", label: "Расставить неразрывные пробелы" },
+  { key: "joinNumbers", label: "Убрать пробелы внутри чисел" },
+  { key: "joinLetters", label: "Убрать пробелы между буквами (разрядку)" },
+  { key: "joinLines", label: "Склеить строки в абзацы" },
+  { key: "joinHyphens", label: "Склеить слова, разорванные переносом" },
+  { key: "singleLine", label: "Собрать всё в одну строку" },
+  { key: "keepTabs", label: "Сохранить табуляции между ячейками" },
+  { key: "tabsToSpaces", label: "Заменить табуляции пробелами" },
+  { key: "trimEnds", label: "Обрезать только концы строк" },
+  { key: "removeSpaces", label: "Удалить все пробелы, строки оставить" },
+  { key: "removeAllWhitespace", label: "Удалить все пробелы и переводы строк" },
+];
+
+/** То же самое там, где лежат данные. */
+const recipes = [
+  {
+    where: "Word, двойные пробелы",
+    code: ["Ctrl+H → Больше → Подстановочные знаки", "Найти: ( ){2;}  Заменить на: \\1"],
+    misses:
+      "Если Word не принимает выражение, вместо точки с запятой нужна запятая: разделитель берётся из настроек Windows",
+  },
+  {
+    where: "Word, неразрывные",
+    code: ["Ctrl+H → Найти: ^s  Заменить на: пробел"],
+    misses: "Остальные символы ищутся по коду ^u из таблицы выше, подстановочные знаки выключены",
+  },
+  {
+    where: "Excel, лишние",
+    code: ["=СЖПРОБЕЛЫ(A1)"],
+    misses: "Неразрывные пробелы (символ 160) и всё, чего нет в ASCII",
+  },
+  {
+    where: "Excel, лишние и неразрывные",
+    code: [`=СЖПРОБЕЛЫ(ПОДСТАВИТЬ(ПЕЧСИМВ(A1);СИМВОЛ(160);" "))`],
+    misses: "Узкий неразрывный U+202F и остальные шпации",
+  },
+  {
+    where: "Excel, число с пробелами",
+    code: [`=ЗНАЧЕН(ПОДСТАВИТЬ(ПОДСТАВИТЬ(A1;СИМВОЛ(160);"");" ";""))`],
+    misses: "Если число всё ещё текст, внутри U+202F: добавьте ПОДСТАВИТЬ с ЮНИСИМВОЛ(8239)",
+  },
+  {
+    where: "Google Таблицы",
+    code: [String.raw`=TRIM(REGEXREPLACE(A1; "[\s\x{00A0}]+"; " "))`],
+    misses: String.raw`Одного \s мало: в RE2 он находит только пять символов ASCII`,
+  },
+  {
+    where: "JavaScript",
+    code: [String.raw`s.replace(/[^\S\n]+/g, " ")`, String.raw`s.replace(/\s+/g, "")`],
+    misses: String.raw`U+200B, U+200C, U+200D, U+2060 и U+180E не входят в \s`,
+  },
+  {
+    where: "Python",
+    code: [`" ".join(s.split())`, String.raw`re.sub(r"\s+", " ", s).strip()`],
+    misses: "U+200B–U+200D, U+2060 и U+FEFF для Python не пробельные",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/whitespace-remover"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/whitespace-remover" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="whitespace-remover"
+  name="Удаление лишних пробелов"
+  heading="Удалить пробелы в тексте онлайн"
+  title="Убрать пробелы в тексте онлайн: лишние, двойные или все"
+  description="Вставьте текст, и лишние пробелы исчезнут: двойные, неразрывные, перед запятыми. Отдельно: все пробелы, пробелы в числах и между буквами."
+  intro="Десять режимов под разные задачи, от «убрать двойные пробелы» до «собрать П Р И К А З в слово». Отчёт под полями показывает, что именно нашлось в тексте, а подсветка — где стоят неразрывные пробелы, табуляции и символы нулевой ширины. Правила можно менять по одному."
+  howTo={[
+    {
+      name: "Вставьте текст или откройте файл",
+      text: "Текст идёт в поле «Исходный текст», файл .txt, .csv или .md можно перетащить туда же. Кодировка определяется сама: UTF-8, UTF-16 или старая Windows-1251. Результат появляется сразу.",
+    },
+    {
+      name: "Выберите режим",
+      text: "«Лишние» включён с самого начала. «Все пробелы» оставляет строки на месте, «В числах» склеивает только разряды, «Между буквами» собирает разрядку, «Из PDF» возвращает абзацы, «Таблица» не трогает столбцы. Любое правило можно включить отдельной галочкой.",
+    },
+    {
+      name: "Проверьте отчёт и заберите результат",
+      text: "Отчёт считает найденное по видам, подсветка показывает каждый невидимый символ. Очищенный текст копируется кнопкой или скачивается файлом .txt, исходный остаётся в первом поле.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Чем «лишние пробелы» отличаются от «всех пробелов»?",
+      answer: "«Лишние» оставляет один пробел между словами и убирает остальное: двойные, по краям строк, перед знаками препинания. «Все пробелы» удаляет каждый пробел и табуляцию, слова склеиваются, а строки остаются: так чистят номера карт, телефоны и артикулы. Если не нужны и переводы строк, включите «Удалить все пробелы и переводы строк».",
+    },
+    {
+      question: "Как убрать пробелы между цифрами?",
+      answer: "Выберите режим «В числах»: 1 250 000,50 станет 1250000,50. Склеиваются только разряды, то есть группы ровно по три цифры, поэтому телефон 8 800 555 35 35 и номер карты останутся с пробелами. Чтобы склеить и их, выберите «Все пробелы». Два числа рядом вроде «пункт 5 100 рублей» от разрядов неотличимы, такие места проверьте глазами.",
+    },
+    {
+      question: "Как убрать пробелы между буквами?",
+      answer: "Выберите режим «Между буквами». Одиночные буквы через один пробел соберутся в слово, а промежуток в два пробела и больше останется границей слов. Если в тексте и между словами один пробел, границы восстановить нельзя, и строка станет одним словом. В Word проверьте ещё интервал шрифта: Ctrl+D → «Дополнительно» → «Интервал: разреженный». Там пробелов нет вообще, это оформление.",
+    },
+    {
+      question: "Почему СЖПРОБЕЛЫ в Excel не убирает пробелы?",
+      answer: "СЖПРОБЕЛЫ удаляет только символ 32, обычный пробел. В тексте с сайта, из PDF или из 1С часто стоит символ 160, неразрывный, и справка Microsoft прямо пишет, что эта функция его не удаляет. Работает =СЖПРОБЕЛЫ(ПОДСТАВИТЬ(ПЕЧСИМВ(A1);СИМВОЛ(160);СИМВОЛ(32))). Или вставьте ячейки сюда и выберите режим «Таблица»: столбцы и строки останутся на местах.",
+    },
+    {
+      question: "Как убрать пробелы перед запятыми и точками?",
+      answer: "Это правило включено сразу: «слово , слово ( текст )» превращается в «слово, слово (текст)». Пробел убирается, только если за знаком идёт пробел или конец строки, поэтому .NET, .docx и смайлик :) к слову не приклеятся. Обратную ошибку, «слово,слово», исправляет правило «Добавить пробелы после знаков препинания»; адреса сайтов, время 12:30 и дроби 3,5 оно не трогает.",
+    },
+    {
+      question: "Как убрать пробелы и сохранить абзацы?",
+      answer: "В режиме «Лишние» переводы строк остаются, а несколько пустых строк подряд становятся одной. Для текста из PDF, где фраза порвана на строки, выберите «Из PDF»: перевод строки между строками текста станет пробелом, слово, разорванное переносом, снова станет целым, а пустая строка между абзацами останется.",
+    },
+    {
+      question: "Можно ли почистить пробелы в коде?",
+      answer: "Да, для этого есть режим «Код». Он срезает пробелы в конце строк, меняет неразрывные пробелы на обычные и удаляет символы нулевой ширины, а отступы в начале строк не трогает, что важно для Python и YAML. Несколько пустых строк подряд он объединяет в одну.",
+    },
+    {
+      question: "Поймает ли регулярка \\s все невидимые пробелы?",
+      answer: "Нет. В JavaScript \\s не находит U+200B, U+200C, U+200D, U+2060 и U+180E. В Python к ним добавляется метка порядка байтов U+FEFF. В RE2, на котором работают Google Таблицы, \\s покрывает только пять символов ASCII, и даже неразрывный пробел проходит насквозь.",
+    },
+    {
+      question: "Как оставить неразрывные пробелы?",
+      answer: "Снимите галочку «Заменить неразрывные и невидимые пробелы»: одиночный неразрывный пробел переживёт остальные правила, а серия из двух и более пробелов всё равно станет одним обычным. Если неразрывных пробелов в тексте ещё нет, режим «Типограф» расставит их сам: после коротких предлогов, между числом и единицей, в инициалах, перед тире.",
+    },
+    {
+      question: "Не сломает ли чистка эмодзи?",
+      answer: "Нет. Составные эмодзи вроде 👩‍💻 или 🏳️‍🌈 склеены соединителем нулевой ширины U+200D, и между двумя эмодзи он остаётся. Несоединитель U+200C сохраняется внутри персидского слова, где он часть написания, а рядом с русскими и латинскими буквами удаляется.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "remove-line-breaks",
+      category: "text",
+      name: "Удаление переносов строк",
+      description: "Собрать текст, разорванный по строкам, обратно в абзацы.",
+    },
+    {
+      slug: "find-and-replace-text",
+      category: "text",
+      name: "Найти и заменить в тексте",
+      description: "Заменить пробелы на запятые, подчёркивания или что угодно.",
+    },
+    {
+      slug: "ai-text-cleaner",
+      category: "text",
+      name: "Очистка текста после ИИ",
+      description: "Убрать тире, кривые кавычки и невидимые символы из текста нейросети.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Посчитать знаки с пробелами и без пробелов.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Изменение регистра текста",
+      description: "Перевод текста в верхний, нижний и другие регистры.",
+    },
+    {
+      slug: "text-diff",
+      category: "text",
+      name: "Сравнение текстов",
+      description: "Увидеть, что изменилось в тексте после чистки.",
+    },
+  ]}
+>
+  <div
+    slot="lead"
+    class="max-w-3xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 px-5 py-4"
+  >
+    <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      <strong>Вставьте текст — лишние пробелы уйдут сразу</strong>, слова и абзацы останутся. Нужно
+      убрать все пробелы, только в числах или между буквами — нажмите режим под полями:
+    </p>
+    <div class="overflow-x-auto mt-2">
+      <table class="w-full text-sm border-collapse">
+        <thead class="sr-only">
+          <tr>
+            <th>Режим</th>
+            <th>Было</th>
+            <th>Стало</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            LEAD_MODES.map((m) => (
+              <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                <td class="py-1 pr-3 align-top font-medium">{m.label}</td>
+                <td class="py-1 pr-3 align-top text-zinc-500 dark:text-zinc-400">
+                  <MarkedSpaces text={m.before} />
+                </td>
+                <td class="py-1 align-top">
+                  <MarkedSpaces text={m.after} />
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400 mt-2">
+      <a href="#modes" class={link}>все режимы ↓</a> ·
+      <a href="#copy-space" class={link}>скопировать символ пробела ↓</a> ·
+      <a href="#nbsp-rules" class={link}>где нужен неразрывный ↓</a> ·
+      <a href="#whitespace-in-code" class={link}>то же в Word и Excel ↓</a>
+    </p>
+  </div>
+
+  <WhitespaceTool lang="ru" rules={rules} />
+
+  <div slot="reference" class="space-y-10">
+    <section id="modes">
+      <h2 class={h2}>Десять режимов: что станет с текстом</h2>
+      <p class={`${p} mb-4`}>
+        Точки на цвете — пробелы подряд или на краю строки, цвет без точки — неразрывный пробел,
+        → — табуляция, ¶ — конец строки. Правая колонка получена тем же кодом, который работает в
+        полях выше.
+      </p>
+      <PhoneFold summary="Десять режимов с примерами">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Десять режимов с примерами">
+          <table class="w-full max-sm:table-fixed text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                <th class={th}>Режим и задача</th>
+                <th class={th}>Было</th>
+                <th class="py-2 font-medium">Стало</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                MODES.map((m) => (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class={`${td} sm:w-1/3`}>
+                      <span class="font-medium">{m.label}</span>
+                      <span class="block text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                        {m.task}
+                      </span>
+                    </td>
+                    <td class={td}>
+                      <MarkedSpaces text={m.before} />
+                    </td>
+                    <td class="py-1.5 align-top">
+                      <MarkedSpaces text={m.after} />
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="whitespace-example">
+      <h2 class={h2}>Пример: счёт, скопированный из PDF</h2>
+      <p class={`${p} mb-4`}>
+        На экране эти строки выглядят почти нормально, но поиск по «Акме ООО» ничего в них не найдёт:
+        внутри стоит символ нулевой ширины.
+      </p>
+      <div class="grid gap-4 md:grid-cols-2 max-w-3xl">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Было</div>
+          <MarkedSpaces text={EXAMPLE.before} />
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400 mb-1">Стало в режиме «Лишние»</div>
+          <MarkedSpaces text={EXAMPLE.after} />
+        </div>
+      </div>
+      <p class={`${p} mt-3`}>
+        Символов было {EXAMPLE.stats.before.characters}, стало {EXAMPLE.stats.after.characters}.
+        Найдено: {EXAMPLE.found.map((f) => `${f.label} — ${f.count}`).join(", ")}. Пробел в сумме
+        1 240,00 уберёт правило «Убрать пробелы внутри чисел».
+      </p>
+    </section>
+
+    <section id="whitespace-characters">
+      <h2 class={h2}>Невидимые символы, которые убирает инструмент</h2>
+      <p class={`${p} mb-4`}>
+        Кодовых позиций {CHARACTER_COUNT}, и {MISSED_BY_REGEX} из них регулярка
+        <span class={code}>\s</span> в JavaScript не видит. Код из второй колонки вставляется в поле
+        «Найти» в Word: так можно проверить, есть ли символ в документе.
+      </p>
+      <PhoneFold summary="Коды невидимых символов">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Коды невидимых символов">
+          <table class="w-full min-w-2xl text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                <th class={th}>Код</th>
+                <th class={th}>Найти в Word</th>
+                <th class={th}>Название</th>
+                <th class={th}>Откуда берётся</th>
+                <th class={th}>
+                  Ловит <span class="normal-case font-mono">\s</span>
+                </th>
+                <th class="py-2 font-medium">Что с ним будет</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                CHARACTERS.map((c) => (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class={`${td} font-mono text-[13px] whitespace-nowrap font-semibold`}>
+                      {c.code}
+                    </td>
+                    <td class={`${td} font-mono text-[13px] whitespace-nowrap`}>{c.word}</td>
+                    <td class={td}>{c.name}</td>
+                    <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{c.source}</td>
+                    <td class={td}>{c.regex ? "да" : "нет"}</td>
+                    <td class="py-1.5 align-top text-zinc-600 dark:text-zinc-400">{c.action}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+    </section>
+
+    <section id="copy-space">
+      <h2 class={h2}>Скопировать символ пробела</h2>
+      <p class={`${p} mb-4`}>
+        Обратная задача: вставить нужный пробел. Ширина каждого видна между скобками, кнопка кладёт
+        в буфер сам символ, без скобок.
+      </p>
+      <PhoneFold summary="Восемь символов с кнопками">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Восемь символов с кнопками">
+          <table
+            class="w-full text-sm border-collapse"
+            data-copy-table
+            data-copied-label="Скопировано!"
+            data-copy-failed-label="Не удалось. Выделите символ между скобками."
+          >
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                <th class={th}>Символ</th>
+                <th class={th}>Название</th>
+                <th class={th}>Код</th>
+                <th class={th}>HTML</th>
+                <th class={th}>Где применяется</th>
+                <th class="py-2 font-medium">В буфер</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                COPY_CHARACTERS.map((c) => (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class="py-1.5 pr-4 whitespace-nowrap text-base">
+                      [{String.fromCodePoint(c.cp)}]
+                    </td>
+                    <td class="py-1.5 pr-4">{c.name}</td>
+                    <td class="py-1.5 pr-4 font-mono text-[13px] whitespace-nowrap font-semibold">
+                      {codeOf(c.cp)}
+                    </td>
+                    <td class="py-1.5 pr-4 font-mono text-[13px] whitespace-nowrap">{c.html}</td>
+                    <td class="py-1.5 pr-4 text-zinc-600 dark:text-zinc-400">{c.use}</td>
+                    <td class="py-1.5">
+                      <button
+                        type="button"
+                        data-copy-cp={c.cp.toString(16)}
+                        aria-label={`Скопировать: ${c.name}`}
+                        class="min-h-11 px-3 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+                      >
+                        Копировать
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+      <p class={`${p} mt-3`}>
+        В Word любой из них можно набрать: код без U+ (например,
+        <span class={code}>2003</span>), затем Alt+X. Все пробелы Unicode с шириной и способами ввода
+        собраны
+        <a href="/ru/blog/whitespace-remover-guide/#таблица-пробелов-unicode" class={link}>
+          в таблице видов пробелов</a>.
+      </p>
+    </section>
+
+    <section id="nbsp-rules">
+      <h2 class={h2}>Где неразрывный пробел нужен</h2>
+      <p class={`${p} mb-4`}>
+        Перед тем как вычищать все неразрывные пробелы, проверьте, не стоят ли они по делу. Режим
+        «Типограф» ставит их в восьми случаях; на цвете в правой колонке стоит настоящий символ
+        U+00A0. Строгого свода правил нет, часть редакций предлоги не привязывает.
+      </p>
+      <PhoneFold summary="Восемь случаев с примерами">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Восемь случаев с примерами">
+          <table class="w-full min-w-2xl text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                <th class={th}>Случай</th>
+                <th class={th}>С обычными пробелами</th>
+                <th class={th}>После «Типографа»</th>
+                <th class="py-2 font-medium">Зачем</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                NBSP_ROWS.map((r) => (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class={`${td} font-medium`}>{r.rule}</td>
+                    <td class={td}>
+                      <MarkedSpaces text={r.before} />
+                    </td>
+                    <td class={td} data-nbsp-example>
+                      <MarkedSpaces text={r.after} />
+                    </td>
+                    <td class="py-1.5 align-top text-zinc-600 dark:text-zinc-400">{r.why}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+      <p class={`${p} mt-3`}>
+        В данных, которые идут в базу, CSV или поиск, неразрывный пробел только ломает совпадения:
+        там его лучше заменить обычным. Примеры правил —
+        <a
+          href="https://t-j.ru/nerazryvny-probel/"
+          class={link}
+          target="_blank"
+          rel="noopener">в Т—Ж</a> и
+        <a
+          href="https://checkroi.ru/blog/nerazryvnyj-probel/"
+          class={link}
+          target="_blank"
+          rel="noopener">у CheckROI</a>.
+      </p>
+    </section>
+
+    <section id="whitespace-in-code">
+      <h2 class={h2}>То же в Word, Excel и коде</h2>
+      <p class={`${p} mb-4`}>
+        Если чистить нужно один столбец или одно поле, это удобнее сделать на месте. Третья колонка —
+        что способ пропустит или где споткнётся.
+      </p>
+      <PhoneFold summary="Формулы и команды">
+        <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Формулы и команды">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                <th class={th}>Где</th>
+                <th class={th}>Что сделать</th>
+                <th class="py-2 font-medium">На что смотреть</th>
+              </tr>
+            </thead>
+            <tbody>
+              {
+                recipes.map((r) => (
+                  <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                    <td class={`${td} font-medium`}>{r.where}</td>
+                    <td class={td}>
+                      {r.code.map((line) => (
+                        <div class="font-mono text-[13px] leading-relaxed [overflow-wrap:anywhere]">
+                          {line}
+                        </div>
+                      ))}
+                    </td>
+                    <td class="py-1.5 align-top text-zinc-600 dark:text-zinc-400">{r.misses}</td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </PhoneFold>
+      <p class={`${p} mt-3`}>
+        О символе 160 —
+        <a
+          href="https://support.microsoft.com/ru-ru/office/функция-сжпробелы-trim-410388fa-c5df-49c6-b16c-9e5630b479f9"
+          class={link}
+          target="_blank"
+          rel="noopener">справка Microsoft по СЖПРОБЕЛЫ</a>. Одной регуляркой в JavaScript забирается
+        всё, кроме U+180E и исключений для эмодзи:
+        <span class={code}>
+          {String.raw`s.replace(/[\u200b-\u200d\u2060\ufeff]/g, "").replace(/\s+/g, " ").trim()`}
+        </span>. Порядок важен: сначала удалить символы нулевой ширины, иначе внутри слова появится
+        пробел.
+      </p>
+    </section>
+    <PhoneFoldScript />
+  </div>
+</ToolPage>
+
+<script>
+  import { mount, mountCharacterTable } from "../../../tools/whitespace-remover/mount";
+  const el = document.getElementById("whitespace-remover");
+  if (el) mount(el);
+  const table = document.querySelector<HTMLElement>("[data-copy-table]");
+  if (table) mountCharacterTable(table);
+</script>

@@ -1,0 +1,428 @@
+---
+import {
+  ASCII_ART_FONTS,
+  MAX_INPUT_LENGTH,
+  generateAsciiArt,
+} from "@belun/tool-engines/text/text-to-ascii-art-generator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+/** Rendered at build time so the gallery is real text in the HTML, not a client-side promise. */
+const gallery = ASCII_ART_FONTS.map((font) => ({
+  ...font,
+  sample: generateAsciiArt("belun", { font: font.id }).text,
+}));
+
+const previewSample = ASCII_ART_FONTS.map((font) => ({
+  ...font,
+  sample: generateAsciiArt("Abc", { font: font.id }).text,
+}));
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/text-to-ascii-art-generator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/text/text-to-ascii-art-generator" },
+  ]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="text-to-ascii-art-generator"
+  name="Text to ASCII Art Generator"
+  heading="Text to ASCII Art Generator — Big Letters in 7 Fonts"
+  title="Text to ASCII Art Generator — Big Text Fonts | belun.app"
+  description="Turn any word into a big ASCII art banner. Seven FIGlet-style fonts, adjustable spacing, borders and alignment, with copy and download."
+  intro="Type a word and it comes back as a banner built from text characters — the kind of ASCII art that goes at the top of a README, into a CLI splash screen, or into a terminal MOTD. Seven fonts are built in, from the classic slash-and-pipe FIGlet look to solid block letters with a drop shadow. Everything renders in your own browser, so nothing you type is uploaded."
+  faq={[
+    {
+      question: "How long can the input be?",
+      answer: `${MAX_INPUT_LENGTH} characters. That is not an arbitrary cap: a single line of Block at default spacing is about twelve columns per character, so even a 20-character word already runs to 240 columns, three times the width of a standard 80-column terminal. Use the wrap width field to fold a long phrase onto several banner rows instead.`,
+    },
+    {
+      question: "Why is my text converted to capitals?",
+      answer: "The built-in fonts only carry uppercase glyphs, so lowercase input is folded up rather than dropped. Numbers and punctuation pass through unchanged.",
+    },
+    {
+      question: "Does it work with Cyrillic and other non-Latin letters?",
+      answer: "Cyrillic, yes, in six fonts: Block, Banner, Stars, Shadow, Slant and Mini include the full Russian alphabet. The Standard line-art font is Latin only. Any character a font cannot draw becomes a blank and is listed under the output, so you can see what was dropped.",
+    },
+    {
+      question: "Can I use ASCII art in a GitHub README?",
+      answer: "Yes, inside a fenced code block. Markdown collapses runs of spaces and reflows lines in normal paragraphs, which breaks a banner apart. Wrap the output in triple backticks with no language tag, so no highlighter colours it, and GitHub shows it in a monospace font exactly as generated.",
+    },
+    {
+      question: "Why does the art look broken when I paste it somewhere?",
+      answer: "Almost always because the destination uses a proportional font, where an i is narrower than an m and the columns stop lining up. ASCII art only holds its shape in a monospace font. In Discord and Slack, wrap it in triple backticks; in Word or Google Docs, select it and switch the font to Courier New or Consolas; in an email, send it as plain text rather than HTML.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-repeater",
+      category: "text",
+      name: "Text Repeater",
+      description: "Repeat any text, word or emoji X times.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, and more.",
+    },
+    {
+      slug: "text-reverser",
+      category: "text",
+      name: "Text Reverser",
+      description: "Flip text backwards by character, word, or line.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, and reading time.",
+    },
+    {
+      slug: "lorem-ipsum-generator",
+      category: "text",
+      name: "Lorem Ipsum Generator",
+      description: "Generate placeholder paragraphs for mockups.",
+    },
+    {
+      slug: "emoji-picker",
+      category: "utility",
+      name: "Emoji Picker",
+      description: "Search and copy emoji by name or category.",
+    },
+  ]}
+>
+  <div id="text-to-ascii-art-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="space-y-1">
+      <label for="aa-input" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Your text
+      </label>
+      <textarea
+        id="aa-input"
+        data-input
+        rows="2"
+        maxlength={MAX_INPUT_LENGTH}
+        placeholder="belun"
+        aria-label="Text to convert to ASCII art"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+      >belun</textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-4 items-end">
+      <div class="space-y-1">
+        <label for="aa-font" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Font
+        </label>
+        <select
+          id="aa-font"
+          data-font
+          aria-label="ASCII art font"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          {ASCII_ART_FONTS.map((font) => <option value={font.id}>{font.name}</option>)}
+        </select>
+      </div>
+
+      <div data-fill-wrap class="hidden space-y-1">
+        <label for="aa-fill" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Fill character
+        </label>
+        <input
+          id="aa-fill"
+          data-fill
+          type="text"
+          maxlength="2"
+          placeholder="#"
+          aria-label="Fill character"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-20 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono text-center focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-spacing" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Letter spacing
+        </label>
+        <input
+          id="aa-spacing"
+          data-spacing
+          type="number"
+          min="0"
+          max="10"
+          placeholder="auto"
+          aria-label="Letter spacing in columns"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-wrap" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Wrap width
+        </label>
+        <input
+          id="aa-wrap"
+          data-wrap
+          type="number"
+          min="0"
+          max="400"
+          value="0"
+          aria-label="Wrap width in columns, 0 disables wrapping"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-align" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Align
+        </label>
+        <select
+          id="aa-align"
+          data-align
+          aria-label="Alignment"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="left">Left</option>
+          <option value="center">Center</option>
+          <option value="right">Right</option>
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label for="aa-border" class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+          Border
+        </label>
+        <select
+          id="aa-border"
+          data-border
+          aria-label="Border style"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="none">None</option>
+          <option value="single">Single line</option>
+          <option value="double">Double line</option>
+          <option value="ascii">Plain ASCII</option>
+          <option value="stars">Stars</option>
+        </select>
+      </div>
+    </div>
+
+    <div
+      data-notice
+      data-truncated-msg={`Only the first ${MAX_INPUT_LENGTH} characters were rendered.`}
+      data-unsupported-msg="This font has no glyph for: {chars}"
+      aria-live="polite"
+      class="hidden rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 px-4 py-2 text-sm text-amber-800 dark:text-amber-200"
+    >
+    </div>
+
+    <div class="space-y-1">
+      <div class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">Result</div>
+      <pre
+        data-output
+        aria-live="polite"
+        aria-label="ASCII art output"
+        class="w-full overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-[11px] leading-[1.15] font-mono whitespace-pre">{generateAsciiArt("belun", { font: "standard" }).text}</pre>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Font</div>
+        <div class="text-lg font-semibold"><span data-stat-font>Standard</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Columns</div>
+        <div class="text-lg font-semibold"><span data-stat-width>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Rows</div>
+        <div class="text-lg font-semibold"><span data-stat-height>0</span></div>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+        <div class="text-xs text-zinc-500 dark:text-zinc-400">Characters</div>
+        <div class="text-lg font-semibold"><span data-stat-characters>0</span></div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-copy
+        data-copied-label="Copied!"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy
+      </button>
+      <button
+        data-download
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Download .txt
+      </button>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <div class="space-y-2">
+      <div class="block text-xs font-medium text-zinc-600 dark:text-zinc-400">
+        Fonts — click to switch
+      </div>
+      <div data-font-preview class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {
+          previewSample.map((font) => (
+            <button
+              type="button"
+              data-preview-font={font.id}
+              aria-pressed={font.id === "standard"}
+              class:list={[
+                "rounded-xl border px-3 py-2 text-left overflow-hidden hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors",
+                font.id === "standard"
+                  ? "border-zinc-900 dark:border-zinc-100"
+                  : "border-zinc-200 dark:border-zinc-700",
+              ]}
+            >
+              <span class="block text-xs font-medium mb-1">{font.name}</span>
+              <pre
+                data-preview-sample
+                class="text-[7px] leading-[1.1] font-mono whitespace-pre overflow-hidden"
+              >{font.sample}</pre>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="fonts">
+      <h2 class="text-xl font-semibold mb-2">The seven fonts, side by side</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Every font below is drawn by the same code that renders your text, so what you see here is
+        exactly what you get. Widths are per character at the font's default letter spacing — useful
+        when you are trying to keep a banner inside an 80-column terminal.
+      </p>
+      <div class="space-y-6">
+        {
+          gallery.map((font) => (
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-4">
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
+                <h3 class="text-sm font-semibold">{font.name}</h3>
+                <span class="text-xs text-zinc-500 dark:text-zinc-400">
+                  {font.height} rows tall · {font.fillable ? "custom fill character" : "line art"} ·{" "}
+                  {font.cyrillic ? "Latin + Cyrillic" : "Latin only"}
+                </span>
+              </div>
+              <pre class="overflow-x-auto text-[10px] leading-[1.15] font-mono whitespace-pre">{font.sample}</pre>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="where-to-use">
+      <h2 class="text-xl font-semibold mb-2">Where an ASCII banner actually belongs</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The format survives because it needs nothing but a monospace font. These are the places it
+        still earns its keep, and the one rule each of them has.
+      </p>
+      <ul class="space-y-3 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">README headers.</strong> Wrap the banner
+          in a fenced code block with no language tag. An image would need hosting; this does not,
+          and it still renders in a terminal <code>cat README.md</code>.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">CLI splash screens.</strong> Docker,
+          Vagrant and half the Node build tools print one on startup. Keep it under 80 columns and
+          skip it when stdout is not a terminal, or it ends up in someone's CI log.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Server MOTD.</strong> The message of the
+          day in <code>/etc/motd</code> is plain text by definition, which makes a banner the only
+          formatting available.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Source code section markers.</strong> A
+          block letter heading in a comment is findable by eye in a 3,000-line file in a way that
+          <code>// ---- config ----</code> is not.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Discord and Slack.</strong> Triple
+          backticks, every time. Without them the platform's proportional font shreds the alignment.
+        </li>
+      </ul>
+    </section>
+
+    <section id="figlet-format">
+      <h2 class="text-xl font-semibold mb-2">How FIGlet fonts are built and how wide each one runs</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The name FIGlet stands for "Frank, Ian and Glenn's letters". Glenn Chappell wrote the program
+        in 1991, and its <code>.flf</code> font format is still what most banner generators read. An
+        <code>.flf</code> file is plain text, not a TrueType font: for each character it lists the rows
+        that draw it. It also stores overlap rules, known as smushing, which let a V slide under the
+        arm of a T placed before it. Popular picks from the hundreds of published FIGlet fonts include
+        Standard, Big, Slant, Banner, Block and Doom.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        On this page, only Standard is drawn by hand. The other six scale a single 5×7 bitmap, the
+        same dot grid found on budget LED signs, and change the fill character. Width matters most
+        when picking one: terminals still open at 80 columns, a figure inherited from IBM punch cards.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Font</th>
+              <th class="py-2 pr-4 font-medium">Columns per letter</th>
+              <th class="py-2 pr-4 font-medium">Practical limit in 80 columns</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Block, Banner, Stars</td>
+              <td class="py-1.5 pr-4">about 12</td>
+              <td class="py-1.5 pr-4">6 letters</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Slant</td>
+              <td class="py-1.5 pr-4">about 12, plus 6 columns of lean for the whole banner</td>
+              <td class="py-1.5 pr-4">6 letters</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Shadow</td>
+              <td class="py-1.5 pr-4">about 13, plus 1 shadow column</td>
+              <td class="py-1.5 pr-4">6 letters</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Standard</td>
+              <td class="py-1.5 pr-4">7 to 8 on average</td>
+              <td class="py-1.5 pr-4">a short word</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Mini</td>
+              <td class="py-1.5 pr-4">6</td>
+              <td class="py-1.5 pr-4">13 letters, enough for a short phrase</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-to-ascii-art-generator/mount";
+  const el = document.getElementById("text-to-ascii-art-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,258 @@
+---
+import { byteToBits, textToBinary } from "@belun/tool-engines/dev/text-to-binary";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const sectionP = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const cell = "py-1.5 pr-4";
+const select =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const copyBtn =
+  "px-3 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors";
+const area =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y aria-invalid:border-red-600 dark:aria-invalid:border-red-400";
+
+// Worked example: the letter H, computed by the engine.
+const hCode = "H".codePointAt(0) ?? 0;
+const hPowers = [128, 64, 32, 16, 8, 4, 2, 1].filter((p) => hCode & p);
+const hBits = byteToBits(hCode);
+
+// Characters of growing UTF-8 width.
+const samples = [
+  ["H", "Latin capital letter"],
+  ["i", "Latin small letter"],
+  [" ", "Space"],
+  ["!", "Exclamation mark"],
+  ["é", "Latin e with acute"],
+  ["я", "Cyrillic ya"],
+  ["€", "Euro sign"],
+  ["😀", "Emoji"],
+].map(([ch, name]) => {
+  const r = textToBinary(ch);
+  return {
+    ch,
+    name,
+    cp: `U+${(ch.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, "0")}`,
+    binary: r.binary,
+    bits: r.bitCount,
+  };
+});
+
+const alphabet = Array.from({ length: 26 }, (_, i) => {
+  const ch = String.fromCharCode(65 + i);
+  return { ch, bits: textToBinary(ch).binary };
+});
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/text-to-binary"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/text-to-binary" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="text-to-binary"
+  name="Text to Binary"
+  heading="Text to Binary and Binary to Text Converter (UTF-8)"
+  title="Text to Binary Converter and Binary to Text | belun.app"
+  description="Convert text to 8-bit binary and binary back to text. UTF-8 bytes by default, Windows-1251 as an option; reads binary with or without spaces and 0b."
+  intro="Type text in the top field to get its UTF-8 bytes, eight bits each, or paste binary in the bottom field to read it as text. The binary can have spaces, commas, line breaks, 0b prefixes or no separators at all. Everything runs in your browser — nothing is sent to a server."
+  faq={[
+    {
+      question: "Why does another converter give different binary for é or я?",
+      answer: "Some converters write the Unicode code point of each character in base 2 instead of its bytes: é (U+00E9) becomes 11101001 and я (U+044F) 10001001111. That is not an encoding any program reads. This tool writes UTF-8 bytes, so é is 11000011 10101001, the same bytes a file or a network packet holds.",
+    },
+    {
+      question: "What binary can I paste?",
+      answer: "Groups of up to 8 bits split by spaces, commas, semicolons or line breaks, with or without 0b, or one long run like 0100100001101001, which is cut into bytes and reads Hi. A group with other characters, or a run that is not a whole number of bytes, is named in a message under the field and skipped.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Number Base Converter",
+      description: "Convert numbers between binary, octal, decimal, and hexadecimal.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Percent-encode and decode URL strings.",
+    },
+  ]}
+>
+  <div
+    id="text-to-binary"
+    data-copied-label="Copied!"
+    data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    data-msg-not-binary="“{group}” is not binary: only 0 and 1 are allowed. It was skipped."
+    data-msg-not-whole-bytes="“{group}” has {bits} bits, not a whole number of 8-bit bytes. It was skipped."
+    data-msg-invalid-utf8="These bytes are not valid UTF-8, so � marks the broken places. If the binary came from Windows-1251, switch the encoding."
+    data-msg-unencodable="Windows-1251 has no code for {chars}, so it was left out. Switch to UTF-8 to keep it."
+    data-msg-more="(+{n} more)"
+    class="space-y-4"
+  >
+    <p class="text-sm text-zinc-500 dark:text-zinc-400">
+      Type in either field — the other updates instantly.
+    </p>
+
+    <div class="flex flex-wrap gap-4">
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        Encoding
+        <select data-encoding class={select}>
+          <option value="utf-8" selected>UTF-8</option>
+          <option value="windows-1251">Windows-1251 (Cyrillic)</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+        Separator
+        <select data-separator class={select}>
+          <option value="space" selected>Space</option>
+          <option value="none">None</option>
+          <option value="newline">New line</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="space-y-3">
+      <div class="space-y-1">
+        <div class="flex justify-between items-center">
+          <label for="ttb-text" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Text
+          </label>
+          <button data-copy-text type="button" class={copyBtn}>Copy</button>
+        </div>
+        <textarea
+          id="ttb-text"
+          data-text
+          rows="4"
+          placeholder="Type or paste text here…"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-describedby="ttb-error"
+          class={area}
+        ></textarea>
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex justify-between items-center">
+          <label for="ttb-binary" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            Binary
+          </label>
+          <button data-copy-binary type="button" class={copyBtn}>Copy</button>
+        </div>
+        <textarea
+          id="ttb-binary"
+          data-binary
+          rows="4"
+          placeholder="Or paste binary here (e.g. 01001000 01101001)"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          autocomplete="off"
+          aria-describedby="ttb-error"
+          class={area}
+        ></textarea>
+        <p
+          id="ttb-error"
+          data-error
+          role="status"
+          class="hidden text-sm text-red-600 dark:text-red-400 [overflow-wrap:anywhere]"
+        >
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+      <div>
+        Characters: <span data-chars class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+      <div>
+        Bytes: <span data-bytes class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+      <div>
+        Bits: <span data-bits class="font-medium text-zinc-700 dark:text-zinc-300">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class={h2}>How a letter becomes binary</h2>
+      <ol class="list-decimal pl-5 space-y-1 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        <li>Find the code of the letter. H is {hCode}: ASCII and UTF-8 agree on the first 128 characters.</li>
+        <li>Split the code into powers of two: {hCode} = {hPowers.join(" + ")}.</li>
+        <li>
+          Write a 1 under those place values and a 0 under the rest of 128, 64, 32, 16, 8, 4, 2, 1:
+          H = <code class="font-mono">{hBits}</code>.
+        </li>
+      </ol>
+      <p class={sectionP}>
+        Reading binary back works the other way: add up the place values that hold a 1. Characters
+        outside ASCII take two to four bytes in UTF-8, as the table shows.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Character</th>
+              <th class="py-2 pr-4 font-medium">Code point</th>
+              <th class="py-2 pr-4 font-medium">UTF-8 binary</th>
+              <th class="py-2 pr-4 font-medium">Bits</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              samples.map((s) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={cell}>{s.ch === " " ? s.name : `${s.ch} (${s.name})`}</td>
+                  <td class={`${cell} font-mono`}>{s.cp}</td>
+                  <td class={`${cell} font-mono`}>{s.binary}</td>
+                  <td class={cell}>{s.bits}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class={h2}>Capital letters A–Z in binary</h2>
+      <p class={sectionP}>
+        A small letter is its capital plus 32, one bit apart: a is 01100001, A is 01000001. Digits 0
+        to 9 run from 00110000 to 00111001, so the last four bits are the digit itself.
+      </p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-1 max-w-2xl text-sm" data-ascii-table>
+        {
+          alphabet.map((a) => (
+            <div class="flex gap-3 border-b border-zinc-200 dark:border-zinc-800 py-1">
+              <span class="w-4 font-medium">{a.ch}</span>
+              <span class="font-mono text-zinc-600 dark:text-zinc-400">{a.bits}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/text-to-binary/mount";
+  const el = document.getElementById("text-to-binary");
+  if (el) mount(el);
+</script>

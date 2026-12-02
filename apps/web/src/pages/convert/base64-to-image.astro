@@ -1,0 +1,202 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/base64-to-image"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/base64-to-image" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="base64-to-image"
+  name="Base64 to Image"
+  heading="Base64 to Image Converter — Decode and Download"
+  title="Base64 to Image — Decode Base64 to PNG or JPG | belun.app"
+  description="Paste a Base64 string or data URI and see the image instantly. Download it as PNG or JPG. Free, no upload, no signup — decoding runs in your browser."
+  intro="Paste a Base64 string or a full data:image/... URI and the picture appears right away. The tool detects the real format from the decoded bytes — PNG, JPG, GIF, WebP, AVIF, BMP, ICO, or SVG — and lets you save it, optionally re-encoded as PNG or JPG. Nothing is uploaded; the decoding happens in your browser tab."
+  faq={[
+    {
+      question: "Do I need the data:image prefix?",
+      answer: "No. Paste the raw Base64 payload and the tool identifies the format from the decoded magic bytes, then builds the correct data URI for you. If you do include a prefix, it is parsed and used as a fallback hint. A CSS url(...) wrapper and surrounding quotes are stripped.",
+    },
+    {
+      question: "Why does my string fail to decode?",
+      answer: "The usual culprits are a truncated copy, HTML entities like &#43; instead of +, or leftover markup. The tool tells you when it finds a character outside the Base64 alphabet so you can spot the damage.",
+    },
+    {
+      question: "Can I convert a Base64 PNG to JPG?",
+      answer: "Yes. Pick JPG in the download row and the image is redrawn onto a canvas with a white background, then encoded at quality 0.92. JPEG has no alpha channel, so without that white fill the transparent areas would turn black.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-to-base64",
+      category: "dev",
+      name: "Image to Base64",
+      description: "Encode any image into a Base64 data URI, CSS, HTML, or Markdown.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert images between PNG, JPG, and WebP in the browser.",
+    },
+    {
+      slug: "svg-to-png-converter",
+      category: "convert",
+      name: "SVG to PNG Converter",
+      description: "Convert SVG vector files to crisp PNG images in the browser.",
+    },
+  ]}
+>
+  <div id="base64-to-image" class="space-y-4">
+    <div class="space-y-2">
+      <label
+        for="b64-input"
+        class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Base64 string or data URI
+      </label>
+      <textarea
+        id="b64-input"
+        data-input
+        rows="6"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        placeholder="data:image/png;base64,iVBORw0KGgoAAAANSUhEUg..."
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button
+        data-paste
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Paste from clipboard
+      </button>
+      <label
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+      >
+        Load .txt file
+        <input aria-label="Choose a file" data-file-input type="file" accept=".txt,.b64,.base64,text/plain" class="hidden" />
+      </label>
+      <button
+        data-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+    </div>
+
+    <p
+      data-error
+      role="alert"
+      class="hidden rounded-xl border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950 px-4 py-3 text-sm text-red-700 dark:text-red-300"
+    >
+    </p>
+
+    <div data-workspace class="hidden space-y-4">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 p-4 flex items-center justify-center min-h-48"
+      >
+        <img
+          data-preview
+          alt="Decoded Base64 image preview"
+          class="max-w-full max-h-96 rounded-lg"
+        />
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Format</div>
+          <span data-format class="text-lg font-semibold">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">File size</div>
+          <span data-size class="text-lg font-semibold">0 B</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">Dimensions</div>
+          <span data-dimensions class="text-lg font-semibold">—</span>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3">
+          <div class="text-xs text-zinc-500 dark:text-zinc-400">MIME type</div>
+          <span data-mime class="text-sm font-medium font-mono break-all">—</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-sm text-zinc-500 dark:text-zinc-400 mr-1">Save as</span>
+        <button data-export="original" type="button">Original</button>
+        <button data-export="png" type="button">PNG</button>
+        <button data-export="jpg" type="button">JPG</button>
+        <a
+          data-download
+          download="decoded-image.png"
+          class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Download
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Spotting the image format from the first Base64 characters</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">Base64 rewrites every 3 bytes as 4 printable characters, so the string runs about 33% longer than the file it carries. Each format opens with fixed magic bytes, and they always encode to the same leading characters. Reading the opening characters reveals the format before anything is decoded.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">String begins with</th>
+              <th class="py-2 pr-4 font-medium">Format</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">iVBORw0KGgo</td>
+              <td class="py-1.5 pr-4">PNG</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">/9j/</td>
+              <td class="py-1.5 pr-4">JPEG</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">R0lGOD</td>
+              <td class="py-1.5 pr-4">GIF</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">UklGR</td>
+              <td class="py-1.5 pr-4">WebP (RIFF container)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">PHN2Zw or PD94bWw</td>
+              <td class="py-1.5 pr-4">SVG, i.e. plain-text <code>&lt;svg</code> or <code>&lt;?xml</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">When an inline Base64 image costs more than a file</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">A data URI saves one HTTP request, but the price rises with size. A 200 KB photo turns into roughly 267 KB of text inside the HTML or CSS, downloaded by every visitor. That text is cached only together with the file around it, and a browser cannot lazy-load an image already sitting in the markup. Icons of a few hundred bytes are sensible to inline; above about 2 KB a separate file usually wins.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/base64-to-image/mount";
+  const el = document.getElementById("base64-to-image");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,866 @@
+---
+/**
+ * The words-to-minutes calculator with its script tools, in the language of the page.
+ * Behaviour and the texts it writes itself: tools/words-to-minutes-calculator/. The English
+ * page also has the synthetic voices (measured on the English voices of Windows), the Russian
+ * one a field for characters, the unit Russian texts are ordered in.
+ */
+import {
+  CHARS_PER_WORD_RU,
+  SILENT_READING_WPM,
+  SILENT_READING_WPM_RU,
+  SPEECH_PACE_WPM,
+  SPEECH_PACE_WPM_RU,
+  VOICE_RATES,
+  wordsToMinutes,
+} from "@belun/tool-engines/text/words-to-minutes-calculator";
+
+interface Props {
+  lang: "en" | "ru";
+}
+const { lang } = Astro.props;
+const ru = lang === "ru";
+
+const EN = {
+  toTime: "Words → time",
+  toWords: "Time → words",
+  paste: "Paste your script, or type a word count below",
+  placeholder: "Paste the speech, toast or presentation script here…",
+  open: "Open file",
+  fileLabel: "Script file: .docx, .txt, .md, .srt or .vtt",
+  sample: "Try a sample",
+  clear: "Clear",
+  openedWord: "Opened {name}. Paragraphs: {paragraphs}. Footnotes and headers are not counted.",
+  openedText: "Opened {name}.",
+  big: "{name} is larger than 30 MB.",
+  format:
+    "{name} cannot be read here. Use .docx or a text file; save .doc, .odt and .rtf as .docx, and copy the text out of a PDF.",
+  broken: "{name} cannot be read. Open it in Word, save it as .docx and try again.",
+  empty: "There is no text in {name}.",
+  undo: "Put the old text back",
+  figures: "How the figures are read",
+  options: "What counts as spoken",
+  brackets: "Leave out [directions] and cues",
+  speakers: "Leave out NAME: labels",
+  parentheses: "Leave out (parentheses)",
+  numbers: "Count figures as they are said",
+  words: "Word count",
+  chars: "",
+  charsExample: "",
+  limit: "Time limit",
+  limitExample: "5:00, optional",
+  wordsHint: "Type a whole number from 0 up, for example 1,500.",
+  target: "Time you have (minutes : seconds)",
+  targetMinutes: "Target minutes",
+  targetSeconds: "Target seconds",
+  targetHint: "Type minutes and seconds from 0 up, for example 2.5 or 2 and 30.",
+  min: "min",
+  pace: "Speaking pace",
+  perMinute: "words per minute",
+  perMinuteLabel: "Words per minute",
+  wpm: "wpm",
+  slow: "Slow",
+  average: "Average",
+  fast: "Fast",
+  extras: "Pauses, slides and spare time",
+  pauseSeconds: "Seconds per [pause]",
+  slides: "Slides",
+  slideSeconds: "Seconds per slide",
+  spare: "Spare time",
+  none: "none",
+  extrasHint: "Type slides as a whole number and seconds from 0 up, for example 2.5.",
+  headline: "speaking time at",
+  toFill: " to fill",
+  toFillWords: "words to fill",
+  at: "at",
+  copy: "Copy result",
+  copyLink: "Copy link",
+  copied: "Copied",
+  copyFailed: "Copy failed. Select the text and press Ctrl+C",
+  silent: "read silently",
+  tailSlow: " if you speak slowly",
+  tailAverage: " at average pace",
+  tailFast: " if you speak fast",
+  wordsMany: "words",
+  statWords: "Words",
+  statChars: "Characters",
+  statPages: "Double-spaced pages",
+  statPace: "Pace",
+  sections: "Your script, section by section",
+  sectionsLabel: "Sections with their times",
+  starts: "Starts",
+  section: "Section",
+  length: "Length",
+  bySpeaker: "By speaker:",
+  marks: "The script with time marks",
+  every: "a mark every",
+  every30: "30 seconds",
+  every60: "minute",
+  every120: "2 minutes",
+  every300: "5 minutes",
+  copyMarks: "Copy marked script",
+  sheet: "Download cue sheet (.txt)",
+  rehearse: "Rehearse with a timer and find your own pace",
+  passage:
+    "There is no script in the box, so here is a passage of about 100 words. Read it aloud the way you would say it on the day.",
+  readAloud: "Text to read aloud",
+  start: "Start reading",
+  pause: "Pause",
+  resume: "Go on",
+  finish: "Finish",
+  reset: "Reset",
+  planBefore: "of",
+  planAfter: "planned",
+  size: "Text size",
+  use: "Use this pace",
+};
+
+const RU: typeof EN = {
+  toTime: "Слова → время",
+  toWords: "Время → слова",
+  paste: "Вставьте текст или впишите число слов ниже",
+  placeholder: "Вставьте сюда речь, тост или текст доклада…",
+  open: "Открыть файл",
+  fileLabel: "Файл с текстом: .docx, .txt, .md, .srt или .vtt",
+  sample: "Пример",
+  clear: "Очистить",
+  openedWord: "Открыт файл «{name}». Абзацев: {paragraphs}. Сноски и колонтитулы в счёт не вошли.",
+  openedText: "Открыт файл «{name}».",
+  big: "Файл «{name}» больше 30 МБ.",
+  format:
+    "Файл «{name}» не открыть. Подойдут .docx и текстовые файлы; .doc, .odt и .rtf сохраните как .docx, из PDF скопируйте текст.",
+  broken:
+    "Файл «{name}» не читается. Откройте его в Word, сохраните как .docx и попробуйте ещё раз.",
+  empty: "В файле «{name}» нет текста.",
+  undo: "Вернуть прежний текст",
+  figures: "Как прочитаны числа",
+  options: "Что считать речью",
+  brackets: "Не считать [ремарки] и пометки",
+  speakers: "Не считать ИМЕНА: в начале реплик",
+  parentheses: "Не считать текст в (скобках)",
+  numbers: "Считать числа так, как они звучат",
+  words: "Число слов",
+  chars: "Знаков с пробелами",
+  charsExample: "например, 3000",
+  limit: "Лимит времени",
+  limitExample: "5:00, если есть",
+  wordsHint: "Введите целое число от 0, например 1500.",
+  target: "Сколько у вас времени (минуты : секунды)",
+  targetMinutes: "Минуты",
+  targetSeconds: "Секунды",
+  targetHint: "Введите минуты и секунды числом от 0, например 2,5 или 2 и 30.",
+  min: "мин",
+  pace: "Темп речи",
+  perMinute: "слов в минуту",
+  perMinuteLabel: "Слов в минуту",
+  wpm: "сл./мин",
+  slow: "Медленно",
+  average: "Средне",
+  fast: "Быстро",
+  extras: "Паузы, слайды и запас",
+  pauseSeconds: "Секунд на [пауза]",
+  slides: "Слайдов",
+  slideSeconds: "Секунд на слайд",
+  spare: "Запас времени",
+  none: "нет",
+  extrasHint: "Введите слайды целым числом, а секунды — числом от 0, например 2,5.",
+  headline: "время речи при",
+  toFill: ", чтобы занять",
+  toFillWords: "слов, чтобы занять",
+  at: "при",
+  copy: "Скопировать результат",
+  copyLink: "Скопировать ссылку",
+  copied: "Скопировано",
+  copyFailed: "Не удалось скопировать. Выделите текст и нажмите Ctrl+C",
+  silent: "чтение глазами",
+  tailSlow: ", если говорить медленно",
+  tailAverage: " при среднем темпе",
+  tailFast: ", если говорить быстро",
+  wordsMany: "слов",
+  statWords: "Слов",
+  statChars: "Символов",
+  statPages: "Страниц по 1800 знаков",
+  statPace: "Темп",
+  sections: "Время по разделам",
+  sectionsLabel: "Разделы и их время",
+  starts: "Начало",
+  section: "Раздел",
+  length: "Длина",
+  bySpeaker: "По говорящим:",
+  marks: "Текст с метками времени",
+  every: "метка каждые",
+  every30: "30 секунд",
+  every60: "60 секунд",
+  every120: "2 минуты",
+  every300: "5 минут",
+  copyMarks: "Скопировать с метками",
+  sheet: "Скачать хронометраж (.txt)",
+  rehearse: "Репетиция с таймером: найти свой темп",
+  passage:
+    "Своего текста в поле нет, поэтому здесь отрывок примерно на 100 слов. Прочитайте его вслух так, как будете выступать.",
+  readAloud: "Текст для чтения вслух",
+  start: "Начать",
+  pause: "Пауза",
+  resume: "Дальше",
+  finish: "Готово",
+  reset: "Сбросить",
+  planBefore: "из",
+  planAfter: "по расчёту",
+  size: "Размер текста",
+  use: "Взять этот темп",
+};
+
+const t = ru ? RU : EN;
+const P = ru ? SPEECH_PACE_WPM_RU : SPEECH_PACE_WPM;
+const readingWpm = ru ? SILENT_READING_WPM_RU : SILENT_READING_WPM;
+const start = wordsToMinutes({ direction: "wordsToTime", words: 1000, paces: P });
+const startWords = wordsToMinutes({ direction: "timeToWords", targetSeconds: 300, paces: P }).words;
+const unit = ru ? { h: "ч", m: "мин", s: "с" } : { h: "h", m: "min", s: "sec" };
+
+const button =
+  "min-h-11 sm:min-h-9 px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-50 disabled:pointer-events-none transition-colors";
+const pace =
+  "min-h-11 sm:min-h-8 px-3 py-1.5 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 aria-pressed:border-zinc-900 dark:aria-pressed:border-zinc-100 aria-pressed:font-semibold transition-colors";
+const field =
+  "w-full min-h-11 sm:min-h-9 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const select =
+  "min-w-0 max-w-full min-h-11 sm:min-h-9 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100";
+const label = "block text-xs font-semibold uppercase tracking-wide text-zinc-500";
+const card =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center";
+const fold = "rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-2";
+const hint = "text-sm text-red-700 dark:text-red-400 empty:hidden";
+const foldTitle = "cursor-pointer min-h-11 sm:min-h-9 content-center text-sm font-medium";
+
+const options = [
+  { id: "brackets", on: true, label: t.brackets },
+  { id: "speakers", on: true, label: t.speakers },
+  { id: "parentheses", on: false, label: t.parentheses },
+  { id: "numbers", on: true, label: t.numbers },
+];
+
+const paces = [
+  { id: "slow", label: `${t.slow} ${P.slow}` },
+  { id: "average", label: `${t.average} ${P.average}` },
+  { id: "fast", label: `${t.fast} ${P.fast}` },
+];
+---
+
+<div
+  id="words-to-minutes-calculator"
+  class="space-y-6 scroll-mt-20"
+  data-locale={lang}
+  data-reading-wpm={readingWpm}
+  data-word-one={ru ? "слово" : "word"}
+  data-word-few={ru ? "слова" : undefined}
+  data-word-many={ru ? "слов" : undefined}
+  data-word-other={ru ? "слова" : "words"}
+  data-label-hour={unit.h}
+  data-label-minute={unit.m}
+  data-label-second={unit.s}
+  data-copied-label={t.copied}
+  data-copy-failed-label={t.copyFailed}
+>
+  <div class="flex flex-wrap gap-2">
+    <button
+      data-mode="wordsToTime"
+      type="button"
+      aria-pressed="true"
+      class="px-4 py-2 min-h-11 sm:min-h-0 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 transition-colors"
+    >
+      {t.toTime}
+    </button>
+    <button
+      data-mode="timeToWords"
+      type="button"
+      aria-pressed="false"
+      class="px-4 py-2 min-h-11 sm:min-h-0 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+    >
+      {t.toWords}
+    </button>
+  </div>
+
+  <div data-panel="wordsToTime" class="space-y-4">
+    <div class="space-y-2">
+      <label for="wtm-text" class={label}>{t.paste}</label>
+      <textarea
+        data-text
+        id="wtm-text"
+        rows="5"
+        placeholder={t.placeholder}
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      ></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-open-file class={button}>{t.open}</button>
+        <input
+          type="file"
+          data-file-input
+          hidden
+          accept=".docx,.txt,.md,.srt,.vtt,text/plain"
+          aria-label={t.fileLabel}
+        />
+        <button type="button" data-sample class={button}>{t.sample}</button>
+        <button type="button" data-clear class={button}>{t.clear}</button>
+      </div>
+      <div
+        data-file-status
+        hidden
+        class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-700 dark:text-zinc-300"
+        data-opened-word={t.openedWord}
+        data-opened-notes={t.openedWord}
+        data-opened-text={t.openedText}
+        data-big={t.big}
+        data-format={t.format}
+        data-broken={t.broken}
+        data-empty={t.empty}
+      >
+        <p data-file-message aria-live="polite" class="min-w-0 [overflow-wrap:anywhere]"></p>
+        <button
+          type="button"
+          data-file-undo
+          hidden
+          class="min-h-11 underline underline-offset-2">{t.undo}</button
+        >
+      </div>
+      <p data-count-note hidden class="text-sm text-zinc-600 dark:text-zinc-400"></p>
+      <details data-said-box hidden class="text-sm">
+        <summary class="cursor-pointer min-h-11 sm:min-h-8 content-center"
+          >{t.figures}</summary
+        >
+        <ul
+          data-said-body
+          class="mt-1 max-h-48 overflow-y-auto space-y-0.5 text-zinc-600 dark:text-zinc-400"
+        >
+        </ul>
+      </details>
+      <details class="text-sm" data-options>
+        <summary class="cursor-pointer min-h-11 sm:min-h-8 content-center"
+          >{t.options}</summary
+        >
+        <div class="grid gap-x-6 sm:grid-cols-2">
+          {
+            options.map((o) => (
+              <label class="flex items-center gap-2 min-h-11 sm:min-h-8">
+                <input
+                  type="checkbox"
+                  data-option={o.id}
+                  checked={o.on}
+                  autocomplete="off"
+                  class="size-4 flex-none accent-zinc-900 dark:accent-zinc-100"
+                />
+                {o.label}
+              </label>
+            ))
+          }
+        </div>
+      </details>
+    </div>
+    <div class={`grid grid-cols-2 gap-4 ${ru ? "sm:grid-cols-3 max-w-2xl" : "max-w-md"}`}>
+      <div class="space-y-1.5">
+        <label for="wtm-words" class={label}>{t.words}</label>
+        <input
+          data-words
+          data-check="whole"
+          data-hint-id="words"
+          aria-describedby="wtm-words-hint"
+          id="wtm-words"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          value="1000"
+          class={field}
+        />
+      </div>
+      {
+        ru && (
+          <div class="space-y-1.5">
+            <label for="wtm-chars" class={label}>
+              {t.chars}
+            </label>
+            <input
+              data-chars
+              data-check="whole"
+              data-hint-id="words"
+              aria-describedby="wtm-words-hint"
+              id="wtm-chars"
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              placeholder={t.charsExample}
+              class={field}
+            />
+            <p class="text-xs text-zinc-500">
+              по {CHARS_PER_WORD_RU.toLocaleString("ru-RU")} знака на слово
+            </p>
+          </div>
+        )
+      }
+      <div class="space-y-1.5">
+        <label for="wtm-limit" class={label}>{t.limit}</label>
+        <input
+          data-limit
+          id="wtm-limit"
+          type="text"
+          autocomplete="off"
+          placeholder={t.limitExample}
+          class={field}
+        />
+      </div>
+    </div>
+    <p
+      data-hint="words"
+      data-message={t.wordsHint}
+      id="wtm-words-hint"
+      aria-live="polite"
+      class={hint}
+    >
+    </p>
+  </div>
+
+  <div data-panel="timeToWords" class="space-y-4" hidden>
+    <div class="space-y-1.5">
+      <span class={label}>{t.target}</span>
+      <div class="flex gap-2 max-w-xs">
+        <input
+          data-target-minutes
+          data-check="number"
+          data-hint-id="target"
+          aria-describedby="wtm-target-hint"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="5"
+          aria-label={t.targetMinutes}
+          class={field}
+        />
+        <input
+          data-target-seconds
+          data-check="number"
+          data-hint-id="target"
+          aria-describedby="wtm-target-hint"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          value="0"
+          aria-label={t.targetSeconds}
+          class={field}
+        />
+      </div>
+      <p
+        data-hint="target"
+        data-message={t.targetHint}
+        id="wtm-target-hint"
+        aria-live="polite"
+        class={hint}
+      >
+      </p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      {
+        [1, 2, 3, 5, 7, 10, 15, 20, 30].map((m) => (
+          <button data-preset-minutes={String(m)} type="button" class={pace}>
+            {m} {t.min}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="space-y-2">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <label for="wtm-wpm" class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        {t.pace} — <span data-out-wpm class="tabular-nums">{P.average}</span>
+        {t.perMinute}
+      </label>
+      <div class="flex flex-wrap gap-2">
+        {
+          paces.map((p) => (
+            <button data-pace={p.id} type="button" class={pace}>
+              {p.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <input
+        data-wpm-range
+        id="wtm-wpm"
+        type="range"
+        min="50"
+        max="400"
+        step="5"
+        value={String(P.average)}
+        class="min-w-0 flex-1 accent-zinc-900 dark:accent-zinc-100"
+      />
+      <input
+        data-wpm
+        type="number"
+        min="50"
+        max="400"
+        step="1"
+        value={String(P.average)}
+        aria-label={t.perMinuteLabel}
+        class="w-24 min-h-11 sm:min-h-9 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+    </div>
+  </div>
+
+  <details data-extras class={fold}>
+    <summary class={foldTitle}>{t.extras}</summary>
+    <div class="grid gap-4 grid-cols-2 sm:grid-cols-4 items-end py-3">
+      <label class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+        <span class="block">{t.pauseSeconds}</span>
+        <input
+          data-pause-seconds
+          data-check="number"
+          data-hint-id="extras"
+          aria-describedby="wtm-extras-hint"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="2"
+          class={field}
+        />
+      </label>
+      <label class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+        <span class="block">{t.slides}</span>
+        <input
+          data-slides
+          data-check="whole"
+          data-hint-id="extras"
+          aria-describedby="wtm-extras-hint"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          value="0"
+          class={field}
+        />
+      </label>
+      <label class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+        <span class="block">{t.slideSeconds}</span>
+        <input
+          data-slide-seconds
+          data-check="number"
+          data-hint-id="extras"
+          aria-describedby="wtm-extras-hint"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="5"
+          class={field}
+        />
+      </label>
+      <label class="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
+        <span class="block">{t.spare}</span>
+        <select data-buffer autocomplete="off" class={field}>
+          {
+            [0, 5, 10, 15, 20].map((n) => (
+              <option value={String(n)}>{n === 0 ? t.none : ru ? `${n} %` : `${n}%`}</option>
+            ))
+          }
+        </select>
+      </label>
+    </div>
+    <p
+      data-hint="extras"
+      data-message={t.extrasHint}
+      id="wtm-extras-hint"
+      aria-live="polite"
+      class={`${hint} pb-3`}
+    >
+    </p>
+  </details>
+
+  <div
+    class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 text-center"
+  >
+    <div data-results="wordsToTime">
+      <div class="text-4xl font-bold tabular-nums">
+        <span data-out-headline>{start.average.clock}</span>
+      </div>
+      <div class="mt-2 text-sm text-zinc-500">
+        {t.headline}
+        <span data-out-wpm class="tabular-nums">{P.average}</span>
+        {t.wpm}:
+        <span data-out-headline-verbose
+          >{start.average.minutes} {unit.m} {start.average.seconds} {unit.s}</span
+        >
+      </div>
+    </div>
+    <div data-results="timeToWords" hidden>
+      <div class="text-4xl font-bold tabular-nums"><span data-out-headline>{startWords}</span></div>
+      <div class="mt-2 text-sm text-zinc-500">
+        <span data-word-label="headline" data-tail={t.toFill}>{t.toFillWords}</span>
+        <span data-out-headline-verbose>5 {unit.m}</span>
+        {t.at}
+        <span data-out-wpm class="tabular-nums">{P.average}</span>
+        {t.wpm}
+      </div>
+    </div>
+    <p data-extra-note hidden class="mt-1 text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+    </p>
+    <p data-range-note hidden class="mt-1 text-xs tabular-nums text-zinc-500"></p>
+    <p
+      data-verdict
+      aria-live="polite"
+      class="mt-2 text-sm font-medium empty:hidden data-[state=good]:text-emerald-700 dark:data-[state=good]:text-emerald-400 data-[state=bad]:text-red-700 dark:data-[state=bad]:text-red-400"
+    ></p>
+    <div class="mt-3 flex flex-wrap justify-center gap-2">
+      <button type="button" data-copy-result class={button}>{t.copy}</button>
+      <button type="button" data-copy-link class={button}>{t.copyLink}</button>
+    </div>
+  </div>
+
+  <div data-results="wordsToTime">
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div class={card}>
+        <div class="text-2xl font-bold tabular-nums"><span data-out-slow>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">{t.slow.toLowerCase()} · {P.slow} {t.wpm}</div>
+      </div>
+      <div class={card}>
+        <div class="text-2xl font-bold tabular-nums"><span data-out-average>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">{t.average.toLowerCase()} · {P.average} {t.wpm}</div>
+      </div>
+      <div class={card}>
+        <div class="text-2xl font-bold tabular-nums"><span data-out-fast>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">{t.fast.toLowerCase()} · {P.fast} {t.wpm}</div>
+      </div>
+      <div class={card}>
+        <div class="text-2xl font-bold tabular-nums"><span data-out-reading>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">{t.silent} · {readingWpm} {t.wpm}</div>
+      </div>
+    </div>
+  </div>
+
+  <div data-results="timeToWords" hidden>
+    <div class="grid grid-cols-3 gap-4">
+      <div class={card}>
+        <div class="text-2xl font-bold tabular-nums"><span data-out-words-slow>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">
+          <span data-word-label="slow" data-tail={t.tailSlow}>{t.wordsMany}{t.tailSlow}</span>
+        </div>
+      </div>
+      <div class={card}>
+        <div class="text-2xl font-bold tabular-nums"><span data-out-words-average>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">
+          <span data-word-label="average" data-tail={t.tailAverage}>{t.wordsMany}{t.tailAverage}</span>
+        </div>
+      </div>
+      <div class={card}>
+        <div class="text-2xl font-bold tabular-nums"><span data-out-words-fast>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">
+          <span data-word-label="fast" data-tail={t.tailFast}>{t.wordsMany}{t.tailFast}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dl
+    class="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-3 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+  >
+    <div>
+      <dt class="text-xs text-zinc-500">{t.statWords}</dt>
+      <dd data-out-words class="font-semibold tabular-nums">—</dd>
+    </div>
+    <div>
+      <dt class="text-xs text-zinc-500">{t.statChars}</dt>
+      <dd data-out-characters class="font-semibold tabular-nums">—</dd>
+    </div>
+    <div>
+      <dt class="text-xs text-zinc-500">{t.statPages}</dt>
+      <dd data-out-pages class="font-semibold tabular-nums">—</dd>
+    </div>
+    <div>
+      <dt class="text-xs text-zinc-500">{t.statPace}</dt>
+      <dd class="font-semibold tabular-nums"><span data-out-wpm>{P.average}</span> {t.wpm}</dd>
+    </div>
+  </dl>
+
+  <div
+    data-script-panel
+    hidden
+    class="space-y-5 rounded-xl border border-zinc-200 dark:border-zinc-700 p-4"
+  >
+    <div class="space-y-2">
+      <p class="text-sm font-medium">{t.sections}</p>
+      <div
+        class="max-h-96 overflow-auto"
+        tabindex="0"
+        role="region"
+        aria-label={t.sectionsLabel}
+      >
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th scope="col" class="py-2 pr-4 font-medium">{t.starts}</th>
+              <th scope="col" class="py-2 pr-4 font-medium">{t.section}</th>
+              <th scope="col" class="py-2 pr-4 font-medium text-right">{t.statWords}</th>
+              <th scope="col" class="py-2 font-medium text-right">{t.length}</th>
+            </tr>
+          </thead>
+          <tbody data-sections-body></tbody>
+        </table>
+      </div>
+      <p data-speakers hidden class="text-sm text-zinc-600 dark:text-zinc-400">
+        {t.bySpeaker} <span data-speakers-body class="tabular-nums"></span>
+      </p>
+    </div>
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <label for="wtm-marks" class="text-sm font-medium">{t.marks}</label>
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          {t.every}
+          <select data-every autocomplete="off" class={select}>
+            <option value="30">{t.every30}</option>
+            <option value="60" selected>{t.every60}</option>
+            <option value="120">{t.every120}</option>
+            <option value="300">{t.every300}</option>
+          </select>
+        </label>
+      </div>
+      <textarea
+        data-marks
+        id="wtm-marks"
+        readonly
+        rows="6"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm leading-relaxed"
+      ></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-copy-marks class={button}>{t.copyMarks}</button>
+        <button type="button" data-download-sheet class={button}>{t.sheet}</button>
+      </div>
+    </div>
+  </div>
+
+  <details data-rehearsal class={fold}>
+    <summary class={foldTitle}>{t.rehearse}</summary>
+    <div class="space-y-3 py-3">
+      <p data-rehearsal-note class="text-sm text-zinc-600 dark:text-zinc-400">
+        {t.passage}
+      </p>
+      <div
+        data-rehearsal-text
+        tabindex="0"
+        role="region"
+        aria-label={t.readAloud}
+        class="relative h-72 overflow-y-auto space-y-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 leading-relaxed"
+      >
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-rehearsal-start
+          data-start={t.start}
+          data-pause={t.pause}
+          data-resume={t.resume}
+          class={button}>{t.start}</button
+        >
+        <button type="button" data-rehearsal-finish disabled class={button}>{t.finish}</button>
+        <button type="button" data-rehearsal-reset disabled class={button}>{t.reset}</button>
+        <p class="text-sm tabular-nums">
+          <span data-rehearsal-elapsed class="font-mono font-semibold">0:00</span>
+          <span class="text-zinc-600 dark:text-zinc-400"
+            >{t.planBefore} <span data-rehearsal-plan>0:00</span> {t.planAfter}</span
+          >
+        </p>
+        <label
+          class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400 sm:ml-auto"
+        >
+          {t.size}
+          <input
+            data-rehearsal-size
+            type="range"
+            min="14"
+            max="48"
+            step="2"
+            value="20"
+            autocomplete="off"
+            class="w-28 accent-zinc-900 dark:accent-zinc-100"
+          />
+        </label>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <p data-rehearsal-result hidden aria-live="polite" class="text-sm font-medium"></p>
+        <button type="button" data-rehearsal-use hidden class={button}>{t.use}</button>
+      </div>
+    </div>
+  </details>
+
+  {
+    !ru && (
+      <details data-voices class={fold}>
+        <summary class={foldTitle}>Text to speech: how long a synthetic voice takes</summary>
+        <div class="space-y-3 py-3">
+          <div class="flex flex-wrap gap-x-6 gap-y-2">
+            <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+              Speed of the voice
+              <select data-voice-rate autocomplete="off" class={select}>
+                {
+                  VOICE_RATES.map((r) => (
+                    <option value={String(r)} selected={r === 1}>
+                      {r}×
+                    </option>
+                  ))
+                }
+              </select>
+            </label>
+            <label
+              class="flex min-w-0 max-w-full items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
+            >
+              <span class="flex-none">played by</span>
+              <select data-voice-scale autocomplete="off" class={select}>
+                <option value="chromium" selected>a browser (Chromium)</option>
+                <option value="exact">an app with exact speed</option>
+              </select>
+            </label>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full max-w-lg text-sm border-collapse">
+              <thead>
+                <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+                  <th scope="col" class="py-2 pr-4 font-medium">Voice</th>
+                  <th scope="col" class="py-2 pr-4 font-medium text-right">Takes</th>
+                  <th scope="col" class="py-2 font-medium text-right">Pace</th>
+                </tr>
+              </thead>
+              <tbody data-voices-body></tbody>
+            </table>
+          </div>
+          <div data-voice-test-row class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <select data-voice-select aria-label="Voice of this browser" class={select}></select>
+              <button
+                type="button"
+                data-voice-test
+                data-start="Time this voice"
+                data-stop="Stop"
+                disabled
+                class={button}>Time this voice</button
+              >
+              <label
+                class="flex items-center gap-2 min-h-11 sm:min-h-9 text-sm text-zinc-600 dark:text-zinc-400"
+              >
+                <input
+                  type="checkbox"
+                  data-voice-mute
+                  autocomplete="off"
+                  class="size-4 accent-zinc-900 dark:accent-zinc-100"
+                />
+                without sound
+              </label>
+            </div>
+            <p class="text-xs text-zinc-500">
+              The voice reads a fixed passage of about 50 words, never your script, at the speed chosen
+              above, and then takes its place in the table for that speed.
+            </p>
+            <p data-voice-online hidden class="text-xs text-amber-700 dark:text-amber-400">
+              This is an online voice: the browser sends the test passage to the company that makes it.
+            </p>
+          </div>
+          <p data-voice-status aria-live="polite" class="text-sm empty:hidden"></p>
+        </div>
+      </details>
+    )
+  }
+</div>

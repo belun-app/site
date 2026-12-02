@@ -1,0 +1,44 @@
+---
+/** The short speed table above the typing test: one column per speed, fewer of them on a phone. */
+import TypingScroll from "./TypingScroll.astro";
+
+interface Props {
+  label: string;
+  rows: Array<{ text: string; short: string; cells: Array<string | number> }>;
+}
+
+const { label, rows } = Astro.props;
+/** 20 and 70 WPM go on a phone, 30 WPM too on the narrowest one. */
+const narrow: Record<number, string> = {
+  0: "max-sm:hidden",
+  1: "max-[359px]:hidden",
+  5: "max-sm:hidden",
+};
+---
+
+<TypingScroll label={label}>
+  <table class="text-sm border-collapse" data-lead-table>
+    <tbody>
+      {
+        rows.map((r, i) => (
+          <tr class:list={[i > 0 && "border-t border-zinc-200 dark:border-zinc-800"]}>
+            <th scope="row" class="py-1 pr-2 sm:pr-4 text-left font-medium whitespace-nowrap">
+              <span class="sm:hidden">{r.short}</span>
+              <span class="hidden sm:inline">{r.text}</span>
+            </th>
+            {r.cells.map((cell, j) => (
+              <td
+                class:list={[
+                  "py-1 pr-2 sm:pr-4 tabular-nums text-right whitespace-nowrap",
+                  narrow[j],
+                ]}
+              >
+                {cell}
+              </td>
+            ))}
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</TypingScroll>

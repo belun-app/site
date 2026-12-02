@@ -1,0 +1,204 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/color-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/color-converter" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="color-converter"
+  name="Конвертер цветов"
+  heading="Конвертер цветов — HEX в RGB, HSL и HSV онлайн"
+  title="Конвертер цветов — HEX, RGB, HSL, HSV онлайн | belun.app"
+  description="Конвертируйте цвета между форматами HEX, RGB, HSL и HSV мгновенно. Бесплатный конвертер цветов, работающий в браузере — без регистрации и передачи данных."
+  intro="Вставьте любое значение цвета — HEX, RGB, HSL или HSV — и мгновенно получите его во всех остальных форматах. Используйте палитру для визуального выбора или введите значение вручную. Всё работает локально в браузере, ваши цвета остаются конфиденциальными."
+  faq={[
+    {
+      question: "Какие форматы цветов поддерживаются?",
+      answer: "HEX (#rgb или #rrggbb), а также rgb(), hsl() и hsv() с запятыми. Альфа-канал (#rrggbbaa, rgba()), названия цветов вроде red и запись через пробелы rgb(255 0 0) конвертер не читает.",
+    },
+    {
+      question: "Почему сокращённый HEX (#abc) разворачивается в длинный?",
+      answer: "Трёхзначный HEX — это сокращение, где каждая цифра удваивается: #abc идентичен #aabbcc. Конвертер приводит его к полной шестизначной форме для максимальной совместимости.",
+    },
+    {
+      question: "Насколько точны результаты конвертации?",
+      answer: "HEX и RGB переводятся точно. HSL и HSV округляются до целых, поэтому после перевода туда и обратно канал может сдвинуться на несколько единиц: #b109a7 даёт hsl(304, 90%, 36%), а из него получается #ae09a3.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-color-picker",
+      category: "image",
+      name: "Пипетка цвета по картинке",
+      description: "Цвет любого пикселя фото: HEX, RGB, OKLCH и ближайшее имя CSS.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик / декодировщик",
+      description: "Кодирование и декодирование URL-компонентов.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+  ]}
+>
+  <div id="color-converter" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <input
+        data-input
+        type="text"
+        value="#3b82f6"
+        placeholder="#3b82f6 или rgb(59, 130, 246) или hsl(217, 91%, 60%)"
+        aria-label="Значение цвета"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="flex-1 min-w-64 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <input
+        data-picker
+        type="color"
+        value="#3b82f6"
+        aria-label="Палитра цветов"
+        class="h-10 w-10 cursor-pointer rounded-xl border border-zinc-200 dark:border-zinc-700 bg-transparent p-0.5"
+      />
+    </div>
+
+    <div class="flex flex-wrap gap-6">
+      <div
+        data-swatch
+        style="background-color: #3b82f6;"
+        class="h-24 w-24 flex-shrink-0 rounded-xl border border-zinc-200 dark:border-zinc-700"
+      >
+      </div>
+
+      <div class="min-w-56 flex-1 space-y-3">
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >HEX</span
+          >
+          <span data-hex class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="hex"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Копировать</button
+          >
+        </div>
+
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >RGB</span
+          >
+          <span data-rgb class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="rgb"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Копировать</button
+          >
+        </div>
+
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >HSL</span
+          >
+          <span data-hsl class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="hsl"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Копировать</button
+          >
+        </div>
+
+        <div
+          class="flex items-center gap-3 rounded-xl bg-zinc-50 px-4 py-3 dark:bg-zinc-800/50"
+        >
+          <span
+            class="w-10 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+            >HSV</span
+          >
+          <span data-hsv class="flex-1 font-mono text-sm">—</span>
+          <button
+            data-copy="hsv"
+            type="button"
+            class="rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+            >Копировать</button
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Какой формат цвета брать под задачу</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Задача</th>
+              <th class="py-2 pr-4 font-medium">Формат</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Пишете CSS вручную</td>
+              <td class="py-1.5 pr-4">HEX или HSL</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Берёте значение из макета Figma или Sketch</td>
+              <td class="py-1.5 pr-4">HEX</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Строите шкалу светлее и темнее программно</td>
+              <td class="py-1.5 pr-4">HSL</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Сверяете с палитрой Photoshop, Figma или Affinity Designer</td>
+              <td class="py-1.5 pr-4">HSV (HSB)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Смешиваете цвета или задаёте прозрачность</td>
+              <td class="py-1.5 pr-4">RGB, для альфа-канала rgba()</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что означают числа в цветовом коде</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">В HEX каждая пара символов задаёт один канал в шестнадцатеричной записи, от 00 (0) до ff (255), по порядку: красный, зелёный, синий. RGB повторяет устройство экрана, где любой пиксель ЖК- или OLED-матрицы светится тремя субпикселями.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">Оттенок в HSL и HSV считается углом на цветовом круге: 0° красный, 120° зелёный, 240° синий. Чистый оттенок в HSL получается при светлоте 50%: для тёмного варианта её снижают, для приглушённого убавляют насыщенность. В HSV при значении 100% уменьшение насыщенности ведёт чистый цвет к белому, и так обычно подбирают светлые тона в графических редакторах.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/color-converter/mount";
+  const el = document.getElementById("color-converter");
+  if (el) mount(el);
+</script>

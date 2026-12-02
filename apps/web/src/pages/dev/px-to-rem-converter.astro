@@ -1,0 +1,162 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/px-to-rem-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/px-to-rem-converter" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="px-to-rem-converter"
+  name="PX to REM Converter"
+  heading="PX to REM Converter — Convert CSS Units"
+  title="PX to REM Converter — CSS Unit Calculator | belun.app"
+  description="Convert px to rem and em instantly with a configurable root font size. Includes a live conversion table of common CSS sizes."
+  intro="Type a value in px, rem, or em and get the equivalent in all three units at once, based on a root font size you control. A live reference table shows the rem equivalents of common pixel sizes — handy when moving a design from fixed pixels to scalable units."
+  faq={[
+    {
+      question: "How do I convert px to rem?",
+      answer: "Divide the pixel value by the root font size. With the default 16px root, 24px ÷ 16 = 1.5rem. This tool does the division for you and handles any root size.",
+    },
+    {
+      question: "What is the difference between rem and em?",
+      answer: "A rem is relative to the root (html) font size, so 1.5rem is the same everywhere on the page. An em is relative to the current element's own font size, so it compounds when elements nest. This converter assumes the element font size equals the root; if your element inherits a different size, the real em value will differ.",
+    },
+    {
+      question: "What rem values do Tailwind classes use?",
+      answer: "Tailwind's spacing scale is rem-based at a 16px root: p-4 is 1rem (16px), text-sm is 0.875rem (14px), and each spacing step is 0.25rem (4px). The conversion table lists common sizes from 1px to 128px; any other value goes into the field above.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-border-radius-generator",
+      category: "dev",
+      name: "CSS Border Radius Generator",
+      description: "Build border-radius code visually with per-corner sliders and a live preview.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Build linear and radial CSS gradients visually.",
+    },
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Aspect Ratio Calculator",
+      description: "Find equivalent dimensions when scaling a rectangle.",
+    },
+    {
+      slug: "what-is-my-screen-resolution",
+      category: "utility",
+      name: "What Is My Screen Resolution",
+      description: "Your live viewport width, pixel ratio and the Tailwind or Bootstrap breakpoint.",
+    },
+  ]}
+>
+  <div id="px-to-rem-converter" class="space-y-6">
+    <div class="flex flex-wrap items-end gap-3">
+      <div class="flex-1 min-w-40">
+        <label for="ptr-value" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Value
+        </label>
+        <input
+          id="ptr-value"
+          data-value
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          value="16"
+          placeholder="16"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div>
+        <label for="ptr-unit" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Unit
+        </label>
+        <select
+          id="ptr-unit"
+          data-unit
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="px">px</option>
+          <option value="rem">rem</option>
+          <option value="em">em</option>
+        </select>
+      </div>
+      <div>
+        <label for="ptr-root" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Root font size (px)
+        </label>
+        <input
+          id="ptr-root"
+          data-root
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="16"
+          class="w-28 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Pixels</div>
+        <span data-out-px class="text-2xl font-semibold font-mono">16px</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Root em</div>
+        <span data-out-rem class="text-2xl font-semibold font-mono">1rem</span>
+      </div>
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Em</div>
+        <span data-out-em class="text-2xl font-semibold font-mono">1em</span>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+      <table class="w-full text-sm text-left">
+        <thead>
+          <tr class="bg-zinc-50 dark:bg-zinc-800/50 text-xs text-zinc-500 dark:text-zinc-400">
+            <th scope="col" class="px-4 py-2 font-medium">Pixels</th>
+            <th scope="col" class="px-4 py-2 font-medium">REM</th>
+          </tr>
+        </thead>
+        <tbody data-table></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Browser zoom vs. the default font-size setting</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Chrome and Firefox let users raise the default text size in settings, and readers with low vision rely on it. Text sized in px ignores that preference, while rem follows it, which is why px-heavy sites get flagged under the WCAG resize-text criterion. Page zoom works differently: it enlarges px and rem alike. A layout that zooms well can still ignore the font-size preference, so test with the setting itself, not Ctrl and plus.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Costs of the 62.5% root and of nested em</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Richard Rutter proposed the 62.5% root in 2004. Its downside is that third-party widgets and pasted snippets expect a 16px root, so their text shrinks to 62.5% of the intended size until patched.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        An em value multiplies at each nesting level. A list item set to 1.2em renders at 1.2, then 1.44, then 1.728 times the base three levels down. Padding that should follow an element's own text size still suits em. For global spacing and type scales, rem is safer.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/px-to-rem-converter/mount";
+  const el = document.getElementById("px-to-rem-converter");
+  if (el) mount(el);
+</script>

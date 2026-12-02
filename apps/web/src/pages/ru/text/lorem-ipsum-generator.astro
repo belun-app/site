@@ -1,0 +1,132 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/lorem-ipsum-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/lorem-ipsum-generator" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="lorem-ipsum-generator"
+  name="Генератор Lorem Ipsum"
+  heading="Генератор Lorem Ipsum — текст-заполнитель онлайн"
+  title="Генератор Lorem Ipsum — бесплатный текст-заполнитель | belun.app"
+  description="Генерируйте текст Lorem Ipsum для макетов и дизайна. Выберите количество абзацев и длину."
+  intro="Генерируйте текст-заполнитель Lorem Ipsum для макетов, прототипов и дизайн-проектов. Выберите нужное количество абзацев, задайте длину и нажмите «Сгенерировать». Весь текст создаётся прямо в вашем браузере — без сервера и без регистрации."
+  faq={[
+    {
+      question: "Сколько слов в одном абзаце Lorem Ipsum?",
+      answer: "Ровно столько, сколько выбрано: 50, 100 или 200. Генератор добирает каждый абзац до этого числа вместе с классическим вступлением, поэтому три средних абзаца дают ровно 300 слов.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Счётчик символов",
+      description: "Подсчёт символов с пробелами и без.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра текста",
+      description: "Конвертация текста в ВЕРХНИЙ, нижний, Title, camelCase и другие.",
+    },
+  ]}
+>
+  <div id="lorem-ipsum-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-4 items-end">
+      <div class="space-y-1">
+        <label
+          for="lip-paragraphs"
+          class="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          Абзацы
+        </label>
+        <input
+          id="lip-paragraphs"
+          data-paragraphs
+          type="number"
+          min="1"
+          max="20"
+          value="3"
+          aria-label="Количество абзацев"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label
+          for="lip-words"
+          class="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          Слов в абзаце
+        </label>
+        <select
+          id="lip-words"
+          data-words-per-paragraph
+          aria-label="Слов в абзаце"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="50">Короткий (~50 слов)</option>
+          <option value="100" selected>Средний (~100 слов)</option>
+          <option value="200">Длинный (~200 слов)</option>
+        </select>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 pb-2">
+        <input
+          data-start-classic
+          type="checkbox"
+          checked
+          aria-label="Начинать с Lorem ipsum"
+          class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Начинать с «Lorem ipsum…»
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-generate
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Сгенерировать
+      </button>
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Копировать
+      </button>
+      <span class="ml-auto text-sm text-zinc-500">
+        <span data-word-count>0</span> слов
+      </span>
+    </div>
+
+    <textarea
+      data-output
+      readonly
+      rows="14"
+      placeholder="Сгенерированный текст появится здесь…"
+      aria-label="Сгенерированный текст Lorem Ipsum"
+      aria-live="polite"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 text-sm font-[inherit] leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+    ></textarea>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/lorem-ipsum-generator/mount";
+  const el = document.getElementById("lorem-ipsum-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,121 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/grammar-checker"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/grammar-checker" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="grammar-checker"
+  name="Grammar Checker"
+  heading="Grammar Checker — Professional English Grammar Check Online"
+  title="Grammar Checker Online — Powered by Harper | belun.app"
+  description="Check your English text with Harper, a professional open-source grammar engine. Catches 100+ grammar, spelling, and style issues."
+  intro="Paste your text, click Check my text, and get professional grammar feedback powered by Harper — an open-source grammar engine built in Rust. It detects over a hundred English grammar issues: article usage, repeated words, capitalization errors, spelling mistakes, punctuation problems, and more. The tool also produces a corrected version of your text with all fixable issues applied automatically. Your text is sent over HTTPS to belun.app's own API and is never stored or logged."
+  faq={[
+    {
+      question: "How does the fixed text work?",
+      answer: "For every issue Harper offers a replacement for, the page takes the first suggestion and puts it into your text; issues without a replacement stay as they were. A first suggestion can be the wrong word for your sentence, so read the fixed text before copying it.",
+    },
+    {
+      question: "Why does the grammar checker flag British spellings like centre?",
+      answer: "The server runs Harper with its American English dialect, so British spellings such as centre, grey, honour and analyse are reported as spelling mistakes. The page has no dialect switch.",
+    },
+    {
+      question: "Can I use this for languages other than English?",
+      answer: "No. Harper is designed specifically for English. Checking text in other languages will not produce meaningful results.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "ai-text-cleaner",
+      category: "text",
+      name: "AI Text Cleaner",
+      description: "Remove em dashes, curly quotes, and invisible characters from AI text.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with and without spaces.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+  ]}
+>
+  <div
+    id="grammar-checker" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-4"
+    data-msg-check="Check my text"
+    data-msg-checking="Checking…"
+    data-msg-error="Could not reach grammar checker. Try again."
+    data-msg-none="No issues found."
+    data-msg-found="{n} {issues} found"
+    data-issue-forms="issue|issues"
+    data-cat-grammar="Grammar"
+    data-cat-style="Style"
+    data-cat-punctuation="Punctuation"
+  >
+    <textarea
+      data-textarea
+      rows="10"
+      placeholder="Paste or type your English text here…"
+      aria-label="Text to check for grammar"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-base placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y font-[inherit] leading-relaxed"
+    ></textarea>
+
+    <div class="flex items-center gap-3">
+      <button
+        data-check-btn
+        type="button"
+        class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium hover:bg-zinc-700 dark:hover:bg-zinc-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+      >
+        Check my text
+      </button>
+      <span class="text-xs text-zinc-400">or Ctrl+Enter</span>
+      <p data-summary class="text-sm text-zinc-500 min-h-[1.25rem] ml-auto"></p>
+    </div>
+
+    <ul
+      data-issues
+      class="hidden space-y-2"
+      role="list"
+      aria-label="Grammar issues"
+    ></ul>
+
+    <div data-fixed-section class="hidden space-y-2 pt-4 border-t border-zinc-200 dark:border-zinc-700">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">Fixed text</p>
+        <button
+          data-copy-btn
+          type="button"
+          class="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 transition-colors"
+        >
+          Copy
+        </button>
+      </div>
+      <pre
+        data-fixed-text
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 text-sm whitespace-pre-wrap break-words text-zinc-800 dark:text-zinc-200 leading-relaxed font-[inherit]"
+      ></pre>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/grammar-checker/mount";
+  const el = document.getElementById("grammar-checker");
+  if (el) mount(el);
+</script>

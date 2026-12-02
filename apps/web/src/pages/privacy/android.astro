@@ -1,0 +1,154 @@
+---
+import LegalPage from "../../layouts/LegalPage.astro";
+import { pageLastmod } from "../../lib/lastmod";
+
+const title = "Privacy policy of the Belun app for Android";
+const description =
+  "The Belun Android app has no internet permission, no ads, no analytics and no accounts. What it works with on your phone and what can leave it.";
+const url = "https://belun.app/privacy/android/";
+const lastmod = pageLastmod("/privacy/android/");
+---
+
+<LegalPage
+  lang="en"
+  title={title}
+  description={description}
+  canonicalUrl={url}
+  altUrl="https://belun.app/ru/privacy/android/"
+  lastUpdated={lastmod ? new Date(lastmod) : new Date("2026-12-01")}
+  noindex={false}
+>
+  <h1>Privacy policy of the Belun app for Android</h1>
+
+  <p>
+    This page is about the Android app "Belun" (package <code>app.belun.tools</code>). The website
+    belun.app has its own <a href="/privacy/">privacy policy</a>.
+  </p>
+
+  <h2 id="in-short">In short</h2>
+  <p>
+    The app has no permission to use the internet. It contains no ads, no analytics, no
+    crash-reporting code and no third-party tracking code, and it has no accounts. We do not receive
+    anything you type, open, record or measure in the app, because the app has no way to send it.
+  </p>
+
+  <h2 id="who">Who makes the app</h2>
+  <p>
+    The app is made by the independent developer behind belun.app. The developer's name and address
+    are shown on the app's page in Google Play. The source code is public under the MIT licence:
+    <a href="https://github.com/belun-app/android">github.com/belun-app/android</a>.
+  </p>
+
+  <h2 id="on-the-phone">What the app works with on your phone</h2>
+  <ul>
+    <li>
+      <strong>Text you type or paste.</strong> Hashes, passwords, encodings, JSON, QR codes,
+      counters and conversions are calculated on the phone. The text is not saved: it is gone when
+      you leave the tool or close the app.
+    </li>
+    <li>
+      <strong>Files you pick.</strong> To hash a file you choose it in Android's file picker. The
+      app reads that one file to calculate the hash. It has no permission to browse your storage and
+      does not copy the file.
+    </li>
+    <li>
+      <strong>Settings.</strong> If the app keeps a setting, such as a theme or the last option you
+      chose in a tool, it is stored in the app's private storage on the phone. It is not included in
+      Android's cloud backup and is deleted when you clear the app's data or uninstall the app.
+    </li>
+  </ul>
+
+  <h2 id="clipboard">Clipboard</h2>
+  <p>
+    The app writes to the clipboard when you tap a "Copy" button. It does not read the clipboard in
+    the background. What is in the clipboard can be read by your keyboard and by the app you paste
+    into; that is how Android works and the app does not control it.
+  </p>
+
+  <h2 id="checks">Phone checks, camera and microphone</h2>
+  <p>
+    Later versions of the app add phone checks. They use the hardware they test:
+  </p>
+  <ul>
+    <li>
+      <strong>Camera.</strong> The list of cameras and the flashlight need no permission. The live
+      preview asks for the camera permission when you start it. The picture is shown on the screen
+      and analysed in memory; no photo or video is saved.
+    </li>
+    <li>
+      <strong>Microphone.</strong> The microphone check asks for the microphone permission when you
+      start a recording. The recording of a few seconds is kept in memory so you can listen to it,
+      and is discarded when you leave the screen.
+    </li>
+    <li>
+      <strong>Fingerprint.</strong> The check asks Android to run a test scan. Android tells the app
+      only whether the scan succeeded; the app never receives your fingerprint.
+    </li>
+    <li>
+      <strong>NFC.</strong> When you hold a tag or a card to the phone, the app shows its identifier
+      and type on the screen and does not save them.
+    </li>
+    <li>
+      <strong>Sensors, battery, screen, buttons, vibration, speakers.</strong> The values are shown
+      on the screen and can go into the check report, which stays on the phone unless you share or
+      save it yourself.
+    </li>
+  </ul>
+  <p>
+    If you refuse a permission, that check is marked as skipped and the rest of the app works. You
+    can withdraw a permission at any time in Android's settings. Versions without the phone checks
+    do not ask for the camera or the microphone at all.
+  </p>
+
+  <h2 id="what-leaves">What leaves your phone</h2>
+  <p>
+    Through the app itself: nothing. It has no internet permission, and you can see that in the
+    permissions list on the app's Google Play page and in Android's settings. Data leaves the phone
+    only when you send it yourself with another app:
+  </p>
+  <ul>
+    <li>
+      <strong>Sharing.</strong> If you share a result, it goes to the app you pick in Android's
+      share menu, and that app's privacy policy applies from there.
+    </li>
+    <li>
+      <strong>Email to us.</strong> If you write to hello@belun.app, we receive your email address
+      and the message, use them only to answer you and fix the problem, and delete the message when
+      it is no longer needed. You can ask us to delete it sooner.
+    </li>
+    <li>
+      <strong>Links.</strong> Links to belun.app and GitHub open in your browser. From there the
+      <a href="/privacy/">privacy policy of the website</a> or of GitHub applies.
+    </li>
+  </ul>
+
+  <h2 id="google-play">Google Play</h2>
+  <p>
+    If you installed the app from Google Play, Google keeps its own records, such as installs,
+    ratings and, if you allowed your phone to send diagnostics to Google, crash data. Google shows
+    them to us as totals without your identity. This is done by Google Play and Android, not by the
+    app, under <a href="https://policies.google.com/privacy">Google's privacy policy</a>.
+  </p>
+
+  <h2 id="children">Children</h2>
+  <p>
+    The app is a general utility. It is not directed at children under 13. It collects no personal
+    data from anyone, children included.
+  </p>
+
+  <h2 id="rights">Your rights</h2>
+  <p>
+    We hold no data about you from the app, so there is nothing to access, correct or delete on our
+    side. If you wrote to us by email, you can ask for a copy of that correspondence or for its
+    deletion at <a href="mailto:hello@belun.app">hello@belun.app</a>.
+  </p>
+
+  <h2 id="changes">Changes</h2>
+  <p>
+    If a new version of the app changes what is described here, for example by adding a permission,
+    this page is updated before that version is released, and the date at the top changes.
+  </p>
+
+  <h2 id="contact">Contact</h2>
+  <p><a href="mailto:hello@belun.app">hello@belun.app</a></p>
+</LegalPage>

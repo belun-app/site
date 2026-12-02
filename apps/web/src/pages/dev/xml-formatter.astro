@@ -1,0 +1,261 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+import { STACKED } from "../../lib/stacked-table";
+import { whitespaceExample, xmlErrorRows, xmlExample } from "../../lib/xml-tables";
+
+const ERRORS = xmlErrorRows("en");
+const EXAMPLE = xmlExample("en");
+const WS = whitespaceExample();
+
+const btn =
+  "px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors";
+const btnSm =
+  "px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50";
+const pane =
+  "w-full h-52 lg:h-[24rem] rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 text-sm font-mono leading-relaxed";
+const mono = "font-mono text-[13px]";
+const errTd = `py-1.5 pr-4 ${STACKED.cell} ${STACKED.above} [overflow-wrap:anywhere]`;
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/xml-formatter/"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/xml-formatter/" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="xml-formatter"
+  name="XML Formatter"
+  heading="XML Formatter & Validator Online"
+  title="XML Formatter & Validator: Indent, Check, Minify XML"
+  description="Indent XML with 2 or 4 spaces or tabs, or minify it. The first well-formedness error shows its line, column and fix. Opens and saves windows-1251 files."
+  intro="Paste XML or open a file: it is checked and indented as you type. The check applies the well-formedness rules of XML 1.0 (one root, tags closed in order, quoted and unique attributes, escaped & and <, legal names and characters) and warns about an undeclared namespace prefix. Format and Minify change only the layout between tags, never the text."
+  faq={[
+    {
+      question: "What is the difference between well-formed and valid XML?",
+      answer: "Well-formed means the document follows the syntax rules of XML 1.0: one root, closed and properly nested tags, quoted attributes, escaped & and <. Any XML parser refuses a document that is not. Valid means it also matches a schema (an XSD or a DTD) that lists which elements and attributes are allowed. This page checks well-formedness (inside a DOCTYPE it only finds the end, the declarations are not parsed); for a schema check use xmllint --schema file.xsd or your IDE.",
+    },
+    {
+      question: "Are comments, CDATA and the declaration kept?",
+      answer: "Yes. The <?xml …?> declaration, DOCTYPE, comments and processing instructions are copied as written, each on its own line. An element holding a CDATA section is kept exactly as it is, so nothing inside it is re-indented or escaped.",
+    },
+    {
+      question: "Which encodings can it open?",
+      answer: "Open file reads the byte order mark, then the encoding in the declaration: UTF-8, UTF-16, windows-1251, KOI8-R, ISO-8859 and the other encodings browsers support. Download writes the file back in the encoding its declaration names, so a windows-1251 file stays windows-1251. Multi-byte encodings such as Shift_JIS are saved as UTF-8, and the declaration is changed to say so.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "XML Sitemap Generator",
+      description: "Build a sitemap.xml from a URL list — no page cap, split into an index past 50,000.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON in the browser.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS to reduce file size.",
+    },
+    {
+      slug: "html-entity-encoder",
+      category: "dev",
+      name: "HTML Entity Encoder / Decoder",
+      description: "Encode and decode HTML special characters.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+  ]}
+>
+  <div slot="lead">
+    <p class="max-w-2xl text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      Errors name the line, the column and what to write instead: a bare <span class={mono}
+        >&amp;</span
+      >, an unquoted attribute, a second root, a tag closed in the wrong order. Schemas (XSD, DTD)
+      are not checked.
+      <a href="#xml-errors" class={link}>8 common errors ↓</a>
+    </p>
+  </div>
+
+  <div
+    id="xml-formatter"
+    data-copied-label="Copied!"
+    data-copy-failed-label="Copy failed. Select the text and press Ctrl+C."
+    class="space-y-3"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-format
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Format
+      </button>
+      <button data-btn-minify type="button" class={btn}>Minify</button>
+      <label class="flex items-center gap-1.5 text-sm sm:ml-auto">
+        <span class="text-zinc-500">Indent</span>
+        <select
+          data-indent
+          class="rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+        >
+          <option value="2" selected>2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tab</option>
+        </select>
+      </label>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div data-error hidden class="space-y-1.5">
+      <pre
+        data-error-excerpt
+        tabindex="0"
+        class="text-xs font-mono px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-red-200 dark:border-red-900 overflow-x-auto"></pre>
+      <button data-btn-goto type="button" class={btnSm}>Go to error</button>
+    </div>
+    <div
+      data-warnings
+      hidden
+      class="text-xs px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 whitespace-pre-line"
+    >
+    </div>
+    <div data-note hidden aria-live="polite"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-medium text-zinc-500 select-none mr-auto" for="xml-input"
+            >Input</label
+          >
+          <button data-btn-open type="button" class={btnSm}>Open file</button>
+          <input
+            data-file
+            type="file"
+            accept=".xml,.xsd,.xsl,.xslt,.svg,.rss,.atom,.kml,.gpx,.config,.plist,text/xml,application/xml"
+            hidden
+          />
+          <button data-btn-sample type="button" class={btnSm}>Sample</button>
+          <button data-btn-clear type="button" class={btnSm}>Clear</button>
+        </div>
+        <textarea
+          id="xml-input"
+          data-input
+          placeholder="Paste XML here or drop an .xml file"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class={`${pane} bg-white dark:bg-zinc-900 resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100`}
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-zinc-500 select-none mr-auto">Output</span>
+          <button data-btn-copy type="button" class={btnSm}>Copy</button>
+          <button data-btn-download type="button" class={btnSm} disabled>Download</button>
+        </div>
+        <pre
+          data-output
+          role="region"
+          tabindex="0"
+          aria-label="Formatted XML"
+          class={`${pane} bg-zinc-50 dark:bg-zinc-900 whitespace-pre overflow-auto [tab-size:4] focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100`}></pre>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="xml-example">
+      <h2 class="text-xl font-semibold mb-2">Before and after</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        An order on one line, as an API or an export returns it, and the same order after Format.
+        The note mixes text with a <span class={mono}>&lt;b&gt;</span> tag, so it stays on one line.
+        {
+          EXAMPLE.roundTrips
+            ? "Minify turns the right-hand version back into the left one, character for character."
+            : ""
+        }
+      </p>
+      <div class="grid gap-3 md:grid-cols-2">
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">Input</figcaption>
+          <pre class={`${mono} whitespace-pre-wrap break-all`}>{EXAMPLE.input}</pre>
+        </figure>
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">After Format, 2 spaces</figcaption>
+          <pre class={`${mono} whitespace-pre overflow-x-auto`} tabindex="0">{EXAMPLE.formatted}</pre>
+        </figure>
+      </div>
+    </section>
+
+    <section id="xml-errors">
+      <h2 class="text-xl font-semibold mb-2">8 common XML errors and what the checker says</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Each row is run through the tool when this page is built. Most come from HTML habits
+        (<span class={mono}>&amp;nbsp;</span>, unquoted attributes, a bare &amp;) or from gluing
+        two files together.
+      </p>
+      <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Common XML errors">
+        <table role="table" class={STACKED.table} data-error-table>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Broken XML</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Line:col</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">What the tool says</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              ERRORS.map((row) => (
+                <tr
+                  role="row"
+                  class={`border-t border-zinc-200 dark:border-zinc-800 align-top ${STACKED.row}`}
+                >
+                  <td role="cell" data-label="Broken XML" class={`${errTd} whitespace-pre-wrap ${mono}`}>{row.broken}</td>
+                  <td role="cell" data-label="Line:col" class={`${errTd} ${mono}`}>{row.at}</td>
+                  <td role="cell" data-label="What the tool says" class={`${errTd} md:min-w-48`}>
+                    {row.warning ? "Warning, still formatted: " : ""}{row.message}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="xml-whitespace">
+      <h2 class="text-xl font-semibold mb-2">What Format does with whitespace</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Whitespace-only text between tags is layout: Format replaces it with indentation, Minify
+        removes it. Text is content and is never touched. An element that holds only spaces, text
+        next to child tags, a CDATA section, or <span class={mono}>xml:space="preserve"</span> keeps
+        its inside exactly as written, including the spaces at its edges. This is the rule of
+        <span class={mono}>xmllint --format</span>.
+      </p>
+      <div class="grid gap-3 md:grid-cols-2">
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">Input</figcaption>
+          <pre class={`${mono} whitespace-pre-wrap break-all`}>{WS.input}</pre>
+        </figure>
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">After Format</figcaption>
+          <pre class={`${mono} whitespace-pre overflow-x-auto`} tabindex="0">{WS.formatted}</pre>
+        </figure>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/xml-formatter/mount";
+  const el = document.getElementById("xml-formatter");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,227 @@
+---
+import WordCloudTool from "../../../components/WordCloudTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { modeRows, printRows, shapeRows, sizeRows, stopRows } from "../../../lib/word-cloud-tables";
+
+const modes = modeRows("ru");
+const sizes = sizeRows("ru");
+const shapes = shapeRows("ru");
+const prints = printRows("ru");
+const stops = stopRows("ru");
+const modeNames: Record<string, string> = {
+  words: "Слова",
+  phrases: "Фразы",
+  lines: "Строки целиком",
+};
+
+const CASES = [
+  { have: "Статья, речь, сочинение, переписка", use: "Слова", hash: "words" },
+  { have: "Текст, где важны сочетания: «вежливый персонал»", use: "Фразы", hash: "phrases" },
+  { have: "Ответы на опрос, по одному в строке", use: "Строки целиком", hash: "lines" },
+  { have: "Слова с частотами из Excel или Google Таблиц", use: "Слово и число", hash: "list" },
+  { have: "Облако тегов в форме сердца", use: "Форма: сердце", hash: "heart" },
+];
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+const row = "border-t border-zinc-200 dark:border-zinc-800 align-top";
+const head = "text-left text-xs text-zinc-600 dark:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const h2 = "text-xl font-semibold mb-2";
+const link = "underline decoration-zinc-300 dark:decoration-zinc-600 hover:decoration-zinc-900";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/word-cloud-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/word-cloud-generator" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="word-cloud-generator"
+  name="Генератор облака слов"
+  heading="Облако слов онлайн — генератор из любого текста"
+  title="Создать облако слов онлайн: из текста, фраз и опросов"
+  description="Облако слов из текста, фраз, ответов опроса или списка из Excel. Формы, шрифты, PNG до 3600 px и SVG. Бесплатно, без регистрации и водяных знаков."
+  intro="В том же поле можно посчитать повторяющиеся фразы, сложить одинаковые ответы опроса или взять готовый список «слово, число». Облако заполнит сердце, пузырь реплики, букву или тёмную часть вашей картинки, а результат скачивается в PNG или SVG."
+  howTo={[
+    {
+      name: "Вставьте текст и выберите, что считать",
+      text: "Слова, фразы из двух и трёх слов, строки целиком или список слов с числами. «Открыть файл» читает .txt, .csv, .md и .docx.",
+    },
+    {
+      name: "Уберите лишнее",
+      text: "Нажмите на слово в облаке, чтобы увидеть, сколько раз оно встретилось, и убрать его, или впишите слова в «Не показывать» (акци* уберёт всё, что начинается с «акци»). Служебные слова уже отсеяны по языку текста.",
+    },
+    {
+      name: "Настройте вид",
+      text: "Выберите форму, направление слов, шрифт и цвета. Смена цветов не трогает раскладку, а «Перемешать» раскладывает те же слова по-новому.",
+    },
+    {
+      name: "Скачайте",
+      text: "PNG на 900, 1800 или 3600 px по длинной стороне, SVG для правки и печати или «Копировать картинку», чтобы сразу вставить её в слайд. Таблица «Слова и частоты» скачивается в CSV.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Могут ли два слова перекрыться в облаке?",
+      answer: "Нет. Каждое слово ищет свободное место по спирали от центра наружу, пока не найдёт позицию без пересечения с уже размещёнными словами. Если места не хватает, мелкие слова уменьшаются и облако раскладывается заново, так что помещаются все слова. Только если не хватает даже самого мелкого размера, под облаком появится строка, сколько слов не вошло.",
+    },
+    {
+      question: "Как получить другую раскладку облака?",
+      answer: "Нажмите «Перемешать»: слова сохранят размеры и цвета, но встанут по-новому. Смена палитры или фона раскладку не трогает, поэтому понравившийся вариант можно перекрасить, не потеряв его.",
+    },
+    {
+      question: "Работает ли генератор с русским текстом?",
+      answer: "Да. Кириллица, ё, дефисы («Йошкар-Ола», «из-за») и апострофы сохраняются, служебные слова русского и английского языка отфильтровываются. Написания через ё и е («ещё» и «еще») считаются одним словом, в облаке остаётся то, что чаще встречается в тексте. Чтобы «продукт», «продукта» и «продукты» считались одним словом, включите «Считать формы слова вместе»: загрузится словарь русского языка.",
+    },
+    {
+      question: "Как сделать облако слов из ответов опроса?",
+      answer: "Выгрузите ответы на открытый вопрос из Google Форм, Яндекс Форм или таблицы одним столбцом и вставьте их в поле. Для коротких ответов выберите «Строки целиком»: «пицца» и «Пицца.» сложатся. Для развёрнутых комментариев оставьте «Слова». Точные числа показывает таблица под облаком.",
+    },
+    {
+      question: "Как сделать нужное слово крупнее?",
+      answer: "Откройте «Слова и частоты» и нажмите «Задать размеры вручную». Облако превратится в список вида «кофе, 12»: поменяйте 12 на 30, и слово вырастет.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Счётчик частоты слов",
+      description: "Подсчёт того, как часто каждое слово встречается в тексте.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Слова, символы, предложения, время чтения.",
+    },
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Сортировка строк текста",
+      description: "Сортировка строк по алфавиту, длине или числам; удаление дубликатов.",
+    },
+    {
+      slug: "qr-code-generator",
+      category: "utility",
+      name: "Генератор QR-кодов",
+      description: "Создание QR-кодов из любого URL или текста в браузере.",
+    },
+  ]}
+>
+  <WordCloudTool lang="ru" />
+
+  <div slot="lead" class="max-w-2xl">
+    <p class="text-base text-zinc-700 dark:text-zinc-300 leading-relaxed">
+      Чтобы создать облако слов или облако тегов на русском, вставьте текст: картинка появится сразу, и чем чаще слово, тем оно крупнее.
+    </p>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section class="max-w-2xl">
+      <h2 class={h2}>Что выбрать для вашего текста</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead><tr class={head}><th class={th}>У вас есть</th><th class={th}>Выберите</th></tr></thead>
+          <tbody>
+            {CASES.map((c) => (
+              <tr class={row}>
+                <td class={td}>{c.have}</td>
+                <td class={td}><a href={`#${c.hash}`} class={link}>{c.use}</a></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>Один текст в трёх режимах</h2>
+      <p class={prose}>
+        Двенадцать коротких отзывов о кафе, с которых открывается инструмент. Слова показывают темы, фразы — что о них говорят, а строки целиком полезны, только когда ответы повторяются.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead><tr class={head}><th class={th}>Режим</th><th class={th}>Разных записей</th><th class={th}>Самые частые повторы</th></tr></thead>
+          <tbody>
+            {modes.map((m) => (
+              <tr class={row}><td class={td}>{modeNames[m.mode]}</td><td class={td}>{m.total}</td><td class={td}>{m.top || "повторов нет"}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>Как частота превращается в размер</h2>
+      <p class={prose}>
+        Кегль в пикселях на холсте 900 × 480, если самое частое слово встретилось 100 раз. По умолчанию размер сглажен корнем. Затем всё облако увеличивается или ужимается под холст.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse tabular-nums">
+          <thead><tr class={head}><th class={th}>Раз</th><th class={th}>Корень</th><th class={th}>Пропорционально</th><th class={th}>Логарифм</th></tr></thead>
+          <tbody>
+            {sizes.map((s) => (
+              <tr class={row}><td class={td}>{s.count}</td><td class={td}>{s.sqrt}</td><td class={td}>{s.linear}</td><td class={td}>{s.log}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>Сколько места оставляет форма</h2>
+      <p class={prose}>
+        Доля описанного прямоугольника, которую можно занять словами. В звезде и треугольнике слова выходят мельче, поэтому «Макс. слов» там лучше уменьшить.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse tabular-nums">
+          <thead><tr class={head}><th class={th}>Форма</th><th class={th}>Площадь для слов</th></tr></thead>
+          <tbody>
+            {shapes.map((s) => (
+              <tr class={row}><td class={td}><a href={`#${s.shape}`} class={link}>{s.name}</a></td><td class={td}>{s.share}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>Размер PNG для печати</h2>
+      <p class={prose}>
+        При печати с плотностью 300 точек на дюйм. Картинки на 3600 px хватит на лист А4 (длинная сторона 29,7 см); для плаката берите SVG с буквами кривыми.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full max-w-md text-sm border-collapse tabular-nums">
+          <thead><tr class={head}><th class={th}>Длинная сторона, px</th><th class={th}>На бумаге, см</th></tr></thead>
+          <tbody>
+            {prints.map((p) => (
+              <tr class={row}><td class={td}>{p.px}</td><td class={td}>{p.cm}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class={h2}>Какие слова отсекает фильтр</h2>
+      <p class={prose}>
+        Служебные слова («что», «на», «это», «как») есть в любом тексте и ничего не говорят о теме. Сколько их в списках: {stops.map((s) => `${s.name.toLowerCase()} — ${s.count}`).join(", ")}. При выборе «Определить» для кириллицы и для латиницы берётся по одному списку. Однобуквенные «и», «в», «а» в режиме «Слова» отбрасываются всегда.
+      </p>
+    </section>
+    <section>
+      <h2 class={h2}>Когда облако слов обманывает</h2>
+      <p class={prose}>
+        Размер легко прочитать неверно. <a class={link} href="https://www.ischool.berkeley.edu/news/2019/word-clouds-we-cant-make-them-go-away-so-lets-improve-them" rel="noopener">Группа Марти Хёрст из Беркли</a> пишет, что большинство людей не знает, что размер слова должен означать частоту. <a class={link} href="https://doi.org/10.1109/TVCG.2017.2723397" rel="noopener">Александер с соавторами (2018)</a> показали, что длина слова сбивает сравнение кегля, хотя и слабее, чем принято думать. <a class={link} href="https://data.europa.eu/apps/data-visualisation-guide/visualisation-of-text-word-clouds" rel="noopener">Руководство ЕС по визуализации данных</a> приводит критику: столбчатая диаграмма частот намного понятнее, а длинные слова бросаются в глаза сильнее коротких.
+      </p>
+      <p class={prose}>
+        Поэтому облаком хорошо открывать тему, а точные числа давать рядом: они есть в таблице под облаком и в инструменте <a href="/ru/text/word-frequency-counter/" class={link}>«Частотность слов»</a>. Тон облако тоже не передаёт: «очередь» могли и похвалить, и отругать. Ближе к смыслу режим «Фразы» («длинная очередь»).
+      </p>
+    </section>
+    <section>
+      <h2 class={h2}>Облако слов в презентации</h2>
+      <p class={prose}>
+        В PowerPoint вставьте SVG как рисунок, нажмите на него правой кнопкой и выберите «Преобразовать в фигуру», чтобы править части по отдельности: <a class={link} href="https://support.microsoft.com/ru-ru/Office/graphics-visuals/edit-svg-images-in-microsoft-365" rel="noopener">шаги описаны у Microsoft</a>. Для Google Презентаций берите PNG: их <a class={link} href="https://developers.google.com/workspace/slides/api/reference/rest/v1/presentations/request" rel="noopener">документация</a> называет только PNG, JPEG и GIF. Прозрачный фон есть для светлых и для тёмных слайдов. Цвета подстраиваются так, чтобы контраст слова с фоном был не ниже 3:1, а у мелких слов 4,5:1.
+      </p>
+      <p class={prose}>
+        Слова в SVG остаются текстом в шрифте вашего компьютера. Если на другом компьютере такого шрифта нет, подставится похожий, и слова могут наехать друг на друга. Чтобы вид не менялся, перед скачиванием включите «Буквы в SVG кривыми»; переписать слово в таком файле уже нельзя.
+      </p>
+    </section>
+  </div>
+</ToolPage>

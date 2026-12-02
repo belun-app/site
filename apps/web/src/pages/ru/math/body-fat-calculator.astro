@@ -1,0 +1,488 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  essential: "Необходимый минимум",
+  athletes: "Спортивный уровень",
+  fitness: "Фитнес-форма",
+  average: "Средний уровень",
+  obese: "Ожирение",
+  kg: "кг",
+  lbs: "фунтов",
+  needTape: "Добавьте обхват шеи и живота — без них формула по замерам не считается.",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const unitClass = "text-sm text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const cardLabelClass = "text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1";
+const cardValueClass = "text-xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100";
+
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4";
+
+const bands = [
+  {
+    band: "Необходимый минимум",
+    men: "2–5%",
+    women: "10–13%",
+    note: "Столько жира нужно организму, чтобы работать. Это не цель.",
+  },
+  {
+    band: "Спортивный уровень",
+    men: "6–13%",
+    women: "14–20%",
+    note: "Обычные значения для тех, кто соревнуется в «сухих» видах спорта.",
+  },
+  {
+    band: "Фитнес-форма",
+    men: "14–17%",
+    women: "21–24%",
+    note: "Заметно подтянутое тело, которое можно держать круглый год.",
+  },
+  {
+    band: "Средний уровень",
+    men: "18–24%",
+    women: "25–31%",
+    note: "Здесь оказывается большинство тех, кто тренируется время от времени.",
+  },
+  {
+    band: "Ожирение",
+    men: "25% и выше",
+    women: "32% и выше",
+    note: "Повышенный риск по сердцу и обмену веществ.",
+  },
+];
+
+const tapeRows = [
+  {
+    site: "Шея",
+    where: "Чуть ниже кадыка, спереди лента идёт немного вниз",
+    watch: "Не напрягайте шею и не опускайте подбородок — обхват уменьшится, а процент вырастет",
+  },
+  {
+    site: "Живот (мужчины)",
+    where: "Горизонтально на уровне пупка",
+    watch: "Замеряйте на спокойном выдохе, не втягивая живот",
+  },
+  {
+    site: "Талия (женщины)",
+    where: "В самом узком месте торса, обычно на 2–3 см выше пупка",
+    watch: "Если явного сужения нет, берите середину между нижним ребром и тазовой костью",
+  },
+  {
+    site: "Бёдра (женщины)",
+    where: "Горизонтально по самой широкой части",
+    watch: "Ноги вместе — широкая стойка добавляет лишний сантиметр-полтора",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/body-fat-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/body-fat-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="body-fat-calculator"
+  name="Калькулятор процента жира"
+  heading="Калькулятор процента жира по замерам тела"
+  title="Калькулятор процента жира в организме | belun.app"
+  description="Калькулятор процента жира по методу ВМС США: обхват шеи, живота и рост дают процент и массу жира, сухую массу и сравнение с формулой по ИМТ."
+  intro="Измерьте сантиметровой лентой шею и живот, введите цифры — калькулятор посчитает процент жира по формуле ВМС США, той самой, по которой флот оценивает физподготовку своих же служащих. Рядом выводится оценка по индексу массы тела (формула Дойренберга), чтобы видеть, насколько два метода расходятся, а также масса жира и сухая масса. Ничего никуда не отправляется — все расчёты идут в браузере."
+  faq={[
+    {
+      question: "Что лучше: замеры лентой или расчёт по ИМТ?",
+      answer: "Ни один метод не точен, и они измеряют разное. Оценка по ИМТ считается по взрослой формуле Дойренберга (Br J Nutr, 1991), которая знает только ИМТ, возраст и пол; её авторы указывают стандартную ошибку 4,1 пункта и небольшое завышение у людей с ожирением. Замеры лентой учитывают ещё шею, живот, а у женщин и бёдра.",
+    },
+    {
+      question: "Зачем для расчёта нужен обхват шеи?",
+      answer: "Формула ВМС вычитает обхват шеи из обхвата живота (у женщин из суммы живота и бёдер) и только потом берёт логарифм, поэтому важна разница, а не живот сам по себе. При той же талии более толстая шея даёт меньший процент, а если живот не больше шеи, результата не будет.",
+    },
+    {
+      question: "Можно ли считать при беременности или до 18 лет?",
+      answer: "Нет. Оценка по ИМТ здесь идёт по взрослой формуле Дойренберга, а для детей 15 лет и младше её авторы вывели другую. Формулы ВМС подбирали на взрослых военнослужащих, в отчёте 1984 года для мужчин на 602 моряках, так что ни один результат не описывает ребёнка, подростка или беременность.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "Калькулятор ИМТ",
+      description: "Расчёт индекса массы тела по росту и весу.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Калькулятор калорий",
+      description: "Суточная норма калорий (TDEE) и BMR по возрасту, росту и весу.",
+    },
+    {
+      slug: "pace-calculator",
+      category: "math",
+      name: "Калькулятор темпа бега",
+      description: "Темп, время и дистанция — любые два значения дают третье.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Конвертер единиц",
+      description: "Перевод длины, веса, температуры и объёма.",
+    },
+    {
+      slug: "sleep-calculator",
+      category: "math",
+      name: "Калькулятор сна",
+      description: "Время отбоя и подъёма с учётом 90-минутных циклов сна.",
+    },
+  ]}
+>
+  <div
+    id="body-fat-calculator"
+    class="space-y-6"
+    data-locale="ru"
+    data-labels={JSON.stringify(labels)}
+  >
+    <!-- Переключатель единиц -->
+    <div class="inline-flex gap-1 rounded-xl border border-zinc-200 dark:border-zinc-700 p-1">
+      <button
+        data-btn-metric
+        type="button"
+        aria-pressed="true"
+        class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900"
+      >Метрическая</button>
+      <button
+        data-btn-imperial
+        type="button"
+        aria-pressed="false"
+        class="px-4 py-1.5 text-sm font-medium rounded-lg transition-colors text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+      >Имперская</button>
+    </div>
+
+    <!-- Общие поля -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label for="bf-sex" class={labelClass}>Пол</label>
+        <select
+          id="bf-sex"
+          data-sex
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="male">Мужской</option>
+          <option value="female">Женский</option>
+        </select>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-age" class={labelClass}>Возраст</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-age"
+            data-age
+            type="text" inputmode="decimal"
+            min="18"
+            max="110"
+            placeholder="35"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>лет</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Метрические замеры -->
+    <div data-metric-inputs class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label for="bf-height-cm" class={labelClass}>Рост</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-height-cm"
+            data-height-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="180"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>см</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-weight-kg" class={labelClass}>Вес</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-weight-kg"
+            data-weight-kg
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="85"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>кг</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-neck-cm" class={labelClass}>Шея</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-neck-cm"
+            data-neck-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="39"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>см</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-waist-cm" class={labelClass}>Живот / талия</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-waist-cm"
+            data-waist-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="94"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>см</span>
+        </div>
+      </div>
+      <div data-hip-field class="space-y-1 hidden">
+        <label for="bf-hip-cm" class={labelClass}>Бёдра</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-hip-cm"
+            data-hip-cm
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="98"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>см</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Имперские замеры -->
+    <div data-imperial-inputs class="flex flex-wrap gap-5 hidden">
+      <div class="space-y-1">
+        <label for="bf-height-ft" class={labelClass}>Рост</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-height-ft"
+            data-height-ft
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="5"
+            aria-label="Рост, футы"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>фт</span>
+          <input
+            data-height-in
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="11"
+            aria-label="Рост, дюймы"
+            class={`w-20 ${inputClass}`}
+          />
+          <span class={unitClass}>дюйм</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-weight-lbs" class={labelClass}>Вес</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-weight-lbs"
+            data-weight-lbs
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="187"
+            class={`w-28 ${inputClass}`}
+          />
+          <span class={unitClass}>фунтов</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-neck-in" class={labelClass}>Шея</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-neck-in"
+            data-neck-in
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="15,5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>дюйм</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label for="bf-waist-in" class={labelClass}>Живот / талия</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-waist-in"
+            data-waist-in
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="37"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>дюйм</span>
+        </div>
+      </div>
+      <div data-hip-field class="space-y-1 hidden">
+        <label for="bf-hip-in" class={labelClass}>Бёдра</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="bf-hip-in"
+            data-hip-in
+            type="text" inputmode="decimal"
+            min="1"
+            placeholder="38,5"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class={unitClass}>дюйм</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Основной результат -->
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-5"
+    >
+      <div class={cardLabelClass}>Процент жира (метод ВМС США, по замерам)</div>
+      <div class="text-4xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+        <span data-navy>—</span>
+      </div>
+      <p data-category class="text-sm font-semibold"></p>
+      <p data-note class="text-sm text-zinc-500 dark:text-zinc-400 mt-1"></p>
+    </div>
+
+    <!-- Разбор -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Масса жира</div>
+        <div class={cardValueClass}><span data-fat-mass>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Сухая масса тела</div>
+        <div class={cardValueClass}><span data-lean-mass>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>Оценка по ИМТ (Дойренберг)</div>
+        <div class={cardValueClass}><span data-bmi-method>—</span></div>
+      </div>
+      <div class={cardClass}>
+        <div class={cardLabelClass}>ИМТ</div>
+        <div class={cardValueClass}><span data-bmi>—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Категории по проценту жира</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Диапазоны взяты у Американского совета по физкультуре (ACE). Они описывают, а не
+        предписывают: множество здоровых людей живут в колонке «средний уровень» десятилетиями.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Категория</th>
+              <th class={th}>Мужчины</th>
+              <th class={th}>Женщины</th>
+              <th class="py-2 font-medium">Что это значит</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              bands.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.band}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.men}</td>
+                  <td class={`${td} tabular-nums whitespace-nowrap`}>{row.women}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Куда прикладывать ленту</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Основная погрешность метода — в самих замерах. Сантиметр ошибки на животе сдвигает результат
+        примерно на половину процентного пункта, а шея чувствительнее ещё сильнее. Так что привычки
+        из правой колонки важнее, чем сама формула. Ленту натягивайте плотно, но не вдавливайте в
+        кожу.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Место</th>
+              <th class={th}>Где мерить</th>
+              <th class="py-2 font-medium">Частая ошибка</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tapeRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.site}</td>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{row.where}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.watch}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Разбор на числах</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Мужчина 35 лет, рост 180 см, вес 85 кг, шея 39 см, живот на уровне пупка 94 см. Формула
+        вычитает шею из живота — остаётся 55 см — и соотносит это с ростом:
+      </p>
+      <pre
+        class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 text-xs leading-relaxed"><code>495 / (1,0324 − 0,19077 × log10(55) + 0,15456 × log10(180)) − 450 = 21,9%</code></pre>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        Это «средний уровень»: 18,6 кг жира и 66,4 кг сухой массы. ИМТ при этом 26,2, то есть сам по
+        себе читается как избыточный вес, а формула Дойренберга даёт 23,3% — на полтора пункта выше
+        замеров. Что значат 26,2, объясняет
+        <a
+          href="/ru/math/bmi-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >калькулятор ИМТ</a
+        >, а сколько есть, чтобы худеть без спешки, — <a
+          href="/ru/math/calorie-calculator/"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >калькулятор калорий</a
+        >.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-3 max-w-2xl">
+        <a
+          href="/ru/methodology/#body-fat-calculator"
+          class="underline decoration-zinc-300 hover:decoration-zinc-900 dark:decoration-zinc-600 dark:hover:decoration-zinc-100"
+          >Как мы считаем</a
+        >: обе формулы, источники и ограничения.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/body-fat-calculator/mount";
+  const el = document.getElementById("body-fat-calculator");
+  if (el) mount(el);
+</script>

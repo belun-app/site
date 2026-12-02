@@ -1,0 +1,233 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const keyBase =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 py-3 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const digitKey =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 py-3 text-base font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const accentKey =
+  "rounded-xl py-3 text-sm font-semibold bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const modeKey =
+  "rounded-lg px-3 py-1 text-xs font-semibold border border-zinc-200 dark:border-zinc-700 transition-colors";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/scientific-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/scientific-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="scientific-calculator"
+  name="Инженерный калькулятор"
+  heading="Инженерный калькулятор — тригонометрия и логарифмы"
+  title="Инженерный калькулятор онлайн | belun.app"
+  description="Бесплатный инженерный калькулятор онлайн: sin, cos, tan, log, ln, степени, корни, факториал, скобки и ячейка памяти. Градусы и радианы, ввод с клавиатуры."
+  intro="Полноценный инженерный калькулятор прямо в браузере. Наберите выражение вроде 2*sin(45) + log(100) — ответ появится сразу, пока вы печатаете. На клавиатуре есть тригонометрия, логарифмы, степени, корни и факториал, переключатель градусов и радиан, ячейка памяти и история вычислений."
+  faq={[
+    {
+      question: "Какие функции можно ввести без кнопок на клавиатуре?",
+      answer: "Наберите их по имени: sec, csc и cot, гиперболические sinh, cosh и tanh, log2, exp, cbrt для кубического корня, abs, round, floor и ceil, а также константы tau и phi. Для тригонометрии действует тот же режим DEG или RAD, что и для кнопок.",
+    },
+    {
+      question: "Можно ли вводить с клавиатуры, а не мышкой?",
+      answer: "Да, поле ввода обычное текстовое. Печатайте цифры, операторы, названия функций и скобки, нажимайте Enter для записи результата и Escape для очистки. Кнопки на экране просто вставляют текст в позицию курсора, так что способы ввода можно смешивать.",
+    },
+    {
+      question: "Почему 0.1 + 0.2 показывает 0.3, а в консоли браузера получается 0.30000000000000004?",
+      answer: "Калькулятор округляет вывод до 12 значащих цифр и прячет крошечную двоичную погрешность, которая видна в «сыром» результате JavaScript. Сама арифметика та же, что в консоли: двойная точность IEEE 754.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница в процентах.",
+    },
+    {
+      slug: "triangle-calculator",
+      category: "math",
+      name: "Калькулятор треугольника",
+      description: "Площадь, периметр и углы по трём сторонам.",
+    },
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Калькулятор сложных процентов",
+      description: "Итоговая сумма, доход и рост вклада по годам.",
+    },
+    {
+      slug: "number-base-converter",
+      category: "dev",
+      name: "Конвертер систем счисления",
+      description: "Перевод чисел между двоичной, восьмеричной, десятичной и шестнадцатеричной.",
+    },
+  ]}
+>
+  <div
+    id="scientific-calculator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-4"
+    data-err-syntax="Неверное выражение"
+    data-err-unknown="Неизвестная функция или константа"
+    data-err-divzero="Деление на ноль"
+    data-err-domain="Результат не является действительным числом"
+    data-err-overflow="Результат слишком велик для показа"
+    data-history-empty="Пока ничего не вычислено."
+    data-label-copied="Скопировано"
+  >
+    <!-- Дисплей -->
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-2">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-1">
+          <button type="button" data-mode="deg" class={modeKey}>DEG</button>
+          <button type="button" data-mode="rad" class={modeKey}>RAD</button>
+        </div>
+        <span data-memory class="text-xs font-medium tabular-nums text-zinc-500 dark:text-zinc-400"></span>
+      </div>
+
+      <input
+        data-expression
+        type="text"
+        inputmode="text"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="2*sin(45) + log(100)"
+        aria-label="Выражение"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-right font-mono text-lg focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+
+      <div class="flex items-end justify-between gap-3">
+        <span data-error class="text-xs text-red-600 dark:text-red-400"></span>
+        <div class="flex items-center gap-3 ml-auto">
+          <span data-result class="text-3xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100 break-all">0</span>
+          <button
+            type="button"
+            data-action="copy"
+            class="shrink-0 rounded-lg border border-zinc-200 dark:border-zinc-700 px-2 py-1 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >Копировать</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Клавиши памяти -->
+    <div class="grid grid-cols-5 gap-2">
+      <button type="button" data-action="memory-clear" class={keyBase}>MC</button>
+      <button type="button" data-action="memory-recall" class={keyBase}>MR</button>
+      <button type="button" data-action="memory-add" class={keyBase}>M+</button>
+      <button type="button" data-action="memory-subtract" class={keyBase}>M−</button>
+      <button type="button" data-action="memory-store" class={keyBase}>MS</button>
+    </div>
+
+    <!-- Функции -->
+    <div class="grid grid-cols-5 gap-2">
+      <button type="button" data-insert="sin(" class={keyBase}>sin</button>
+      <button type="button" data-insert="cos(" class={keyBase}>cos</button>
+      <button type="button" data-insert="tan(" class={keyBase}>tan</button>
+      <button type="button" data-insert="ln(" class={keyBase}>ln</button>
+      <button type="button" data-insert="log(" class={keyBase}>log</button>
+
+      <button type="button" data-insert="asin(" class={keyBase}>asin</button>
+      <button type="button" data-insert="acos(" class={keyBase}>acos</button>
+      <button type="button" data-insert="atan(" class={keyBase}>atan</button>
+      <button type="button" data-insert="π" class={keyBase}>π</button>
+      <button type="button" data-insert="e" class={keyBase}>e</button>
+
+      <button type="button" data-insert="sqrt(" class={keyBase}>√</button>
+      <button type="button" data-insert="^2" class={keyBase}>x²</button>
+      <button type="button" data-insert="^" class={keyBase}>xʸ</button>
+      <button type="button" data-insert="!" class={keyBase}>x!</button>
+      <button type="button" data-insert=" mod " class={keyBase}>mod</button>
+    </div>
+
+    <!-- Цифры -->
+    <div class="grid grid-cols-5 gap-2">
+      <button type="button" data-insert="7" class={digitKey}>7</button>
+      <button type="button" data-insert="8" class={digitKey}>8</button>
+      <button type="button" data-insert="9" class={digitKey}>9</button>
+      <button type="button" data-insert="(" class={keyBase}>(</button>
+      <button type="button" data-insert=")" class={keyBase}>)</button>
+
+      <button type="button" data-insert="4" class={digitKey}>4</button>
+      <button type="button" data-insert="5" class={digitKey}>5</button>
+      <button type="button" data-insert="6" class={digitKey}>6</button>
+      <button type="button" data-insert="/" class={keyBase}>÷</button>
+      <button type="button" data-insert="*" class={keyBase}>×</button>
+
+      <button type="button" data-insert="1" class={digitKey}>1</button>
+      <button type="button" data-insert="2" class={digitKey}>2</button>
+      <button type="button" data-insert="3" class={digitKey}>3</button>
+      <button type="button" data-insert="-" class={keyBase}>−</button>
+      <button type="button" data-insert="+" class={keyBase}>+</button>
+
+      <button type="button" data-insert="0" class={digitKey}>0</button>
+      <button type="button" data-insert="." class={digitKey}>.</button>
+      <button type="button" data-action="clear" class={keyBase}>C</button>
+      <button type="button" data-action="backspace" class={keyBase}>⌫</button>
+      <button type="button" data-action="equals" class={accentKey}>=</button>
+    </div>
+
+    <!-- История -->
+    <div class="space-y-2">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">История</h2>
+      <ul
+        data-history
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden"
+      ></ul>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Приоритет операций: где калькулятор читает выражение иначе</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Минус в начале слабее степени, поэтому отрицательное основание берут в скобки. В Excel наоборот: формула =-2^2 в ячейке даёт 4, там унарный минус старше возведения в степень. Неявное умножение стоит в одном ряду со знаками × и ÷ и считается вместе с ними слева направо. Учебники здесь расходятся: TI-82 ставил неявное произведение выше деления, а в TI-83 это правило убрали. Лишние скобки снимают вопрос.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Ввод</th>
+              <th class="py-2 pr-4 font-medium">Как читается</th>
+              <th class="py-2 pr-4 font-medium">Ответ</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">-2^2</td>
+              <td class="py-1.5 pr-4 font-mono">-(2^2)</td>
+              <td class="py-1.5 pr-4 tabular-nums">−4</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">(-2)^2</td>
+              <td class="py-1.5 pr-4 font-mono">(-2)·(-2)</td>
+              <td class="py-1.5 pr-4 tabular-nums">4</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">6/2(1+3)</td>
+              <td class="py-1.5 pr-4 font-mono">(6/2)·(1+3)</td>
+              <td class="py-1.5 pr-4 tabular-nums">12, а не 1</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Кнопки памяти MS, MR, M+ и M−</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        MS кладёт текущий результат в память, стирая прежнее значение. MR вставляет сохранённое число в выражение. M+ прибавляет результат к памяти, M− вычитает его. Так удобно копить сумму по отдельным расчётам: посчитали позицию со своей ставкой налога, нажали M+, перешли к следующей, а итог в конце достали через MR.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Синус в задаче на площадь треугольника</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        В школьных задачах синус чаще всего нужен для площади: половина произведения двух сторон, умноженная на синус угла γ, который они образуют (S = ½ab·sin γ). Такой угол обычно дан в градусах, так что нужен режим DEG. Если известны все три стороны, угол не нужен: <a href="/ru/math/triangle-calculator/" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">калькулятор треугольника</a> найдёт площадь по формуле Герона и заодно покажет углы.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/scientific-calculator/mount";
+  const el = document.getElementById("scientific-calculator");
+  if (el) mount(el);
+</script>

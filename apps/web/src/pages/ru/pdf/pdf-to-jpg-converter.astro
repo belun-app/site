@@ -1,0 +1,185 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/pdf-to-jpg-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/pdf-to-jpg-converter" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="pdf-to-jpg-converter"
+  name="PDF в JPG"
+  heading="PDF в JPG — конвертер без загрузки и водяных знаков"
+  title="PDF в JPG онлайн | belun.app"
+  description="Конвертер PDF в JPG или PNG в браузере: разрешение 72, 150 или 300 DPI, скачивание по одной странице или архивом."
+  intro="Превратите каждую страницу PDF в картинку JPG или PNG, не отправляя файл никуда. Страницы рисует ваш собственный браузер, поэтому договор или скан паспорта не покидают устройство. Выберите разрешение, запустите конвертацию и скачайте отдельные страницы или весь набор одним ZIP-архивом."
+  faq={[
+    {
+      question: "Какое разрешение выбрать?",
+      answer: "150 DPI стоит по умолчанию и подходит для экрана: страница A4 превращается в 1240×1754 пикселя. 300 DPI нужны, если картинку будут печатать или распознавать через OCR. 72 DPI подойдут для превью и миниатюр.",
+    },
+    {
+      question: "Можно ли перевести PDF в JPG с разрешением 600 DPI?",
+      answer: "Нет. Максимум здесь 300 DPI: страница A4 превращается в 2480×3508 пикселей, этого хватает для печати и OCR. Рендер той же страницы в 600 DPI дал бы вчетверо больше пикселей и требует другого инструмента.",
+    },
+    {
+      question: "Есть ли ограничение по числу страниц или размеру файла?",
+      answer: "Да: конвертируются только первые 100 страниц документа. На размер файла лимита нет, он ограничен памятью устройства.",
+    },
+    {
+      question: "Почему страница выглядит не так, как в Adobe Reader?",
+      answer: "Встроенные шрифтовые программы не растеризуются. Каждый символ рисуется ближайшим системным шрифтом, с засечками, без засечек или моноширинным, и ставится по таблице ширин из самого PDF, поэтому переносы строк, колонки и геометрия страницы совпадают. Формы букв на страницах с необычной гарнитурой могут немного отличаться, а сканы выходят пиксель в пиксель.",
+    },
+    {
+      question: "Можно ли конвертировать PDF с паролем?",
+      answer: "Нет. Зашифрованные документы отклоняются с сообщением, а не превращаются молча в пустые страницы. Снимите пароль в программе, которая создала файл, и конвертируйте разблокированную копию.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "Разделение PDF",
+      description: "Разделите PDF на отдельные файлы или извлеките страницы, без загрузки.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Изображения в PDF",
+      description: "Объедините JPG, PNG или WebP в один PDF-файл.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Сжатие PDF",
+      description: "Уменьшите PDF, пересжав встроенные изображения, без загрузки.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+  ]}
+>
+  <div id="pdf-to-jpg-converter" class="space-y-4">
+    <div
+      data-drop-zone
+      data-reading-text="Читаем PDF…"
+      data-rendering-text="Отрисовка страницы"
+      data-of-text="из"
+      data-not-pdf-text="Выберите файл PDF."
+      data-loaded-text="страниц готово к конвертации"
+      data-page-text="Страница"
+      data-download-text="Скачать"
+      data-failed-text="Не удалось прочитать этот PDF."
+      data-capped-text="конвертируются только первые 100 страниц"
+      data-done-text="Готово"
+      data-blank-text="Все страницы получились пустыми — возможно, в этом PDF используется формат изображений, который браузер не умеет декодировать (JPEG 2000 или факсовый CCITT)."
+      data-damaged-text="Часть содержимого повреждена и не попала на картинки страниц:"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">Перетащите PDF сюда или</p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файл
+        <input aria-label="Выбрать файл" data-file-input type="file" accept="application/pdf,.pdf" class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файлы остаются на вашем устройстве — ничего не загружается на сервер.
+      </p>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <div
+      data-options
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-4"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="space-y-1.5">
+          <label
+            for="p2j-format"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Формат изображения
+          </label>
+          <select
+            data-format
+            id="p2j-format"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="jpeg">JPG — легче файлы, для сканов</option>
+            <option value="png">PNG — без потерь, для текста</option>
+          </select>
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="p2j-dpi"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Разрешение
+          </label>
+          <select
+            data-dpi
+            id="p2j-dpi"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="72">72 DPI — превью</option>
+            <option value="150" selected>150 DPI — экран</option>
+            <option value="300">300 DPI — печать</option>
+          </select>
+        </div>
+      </div>
+
+      <div data-quality-row class="space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label
+            for="p2j-quality"
+            class="text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Качество JPG
+          </label>
+          <span data-quality-value class="text-xs font-mono text-zinc-400">85%</span>
+        </div>
+        <input
+          data-quality
+          id="p2j-quality"
+          type="range"
+          min="40"
+          max="100"
+          step="5"
+          value="85"
+          class="w-full accent-zinc-900 dark:accent-zinc-100"
+        />
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-convert
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Конвертировать в изображения
+        </button>
+        <a
+          data-btn-zip
+          href="#"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Скачать всё архивом
+        </a>
+      </div>
+    </div>
+
+    <div data-results class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/pdf-to-jpg-converter/mount";
+  const el = document.getElementById("pdf-to-jpg-converter");
+  if (el) mount(el);
+</script>

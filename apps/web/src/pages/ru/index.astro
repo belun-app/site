@@ -1,0 +1,367 @@
+---
+import { buildFAQSchema, buildOrganizationSchema, buildWebSiteSchema } from "@belun/seo";
+import BelunPopover from "../../components/BelunPopover.astro";
+import BrandMark from "../../components/BrandMark.astro";
+import HeadIcons from "../../components/HeadIcons.astro";
+import InstallButton from "../../components/InstallButton.astro";
+import "../../styles/global.css";
+import CloudflareAnalytics from "../../components/CloudflareAnalytics.astro";
+import CookieBanner from "../../components/CookieBanner.astro";
+import GTM from "../../components/GTM.astro";
+import ThemeScript from "../../components/ThemeScript.astro";
+import ThemeToggle from "../../components/ThemeToggle.astro";
+import ToolCatalog from "../../components/ToolCatalog.astro";
+import YandexMetrika from "../../components/YandexMetrika.astro";
+import { categoriesRu } from "../../data/categories";
+import { networkToolCount } from "../../data/tool-processing";
+
+const schema = buildWebSiteSchema({ url: "https://belun.app/ru", name: "belun.app", lang: "ru" });
+
+const toolCount = categoriesRu.reduce((n, c) => n + c.tools.length, 0);
+const netCount = networkToolCount(categoriesRu.flatMap((c) => c.tools.map((t) => t.slug)));
+const plural = (n: number, one: string, few: string, many: string) => {
+  const m10 = n % 10;
+  const m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return one;
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+  return many;
+};
+
+const faqItems = [
+  {
+    question: "Все инструменты на belun.app действительно бесплатны?",
+    answer:
+      "Да, полностью бесплатны навсегда. Никаких подписок, пробных периодов и скрытых платежей. Каждый инструмент доступен без ограничений.",
+  },
+  {
+    question: "Нужно ли создавать аккаунт?",
+    answer:
+      "Регистрация не нужна. Просто откройте любой инструмент и сразу начинайте — без регистрации, email и паролей.",
+  },
+  {
+    question: "Безопасны ли мои данные?",
+    answer: `Почти все инструменты работают с файлами и текстом прямо на вашем устройстве. В сеть обращаются ${netCount} из ${toolCount}: проверка грамматики отправляет текст на наш сервер, а распознавание речи в Chrome и Edge передаёт звук в Google или Microsoft. Что и куда отправляет каждый, написано на странице «Что отправляется на сервер», там же ссылка на исходный код нашего сервера.`,
+  },
+  {
+    question: "Какие категории инструментов доступны?",
+    answer: `На belun.app ${toolCount} ${plural(toolCount, "бесплатный инструмент", "бесплатных инструмента", "бесплатных инструментов")} в ${categoriesRu.length} категориях: ${categoriesRu.map((c) => c.label).join(", ")}.`,
+  },
+  {
+    question: "Почему belun.app бесплатен?",
+    answer:
+      "belun.app — личный проект: все инструменты бесплатны, без регистрации и ограничений, а файлы обрабатываются в браузере, а не на сервере.",
+  },
+];
+
+const faqSchema = buildFAQSchema({ items: faqItems });
+const orgSchema = buildOrganizationSchema({ lang: "ru" });
+
+// Curated popular tools (shown below the category grid)
+const popular = [
+  {
+    cat: "dev",
+    slug: "json-formatter",
+    name: "Форматировщик JSON",
+    description: "Форматирование, валидация и минификация JSON.",
+  },
+  {
+    cat: "dev",
+    slug: "base64",
+    name: "Base64 кодировщик / декодировщик",
+    description: "Кодирование текста в Base64 и обратно.",
+  },
+  {
+    cat: "dev",
+    slug: "url-encoder",
+    name: "URL-кодировщик / декодировщик",
+    description: "Процентное кодирование и декодирование URL.",
+  },
+  {
+    cat: "text",
+    slug: "word-counter",
+    name: "Счётчик слов",
+    description: "Слова, символы, предложения, время чтения.",
+  },
+  {
+    cat: "dev",
+    slug: "dns-lookup",
+    name: "DNS Lookup",
+    description: "Запросы A, AAAA, MX, TXT, CNAME и NS записей.",
+  },
+  {
+    cat: "math",
+    slug: "triangle-calculator",
+    name: "Калькулятор треугольника",
+    description: "Площадь, периметр, углы по трём сторонам.",
+  },
+];
+
+// Flat list of all tools for client-side search (embedded as JSON)
+const allTools = categoriesRu.flatMap((cat) =>
+  cat.tools.map((t) => ({ cat: cat.slug, slug: t.slug, name: t.name, desc: t.description })),
+);
+---
+
+<!doctype html>
+<html lang="ru" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="yandex-verification" content="38ab07dca8fd998b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <ThemeScript />
+    <HeadIcons />
+    <title>belun.app — бесплатные онлайн-инструменты: текст, PDF, код</title>
+    <meta
+      name="description"
+      content="Бесплатные онлайн-инструменты для текста, PDF, изображений и кода. Без регистрации и ограничений, файлы остаются в браузере."
+    />
+    <link rel="canonical" href="https://belun.app/ru/" />
+    <link rel="alternate" hreflang="ru" href="https://belun.app/ru/" />
+    <link rel="alternate" hreflang="en" href="https://belun.app/" />
+    <link rel="alternate" hreflang="x-default" href="https://belun.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="belun.app — Бесплатные онлайн-инструменты" />
+    <meta property="og:description" content="Бесплатные онлайн-инструменты. Без регистрации, файлы остаются в браузере." />
+    <meta property="og:image" content="https://belun.app/og.png" />
+    <meta property="og:url" content="https://belun.app/ru/" />
+    <meta property="og:site_name" content="belun.app" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(orgSchema)} />
+    <GTM />
+    <CloudflareAnalytics />
+    <YandexMetrika />
+  </head>
+
+  <body class="bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 min-h-screen flex flex-col">
+    <CookieBanner lang="ru" />
+    <header class="border-b border-zinc-200 dark:border-zinc-800">
+      <div class="max-w-4xl mx-auto px-4 h-14 flex items-center gap-6">
+        <a href="/ru/" class="inline-flex items-center gap-2 font-bold text-lg tracking-tight hover:opacity-75 transition-opacity">
+          <BrandMark autoplay={false} />
+          belun.app
+        </a>
+        <a
+          href="/ru/blog/"
+          class="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Блог
+        </a>
+        <div class="ml-auto flex items-center gap-2">
+          <nav aria-label="Язык" class="flex gap-1.5">
+            <a
+              href="/"
+              hreflang="en"
+              class="inline-flex items-center min-h-11 sm:min-h-8 text-sm px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-400 transition-colors"
+            >
+              EN
+            </a>
+          </nav>
+          <ThemeToggle label="Переключить тёмную / светлую тему" />
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 py-16 flex-1 w-full">
+      <!-- Hero -->
+      <div class="mb-10 text-center">
+        <div class="mb-4 flex items-center justify-center gap-[0.5em] text-[clamp(1.125rem,calc((100vw_-_2rem)/15.5),3rem)]">
+          <BrandMark class="h-[2.3em] w-[2.3em]" hitId="belunHeroHit" />
+          <h1 class="text-left font-bold leading-[1.1] tracking-tight text-balance">
+            Бесплатные инструменты<br />навсегда от <button type="button" class="belun-trigger" popovertarget="belunAbout" aria-haspopup="dialog">Belun</button>.
+          </h1>
+        </div>
+        <p class="text-zinc-500 text-lg max-w-xl mx-auto">
+          Бесплатно. Без регистрации. Без ограничений. Почти все инструменты работают с файлами и текстом прямо на вашем устройстве.
+          В сеть обращаются {netCount} из {toolCount}: например, проверка грамматики отправляет текст на наш сервер.
+          <a href="/ru/privacy/server/" class="underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100">Что и куда отправляет каждый</a>.
+        </p>
+      </div>
+
+      <BelunPopover lang="ru" />
+
+      <!-- Search -->
+      <div class="mb-10 flex justify-center">
+        <input
+          id="home-search"
+          type="search"
+          placeholder="Поиск инструментов…"
+          autocomplete="off"
+          aria-label="Поиск инструментов"
+          class="w-full max-w-md rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 transition"
+        />
+      </div>
+
+      <!-- Default view: category cards -->
+      <div id="default-view">
+        <!-- Category grid -->
+        <section class="mb-12">
+          <h2 class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mb-4">
+            Категории
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {
+              categoriesRu.map((cat) => (
+                <a
+                  href={`/ru/${cat.slug}/`}
+                  class="group p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+                >
+                  <div class="flex items-center justify-between mb-1.5">
+                    <span class="font-semibold group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors">
+                      {cat.label}
+                    </span>
+                    <span class="text-xs text-zinc-400">
+                      {cat.tools.length} {cat.tools.length === 1 ? "инструмент" : cat.tools.length < 5 ? "инструмента" : "инструментов"}
+                    </span>
+                  </div>
+                  <span class="block text-sm text-zinc-500 leading-relaxed">{cat.tagline}</span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <!-- Popular tools -->
+        <section>
+          <h2 class="text-sm font-semibold text-zinc-500 uppercase tracking-wider mb-4">
+            Популярные инструменты
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {
+              popular.map((tool) => (
+                <a
+                  href={`/ru/${tool.cat}/${tool.slug}/`}
+                  class="group p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors"
+                >
+                  <span class="block font-semibold mb-1 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors">
+                    {tool.name}
+                  </span>
+                  <span class="block text-sm text-zinc-500 leading-relaxed">{tool.description}</span>
+                </a>
+              ))
+            }
+          </div>
+        </section>
+
+        <ToolCatalog lang="ru" />
+      </div>
+
+      <!-- Search results view (shown when typing) -->
+      <div id="search-view" hidden>
+        <div id="search-results" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        </div>
+        <p id="search-empty" class="hidden text-sm text-zinc-500 mt-4">Ничего не найдено.</p>
+      </div>
+
+      <!-- FAQ — the same items as the FAQPage JSON-LD, visible on the page -->
+      <section class="mt-16 max-w-2xl">
+        <h2 class="text-xl font-semibold mb-5">Часто задаваемые вопросы</h2>
+        <dl class="space-y-5">
+          {
+            faqItems.map((item) => (
+              <div>
+                <dt class="font-medium mb-1 text-sm">{item.question}</dt>
+                <dd class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">{item.answer}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+    </main>
+
+    <footer class="border-t border-zinc-200 dark:border-zinc-800 mt-16">
+      <div class="max-w-4xl mx-auto px-4 py-8 text-sm text-zinc-500">
+        <div class="flex flex-wrap gap-x-6 gap-y-2 mb-4">
+          {
+            categoriesRu.map((cat) => (
+              <a
+                href={`/ru/${cat.slug}/`}
+                class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+              >
+                {cat.label}
+              </a>
+            ))
+          }
+          <a href="/ru/blog/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Блог
+          </a>
+          <a href="/ru/widgets/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Виджеты
+          </a>
+          <a href="/ru/about/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            О проекте
+          </a>
+          <a href="/ru/methodology/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Методика расчётов
+          </a>
+          <a href="mailto:hello@belun.app" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            hello@belun.app
+          </a>
+          <a href="/ru/privacy/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Конфиденциальность
+          </a>
+          <a href="/ru/privacy/server/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Что отправляется на сервер
+          </a>
+          <a href="/ru/terms/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Условия
+          </a>
+          <a href="https://github.com/belun-app" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">
+            Открытый код
+          </a>
+          <InstallButton lang="ru" />
+        </div>
+        <p>© {new Date().getFullYear()} belun.app — Бесплатные инструменты навсегда. · автор <a href="https://dimhold.by/ru/" class="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Дмитрий Семенкевич (dimhold)</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script define:vars={{ allTools }}>
+  const input = document.getElementById("home-search");
+  const defaultView = document.getElementById("default-view");
+  const searchView = document.getElementById("search-view");
+  const searchResults = document.getElementById("search-results");
+  const searchEmpty = document.getElementById("search-empty");
+
+  if (input && defaultView && searchView && searchResults && searchEmpty) {
+    const render = () => {
+      const q = input.value.toLowerCase().trim();
+
+      if (!q) {
+        defaultView.hidden = false;
+        searchView.hidden = true;
+        return;
+      }
+
+      defaultView.hidden = true;
+      searchView.hidden = false;
+
+      const matches = allTools.filter(
+        (t) => t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q),
+      );
+
+      searchResults.innerHTML = matches
+        .map(
+          (t) =>
+            `<a href="/ru/${t.cat}/${t.slug}/" class="group p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors">
+              <span class="block font-semibold mb-1 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition-colors">${t.name}</span>
+              <span class="block text-sm text-zinc-500 leading-relaxed">${t.desc}</span>
+            </a>`,
+        )
+        .join("");
+
+      searchEmpty.hidden = matches.length > 0;
+    };
+
+    input.addEventListener("input", render);
+
+    const initial = new URLSearchParams(location.search).get("q");
+    if (initial) {
+      input.value = initial;
+      render();
+    }
+  }
+</script>

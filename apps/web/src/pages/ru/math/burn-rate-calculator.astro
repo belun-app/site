@@ -1,0 +1,367 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+const spendRows = [
+  {
+    item: "Зарплаты и подрядчики",
+    verdict: "Включить",
+    note: "Гросс вместе с налогами и взносами работодателя — то, что реально уходит со счёта.",
+  },
+  {
+    item: "Аренда, хостинг, софт",
+    verdict: "Включить",
+    note: "Все регулярные счета, включая годовые подписки — разнесите их по месяцам, которые они покрывают.",
+  },
+  {
+    item: "Маркетинг и продажи",
+    verdict: "Включить",
+    note: "Рекламные бюджеты, агентства, конференции. Обычно эту статью режут первой, когда денег мало.",
+  },
+  {
+    item: "Платежи по кредитам и займам",
+    verdict: "Включить",
+    note: "Тело долга тоже уходит со счёта, хотя в отчёте о прибылях его не видно.",
+  },
+  {
+    item: "Налоги, которые ещё не уплачены",
+    verdict: "Включить",
+    note: "НДС и зарплатные налоги на вашем счёте — не ваши деньги. Учтите месяц, когда они уйдут.",
+  },
+  {
+    item: "Амортизация",
+    verdict: "Исключить",
+    note: "Деньги не двигаются. Это статья P&L, а не burn rate.",
+  },
+  {
+    item: "Полученные, но не оплаченные счета",
+    verdict: "Исключить",
+    note: "Считайте их в том месяце, когда платите, а не когда счёт пришёл.",
+  },
+  {
+    item: "Раунд, который вы рассчитываете закрыть",
+    verdict: "Исключить",
+    note: "Runway — это то, что есть, а не то, что ожидается. Раунд считайте отдельным сценарием.",
+  },
+];
+
+const benchmarks = [
+  {
+    band: "Меньше 6 месяцев",
+    label: "Критично",
+    what: "Поднимать раунд с позиции силы уже поздно. Режьте расходы и принимайте решения еженедельно.",
+  },
+  {
+    band: "6–12 месяцев",
+    label: "Пора поднимать",
+    what: "Раунд занимает от трёх до шести месяцев от первой встречи до денег на счёте. Это то самое окно.",
+  },
+  {
+    band: "12–18 месяцев",
+    label: "Спокойно",
+    what: "Хватает времени дойти до метрики, которая меняет разговор с инвестором.",
+  },
+  {
+    band: "18–24 месяца",
+    label: "Норма после раунда",
+    what: "То, на что рассчитывают фонды на seed и Series A, когда переводят деньги.",
+  },
+];
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/math/burn-rate-calculator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/math/burn-rate-calculator" }]}
+  category="math"
+  categoryLabel="Математические инструменты"
+  slug="burn-rate-calculator"
+  name="Калькулятор burn rate"
+  heading="Калькулятор burn rate и runway — на сколько хватит денег"
+  title="Калькулятор burn rate и runway | belun.app"
+  description="Калькулятор burn rate и runway: введите остаток, выручку и расходы за месяц — узнайте gross и net burn, запас месяцев и дату, когда деньги закончатся."
+  intro="Введите остаток на счёте, месячную выручку и месячные расходы — и вы увидите gross burn, net burn и сколько месяцев runway осталось. Добавьте рост выручки и расходов month-over-month, и прогноз изогнётся так же, как реальный план: станет видно, успеваете ли вы выйти в плюс раньше, чем закончатся деньги. Все расчёты идут прямо в браузере, ваши цифры никуда не отправляются."
+  faq={[
+    {
+      question: "Как считается runway, если выручка растёт?",
+      answer: "По месяцам. Инструмент каждый месяц увеличивает выручку и расходы на свои темпы роста, вычитает одно из другого и снимает разницу с остатка. Runway — точка, где остаток пересекает ноль, с интерполяцией внутри последнего месяца. Прогноз ограничен 60 месяцами, поэтому более долгий запас показывается только как «больше 60 месяцев».",
+    },
+    {
+      question: "Что значит default alive?",
+      answer: "Термин Пола Грэма из эссе 2015 года: компания default alive, если при текущем росте и расходах она выходит в прибыль раньше, чем кончаются деньги. Калькулятор ставит эту отметку, когда выручка обгоняет расходы внутри прогноза до того, как остаток дойдёт до нуля, и показывает месяц выхода в плюс.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Калькулятор сложных процентов",
+      description: "Итоговая сумма, проценты и рост по годам.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Кредитный калькулятор",
+      description: "Ежемесячный платёж, переплата и график погашения.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Калькулятор процентов",
+      description: "Процент от числа, изменение и разница в процентах.",
+    },
+    {
+      slug: "invoice-generator",
+      category: "file",
+      name: "Генератор счетов",
+      description: "Создайте и скачайте аккуратный счёт в PDF прямо в браузере.",
+    },
+  ]}
+>
+  <div
+    id="burn-rate-calculator"
+    class="space-y-6"
+    data-locale="ru-RU"
+    data-label-month="Месяц"
+    data-label-revenue="Выручка"
+    data-label-spend="Расходы"
+    data-label-net-burn="Net burn"
+    data-label-cash="Остаток"
+    data-label-months="мес."
+    data-label-beyond="больше 60 месяцев"
+    data-label-cash-positive="Выходите в плюс"
+    data-label-default-alive="Default alive"
+    data-label-default-dead="Default dead"
+    data-label-break-even="выход в ноль на месяце"
+    data-label-no-break-even="при таком росте выручка не догоняет расходы"
+    data-label-raise-soon="На 60-м месяце всё ещё минус — планируйте следующий раунд"
+  >
+    <!-- Поля ввода -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-cash">Деньги на счёте</label>
+        <div class="flex items-center gap-2">
+          <select
+            data-currency
+            aria-label="Валюта"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="₽">₽</option>
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="¥">¥</option>
+            <option value="₹">₹</option>
+          </select>
+          <input
+            id="brc-cash"
+            data-cash
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="5000000"
+            class={`w-40 ${inputClass}`}
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-revenue">Выручка в месяц</label>
+        <input
+          id="brc-revenue"
+          data-revenue
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="900000"
+          class={`w-36 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-spend">Расходы в месяц</label>
+        <input
+          id="brc-spend"
+          data-spend
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="1500000"
+          class={`w-36 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-revenue-growth">Рост выручки</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="brc-revenue-growth"
+            data-revenue-growth
+            type="text" inputmode="text"
+            placeholder="0"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% / мес.</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-spend-growth">Рост расходов</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="brc-spend-growth"
+            data-spend-growth
+            type="text" inputmode="text"
+            placeholder="0"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% / мес.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Результаты -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Runway</div>
+        <div data-runway class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Деньги закончатся
+        </div>
+        <div
+          data-zero-date
+          class="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+        >
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Net burn в месяц</div>
+        <div data-net-burn class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Gross burn в месяц
+        </div>
+        <div
+          data-gross-burn
+          class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+        >
+          —
+        </div>
+      </div>
+    </div>
+
+    <div><span data-status class="hidden"></span></div>
+
+    <!-- Прогноз по месяцам -->
+    <div class="space-y-3">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        Прогноз остатка по месяцам
+      </h2>
+      <div class="max-h-80 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead data-schedule-head class="sticky top-0 bg-white dark:bg-zinc-900"></thead>
+          <tbody data-schedule></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что входит в месячные расходы</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Burn — это про деньги, а не про бухгалтерию. Проверка для каждой строки одна: уходят ли
+        деньги со счёта в этом месяце? Слишком оптимистичный runway почти всегда получается из-за
+        одной из забытых строк ниже.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Статья</th>
+              <th class={th}>Учитывать?</th>
+              <th class="py-2 font-medium">Почему</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              spendRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium`}>{row.item}</td>
+                  <td
+                    class={`${td} whitespace-nowrap ${row.verdict === "Включить" ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}
+                  >
+                    {row.verdict}
+                  </td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Сколько runway достаточно</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Runway — половина ответа, вторая половина в том, что вы собираетесь за это время сделать. Ниже
+        — ориентиры, на которые смотрят фонды на seed и Series A.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Runway</th>
+              <th class={th}>Оценка</th>
+              <th class="py-2 font-medium">Что это значит на практике</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              benchmarks.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.band}</td>
+                  <td class={`${td} whitespace-nowrap`}>{row.label}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.what}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section
+      class="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+    >
+      <h2 class="text-base font-semibold mb-1.5">Когда одной цифры уже мало</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Этот калькулятор ведёт расходы по одной кривой роста. В реальном плане так не бывает: в марте
+        выходят два человека, в третьем квартале меняется цена, отток подрастает на процент. Если всё
+        это живёт у вас в таблице, <a
+          href="https://adlega.com/"
+          rel="noopener"
+          class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2 hover:no-underline"
+          >Adlega</a
+        > делает ту же работу в виде связанной модели на 36 месяцев: MRR, найм, расходы, денежный поток
+        и runway пересчитываются от одного изменённого допущения, а на выходе получается то, что просят
+        инвесторы. Сервис для SaaS-основателей, которым стало тесно в отдельной вкладке на каждый сценарий.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/burn-rate-calculator/mount";
+  const el = document.getElementById("burn-rate-calculator");
+  if (el) mount(el);
+</script>

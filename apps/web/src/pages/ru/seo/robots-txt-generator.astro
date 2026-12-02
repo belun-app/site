@@ -1,0 +1,426 @@
+---
+import { ruPlural } from "@belun/tool-engines/_plural";
+import { AI_CRAWLERS, AI_CRAWLERS_CHECKED } from "@belun/tool-engines/seo/robots-txt-generator";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const aiCount = AI_CRAWLERS.length;
+const aiAgents = `${aiCount} ${ruPlural(aiCount, ["агент", "агента", "агентов"])}`;
+const aiChecked = new Date(`${AI_CRAWLERS_CHECKED}T00:00:00Z`).toLocaleDateString("ru-RU", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/seo/robots-txt-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/seo/robots-txt-generator" }]}
+  category="seo"
+  categoryLabel="SEO-инструменты"
+  slug="robots-txt-generator"
+  name="Генератор robots.txt"
+  heading="Генератор robots.txt — создайте файл и проверьте URL"
+  title="Генератор robots.txt — пресеты, блокировка ИИ-роботов"
+  description="Генератор robots.txt: Allow и Disallow, группы для Яндекса и Googlebot, Clean-param, блокировка ИИ-роботов и проверка адреса по готовому файлу."
+  intro={`Выберите пресет или перечислите пути, которые роботам не нужно обходить, — и получите robots.txt для корня сайта. Один флажок закрывает сайт от ${aiCount} ИИ-роботов: и обучающих, и поисковых. Вставьте адрес страницы под файлом — генератор покажет, пустят ли её Яндекс, Googlebot и Bingbot и какое правило это решает.`}
+  faq={[
+    {
+      question: "Куда загружать файл robots.txt?",
+      answer: "В корень домена, чтобы файл открывался по адресу https://example.ru/robots.txt. Файл в /blog/robots.txt Google проигнорирует, а robots.txt действует только для своего поддомена, протокола и порта, поэтому у blog.example.ru должен быть свой файл.",
+    },
+    {
+      question: "Уберёт ли Disallow страницу из поиска?",
+      answer: "Не всегда. Disallow запрещает обход, а не индексацию: Google пишет, что может проиндексировать закрытый URL, если на него ссылаются другие сайты. Чтобы страница не попала в выдачу, разрешите обход и отдайте мета-тег noindex или заголовок X-Robots-Tag.",
+    },
+    {
+      question: "Закрывает ли флажок ИИ-краулеров сайт от поиска ChatGPT?",
+      answer: `Да. Среди его ${aiCount} агентов есть OAI-SearchBot и ChatGPT-User, а не только обучающие GPTBot и CCBot, и OpenAI пишет, что сайты, закрытые от OAI-SearchBot, не показываются в ответах поиска ChatGPT. Google-Extended касается только обучения Gemini: по словам Google, на попадание сайта в поиск Google он не влияет.`,
+    },
+    {
+      question: "Работает ли Crawl-delay в Яндексе и Google?",
+      answer: "Нет. Яндекс перестал учитывать Crawl-delay 22 февраля 2018 года, скорость обхода задаётся в Вебмастере, в разделе «Скорость обхода сайта». Google эту директиву не поддерживает, а свой ограничитель скорости обхода в Search Console убрал в январе 2024 года.",
+    },
+    {
+      question: "Чем Allow отличается от Disallow?",
+      answer: "Disallow закрывает путь целиком, Allow делает исключение внутри закрытого раздела. Робот применяет самое длинное подходящее правило, поэтому Disallow: /wp-admin/ вместе с Allow: /wp-admin/admin-ajax.php закрывает админку, но оставляет доступным файл, который нужен темам. Один и тот же путь в обоих полях — конфликт, и генератор об этом предупредит.",
+    },
+    {
+      question: "Можно ли использовать подстановочные символы?",
+      answer: "Да. Звёздочка заменяет любую последовательность символов, а знак доллара закрепляет конец адреса: Disallow: /*?sort= закроет адреса, где sort идёт первым параметром, Disallow: /*&sort= — где он стоит дальше, а Disallow: /*.pdf$ закроет PDF-файлы. Оба символа описаны в справке Google по robots.txt.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "Генератор XML-карты сайта",
+      description: "Соберите sitemap.xml из списка адресов: lastmod, приоритеты, разбивка на индекс.",
+    },
+    {
+      slug: "meta-tag-generator",
+      category: "seo",
+      name: "Генератор мета-тегов",
+      description: "Генерация SEO, Open Graph и Twitter Card мета-тегов с предпросмотром.",
+    },
+    {
+      slug: "utm-campaign-url-builder",
+      category: "seo",
+      name: "Генератор UTM-меток",
+      description: "Создание ссылок с UTM-метками для Google Analytics.",
+    },
+    {
+      slug: "url-slug-generator",
+      category: "convert",
+      name: "Генератор URL-слагов",
+      description: "Превратите заголовок в понятный и удобный для поиска адрес страницы.",
+    },
+    {
+      slug: "dns-lookup",
+      category: "dev",
+      name: "Проверка DNS-записей",
+      description: "Проверка записей A, AAAA, MX, TXT, CNAME и NS.",
+    },
+  ]}
+>
+  <div
+    id="robots-txt-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-6"
+    data-labels='{"copied":"Скопировано!","group":"группа","groups":"групп","rule":"правило","rules":"правил","sitemap":"карта сайта","sitemaps":"карт сайта","groupForms":"группа|группы|групп","ruleForms":"правило|правила|правил","sitemapForms":"карта сайта|карты сайта|карт сайта","allowed":"можно","blocked":"закрыто","noRule":"ни одно правило не подходит","aiComment":"ИИ-роботы: обучение моделей и поиск в чатах","blockedComment":"Заблокированные роботы"}'
+    data-issue-labels='{"crawl-delay-invalid":"Crawl-delay должен быть числом секунд не меньше 0,1. Директива не добавлена.","crawl-delay-google":"Google и Яндекс не учитывают Crawl-delay, его читают Bing и некоторые другие роботы. Скорость обхода Яндекса задаётся в Вебмастере.","block-all":"Так вы закрываете от роботов весь сайт. Уже проиндексированные страницы выпадут из выдачи.","no-rules":"Пути не указаны, поэтому файл разрешает всё. Добавьте путь или выберите пресет.","conflict":"Путь «{value}» указан и в Allow, и в Disallow. Google, Bing и Яндекс в таком случае выбирают Allow, так что строка Disallow ничего не закрывает.","clean-param-invalid":"Строка Clean-param «{value}» не в формате param1&amp;param2 /путь. Она не добавлена.","group-agent":"«{value}» не подходит как имя робота для отдельной группы. Группа не добавлена.","group-no-agent":"У группы не указан User-agent, поэтому она не добавлена.","sensitive-path":"robots.txt открыт всем, поэтому строка «{value}» показывает, где лежит закрытый раздел. Для приватных данных нужна авторизация или noindex.","no-sitemap":"Карта сайта не указана. С ней поисковики быстрее находят все страницы.","sitemap-relative":"Карту сайта «{value}» нужно указать полным адресом с https:// и доменом. Строка не добавлена."}'
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <label
+          for="rtg-preset"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Отправная точка
+        </label>
+        <select
+          data-preset
+          id="rtg-preset"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="custom">Свои правила</option>
+          <option value="allow-all">Открыть весь сайт всем роботам</option>
+          <option value="disallow-all">Закрыть весь сайт от всех роботов</option>
+          <option value="wordpress">Сайт на WordPress</option>
+          <option value="shop">Интернет-магазин</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="rtg-crawl-delay"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Crawl-delay (секунды, необязательно)
+        </label>
+        <input
+          data-crawl-delay
+          id="rtg-crawl-delay"
+          type="text"
+          inputmode="decimal"
+          placeholder="10"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div data-custom-fields class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <label
+          for="rtg-disallow"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Закрыть пути (по одному в строке)
+        </label>
+        <textarea
+          data-disallow
+          id="rtg-disallow"
+          rows="6"
+          spellcheck="false"
+          placeholder="/tmp/&#10;/*?sort=&#10;/*&amp;sort="
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >/tmp/</textarea>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="rtg-allow"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Исключения Allow (по одному в строке)
+        </label>
+        <textarea
+          data-allow
+          id="rtg-allow"
+          rows="6"
+          spellcheck="false"
+          placeholder="/admin/public/"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div class="space-y-1.5">
+        <label
+          for="rtg-sitemaps"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Адреса карты сайта (по одному в строке)
+        </label>
+        <textarea
+          data-sitemaps
+          id="rtg-sitemaps"
+          rows="2"
+          spellcheck="false"
+          placeholder="https://example.ru/sitemap.xml"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="rtg-clean-param"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Clean-param для Яндекса (по одному в строке)
+        </label>
+        <textarea
+          data-clean-param
+          id="rtg-clean-param"
+          rows="2"
+          spellcheck="false"
+          placeholder="utm_source&amp;utm_medium&amp;yclid"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <label
+        class="inline-flex items-center gap-2 text-sm cursor-pointer"
+      >
+        <input data-block-ai type="checkbox" class="accent-zinc-900 dark:accent-zinc-100" />
+        <span>Закрыть сайт от ИИ-роботов: обучающих и поисковых ({aiAgents})</span>
+      </label>
+      <details class="text-xs text-zinc-500">
+        <summary class="cursor-pointer">Какие агенты (список сверен {aiChecked})</summary>
+        <p class="mt-1 font-mono leading-relaxed" data-ai-list>{AI_CRAWLERS.join(", ")}</p>
+        <p class="mt-1 leading-relaxed">
+          Perplexity-User и Meta-ExternalFetcher открывают страницу по запросу человека, и их
+          владельцы пишут, что такие запросы могут не учитывать robots.txt.
+        </p>
+      </details>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Отдельные группы для роботов
+        </div>
+        <p class="text-xs text-zinc-500 max-w-2xl">
+          Робот, у которого есть своя группа, правила для * не читает, поэтому они копируются в
+          группу, пока стоит флажок.
+        </p>
+        <div data-groups class="space-y-3"></div>
+        <button
+          data-add-group
+          type="button"
+          class="px-4 py-1.5 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          + Добавить группу для робота
+        </button>
+        <datalist id="rtg-agents">
+          <option value="Yandex"></option>
+          <option value="YandexImages"></option>
+          <option value="Googlebot"></option>
+          <option value="Googlebot-Image"></option>
+          <option value="Bingbot"></option>
+          <option value="Mail.RU_Bot"></option>
+        </datalist>
+        <template data-group-template>
+          <fieldset
+            data-group
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3 space-y-3"
+          >
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="flex-1 min-w-[12rem] space-y-1.5">
+                <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  User-agent
+                </span>
+                <input
+                  data-group-agent
+                  type="text"
+                  list="rtg-agents"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="Yandex"
+                  class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+                />
+              </label>
+              <button
+                data-group-remove
+                type="button"
+                class="px-4 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              >
+                Удалить
+              </button>
+            </div>
+            <label class="inline-flex items-center gap-2 text-sm cursor-pointer">
+              <input
+                data-group-inherit
+                type="checkbox"
+                checked
+                class="accent-zinc-900 dark:accent-zinc-100"
+              />
+              <span>Скопировать сюда правила для * и Crawl-delay</span>
+            </label>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <label class="space-y-1.5">
+                <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  Ещё закрыть пути
+                </span>
+                <textarea
+                  data-group-disallow
+                  rows="2"
+                  spellcheck="false"
+                  class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+                ></textarea>
+              </label>
+              <label class="space-y-1.5">
+                <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  Ещё исключения Allow
+                </span>
+                <textarea
+                  data-group-allow
+                  rows="2"
+                  spellcheck="false"
+                  class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+                ></textarea>
+              </label>
+            </div>
+          </fieldset>
+        </template>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Заблокировать SEO-краулеров
+        </div>
+        <div data-bots class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+
+    <div data-issues class="hidden space-y-2"></div>
+
+    <div class="space-y-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Ваш robots.txt — <span data-stats class="font-mono normal-case tracking-normal"></span>
+        </div>
+        <div class="flex gap-2">
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Копировать
+          </button>
+          <a
+            data-download
+            href="#"
+            download="robots.txt"
+            class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Скачать
+          </a>
+        </div>
+      </div>
+      <pre
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 p-4 overflow-x-auto text-xs leading-relaxed"><code data-output></code></pre>
+    </div>
+
+    <div class="space-y-2">
+      <label
+        for="rtg-test-url"
+        class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+      >
+        Проверить адрес по этому файлу
+      </label>
+      <input
+        data-test-url
+        id="rtg-test-url"
+        type="text"
+        inputmode="url"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="https://example.ru/catalog?page=2&amp;sort=price"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <ul data-test-results class="hidden space-y-1 text-sm" aria-live="polite"></ul>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Директивы robots.txt и как их читают Яндекс и Google</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Правила собираются в группы: группа начинается с одной или нескольких строк User-agent подряд, и всё, что ниже, относится к каждому из этих роботов. Если адресу подходят несколько правил, Яндекс и Google берут самое длинное, где бы оно ни стояло в файле. Allow и Disallow одинаковой длины — побеждает Allow.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Директива</th>
+              <th class="py-2 pr-4 font-medium">Что делает</th>
+              <th class="py-2 pr-4 font-medium">Важно</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">User-agent</td>
+              <td class="py-1.5 pr-4">Открывает группу для робота или для всех (*)</td>
+              <td class="py-1.5 pr-4">Робот со своей группой правила для * не читает</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Disallow</td>
+              <td class="py-1.5 pr-4">Запрещает обход адресов с этим началом</td>
+              <td class="py-1.5 pr-4">Пустой Disallow ничего не закрывает</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Allow</td>
+              <td class="py-1.5 pr-4">Открывает часть закрытого раздела</td>
+              <td class="py-1.5 pr-4">Работает, когда его путь длиннее</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Sitemap</td>
+              <td class="py-1.5 pr-4">Указывает карту сайта</td>
+              <td class="py-1.5 pr-4">Только полный адрес; к группам не относится</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Clean-param</td>
+              <td class="py-1.5 pr-4">Говорит Яндексу, какие GET-параметры не меняют страницу</td>
+              <td class="py-1.5 pr-4">Только Яндекс; можно в любом месте файла, до 500 символов на правило</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">Host</td>
+              <td class="py-1.5 pr-4">Раньше задавал главное зеркало для Яндекса</td>
+              <td class="py-1.5 pr-4">Яндекс его больше не учитывает: зеркало задаётся 301-редиректом</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Размер robots.txt и другие ловушки</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Google читает первые 500 КиБ файла и отбрасывает остальное, Яндекс по своей справке корректно обрабатывает файл до 500 КБ. Такой объём набирают только сгенерированные файлы с правилом на каждый адрес. robots.txt открывается в любом браузере, поэтому строка Disallow для секретной папки сообщает её точный адрес. Знак $ строг к окончанию: Disallow: /*.pdf$ закроет /files/report.pdf, но оставит открытым /pdf-guide/.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/robots-txt-generator/mount";
+  const el = document.getElementById("robots-txt-generator");
+  if (el) mount(el);
+</script>

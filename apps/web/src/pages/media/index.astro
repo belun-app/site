@@ -1,0 +1,19 @@
+---
+import { categories } from "../../data/categories";
+import CategoryPage from "../../layouts/CategoryPage.astro";
+
+const cat = categories.find((c) => c.slug === "media") as (typeof categories)[0];
+---
+
+<CategoryPage
+  lang="en"
+  canonicalUrl="https://belun.app/media"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/media" }]}
+  slug="media"
+  label={cat.label}
+  heading={cat.heading}
+  title={cat.title}
+  description={cat.metaDescription}
+  intro={cat.intro}
+  tools={cat.tools}
+/>

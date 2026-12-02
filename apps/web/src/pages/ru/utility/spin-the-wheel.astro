@@ -1,0 +1,392 @@
+---
+import SpinWheelTool from "../../../components/SpinWheelTool.astro";
+import ToolPage from "../../../layouts/ToolPage.astro";
+import {
+  SECTOR_ROWS,
+  SPINS_ROWS,
+  int,
+  knockoutRows,
+  oddsOf,
+  share,
+} from "../../../lib/wheel-tables";
+
+const th = "py-2 pr-4 font-medium align-bottom";
+const td = "py-1.5 pr-4";
+const rowCls = "border-t border-zinc-100 dark:border-zinc-800";
+const mono = "font-mono tabular-nums whitespace-nowrap";
+const linkCls = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const h2 = "text-xl font-semibold mb-2";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const loadCls =
+  "px-2.5 py-1 min-h-11 sm:min-h-8 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+
+const pct = (p: number, d = 1) => share(p, "ru", d);
+const ru = (n: number) => int(n, "ru");
+const one = (n: number) => n.toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+
+const WEIGHTS = ["Футболка", "Кружка *3", "Стикеры *6"];
+const PERCENTS = ["Главный приз | 1%", "Скидка 20 % | 9%", "Наклейка", "Открытка *2"];
+const EXCEL = "Аня→5, Борис→3, Вика→2".split(", ").map((x) => x.replace("→", "\t"));
+const EXAMPLES = [
+  { title: "Во сколько раз чаще", lines: WEIGHTS },
+  { title: "Точные проценты, остальные делят остаток", lines: PERCENTS },
+  { title: "Два столбца из Excel: имя и число билетов", lines: EXCEL },
+].map((e) => ({ ...e, rows: oddsOf(e.lines) }));
+
+const PLAYERS = [
+  ["Шахматы", 50],
+  ["Гонки", 30],
+  ["Пазл", 15],
+  ["Викторина", 5],
+] as const;
+const ko = knockoutRows(PLAYERS);
+const leader = ko[0];
+const outsider = ko[3];
+const r1 = SPINS_ROWS.find((r) => r.chance === 0.01);
+const s6 = SECTOR_ROWS.find((r) => r.n === 6);
+const s30 = SECTOR_ROWS.find((r) => r.n === 30);
+if (!r1 || !s6 || !s30) throw new Error("spin-the-wheel: table rows changed");
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/utility/spin-the-wheel"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/utility/spin-the-wheel" }]}
+  category="utility"
+  categoryLabel="Утилиты"
+  slug="spin-the-wheel"
+  name="Колесо фортуны"
+  heading="Колесо фортуны со своими вариантами"
+  title="Колесо фортуны онлайн: крутить со своими вариантами"
+  description="Крутите колесо со своими вариантами: шансы в процентах, режим на вылет, призы с количеством, числа от 1 до 500. Код для сайта и OBS, без регистрации."
+  intro="Колесо принимает до 500 вариантов. Каждому можно задать шанс, выпавших можно убирать, у призов считать остаток, а в игре на вылет крутить до последнего. Победителя определяет генератор случайных чисел браузера ещё до начала вращения, а проверить это можно кнопкой: колесо прокрутится до 100 000 раз подряд и покажет, совпали ли обещанные шансы с выпавшими."
+  howTo={[
+    {
+      name: "Впишите варианты",
+      text: "По одному в строке: имена, призы, игры, дела. Можно вставить столбец из Excel, открыть файл .txt или .csv, заполнить колесо числами от и до или взять готовое из списка.",
+    },
+    {
+      name: "Задайте шансы, если они разные",
+      text: "Допишите в строке «*3», чтобы вариант выпадал втрое чаще, или «| 5%», чтобы шанс был ровно 5 %. То же самое можно править числами в таблице «Шансы вариантов».",
+    },
+    {
+      name: "Выберите, что будет после вращения",
+      text: "Вариант остаётся, убирается, теряет одну штуку из запаса или выбывает в игре на вылет. Выбывших можно вернуть одной кнопкой.",
+    },
+    {
+      name: "Крутите",
+      text: "Нажмите на колесо, на кнопку или на пробел в полноэкранном режиме. Можно крутить 2, 3, 5 или 10 раз подряд, а ещё до конца списка. Время вращения — от 1 до 60 секунд.",
+    },
+    {
+      name: "Поделитесь",
+      text: "Ссылка хранит список, шансы и режим. Для сайта есть код вставки, для стрима — ссылка с прозрачным фоном для OBS, для отчёта о розыгрыше — история в CSV.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как сделать, чтобы вариант выпадал чаще?",
+      answer: "Допишите к строке звёздочку и число: «Кружка *3» займёт втрое больше места, чем строка без числа, и будет выпадать втрое чаще. Нужен точный шанс — пишите процент через черту: «Главный приз | 5%». Строки без процента поделят между собой то, что осталось до ста. Вариант с «*0» останется в списке, но на колесо не попадёт.",
+    },
+    {
+      question: "Можно ли подкрутить колесо, чтобы выпал нужный вариант?",
+      answer: "Тайно — нет: скрытой настройки «выбрать победителя» здесь не сделано. Шанс меняется только в списке, и тогда сектор на колесе становится шире или уже, это видно всем. Если сомневаетесь в чужом колесе, попросите ссылку на него: откройте, посмотрите таблицу шансов и запустите проверку на 10 000 вращений.",
+    },
+    {
+      question: "Как играть на вылет?",
+      answer: `Выберите «На вылет: побеждает последний» и крутите: вариант под стрелкой выбывает, колесо перерисовывается, последний оставшийся побеждает. Если у участников разное число билетов, сектора считаются так, чтобы шанс на победу равнялся доле билетов: у кого 50 билетов из 100, тот победит в ${pct(leader.wins)} игр.`,
+    },
+    {
+      question: "Как провести розыгрыш, где призов ограниченное число?",
+      answer: "Поставьте режим «число в строке — запас» и впишите остатки: «Футболка *3», «Стикеры *20». Чем больше штук осталось, тем чаще приз выпадает. После каждого вращения число уменьшается на единицу, а закончившийся приз исчезает с колеса.",
+    },
+    {
+      question: "Можно ли поставить колесо на сайт?",
+      answer: "Да. Настройте колесо, откройте «Колесо на сайт и в OBS» и нажмите «Код для сайта»: в iframe попадут ваш список, шансы, цвета и режим. Код вставляется в любой конструктор, где есть блок HTML. Сбора телефонов, промокодов и лимита попыток на посетителя в нём нет: посетитель может обновить страницу и крутить снова.",
+    },
+    {
+      question: "Почему кто-то из класса всё время не выпадает?",
+      answer: `Так и бывает: если крутить колесо с 30 именами 30 раз, у каждого ученика шанс ни разу не выпасть равен ${pct(s30.silent)}, а чтобы выпали все, нужно в среднем ${ru(Math.round(s30.all))} вращений. Для опроса всего класса включите «выпавший убирается».`,
+    },
+    {
+      question: "Запомнит ли колесо мои варианты?",
+      answer: "Да, последний список хранится в этом браузере, а в «Моих колёсах» можно держать до 50 именованных. Со ссылкой иначе: список зашит в адрес, поэтому при открытии он уходит вместе с запросом страницы и виден каждому, у кого эта ссылка есть. На другом устройстве колесо открывается по ссылке.",
+    },
+    {
+      question: "Сколько вариантов помещается?",
+      answer: "До 500. На компьютере подписи читаются примерно до 100 секторов, на телефоне — до 60; дальше колесо выбирает так же честно, но название проще прочесть в строке результата.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "random-name-picker",
+      category: "utility",
+      name: "Случайный выбор имени",
+      description: "Розыгрыш победителей из списка или Тайный Санта со ссылкой каждому участнику.",
+    },
+    {
+      slug: "dice-roller",
+      category: "utility",
+      name: "Бросок кубиков",
+      description: "Виртуальные кубики от d4 до d20: честные броски, суммы и история.",
+    },
+    {
+      slug: "coin-flip",
+      category: "utility",
+      name: "Орёл или решка",
+      description: "Подбросьте виртуальную монету: честные 50/50, история и статистика.",
+    },
+    {
+      slug: "random-number-generator",
+      category: "utility",
+      name: "Генератор случайных чисел",
+      description: "Случайные числа в заданном диапазоне, в том числе без повторов.",
+    },
+  ]}
+>
+  <SpinWheelTool lang="ru" />
+
+  <Fragment slot="reference">
+    <section class="mb-10">
+      <h2 class={h2}>Шансы на колесе: как записать и что получится</h2>
+      <p class={prose}>
+        Без чисел все сектора равны. Число после звёздочки задаёт, во сколько раз вариант чаще
+        обычного, процент после черты задаёт точную долю. «Скидка 10%» без черты — просто название:
+        процент в нём колесо не трогает.
+      </p>
+      <div class="grid gap-4 md:grid-cols-3">
+        {
+          EXAMPLES.map((e) => (
+            <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+              <h3 class="text-sm font-semibold mb-2">{e.title}</h3>
+              <table class="w-full text-sm">
+                <thead class="sr-only">
+                  <tr>
+                    <th scope="col">Строка</th>
+                    <th scope="col">Шанс</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {e.rows.map((r) => (
+                    <tr class={rowCls}>
+                      <td class="py-1 pr-2">
+                        <code class="font-sans">{r.line.replace("\t", " ⇥ ")}</code>
+                      </td>
+                      <td class={`py-1 text-right ${mono}`}>{pct(r.chance)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <button
+                type="button"
+                data-wheel-load=""
+                data-lines={e.lines.join("\n")}
+                data-mode="keep"
+                class={`${loadCls} mt-3`}
+              >
+                Открыть в колесе
+              </button>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>Сколько раз крутить, чтобы приз выпал</h2>
+      <p class={prose}>
+        Шанс {pct(r1.chance)} не значит «раз в сто вращений». За 100 вращений такой приз выпадет хотя
+        бы раз с вероятностью {pct(r1.in100)}, а чтобы быть уверенным на 95 %, нужно {
+          ru(r1.sure)
+        } вращений. По этой таблице удобно решать, какой шанс поставить главному призу, если известно,
+        сколько человек будет крутить.
+      </p>
+      <div tabindex="0" role="region" aria-label="Таблица: сколько раз крутить" class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500">
+              <th scope="col" class={th}>Шанс приза</th>
+              <th scope="col" class={th}>Выпадет за 10 вращений</th>
+              <th scope="col" class={th}>За 100 вращений</th>
+              <th scope="col" class={th}>Вращений для 50 %</th>
+              <th scope="col" class={th}>Вращений для 95 %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SPINS_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{pct(r.chance)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.in10, 2)}</td>
+                  <td class={`${td} ${mono}`}>
+                    {r.in100 > 0.9999 ? "> 99,99 %" : pct(r.in100, 2)}
+                  </td>
+                  <td class={`${td} ${mono}`}>{ru(r.half)}</td>
+                  <td class={`${td} ${mono}`}>{ru(r.sure)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>На вылет с билетами: почему сектора считаются наоборот</h2>
+      <p class={prose}>
+        Зрители проголосовали за игру донатами, и колесо на вылет должно выбрать одну. Если сделать
+        сектора по числу билетов и вычёркивать то, на чём остановилась стрелка, лидер чаще всех вылетает
+        первым: «{leader.label}» с {leader.tickets} билетами из 100 победит лишь в {
+          pct(leader.naive)
+        } игр, а «{outsider.label}» с {outsider.tickets} билетами — в {pct(outsider.naive)}.
+      </p>
+      <p class={prose}>
+        Здесь сектор тем меньше, чем больше билетов. Если доля участника <i>p</i>, а всего их <i>n</i>,
+        шанс вылететь в этом вращении равен (1 − <i>p</i>) / (<i>n</i> − 1). При такой формуле шанс
+        остаться последним в точности равен <i>p</i> — для любого числа участников.
+      </p>
+      <div tabindex="0" role="region" aria-label="Таблица: шансы на вылет" class="overflow-x-auto mb-3">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500">
+              <th scope="col" class={th}>Вариант</th>
+              <th scope="col" class={th}>Билетов</th>
+              <th scope="col" class={th}>Вылетит первым</th>
+              <th scope="col" class={th}>Победит здесь</th>
+              <th scope="col" class={th}>Победит, если сектор = билеты</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              ko.map((r) => (
+                <tr class={rowCls}>
+                  <td class={td}>{r.label}</td>
+                  <td class={`${td} ${mono}`}>{r.tickets}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.first)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.wins)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.naive)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <button
+        type="button"
+        data-wheel-load=""
+        data-lines={PLAYERS.map(([label, n]) => `${label} *${n}`).join("\n")}
+        data-mode="knockout"
+        class={loadCls}>Открыть этот пример на вылет</button
+      >
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>Сколько секторов: угол, шанс и когда выпадут все</h2>
+      <p class={prose}>
+        Для колеса с равными секторами. Предпоследний столбец — сколько в среднем вращений нужно, чтобы
+        каждый вариант выпал хотя бы раз; последний — шанс, что выбранный вариант промолчит, если
+        крутить столько раз, сколько секторов.
+      </p>
+      <div tabindex="0" role="region" aria-label="Таблица: секторы и шансы" class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-zinc-500">
+              <th scope="col" class={th}>Секторов</th>
+              <th scope="col" class={th}>Угол</th>
+              <th scope="col" class={th}>Шанс</th>
+              <th scope="col" class={th}>Вращений, пока выпадут все</th>
+              <th scope="col" class={th}>Вариант не выпадет ни разу</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SECTOR_ROWS.map((r) => (
+                <tr class={rowCls}>
+                  <td class={`${td} ${mono}`}>{r.n}</td>
+                  <td class={`${td} ${mono}`}>{one(r.angle)}°</td>
+                  <td class={`${td} ${mono}`}>{pct(r.chance)}</td>
+                  <td class={`${td} ${mono}`}>{one(r.all)}</td>
+                  <td class={`${td} ${mono}`}>{pct(r.silent)}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>Колесо фортуны для сайта, розыгрыша и стрима</h2>
+      <div class="grid gap-4 md:grid-cols-3 text-sm text-zinc-600 dark:text-zinc-400">
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+          <h3 class="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">На сайт</h3>
+          <p class="leading-relaxed">
+            Настройте колесо, откройте «Колесо на сайт и в OBS», затем «Код для сайта». Получится iframe
+            с вашим списком. В Tilda его вставляют в блок T123 (раздел «Другое»), в WordPress — в блок
+            «Произвольный HTML». Виджет не ставит cookies. Если нужны сбор контактов, промокоды и одна
+            попытка на человека, это работа сервиса с сервером, обычно платного.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+          <h3 class="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">Для розыгрыша</h3>
+          <p class="leading-relaxed">
+            Опубликуйте ссылку на колесо до начала: по ней видно список и шансы. Включите «выпавший
+            убирается», запишите экран и крутите столько раз, сколько призов. После розыгрыша скачайте
+            историю в CSV: там вариант, итог и время каждого вращения. Если участников сотни и
+            кто-то комментировал по нескольку раз, удобнее <a class={linkCls}
+              href="/ru/utility/random-name-picker/">случайный выбор имени</a
+            > с отметкой «Один шанс на человека».
+          </p>
+        </div>
+        <div class="rounded-2xl border border-zinc-200 dark:border-zinc-700 p-4">
+          <h3 class="font-semibold text-zinc-900 dark:text-zinc-100 mb-2">Для стрима</h3>
+          <p class="leading-relaxed">
+            Скопируйте ссылку для OBS и добавьте источник «Браузер», например 700×800: фон прозрачный,
+            на сцене только колесо, кнопка и результат. Крутить можно через «Взаимодействовать» в меню
+            источника. Изменили список — вставьте новую ссылку: колесо хранится в ней целиком.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mb-10">
+      <h2 class={h2}>Как колесо выбирает победителя</h2>
+      <p class={prose}>
+        Шансы переводятся в целые «билеты»: 1 % и 9 % — это 1 и 9 билетов из ста. Генератор браузера
+        crypto.getRandomValues выдаёт случайное 32-битное число, неполный хвост диапазона
+        отбрасывается, чтобы у каждого билета шанс был ровно одинаковым, и номер билета указывает
+        победителя. Потом считается угол, на который колесо должно повернуться, плюс случайный сдвиг
+        внутри сектора, чтобы стрелка не замирала каждый раз посередине. На экране победитель читается
+        уже с остановившегося колеса. Время вращения и сила нажатия на результат не влияют.
+      </p>
+      <p class={prose}>
+        «Проверить честность» гоняет тот же генератор 1000, 10 000 или 100 000 раз и для каждого
+        варианта показывает обычный разброс: границы ±1,96·√(p(1 − p)/N). В них укладываются примерно 95
+        случаев из 100, так что один вариант из двадцати может выйти за край и у честного колеса.
+      </p>
+      <p class={prose}>
+        Источники: <a
+          class={linkCls}
+          href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues"
+          rel="noopener">MDN, Crypto.getRandomValues</a
+        >; <a class={linkCls} href="https://www.w3.org/TR/webcrypto/" rel="noopener"
+          >W3C, Web Cryptography</a
+        >; <a class={linkCls} href="https://obsproject.com/kb/browser-source" rel="noopener"
+          >OBS, Browser Source</a
+        >; <a class={linkCls} href="https://help.tilda.cc/html" rel="noopener"
+          >Tilda, вставка HTML-кода</a
+        >. Если колесо не нужно, а нужен список победителей сразу, есть <a
+          class={linkCls}
+          href="/ru/utility/random-name-picker/">случайный выбор имени</a
+        >; для чисел без повторов — <a class={linkCls} href="/ru/utility/random-number-generator/"
+          >генератор случайных чисел</a
+        >.
+      </p>
+    </section>
+  </Fragment>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/spin-the-wheel/mount";
+  const el = document.getElementById("spin-the-wheel");
+  if (el) mount(el);
+</script>

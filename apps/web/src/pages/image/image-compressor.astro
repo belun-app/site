@@ -1,0 +1,211 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/image-compressor"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/image-compressor" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="image-compressor"
+  name="Image Compressor"
+  heading="Image Compressor — Shrink JPG, PNG & WebP"
+  title="Image Compressor Online — Reduce Image Size | belun.app"
+  description="Compress JPEG, PNG, and WebP images in your browser with an adjustable quality slider. No upload, no signup — see the size saved before you download."
+  intro="Drop a JPEG, PNG, or WebP image, set the quality, and download a smaller file in seconds. The tool re-encodes the image right in your browser and shows exactly how many kilobytes you saved. Nothing is uploaded to a server."
+  faq={[
+    {
+      question: "Can I compress images without losing dimensions?",
+      answer: "Yes. This compressor keeps the original width and height and only reduces file size through re-encoding. If you also want to change the dimensions, use the Image Resizer.",
+    },
+    {
+      question: "Why is my compressed image bigger than the original?",
+      answer: "Because the original was already compressed harder than the quality you picked. The tool decodes the image to pixels and encodes it again, so a JPEG saved at 60% and re-saved at 75% grows. The result line then says how much larger it is: lower the quality or switch to WebP.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Rotate / Flip Image",
+      description: "Rotate photos by 90°, 180°, or any angle and mirror them.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Image Resizer",
+      description: "Resize images to exact pixel dimensions in the browser.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio.",
+    },
+  ]}
+>
+  <div
+    id="image-compressor"
+    class="space-y-5"
+    data-msg-smaller="{percent} smaller · saved {size}"
+    data-msg-same="Same size — try a lower quality or WebP"
+    data-msg-larger="{percent} larger — lower the quality or pick another format"
+    data-msg-download="Download {size}"
+    data-msg-not-image="Please select an image file."
+    data-msg-read-failed="Could not read this image. Try another file."
+    data-msg-failed="Compression failed. Please try another image."
+  >
+    <!-- Drop zone -->
+    <div
+      data-dropzone
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <input aria-label="Choose a file" type="file" data-file-input accept="image/*" class="sr-only" />
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        <circle cx="9" cy="9" r="2"></circle>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Drop an image here or <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >click to choose</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">JPG · PNG · WebP · GIF · BMP</p>
+      </div>
+    </div>
+
+    <!-- Workspace (shown after file is loaded) -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- File bar -->
+      <div
+        class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-2.5"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="shrink-0 text-zinc-400"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+          <circle cx="9" cy="9" r="2"></circle>
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+        </svg>
+        <span data-filename class="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300"></span>
+        <button
+          data-change-btn
+          type="button"
+          class="shrink-0 text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Change image
+        </button>
+      </div>
+
+      <!-- Side-by-side preview -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <p class="text-xs font-medium uppercase tracking-wide text-zinc-400">Original</p>
+          <img
+            data-original-img
+            alt="Original image"
+            class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 object-contain max-h-56 bg-zinc-100 dark:bg-zinc-800"
+          />
+          <p data-original-size class="text-xs text-zinc-400"></p>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs font-medium uppercase tracking-wide text-zinc-400">Compressed</p>
+          <div class="relative">
+            <img
+              data-compressed-img
+              alt="Compressed image"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 object-contain max-h-56 bg-zinc-100 dark:bg-zinc-800 transition-opacity"
+            />
+            <div
+              data-compressing
+              class="hidden absolute inset-0 flex items-center justify-center rounded-lg bg-white/75 dark:bg-zinc-900/75"
+            >
+              <span class="text-sm text-zinc-500">Compressing…</span>
+            </div>
+          </div>
+          <p data-compressed-size class="text-xs text-zinc-400"></p>
+        </div>
+      </div>
+
+      <!-- Savings readout -->
+      <p data-savings class="text-sm font-medium text-zinc-500"></p>
+
+      <!-- Controls -->
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div class="flex items-center gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1">Output</span>
+          <button data-output="keep" type="button">Keep format</button>
+          <button data-output="jpeg" type="button">JPEG</button>
+          <button data-output="webp" type="button">WebP</button>
+        </div>
+        <div data-quality-group class="flex items-center gap-2">
+          <span class="text-sm text-zinc-500">Quality</span>
+          <input
+            type="range"
+            data-quality
+            min="1"
+            max="100"
+            value="75"
+            class="w-28 accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span data-quality-label class="w-9 text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >75%</span
+          >
+        </div>
+      </div>
+      <p data-png-note class="hidden text-xs text-zinc-400">
+        PNG is lossless, so quality has no effect. Switch the output to WebP or JPEG to shrink this
+        image.
+      </p>
+
+      <!-- Download -->
+      <div data-download-area class="hidden">
+        <a
+          data-download-link
+          class="inline-block px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors cursor-pointer"
+        >
+          Download
+        </a>
+      </div>
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/image-compressor/mount";
+  const el = document.getElementById("image-compressor");
+  if (el) mount(el);
+</script>

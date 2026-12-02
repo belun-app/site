@@ -1,0 +1,296 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/pace-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/pace-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="pace-calculator"
+  name="Pace Calculator"
+  heading="Pace Calculator — Running Pace, Time & Distance"
+  title="Pace Calculator — Running Pace per KM & Mile | belun.app"
+  description="Calculate running pace, finish time, or distance from any two values. Pace per km and per mile, speed, and a per-split pace chart."
+  intro="Enter any two of distance, time, and pace — the calculator solves for the third. You get your pace per kilometre and per mile, average speed, and a split chart showing your cumulative time at each kilometre or mile marker. Works for running, cycling, swimming, or walking, with one-tap presets for 5K, 10K, half marathon, and marathon."
+  relatedTools={[
+    {
+      slug: "bmi-calculator",
+      category: "math",
+      name: "BMI Calculator",
+      description: "Calculate Body Mass Index from height and weight.",
+    },
+    {
+      slug: "calorie-calculator",
+      category: "math",
+      name: "Calorie Calculator",
+      description: "Calculate daily calorie needs from age, height, weight, and activity.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Browser-based countdown timer and stopwatch with lap times.",
+    },
+    {
+      slug: "unit-converter",
+      category: "convert",
+      name: "Unit Converter",
+      description: "Convert between units of length, weight, temperature, and volume.",
+    },
+  ]}
+>
+  <div id="pace-calculator" class="space-y-6" data-unit-km="km" data-unit-mi="mi">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1.5">
+        <label
+          for="pace-solve"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Calculate
+        </label>
+        <select
+          data-solve
+          id="pace-solve"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="pace" selected>Pace</option>
+          <option value="time">Time</option>
+          <option value="distance">Distance</option>
+        </select>
+      </div>
+      <div class="space-y-1.5">
+        <label
+          for="pace-unit"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Unit
+        </label>
+        <select
+          data-unit
+          id="pace-unit"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="km" selected>Kilometres</option>
+          <option value="mi">Miles</option>
+        </select>
+      </div>
+      <div class="flex flex-wrap gap-2 pb-0.5">
+        <button
+          data-preset="5"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          5K
+        </button>
+        <button
+          data-preset="10"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          10K
+        </button>
+        <button
+          data-preset="21.0975"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Half
+        </button>
+        <button
+          data-preset="42.195"
+          type="button"
+          class="px-3 py-2 text-xs font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Marathon
+        </button>
+      </div>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div data-group-distance class="space-y-1.5">
+        <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Distance
+        </span>
+        <input
+          data-distance
+          type="text" inputmode="decimal"
+          min="0"
+          value="10"
+          aria-label="Distance"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <div data-group-time class="space-y-1.5">
+        <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Time (h : m : s)
+        </span>
+        <div class="flex gap-2">
+          <input
+            data-hours
+            type="text" inputmode="decimal"
+            min="0"
+            value="0"
+            aria-label="Hours"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <input
+            data-minutes
+            type="text" inputmode="decimal"
+            min="0"
+            value="55"
+            aria-label="Minutes"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <input
+            data-seconds
+            type="text" inputmode="decimal"
+            min="0"
+            value="0"
+            aria-label="Seconds"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+      <div data-group-pace class="space-y-1.5">
+        <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Pace (min : sec per unit)
+        </span>
+        <div class="flex gap-2">
+          <input
+            data-pace-min
+            type="text" inputmode="decimal"
+            min="0"
+            value="5"
+            aria-label="Pace minutes"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <input
+            data-pace-sec
+            type="text" inputmode="decimal"
+            min="0"
+            value="30"
+            aria-label="Pace seconds"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-pace-km>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">min/km</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-pace-mi>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">min/mile</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-time>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">total time</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-distance>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">distance</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-speed-kmh>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">km/h</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-out-speed-mph>—</span></div>
+        <div class="mt-1 text-xs text-zinc-500">mph</div>
+      </div>
+    </div>
+
+    <div
+      data-splits-wrap
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden"
+    >
+      <div class="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Split chart
+      </div>
+      <div class="max-h-80 overflow-y-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-xs text-zinc-500">
+              <th class="px-4 py-2 font-medium">Distance (<span data-split-unit>km</span>)</th>
+              <th class="px-4 py-2 font-medium text-right">Cumulative time</th>
+            </tr>
+          </thead>
+          <tbody data-splits-body></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Worked pace conversions</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A 2:00:00 half marathon and a 4:00:00 marathon share one pace, 5:41 per kilometre, as the full race is twice the half. For a treadmill, divide 60 by the km/h reading to get min/km.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Known values</th>
+              <th class="py-2 pr-4 font-medium">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">5:30 min/km over 21.0975 km</td>
+              <td class="py-1.5 pr-4">1:56:02 finish</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">60 minutes at 5:30 min/km</td>
+              <td class="py-1.5 pr-4">10.9 km covered</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Treadmill set to 12 km/h</td>
+              <td class="py-1.5 pr-4">5:00 min/km</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">10:00 min/mile</td>
+              <td class="py-1.5 pr-4">6:13 min/km, not 6:00</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Even-paced 50:00 10K</td>
+              <td class="py-1.5 pr-4">5:00 at 1 km, 25:00 at 5 km, 45:00 at 9 km</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why a GPS watch reads long on race day</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Certified road courses are measured along the shortest line a runner could take. Real runners drift wide of that line, so a watch may log 42.6 km for a marathon. Plan from the certified distance via the race presets, not from last year's GPS file.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The split chart mainly protects against a fast start. Early kilometres feel cheap, and in a marathon the cost usually arrives near 30 km. A few checkpoints, such as halfway, show how far ahead of schedule the clock is running.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pace-calculator/mount";
+  const el = document.getElementById("pace-calculator");
+  if (el) mount(el);
+</script>

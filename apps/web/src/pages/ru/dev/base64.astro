@@ -1,0 +1,110 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/base64"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/base64" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="base64"
+  name="Base64 кодировщик / декодировщик"
+  heading="Base64 кодировщик и декодировщик онлайн"
+  title="Base64 кодировщик онлайн | belun.app"
+  description="Кодируйте текст в Base64 или декодируйте Base64-строки обратно в обычный текст мгновенно в браузере."
+  intro="Вставьте любой текст или Base64-строку в поле ввода, затем нажмите «Кодировать в Base64» или «Декодировать из Base64». Поддерживает полный UTF-8, включая эмодзи и кириллицу. Всё обрабатывается локально — ничто не покидает ваше устройство."
+  faq={[
+    {
+      question: "Читает ли декодер Base64 строки base64url с - и _?",
+      answer: "Нет. Строка с - или _ выдаёт ошибку, потому что декодер принимает только стандартный алфавит с + и /. Сначала замените - на +, а _ на /. Без знаков = в конце строка декодируется, а пробелы и переносы строк удаляются перед декодированием.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик / декодировщик",
+      description: "Кодирование и декодирование URL-компонентов.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов и времени чтения.",
+    },
+  ]}
+>
+  <div id="base64" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-encode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Кодировать в Base64
+      </button>
+      <button
+        data-btn-decode
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Декодировать из Base64
+      </button>
+      <button
+        data-btn-swap
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        ⇅ Поменять местами
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ml-auto"
+      >
+        Скопировать
+      </button>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="b64-input-ru">Ввод</label>
+        <textarea
+          id="b64-input-ru"
+          data-input
+          rows="12"
+          placeholder="Вставьте текст для кодирования или Base64 для декодирования…"
+          aria-label="Текст или Base64 для ввода"
+          spellcheck="false"
+          autocorrect="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-xs font-medium text-zinc-500 select-none" for="b64-output-ru">Вывод</label>
+        <textarea
+          id="b64-output-ru"
+          data-output
+          rows="12"
+          readonly
+          aria-label="Результат кодирования или декодирования"
+          aria-live="polite"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none leading-relaxed"
+        ></textarea>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/base64/mount";
+  const el = document.getElementById("base64");
+  if (el) mount(el);
+</script>

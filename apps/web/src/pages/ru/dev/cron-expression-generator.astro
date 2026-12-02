@@ -1,0 +1,192 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/cron-expression-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/cron-expression-generator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="cron-expression-generator"
+  name="Генератор cron-выражений"
+  heading="Генератор cron-выражений — постройте и объясните расписание"
+  title="Генератор cron-выражений — построить и объяснить crontab | belun.app"
+  description="Постройте cron-выражение с помощью списков или введите своё, получите объяснение на русском и ближайшие 5 запусков."
+  intro="Введите cron-выражение или соберите его из выпадающих списков, чтобы увидеть, когда оно сработает. Инструмент превращает пять полей crontab в понятную фразу и показывает ближайшие пять запусков в вашем часовом поясе. Поддерживаются и макросы вроде @daily и @hourly."
+  faq={[
+    {
+      question: "Почему сочетание дня месяца и дня недели ведёт себя странно?",
+      answer: "Когда ограничены оба поля, и день месяца, и день недели (ни одно не равно *), cron запускает задачу, если совпадает ХОТЯ БЫ ОДНО условие, а не оба. Например, «0 0 13 * 5» сработает 13-го числа каждого месяца И каждую пятницу. Этот инструмент следует правилу ИЛИ при расчёте запусков.",
+    },
+    {
+      question: "Поддерживаются ли макросы вроде @daily?",
+      answer: "Да. Макросы @yearly, @annually, @monthly, @weekly, @daily, @midnight и @hourly разворачиваются в эквивалент из пяти полей. @reboot тоже распознаётся, но он срабатывает один раз при старте системы, поэтому ближайших запусков для него инструмент не показывает.",
+    },
+    {
+      question: "В каком часовом поясе показаны ближайшие запуски?",
+      answer: "Запуски рассчитываются в локальном часовом поясе вашего браузера. Обычный cron на сервере использует системный часовой пояс сервера, поэтому сверьтесь с часами сервера, если задача должна сработать в конкретное время в другом месте.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Конвертер временных меток",
+      description: "Конвертация Unix-timestamp в дату и обратно.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Тестер регулярных выражений",
+      description: "Проверка регулярных выражений с подсветкой совпадений.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "Генератор UUID",
+      description: "Генерация случайных идентификаторов UUID v4.",
+    },
+  ]}
+>
+  <div id="cron-expression-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." data-lang="ru" class="space-y-6">
+    <div class="space-y-3">
+      <div class="flex flex-wrap gap-2">
+        <input
+          data-expression
+          type="text"
+          value="*/5 * * * *"
+          placeholder="*/5 * * * *"
+          aria-label="Cron-выражение"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="flex-1 min-w-56 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+        <button
+          data-copy
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Копировать
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button data-preset="* * * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Каждую минуту</button>
+        <button data-preset="*/15 * * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Каждые 15 мин</button>
+        <button data-preset="0 * * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Каждый час</button>
+        <button data-preset="0 0 * * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Ежедневно в полночь</button>
+        <button data-preset="0 9 * * 1-5" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Будни в 9:00</button>
+        <button data-preset="0 0 * * 1" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Еженедельно (пн)</button>
+        <button data-preset="0 0 1 * *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Ежемесячно (1-е)</button>
+        <button data-preset="0 0 1 1 *" type="button" class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors">Ежегодно (1 янв)</button>
+      </div>
+    </div>
+
+    <!-- Визуальный конструктор -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Минута
+        <select data-field="0" aria-label="Минута" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Каждую минуту</option>
+          <option value="*/5">Каждые 5 минут</option>
+          <option value="*/10">Каждые 10 минут</option>
+          <option value="*/15">Каждые 15 минут</option>
+          <option value="*/30">Каждые 30 минут</option>
+          <option value="0">В 0 минут</option>
+          <option value="15">В 15 минут</option>
+          <option value="30">В 30 минут</option>
+          <option value="45">В 45 минут</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Час
+        <select data-field="1" aria-label="Час" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Каждый час</option>
+          <option value="*/2">Каждые 2 часа</option>
+          <option value="*/3">Каждые 3 часа</option>
+          <option value="*/6">Каждые 6 часов</option>
+          <option value="*/12">Каждые 12 часов</option>
+          <option value="0">В 0 (полночь)</option>
+          <option value="6">В 6</option>
+          <option value="9">В 9</option>
+          <option value="12">В 12 (полдень)</option>
+          <option value="18">В 18</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        День месяца
+        <select data-field="2" aria-label="День месяца" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Каждый день</option>
+          <option value="1">1-го числа</option>
+          <option value="15">15-го числа</option>
+          <option value="28">28-го числа</option>
+          <option value="*/2">Каждые 2 дня</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        Месяц
+        <select data-field="3" aria-label="Месяц" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Каждый месяц</option>
+          <option value="1">Январь</option>
+          <option value="2">Февраль</option>
+          <option value="3">Март</option>
+          <option value="4">Апрель</option>
+          <option value="5">Май</option>
+          <option value="6">Июнь</option>
+          <option value="7">Июль</option>
+          <option value="8">Август</option>
+          <option value="9">Сентябрь</option>
+          <option value="10">Октябрь</option>
+          <option value="11">Ноябрь</option>
+          <option value="12">Декабрь</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+        День недели
+        <select data-field="4" aria-label="День недели" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="*">Каждый день</option>
+          <option value="1-5">Понедельник–пятница</option>
+          <option value="0,6">Выходные</option>
+          <option value="0">Воскресенье</option>
+          <option value="1">Понедельник</option>
+          <option value="2">Вторник</option>
+          <option value="3">Среда</option>
+          <option value="4">Четверг</option>
+          <option value="5">Пятница</option>
+          <option value="6">Суббота</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Вывод -->
+    <div class="space-y-3">
+      <p data-error aria-live="polite" class="hidden text-sm text-red-600 dark:text-red-400"></p>
+      <div
+        data-valid
+        class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-4"
+      >
+        <span class="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Расписание</span>
+        <p data-description class="mt-1 text-lg font-medium text-zinc-900 dark:text-zinc-100"></p>
+      </div>
+
+      <div data-next-wrap class="hidden space-y-1.5">
+        <span class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Ближайшие 5 запусков (местное время)</span>
+        <ul data-next class="space-y-1 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"></ul>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/cron-expression-generator/mount";
+  const el = document.getElementById("cron-expression-generator");
+  if (el) mount(el);
+</script>

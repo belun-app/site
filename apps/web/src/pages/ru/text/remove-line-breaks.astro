@@ -1,0 +1,204 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/text/remove-line-breaks"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/text/remove-line-breaks" }]}
+  category="text"
+  categoryLabel="Текстовые инструменты"
+  slug="remove-line-breaks"
+  name="Удаление переносов строк"
+  heading="Удаление переносов строк онлайн"
+  title="Удаление переносов строк онлайн | belun.app"
+  description="Удалить переносы строк из текста: склейте строки пробелом, запятой или без разделителя либо сохраните абзацы."
+  intro="Вставьте текст с лишними переносами строк — скопированный из PDF, письма или отсканированного документа — и получите обратно чистый, непрерывный текст. Склейте все строки в одну или сохраните абзацы, убрав переносы внутри них. Всё работает в браузере: текст никуда не загружается."
+  faq={[
+    {
+      question: "Что делает режим с сохранением абзацев?",
+      answer: "Пустая строка считается границей абзаца. Переносы внутри абзаца заменяются выбранным разделителем, а пустые строки между абзацами остаются, поэтому структура текста сохраняется, но каждый абзац превращается в одну строку.",
+    },
+    {
+      question: "Что происходит с лишними пробелами и пустыми строками?",
+      answer: "Каждая строка обрезается перед склейкой, поэтому на месте удалённого переноса не появится двойной пробел. Пустые строки удаляются в режиме «убрать все»; в режиме абзацев они схлопываются в один разделитель между абзацами.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "text-line-sorter",
+      category: "text",
+      name: "Сортировка строк текста",
+      description: "Сортировка строк по алфавиту, длине или числам; удаление дубликатов.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов, предложений и времени чтения.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Конвертер регистра текста",
+      description: "Конвертация текста в ВЕРХНИЙ, нижний, Title, camelCase, snake_case и другие.",
+    },
+    {
+      slug: "word-frequency-counter",
+      category: "text",
+      name: "Счётчик частоты слов",
+      description: "Подсчёт того, как часто каждое слово встречается в тексте.",
+    },
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Удаление лишних пробелов",
+      description: "Убрать двойные и концевые пробелы и невидимые юникодные символы.",
+    },
+  ]}
+>
+  <div id="remove-line-breaks" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label for="breaks-input" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Исходный текст
+        </label>
+        <textarea
+          id="breaks-input"
+          data-input
+          rows="14"
+          placeholder={"Текст из PDF часто\nобрывается посередине\nпредложения, вот так.\n\nПустая строка отмечает\nследующий абзац."}
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label for="breaks-output" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Очищенный текст
+        </label>
+        <textarea
+          id="breaks-output"
+          data-output
+          rows="14"
+          readonly
+          placeholder="Текст без переносов появится здесь&hellip;"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-3 items-center">
+      <div class="flex items-center gap-2">
+        <label for="mode" class="text-sm text-zinc-600 dark:text-zinc-400"> Режим </label>
+        <select
+          id="mode"
+          data-mode
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="all">Убрать все переносы</option>
+          <option value="paragraphs">Сохранить абзацы</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <label for="separator" class="text-sm text-zinc-600 dark:text-zinc-400">
+          Заменять на
+        </label>
+        <select
+          id="separator"
+          data-separator
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="space">Пробел</option>
+          <option value="none">Ничего</option>
+          <option value="comma">Запятая + пробел</option>
+          <option value="custom">Свой&hellip;</option>
+        </select>
+      </div>
+      <div data-custom-wrap class="hidden flex items-center gap-2">
+        <label for="custom-separator" class="text-sm text-zinc-600 dark:text-zinc-400">
+          Разделитель
+        </label>
+        <input
+          id="custom-separator"
+          data-custom-separator
+          type="text"
+          maxlength="10"
+          placeholder="; "
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        data-copied-label="Скопировано!"
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Копировать результат
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Очистить
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-lines>0</span> строк на входе &middot; <span data-removed>0</span> переносов
+        убрано &middot; <span data-chars>0</span> символов на выходе
+      </span>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Символы переноса строки: CR, LF и CRLF</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Оба кода пришли от печатной машинки: возврат каретки (CR) отводил каретку к левому полю, перевод строки (LF) сдвигал бумагу на строку. Перед склейкой инструмент приводит все три варианта к одному, так что результат не зависит от системы, где создан файл.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Система</th>
+              <th class="py-2 pr-4 font-medium">Конец строки</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Windows</td>
+              <td class="py-1.5 pr-4">CR+LF (<code>\r\n</code>)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Linux, macOS начиная с OS X</td>
+              <td class="py-1.5 pr-4">LF (<code>\n</code>)</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Mac OS до OS X</td>
+              <td class="py-1.5 pr-4">CR (<code>\r</code>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        CSV, выгруженный в Windows и разобранный на Linux-сервере, может тащить за каждым значением невидимый <code>\r</code>, который ломает скрипты.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Откуда ещё берутся жёсткие переносы</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Стандарт формата интернет-писем советует ограничивать строку простого текста 78 символами, и многие почтовые программы так и делают. После нескольких пересылок строки укорачиваются, а в их начале копятся знаки <code>&gt;</code>. Программы OCR выдают строку на каждую строку скана, повторяя ширину бумажной колонки. В файлах субтитров .srt реплика часто разбита на две короткие строки. Столбик значений, склеенный через запятую, сразу годится для условия SQL <code>IN (…)</code>.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/remove-line-breaks/mount";
+  const el = document.getElementById("remove-line-breaks");
+  if (el) mount(el);
+</script>

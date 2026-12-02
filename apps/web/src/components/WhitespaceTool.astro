@@ -1,0 +1,377 @@
+---
+/**
+ * The whitespace remover widget, one markup for EN and RU. Behaviour lives in
+ * tools/whitespace-remover/mount.ts; which modes and rules a page offers comes from its tables.
+ * The English widget also replaces spaces, rewrites indentation and has an undo. The rules are
+ * folded on a phone; the page needs a <PhoneFoldScript /> for that.
+ */
+import { FINDING_LABELS, MODES } from "../lib/whitespace-tables";
+import { FINDING_LABELS_EN, INDENTS_EN, MODES_EN, RULES_EN } from "../lib/whitespace-tables-en";
+import PhoneFold from "./PhoneFold.astro";
+
+interface Props {
+  lang: "en" | "ru";
+  /** Russian rules with their first state; the English ones are in the tables. */
+  rules?: { key: string; label: string; checked?: boolean }[];
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const modes = ru ? MODES : MODES_EN;
+const rules = Astro.props.rules ?? RULES_EN;
+const findings = ru ? FINDING_LABELS : FINDING_LABELS_EN;
+/** The English defaults; the Russian page marks its own. */
+const CHECKED = ["collapseSpaces", "trimLines", "collapseBlankLines", "normalizeUnicode"];
+
+const t = ru
+  ? {
+      copied: "Скопировано!",
+      copyFailed: "Не удалось скопировать. Выделите текст и нажмите Ctrl+C.",
+      input: "Исходный текст",
+      placeholder: "Вставьте сюда текст с лишними    пробелами или перетащите файл .txt",
+      output: "Очищенный текст",
+      modes: "Режим очистки",
+      copy: "Скопировать",
+      download: "Скачать .txt",
+      open: "Открыть файл",
+      openLabel: "Открыть текстовый файл",
+      clear: "Очистить",
+      tooBig: "Файл больше 5 МБ. Откройте его в редакторе и вставьте текст частями.",
+      binary: "Это не текстовый файл. Откройте документ и скопируйте текст сюда.",
+      failed: "Не удалось прочитать файл.",
+      chars: "Символы",
+      lines: "Строки",
+      words: "Слова",
+      removed: "Удалено",
+      report: "Что найдено в исходном тексте",
+      reportEmpty: "Лишних и невидимых пробелов нет.",
+      reveal: "Показать невидимые символы",
+      legend:
+        "· пробел, → табуляция, ° неразрывный пробел, ¶ конец строки, код — другой невидимый символ. Цветом отмечено всё, кроме обычных одиночных пробелов.",
+      revealLabel: "Исходный текст с видимыми пробелами",
+      revealMore: "Показаны первые 4000 символов.",
+      rules: "Правила очистки",
+      rulesFold: "Правила очистки по одному",
+      suggest: {
+        sheet: "Похоже на ячейки из таблицы. Обычный режим заменит табуляции между ними пробелами.",
+        code: "Похоже на код. Обычный режим срежет отступы.",
+        spaced: "В тексте есть слова в р а з р я д к у.",
+        pdf: "Строки рвутся посередине фразы, как в тексте из PDF.",
+        apply: "Включить «{mode}»",
+      },
+    }
+  : {
+      copied: "Copied!",
+      copyFailed: "Copy failed. Select the text and press Ctrl+C.",
+      input: "Original text",
+      placeholder: "Paste text with extra    spaces here, or drop a .txt file",
+      output: "Cleaned text",
+      modes: "Cleaning mode",
+      copy: "Copy result",
+      download: "Download .txt",
+      open: "Open file",
+      openLabel: "Open a text file",
+      clear: "Clear",
+      tooBig: "The file is over 5 MB. Open it in an editor and paste the text in parts.",
+      binary: "This is not a text file. Open the document and copy the text here.",
+      failed: "The file could not be read.",
+      chars: "Characters",
+      lines: "Lines",
+      words: "Words",
+      removed: "Removed",
+      report: "Found in the original → left in the result",
+      reportEmpty: "No extra or invisible spaces.",
+      reveal: "Show invisible characters",
+      legend:
+        "· space, → tab, ° non-breaking space, ¶ line end, a code for any other invisible character. Everything except ordinary single spaces is highlighted.",
+      revealLabel: "Original text with visible spaces",
+      revealMore: "The first 4,000 characters are shown.",
+      rules: "Cleaning rules",
+      rulesFold: "Cleaning rules, replacing spaces, indentation",
+      suggest: {
+        sheet:
+          "This looks like cells copied from a spreadsheet. The default mode turns the tabs between cells into spaces.",
+        code: "This looks like code. The default mode strips its indentation.",
+        spaced: "Some words are spelled out l i k e  t h i s.",
+        pdf: "Lines break in the middle of sentences, as they do in text copied from a PDF.",
+        apply: "Switch to {mode}",
+      },
+    };
+
+const button =
+  "inline-flex min-h-11 items-center px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors";
+const area =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const field =
+  "min-h-11 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const tile = "rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3";
+const tileLabel = "text-xs text-zinc-500 dark:text-zinc-400";
+const arrow = "text-zinc-500 dark:text-zinc-400 text-sm";
+---
+
+<div
+  id="whitespace-remover"
+  data-preset-set={lang}
+  data-copied-label={t.copied}
+  data-copy-failed-label={t.copyFailed}
+  class="space-y-4 scroll-mt-20"
+>
+  <div class="grid gap-4 md:grid-cols-2">
+    <div class="space-y-2">
+      <label for="ws-input" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        {t.input}
+      </label>
+      <textarea
+        id="ws-input"
+        data-input
+        rows="10"
+        spellcheck="false"
+        placeholder={t.placeholder}
+        class={`${area} bg-white dark:bg-zinc-900`}></textarea>
+    </div>
+    <div class="space-y-2">
+      <label for="ws-output" class="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        {t.output}
+      </label>
+      <textarea
+        id="ws-output"
+        data-output
+        rows="10"
+        readonly
+        class={`${area} bg-zinc-50 dark:bg-zinc-950`}></textarea>
+    </div>
+  </div>
+
+  <div
+    data-suggest
+    hidden
+    role="status"
+    data-sheet={t.suggest.sheet}
+    data-code={t.suggest.code}
+    data-spaced={t.suggest.spaced}
+    data-pdf={t.suggest.pdf}
+    class="rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950 px-4 py-2 text-sm"
+  >
+    <div class="flex flex-wrap items-center gap-x-3">
+      <span data-suggest-text class="whitespace-pre-wrap"></span>
+      <button
+        type="button"
+        data-suggest-apply
+        data-label={t.suggest.apply}
+        class="min-h-11 font-medium underline underline-offset-2"></button>
+    </div>
+  </div>
+
+  <div role="group" aria-label={t.modes} class="flex flex-wrap gap-2">
+    {
+      modes.map((m, i) => (
+        <button
+          type="button"
+          data-preset={m.preset}
+          aria-pressed={i === 0 ? "true" : "false"}
+          title={m.task}
+          class="min-h-11 px-4 py-2 text-sm font-medium rounded-full border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors aria-pressed:bg-zinc-900 aria-pressed:text-white aria-pressed:border-zinc-900 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900 dark:aria-pressed:border-zinc-100"
+        >
+          {m.label}
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <button
+      data-copy
+      type="button"
+      data-copied-label={t.copied}
+      class="min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+    >
+      {t.copy}
+    </button>
+    <a data-download download="cleaned-text.txt" class={button}>{t.download}</a>
+    <label
+      class={`${button} cursor-pointer focus-within:ring-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-100`}
+    >
+      {t.open}
+      <input
+        data-file
+        type="file"
+        aria-label={t.openLabel}
+        accept=".txt,.csv,.tsv,.md,.html,.htm,.xml,.json,.srt,.log,text/*"
+        class="sr-only"
+      />
+    </label>
+    {
+      !ru && (
+        <button data-reuse type="button" class={button}>
+          Use result as input
+        </button>
+      )
+    }
+    <button data-clear type="button" class={button}>{t.clear}</button>
+    {
+      !ru && (
+        <button data-undo hidden type="button" class={button.replace("inline-flex ", "")}>
+          Undo
+        </button>
+      )
+    }
+  </div>
+  <p
+    data-file-note
+    hidden
+    data-too-big={t.tooBig}
+    data-binary={t.binary}
+    data-failed={t.failed}
+    class="text-sm text-zinc-600 dark:text-zinc-400 [overflow-wrap:anywhere] data-[refused]:rounded-xl data-[refused]:border data-[refused]:border-amber-300 dark:data-[refused]:border-amber-700 data-[refused]:bg-amber-50 dark:data-[refused]:bg-amber-950 data-[refused]:text-zinc-900 dark:data-[refused]:text-zinc-100 data-[refused]:px-4 data-[refused]:py-2"
+  >
+  </p>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+    <div class={tile}>
+      <div class={tileLabel}>{t.chars}</div>
+      <div class="text-lg font-semibold">
+        <span data-before-chars>0</span>
+        <span class={arrow}>→</span>
+        <span data-after-chars>0</span>
+      </div>
+    </div>
+    <div class={tile}>
+      <div class={tileLabel}>{t.lines}</div>
+      <div class="text-lg font-semibold">
+        <span data-before-lines>0</span>
+        <span class={arrow}>→</span>
+        <span data-after-lines>0</span>
+      </div>
+    </div>
+    <div class={tile}>
+      <div class={tileLabel}>{t.words}</div>
+      <div class="text-lg font-semibold">
+        <span data-before-words>0</span>
+        <span class={arrow}>→</span>
+        <span data-after-words>0</span>
+      </div>
+    </div>
+    <div class={tile}>
+      <div class={tileLabel}>{t.removed}</div>
+      <div class="text-lg font-semibold">
+        <span data-removed>0</span>
+        <span data-removed-percent class={arrow}>0%</span>
+      </div>
+    </div>
+  </div>
+
+  <div
+    data-report
+    hidden
+    class="rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 space-y-2"
+  >
+    <h3 class="text-sm font-medium">{t.report}</h3>
+    <p data-report-empty hidden class="text-sm text-zinc-600 dark:text-zinc-400">
+      {t.reportEmpty}
+    </p>
+    <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+      {
+        findings.map(({ key, label }) => (
+          <li data-found={key} hidden>
+            {label}:{" "}
+            <span data-found-count class="font-semibold text-zinc-900 dark:text-zinc-100">
+              0
+            </span>
+            {!ru && (
+              <>
+                {" → "}
+                <span data-left-count>0</span>
+              </>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <details data-reveal class="text-sm">
+      <summary class="min-h-11 flex items-center cursor-pointer font-medium">
+        {t.reveal}
+      </summary>
+      <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-2">
+        {t.legend}
+      </p>
+      <div
+        data-reveal-box
+        tabindex="0"
+        role="region"
+        aria-label={t.revealLabel}
+        class="max-h-72 overflow-auto rounded-lg bg-zinc-50 dark:bg-zinc-950 px-3 py-2 font-mono text-[13px] whitespace-pre-wrap [overflow-wrap:anywhere] [&_[data-kind=space]]:text-zinc-500 [&_[data-kind=newline]]:text-zinc-500 dark:[&_[data-kind=space]]:text-zinc-400 dark:[&_[data-kind=newline]]:text-zinc-400 [&_[data-flagged]]:rounded-sm [&_[data-flagged]]:bg-amber-200 dark:[&_[data-flagged]]:bg-amber-800"
+      >
+      </div>
+      <p data-reveal-more hidden class="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
+        {t.revealMore}
+      </p>
+    </details>
+  </div>
+
+  <PhoneFold summary={t.rulesFold}>
+    <fieldset class="sm:rounded-xl sm:border border-zinc-200 dark:border-zinc-700 sm:px-4 py-3 space-y-2">
+      <legend class="max-sm:sr-only px-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">
+        {t.rules}
+      </legend>
+      <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          rules.map((r) => (
+            <label class="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                data-option={r.key}
+                type="checkbox"
+                checked={"checked" in r ? r.checked : !ru && CHECKED.includes(r.key)}
+                class="rounded"
+              />
+              {r.label}
+            </label>
+          ))
+        }
+      </div>
+      {
+        !ru && (
+          <div class="flex flex-wrap items-end gap-x-4 gap-y-3 border-t border-zinc-200 dark:border-zinc-800 pt-3 text-sm">
+            <label class="flex min-w-0 flex-col gap-1">
+              <span>Replace each space that is left with</span>
+              <select data-replace class={field}>
+                <option value="">Keep the space</option>
+                <option value="_">Underscore _</option>
+                <option value="-">Hyphen -</option>
+                <option value=",">Comma ,</option>
+                <option value=";">Semicolon ;</option>
+                <option value="newline">Line break</option>
+                <option value="tab">Tab</option>
+                <option value="custom">Custom text…</option>
+              </select>
+            </label>
+            <input
+              data-replace-custom
+              hidden
+              type="text"
+              maxlength="40"
+              placeholder="Custom text"
+              aria-label="Custom text instead of each space"
+              class={field}
+            />
+            <label class="flex min-w-0 flex-col gap-1">
+              <span>Indentation (Code and Blank lines modes)</span>
+              <select data-indent class={field}>
+                <option value="">Leave as it is</option>
+                {INDENTS_EN.map((o) => (
+                  <option value={o.value}>{o.label}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )
+      }
+    </fieldset>
+  </PhoneFold>
+  <script is:inline>
+    {
+      // Close the rules before they are painted on a phone; PhoneFoldScript takes over later.
+      const rules = document.currentScript.previousElementSibling;
+      if (matchMedia("(max-width: 639.98px)").matches) rules.open = false;
+    }
+  </script>
+</div>

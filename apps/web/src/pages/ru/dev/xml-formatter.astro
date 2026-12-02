@@ -1,0 +1,288 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { STACKED } from "../../../lib/stacked-table";
+import { whitespaceExample, xmlErrorRows, xmlExample } from "../../../lib/xml-tables";
+
+const ERRORS = xmlErrorRows("ru");
+const EXAMPLE = xmlExample("ru");
+const WS = whitespaceExample();
+
+const btn =
+  "px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors";
+const btnSm =
+  "px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50";
+const pane =
+  "w-full h-52 lg:h-[24rem] rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3 text-sm font-mono leading-relaxed";
+const mono = "font-mono text-[13px]";
+const errTd = `py-1.5 pr-4 ${STACKED.cell} ${STACKED.above} [overflow-wrap:anywhere]`;
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/xml-formatter/"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/xml-formatter/" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="xml-formatter"
+  name="Форматировщик XML"
+  heading="Форматирование и проверка XML онлайн"
+  title="Форматирование XML онлайн: отступы, проверка, минификация"
+  description="Отступы 2 или 4 пробела или табуляция, минификация. Ошибка XML со строкой, столбцом и подсказкой. Файлы в windows-1251 открываются без кракозябр."
+  intro="Вставьте XML или откройте файл: документ проверяется и форматируется по мере ввода. Проверка идёт по правилам корректности (well-formed) XML 1.0: один корневой элемент, теги закрыты по порядку, атрибуты в кавычках и без повторов, & и < экранированы, имена и символы допустимы. Необъявленный префикс пространства имён даёт предупреждение. Форматирование и минификация меняют только отступы между тегами, текст остаётся как был."
+  faq={[
+    {
+      question: "Чем корректный XML отличается от валидного?",
+      answer: "Корректный (well-formed) документ соблюдает синтаксис XML 1.0: один корень, закрытые и правильно вложенные теги, атрибуты в кавычках, экранированные & и <. Некорректный документ не откроет ни один XML-парсер. Валидный документ вдобавок соответствует схеме XSD или DTD, где перечислено, какие элементы и атрибуты допустимы. Здесь проверяется корректность; внутри DOCTYPE ищется только его конец, объявления не разбираются. Проверку по XSD, например по схеме формата ФНС, делает xmllint --schema файл.xsd или программа, для которой файл готовится.",
+    },
+    {
+      question: "Сохраняются ли комментарии, CDATA и декларация?",
+      answer: "Да. Декларация <?xml …?>, DOCTYPE, комментарии и инструкции обработки копируются как есть, каждая на своей строке. Элемент с блоком CDATA остаётся без изменений: внутри ничего не переносится и не экранируется.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "xml-sitemap-generator",
+      category: "seo",
+      name: "Генератор XML-карты сайта",
+      description: "Соберите sitemap.xml из списка адресов: lastmod, приоритеты, разбивка на индекс.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование, валидация и минификация JSON в браузере.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "Минификатор CSS",
+      description: "Минификация и сжатие CSS для уменьшения размера файла.",
+    },
+    {
+      slug: "html-entity-encoder",
+      category: "dev",
+      name: "HTML-сущности: кодирование и декодирование",
+      description: "Кодирование и декодирование спецсимволов HTML.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+  ]}
+>
+  <div slot="lead">
+    <p class="max-w-2xl text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+      В сообщении об ошибке указаны строка, столбец и что написать вместо: одиночный
+      <span class={mono}>&amp;</span>, атрибут без кавычек, второй корневой элемент, теги закрыты
+      не в том порядке. Схемы XSD и DTD не проверяются.
+      <a href="#xml-errors" class={link}>8 частых ошибок ↓</a> ·
+      <a href="#xml-encoding" class={link}>1С, ФНС, sitemap и кодировка ↓</a>
+    </p>
+  </div>
+
+  <div
+    id="xml-formatter"
+    data-copied-label="Скопировано!"
+    data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-3"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-format
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Форматировать
+      </button>
+      <button data-btn-minify type="button" class={btn}>Минифицировать</button>
+      <label class="flex items-center gap-1.5 text-sm sm:ml-auto">
+        <span class="text-zinc-500">Отступ</span>
+        <select
+          data-indent
+          class="rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+        >
+          <option value="2" selected>2 пробела</option>
+          <option value="4">4 пробела</option>
+          <option value="tab">Табуляция</option>
+        </select>
+      </label>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div data-error hidden class="space-y-1.5">
+      <pre
+        data-error-excerpt
+        tabindex="0"
+        class="text-xs font-mono px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-red-200 dark:border-red-900 overflow-x-auto"></pre>
+      <button data-btn-goto type="button" class={btnSm}>Перейти к ошибке</button>
+    </div>
+    <div
+      data-warnings
+      hidden
+      class="text-xs px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 whitespace-pre-line"
+    >
+    </div>
+    <div data-note hidden aria-live="polite"></div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-medium text-zinc-500 select-none mr-auto" for="xml-input-ru"
+            >Ввод</label
+          >
+          <button data-btn-open type="button" class={btnSm}>Открыть файл</button>
+          <input
+            data-file
+            type="file"
+            accept=".xml,.xsd,.xsl,.xslt,.svg,.rss,.atom,.kml,.gpx,.config,.plist,text/xml,application/xml"
+            hidden
+          />
+          <button data-btn-sample type="button" class={btnSm}>Пример</button>
+          <button data-btn-clear type="button" class={btnSm}>Очистить</button>
+        </div>
+        <textarea
+          id="xml-input-ru"
+          data-input
+          placeholder="Вставьте XML или перетащите файл .xml"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class={`${pane} bg-white dark:bg-zinc-900 resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100`}
+        ></textarea>
+      </div>
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-zinc-500 select-none mr-auto">Результат</span>
+          <button data-btn-copy type="button" class={btnSm}>Скопировать</button>
+          <button data-btn-download type="button" class={btnSm} disabled>Скачать</button>
+        </div>
+        <pre
+          data-output
+          role="region"
+          tabindex="0"
+          aria-label="Отформатированный XML"
+          class={`${pane} bg-zinc-50 dark:bg-zinc-900 whitespace-pre overflow-auto [tab-size:4] focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100`}></pre>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="xml-example">
+      <h2 class="text-xl font-semibold mb-2">До и после форматирования</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Документ в одну строку, как его отдаёт API или выгрузка, и он же после «Форматировать».
+        В примечании текст перемежается тегом <span class={mono}>&lt;b&gt;</span>, поэтому оно
+        остаётся одной строкой.
+        {
+          EXAMPLE.roundTrips
+            ? "«Минифицировать» превращает правый вариант обратно в левый символ в символ."
+            : ""
+        }
+      </p>
+      <div class="grid gap-3 md:grid-cols-2">
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">Исходный XML</figcaption>
+          <pre class={`${mono} whitespace-pre-wrap break-all`}>{EXAMPLE.input}</pre>
+        </figure>
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">После форматирования, 2 пробела</figcaption>
+          <pre class={`${mono} whitespace-pre overflow-x-auto`} tabindex="0">{EXAMPLE.formatted}</pre>
+        </figure>
+      </div>
+    </section>
+
+    <section id="xml-errors">
+      <h2 class="text-xl font-semibold mb-2">8 частых ошибок в XML и что пишет проверка</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Каждая строка прогоняется через инструмент при сборке страницы. Чаще всего XML ломают
+        привычки из HTML (<span class={mono}>&amp;nbsp;</span>, атрибуты без кавычек, одиночный
+        &amp; в названии организации) и склейка двух файлов в один.
+      </p>
+      <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Частые ошибки XML">
+        <table role="table" class={STACKED.table} data-error-table>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">XML с ошибкой</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Строка:столбец</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Сообщение</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              ERRORS.map((row) => (
+                <tr
+                  role="row"
+                  class={`border-t border-zinc-200 dark:border-zinc-800 align-top ${STACKED.row}`}
+                >
+                  <td role="cell" data-label="XML с ошибкой" class={`${errTd} whitespace-pre-wrap ${mono}`}>{row.broken}</td>
+                  <td role="cell" data-label="Строка:столбец" class={`${errTd} ${mono}`}>{row.at}</td>
+                  <td role="cell" data-label="Сообщение" class={`${errTd} md:min-w-48`}>
+                    {row.warning ? "Предупреждение, документ всё равно отформатирован: " : ""}{row.message}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="xml-encoding">
+      <h2 class="text-xl font-semibold mb-2">XML из 1С, ФНС и sitemap: кодировка и BOM</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          Форматы ФНС требуют первую строку
+          <span class={mono}>&lt;?xml version="1.0" encoding="windows-1251"?&gt;</span>. «Открыть
+          файл» читает кодировку из этой строки, поэтому кириллица не превращается в кракозябры,
+          а «Скачать» записывает результат обратно в windows-1251. Символ, которого в windows-1251
+          нет, записывается ссылкой вида <span class={mono}>&amp;#8381;</span>, и об этом
+          появляется сообщение.
+        </li>
+        <li>
+          Если в файле нет декларации, по стандарту он считается UTF-8. Файл в windows-1251 без
+          декларации откроется с «�» вместо русских букв: добавьте
+          <span class={mono}>encoding="windows-1251"</span> в первую строку.
+        </li>
+        <li>
+          sitemap.xml по протоколу sitemaps.org должен быть в UTF-8. Метка BOM перед
+          <span class={mono}>&lt;?xml</span> допустима, а пустая строка или пробел перед ней нет:
+          проверка покажет ошибку там, где стоит <span class={mono}>&lt;?xml</span>. Так бывает, когда карту отдаёт PHP-скрипт с пустой
+          строкой перед кодом.
+        </li>
+        <li>
+          В выгрузках 1С (CommerceML) имена элементов русские, например
+          <span class={mono}>&lt;КоммерческаяИнформация&gt;</span>. XML это допускает, проверка и
+          форматирование работают с ними так же, как с латиницей.
+        </li>
+      </ul>
+    </section>
+
+    <section id="xml-whitespace">
+      <h2 class="text-xl font-semibold mb-2">Что форматирование делает с пробелами</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Пробелы и переводы строк между тегами считаются разметкой: «Форматировать» заменяет их
+        отступами, «Минифицировать» убирает. Текст не трогается. Элемент, внутри которого только
+        пробелы, элемент, где текст стоит рядом с вложенными тегами, элемент с CDATA или с
+        <span class={mono}>xml:space="preserve"</span> копируется как есть, вместе с пробелами по
+        краям. Так же работает <span class={mono}>xmllint --format</span>.
+      </p>
+      <div class="grid gap-3 md:grid-cols-2">
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">Исходный XML</figcaption>
+          <pre class={`${mono} whitespace-pre-wrap break-all`}>{WS.input}</pre>
+        </figure>
+        <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+          <figcaption class="text-xs text-zinc-500 mb-1.5">После форматирования</figcaption>
+          <pre class={`${mono} whitespace-pre overflow-x-auto`} tabindex="0">{WS.formatted}</pre>
+        </figure>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/xml-formatter/mount";
+  const el = document.getElementById("xml-formatter");
+  if (el) mount(el);
+</script>

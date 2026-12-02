@@ -1,0 +1,437 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/days-between-dates-calculator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/math/days-between-dates-calculator" },
+  ]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="days-between-dates-calculator"
+  name="Days Between Dates Calculator"
+  heading="Days Between Dates Calculator — Count Days, Weeks & Months"
+  title="Days Between Dates Calculator | belun.app"
+  description="Count the exact number of days, weeks, and months between two dates. Include or exclude the end date, see weekdays and weekends."
+  intro="Pick a start and end date to see the exact number of days between them, plus the same span expressed in weeks, calendar months, and a years-months-days breakdown. A weekday and weekend count is included, and a checkbox lets you count the end date itself — the difference between counting nights and counting days. Below it, a second calculator adds or subtracts days, weeks, months or years from a date, with an option to count business days only."
+  faq={[
+    {
+      question: "Is the end date included in the count?",
+      answer: "No, not by default: the calculator counts the days between the two dates, so Monday to Friday is 4 days. Tick 'Include end date' to count both endpoints, which makes Monday to Friday 5 days.",
+    },
+    {
+      question: "Why do months of different lengths not break the month count?",
+      answer: "The calculator counts a calendar month each time the same day of the month comes round again: January 15 to March 15 is exactly 2 months. When the target month is shorter, as with January 31 plus one month, it clamps to the last day, February 28 or 29, the same way the spreadsheet EDATE function does.",
+    },
+    {
+      question: "What counts as a weekday?",
+      answer: "Monday through Friday; Saturday and Sunday are weekend days. Public holidays are not subtracted, since they differ by country, so treat the weekday count as an upper bound for business days.",
+    },
+    {
+      question: "How does the business days option work?",
+      answer: "With it ticked, the week and day fields count weekdays only. Saturdays and Sundays are stepped over, and a week counts as five business days. If the start date falls on a weekend, it first moves to the nearest weekday in the direction you are going. Years and months stay calendar-based, and a counter shows how many weekend days were skipped.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "age-calculator",
+      category: "math",
+      name: "Age Calculator",
+      description: "Calculate exact age in years, months, and days from a birthdate.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Timestamp Converter",
+      description: "Convert Unix timestamps to human-readable dates and vice versa.",
+    },
+    {
+      slug: "timezone-converter",
+      category: "utility",
+      name: "Timezone Converter",
+      description: "Show and compare current times across multiple world timezones.",
+    },
+    {
+      slug: "stopwatch-timer",
+      category: "utility",
+      name: "Stopwatch / Timer",
+      description: "Browser-based countdown timer and stopwatch with lap times.",
+    },
+  ]}
+>
+  <div id="days-between-dates-calculator" class="space-y-6">
+    <div class="flex flex-wrap items-end gap-4">
+      <div class="space-y-1.5">
+        <label
+          for="dbd-start"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          Start date
+        </label>
+        <input
+          data-start
+          id="dbd-start"
+          type="date"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <button
+        data-swap
+        type="button"
+        title="Swap dates"
+        aria-label="Swap dates"
+        class="px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        ⇄
+      </button>
+      <div class="space-y-1.5">
+        <label
+          for="dbd-end"
+          class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+        >
+          End date
+        </label>
+        <input
+          data-end
+          id="dbd-end"
+          type="date"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+      <label class="flex items-center gap-2 pb-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <input
+          data-include-end
+          type="checkbox"
+          class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Include end date
+      </label>
+    </div>
+
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 text-center"
+    >
+      <div class="text-4xl font-bold tabular-nums"><span data-total-days>0</span></div>
+      <div class="mt-1 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+        Total days
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums">
+          <span data-full-weeks>0</span>
+        </div>
+        <div class="mt-1 text-xs text-zinc-500">
+          weeks + <span data-week-remainder>0</span> days
+        </div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-total-months>0</span></div>
+        <div class="mt-1 text-xs text-zinc-500">full months</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-weekdays>0</span></div>
+        <div class="mt-1 text-xs text-zinc-500">weekdays (Mon–Fri)</div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+      >
+        <div class="text-2xl font-bold tabular-nums"><span data-weekend-days>0</span></div>
+        <div class="mt-1 text-xs text-zinc-500">weekend days</div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+      <div class="text-xs font-semibold uppercase tracking-wide text-zinc-500 mb-3">
+        Calendar difference
+      </div>
+      <div class="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <div class="text-2xl font-bold tabular-nums"><span data-years>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">years</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold tabular-nums"><span data-months>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">months</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold tabular-nums"><span data-days>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">days</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-10 pt-8 border-t border-zinc-200 dark:border-zinc-800" aria-labelledby="add-days-heading">
+    <h2 id="add-days-heading" class="text-xl font-semibold mb-4">Add or subtract days from a date</h2>
+    <div id="date-calculator" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-6" data-locale="en" data-yes="Yes" data-no="No" data-placeholder="—" data-copied-label="Copied">
+      <div class="flex flex-wrap items-end gap-4">
+        <div class="space-y-1.5">
+          <label
+            for="dc-start"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Start date
+          </label>
+          <input
+            data-start
+            id="dc-start"
+            type="date"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <button
+          data-today
+          type="button"
+          class="px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Today
+        </button>
+        <div class="space-y-1.5">
+          <span class="block text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            Direction
+          </span>
+          <div class="flex gap-4 py-2 text-sm text-zinc-700 dark:text-zinc-300">
+            <label class="flex items-center gap-2">
+              <input
+                data-direction
+                type="radio"
+                name="dc-direction"
+                value="add"
+                checked
+                class="h-4 w-4 border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+              />
+              Add
+            </label>
+            <label class="flex items-center gap-2">
+              <input
+                data-direction
+                type="radio"
+                name="dc-direction"
+                value="subtract"
+                class="h-4 w-4 border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+              />
+              Subtract
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="space-y-1.5">
+          <label
+            for="dc-years"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Years
+          </label>
+          <input
+            data-years-input
+            id="dc-years"
+            type="number"
+            step="1"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="dc-months"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Months
+          </label>
+          <input
+            data-months-input
+            id="dc-months"
+            type="number"
+            step="1"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="dc-weeks"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Weeks
+          </label>
+          <input
+            data-weeks-input
+            id="dc-weeks"
+            type="number"
+            step="1"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div class="space-y-1.5">
+          <label
+            for="dc-days"
+            class="block text-xs font-semibold uppercase tracking-wide text-zinc-500"
+          >
+            Days
+          </label>
+          <input
+            data-days-input
+            id="dc-days"
+            type="number"
+            step="1"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+          <input
+            data-business
+            type="checkbox"
+            class="h-4 w-4 rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Count business days only (skip Sat & Sun)
+        </label>
+        <button
+          data-reset
+          type="button"
+          class="px-3 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Reset
+        </button>
+      </div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 text-center"
+      >
+        <div class="text-2xl sm:text-3xl font-bold"><span data-result-date>—</span></div>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
+          <code
+            class="rounded-lg bg-zinc-100 dark:bg-zinc-800 px-3 py-1 text-sm tabular-nums"
+            data-result-iso>—</code
+          >
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+        <div class="mt-3 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Resulting date
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-total-offset>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">days from start</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold"><span data-result-weekday>—</span></div>
+          <div class="mt-1 text-xs text-zinc-500">weekday</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-day-of-year>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">day of the year</div>
+        </div>
+        <div
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 text-center"
+        >
+          <div class="text-2xl font-bold tabular-nums"><span data-iso-week>0</span></div>
+          <div class="mt-1 text-xs text-zinc-500">ISO week number</div>
+        </div>
+      </div>
+
+      <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+        <dl class="space-y-2 text-sm">
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-zinc-500">Days left in that year</dt>
+            <dd class="font-semibold tabular-nums"><span data-days-left>0</span></dd>
+          </div>
+          <div class="flex items-center justify-between gap-4">
+            <dt class="text-zinc-500">Leap year</dt>
+            <dd class="font-semibold"><span data-leap-year>No</span></dd>
+          </div>
+          <div class="flex items-center justify-between gap-4" data-weekend-skipped-row hidden>
+            <dt class="text-zinc-500">Weekend days skipped</dt>
+            <dd class="font-semibold tabular-nums"><span data-weekend-skipped>0</span></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Which day count each situation uses</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        The off-by-one gap is the fencepost problem: 10 fence sections need 11 posts. Distance excludes
+        the end date, while occupancy usually includes it.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Case</th>
+              <th class="py-2 pr-4 font-medium">10th to 13th</th>
+              <th class="py-2 pr-4 font-medium">End date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Hotel stay (nights)</td>
+              <td class="py-1.5 pr-4">3</td>
+              <td class="py-1.5 pr-4">Excluded</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Car rental (billed days)</td>
+              <td class="py-1.5 pr-4">Often 4</td>
+              <td class="py-1.5 pr-4">Included</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Age (completed intervals)</td>
+              <td class="py-1.5 pr-4">3</td>
+              <td class="py-1.5 pr-4">Excluded</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Leap year rule and uneven months</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        A year divisible by 4 is a leap year, except years divisible by 100, which leap only when they
+        also divide by 400. That makes 2000 a leap year and 1900 an ordinary one. Months and days do
+        not convert neatly: February 1 to March 1 is a full month in 28 days, yet July 1 to July 31
+        spans 30 days and no full month. Because of this, deadlines in contracts are often written as
+        a clock time on a date, such as 23:59 on June 30, rather than as a number of days.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/days-between-dates-calculator/mount";
+  import { mount as mountDateCalculator } from "../../tools/date-calculator/mount";
+  const el = document.getElementById("days-between-dates-calculator");
+  if (el) mount(el);
+  const dateCalculator = document.getElementById("date-calculator");
+  if (dateCalculator) mountDateCalculator(dateCalculator);
+</script>

@@ -1,0 +1,671 @@
+---
+import { buildSamplePdf, convertPdf } from "@belun/tool-engines/pdf/pdf-to-word";
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+// Пример конвертируется тем же движком при сборке (его потоки не сжаты, распаковка не нужна):
+// числа в таблице — это отчёт самого инструмента.
+const sample = buildSamplePdf();
+const converted = await convertPdf(sample.bytes, async (d) => d);
+const s = converted.stats;
+const joinedAcross = converted.text.includes("The header and the page number of both pages");
+const rejoined = converted.text.includes("takes out a hyphen where");
+const tableRows = converted.text.split("\n").filter((l) => l.split("\t").length === 3).length;
+const found = [
+  ["Строки текста", `${sample.lines} отдельных строк`, `${s.words} слов в абзацах с переносом`],
+  ["Заголовки", "Просто крупный шрифт", `${s.headings} абзаца со стилями заголовков Word`],
+  ["Списки", "Символы маркеров и цифры", `${s.lists} списка Word: Enter создаёт следующий пункт`],
+  [
+    "Таблица",
+    "Линии и отдельный текст",
+    `${s.tables} таблица Word, ${tableRows} строки, 3 столбца`,
+  ],
+  ["Ссылка", "Прямоугольник поверх текста", `${s.links} активная ссылка`],
+  [
+    "Колонтитул и номер страницы",
+    "Повторяются на каждой странице как текст",
+    s.header && s.footer ? "Колонтитулы Word с полем номера страницы" : "Обычный текст",
+  ],
+  ["Абзац на двух страницах", "Два не связанных куска", joinedAcross ? "Один абзац" : "Два абзаца"],
+  ["Слово с переносом", "«hy-» и «phen»", rejoined ? "«hyphen»" : "«hy-phen»"],
+];
+
+// Проверено на страницах самих сервисов 24 ноября 2026 года (Sejda — 25 ноября).
+const limits = [
+  {
+    name: "Smallpdf",
+    url: "https://smallpdf.com/support",
+    limit: "2 конвертации в день на бесплатном аккаунте",
+    account: "Для пробы не нужен",
+    scans: "OCR только в Pro",
+    deleted: "Через час после обработки",
+  },
+  {
+    name: "iLovePDF",
+    url: "https://www.ilovepdf.com/pricing",
+    limit: "15 МБ, один файл за раз",
+    account: "Не указано",
+    scans: "OCR только в Premium",
+    deleted: "В течение 2 часов",
+  },
+  {
+    name: "Adobe Acrobat",
+    url: "https://www.adobe.com/acrobat/online/pdf-to-word.html",
+    limit: "Дневной лимит, число не названо",
+    account: "При скачивании могут попросить войти",
+    scans: "Для бесплатной версии не указано",
+    deleted: "Удаляется, если не войти и не сохранить",
+  },
+  {
+    name: "Sejda",
+    url: "https://www.sejda.com/pdf-to-word",
+    limit: "50 страниц или 50 МБ, 3 задачи в час",
+    account: "Не указано",
+    scans: "Сканы не конвертируются",
+    deleted: "Через 2 часа",
+  },
+  {
+    name: "Foxit",
+    url: "https://www.foxit.com/pdf-to-word-converter/",
+    limit: "15 МБ",
+    account: "Не нужен",
+    scans: "Сначала отдельный OCR",
+    deleted: "После скачивания",
+  },
+  {
+    name: "PDF24",
+    url: "https://tools.pdf24.org/en/pdf-to-word",
+    limit: "Не указан",
+    account: "Не нужен",
+    scans: "Отдельный инструмент OCR",
+    deleted: "Через час",
+  },
+];
+
+// Измерено 25 ноября 2026 года в Chromium на компьютере. Время: лучший из трёх запусков с обычными
+// настройками, от выбора файла до готового .docx. Слова: см. абзац над таблицей; колонтитулы
+// оставлены в тексте, в последнем столбце картинки выключены.
+const tests = [
+  [
+    "Закон 152-ФЗ «О персональных данных»",
+    "https://www.booksite.ru/forum/feder/19-13-08-2025.pdf",
+    "35",
+    "1,6 с",
+    "36 заголовков, 275 списков, 309 ссылок, колонтитулы",
+    "99,9 %",
+    "99,9 %",
+  ],
+  [
+    "ГОСТ 7.32-2017, отчёт о НИР",
+    "https://miem.hse.ru/mirror/pubs/share/1019235132.pdf",
+    "32",
+    "1,0 с",
+    "38 заголовков, 37 списков, 8 таблиц, колонтитулы",
+    "98,4 %",
+    "98,4 %",
+  ],
+  [
+    "Банк России, денежно-кредитная политика на 2026 год",
+    "https://www.cbr.ru/Content/Document/File/180751/on_2026(2027-2028).pdf",
+    "229",
+    "7,5 с",
+    "73 заголовка, 252 сноски, 227 таблиц, 85 рисунков, 77 ссылок, колонтитул",
+    "99,3 %",
+    "99,9 %",
+  ],
+  [
+    "GDPR, регламент (ЕС) 2016/679",
+    "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+    "88",
+    "2,2 с",
+    "95 заголовков, колонтитул, 1 таблица, нумерованные пункты",
+    "99,98 %",
+    "99,98 %",
+  ],
+  [
+    "Статья Attention Is All You Need (LaTeX)",
+    "https://arxiv.org/abs/1706.03762",
+    "15",
+    "1,3 с",
+    "26 заголовков, 5 сносок, 9 таблиц, 3 картинки, 3 рисунка",
+    "95,7 %",
+    "99,7 %",
+  ],
+  [
+    "GDPR, повторённый до 1000 страниц",
+    "",
+    "1000",
+    "19 с",
+    "628 458 слов",
+    "не сравнивали",
+    "не сравнивали",
+  ],
+  [
+    "60 фотографий, по одной на странице, 132 МБ",
+    "",
+    "60",
+    "4,2 с",
+    "60 картинок",
+    "не сравнивали",
+    "не сравнивали",
+  ],
+];
+
+const inputClass =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 disabled:opacity-50";
+const labelClass = "block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1";
+const btnClass =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50";
+const btn2Class =
+  "px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+const checkClass = "inline-flex items-center gap-2 text-sm";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+// On a phone every row of a wide table becomes a card: nothing to scroll sideways.
+const cards =
+  "w-full text-sm border-collapse max-sm:block [&>tbody]:max-sm:block [&>tbody]:max-sm:space-y-2";
+const cardRow =
+  "border-t border-zinc-200 dark:border-zinc-800 max-sm:block max-sm:rounded-xl max-sm:border max-sm:px-3 max-sm:py-1.5";
+const cardStat =
+  "py-1.5 pr-4 align-top text-zinc-600 dark:text-zinc-400 max-sm:block max-sm:py-0.5 max-sm:pr-0 max-sm:before:content-[attr(data-label)] max-sm:before:block max-sm:before:text-xs max-sm:before:leading-tight max-sm:before:text-zinc-500 max-sm:dark:before:text-zinc-400";
+const cardHead = "py-1.5 pr-4 align-top text-left font-medium max-sm:block max-sm:pr-0";
+const cardCell =
+  "py-1.5 pr-4 align-top text-zinc-600 dark:text-zinc-400 max-sm:flex max-sm:justify-between max-sm:gap-4 max-sm:py-0.5 max-sm:pr-0 max-sm:text-right max-sm:before:content-[attr(data-label)] max-sm:before:shrink-0 max-sm:before:text-left max-sm:before:text-zinc-500 max-sm:dark:before:text-zinc-400";
+const prose = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/pdf/pdf-to-word-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/pdf/pdf-to-word-converter" }]}
+  category="pdf"
+  categoryLabel="PDF-инструменты"
+  slug="pdf-to-word-converter"
+  name="PDF в Word"
+  heading="Конвертер PDF в Word без регистрации"
+  title="PDF в Word онлайн бесплатно, без регистрации"
+  description="Переведите PDF в редактируемый .docx без регистрации и почты. Таблицы, картинки и заголовки сохраняются, сканы распознаются, работает без интернета."
+  intro="Конвертер восстанавливает документ, а не копирует строки: абзацы с переносом, заголовки, списки, сноски, таблицы с объединёнными ячейками, колонки, картинки, ссылки и настоящие колонтитулы Word. После каждого файла он показывает, что нашёл и что перенести не смог, поэтому видно, где проверить результат."
+  howTo={[
+    {
+      name: "Добавьте один или несколько PDF",
+      text: "Перетащите файлы в область или выберите их. До 50 штук конвертируются по очереди; если файл открывается по паролю, появится поле для него.",
+    },
+    {
+      name: "Посмотрите отчёт",
+      text: "У каждого файла видно число страниц, слов, заголовков, списков, таблиц и картинок, а также предупреждения о сканах, нечитаемых символах и пропущенном тексте. Порядок чтения можно проверить в предпросмотре текста.",
+    },
+    {
+      name: "При желании поменяйте настройки",
+      text: "Оставьте вёрстку или только текст, выберите страницы, решите, что делать с колонтитулами и где начинать новую страницу. Файлы сразу конвертируются заново.",
+    },
+    {
+      name: "Скачайте .docx",
+      text: "Сохраните каждый файл Word или все вместе одним архивом ZIP. Они открываются в Word, Google Документах, LibreOffice и Pages.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Работает ли конвертер PDF в Word без интернета?",
+      answer: "Да, если страница уже открыта. Загрузите её, отключите сеть и конвертируйте: код уже в браузере. Исключение одно: распознавание сканов при первом запуске скачивает движок OCR с cdn.jsdelivr.net.",
+    },
+    {
+      question: "Какого размера PDF можно перевести в Word?",
+      answer: "Лимит не задан. Файл и его картинки должны поместиться в память браузера. В нашей проверке PDF на 132 МБ с фотографиями занял 4 секунды, а текст на 1000 страниц — 19 секунд на обычном компьютере; у телефона памяти меньше. Если очень большой файл не открывается, разделите его или укажите диапазон страниц и конвертируйте частями.",
+    },
+    {
+      question: "Как перевести в Word отсканированный PDF?",
+      answer: "Страницы без текста попадают в Word картинками, и отчёт сразу предлагает кнопку распознавания: OCR идёт в браузере на 34 языках, в том числе на двух сразу, и заменяет картинку страницы текстом с заголовками, списками и рисунками скана. Если в скане уже есть невидимый текстовый слой, берётся он. Сканы в форматах JBIG2, CCITT и JPEG 2000 прочитать нельзя.",
+    },
+    {
+      question: "Почему документ Word выглядит не точно как PDF?",
+      answer: "PDF закрепляет каждую букву в точке страницы, а Word заново раскладывает текст при каждом открытии, теми шрифтами, что есть на компьютере. Если нужного шрифта нет, Word подставит другой и строки переломятся иначе. Чтобы число страниц совпало, выберите «После каждой страницы PDF».",
+    },
+    {
+      question: "Можно ли конвертировать PDF с паролем?",
+      answer: "Да, если пароль известен. Файлы, где запрещены только копирование или печать, открываются без него. Если пароль спрашивает программа просмотра, его спросит и конвертер; он используется на вашем устройстве для расшифровки и не сохраняется.",
+    },
+    {
+      question: "Может ли сам Word открыть PDF?",
+      answer: "Да. Word 2016 и новее, включая Microsoft 365, открывает PDF как документ через «Файл» → «Открыть», и Microsoft пишет, что лучше всего это работает с файлами, где в основном текст. Если Word есть, начните с него. Конвертер нужен там, где Word нет, файлов много или это сканы.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-to-pdf-converter",
+      category: "pdf",
+      name: "Word в PDF",
+      description: "Обратная конвертация: .docx в PDF прямо в браузере.",
+    },
+    {
+      slug: "pdf-splitter",
+      category: "pdf",
+      name: "Разделение PDF",
+      description: "Разделите большой PDF на части перед конвертацией.",
+    },
+    {
+      slug: "image-to-text-ocr",
+      category: "image",
+      name: "Распознавание текста (OCR)",
+      description: "Текст с фотографий и снимков экрана на 34 языках.",
+    },
+    {
+      slug: "compress-pdf",
+      category: "pdf",
+      name: "Сжатие PDF",
+      description: "Уменьшение PDF за счёт пересжатия картинок.",
+    },
+  ]}
+>
+  <div
+    id="pdf-to-word-converter"
+    class="space-y-4"
+    data-label-not-pdf="{name} — не PDF."
+    data-label-too-many="Добавлены только первые файлы, не больше {n}."
+    data-label-waiting="В очереди…"
+    data-label-reading="Страница {n} из {total}…"
+    data-label-building="Собираем файл Word…"
+    data-label-error-empty="Файл пустой."
+    data-label-error-not-pdf="Это не PDF."
+    data-label-error-corrupt="PDF повреждён: прочитать страницы не удалось."
+    data-label-error-password="Чтобы открыть этот PDF, нужен пароль."
+    data-label-error-wrong-password="Этот пароль не подходит."
+    data-label-error-encrypted="Этот способ шифрования PDF не поддерживается."
+    data-label-error-no-pages="В этом PDF не найдено страниц."
+    data-label-error-range="Укажите номера и диапазоны, например 1-3, 5 (от 1 до {total})."
+    data-label-error-no-text="На выбранных страницах нечего конвертировать."
+    data-label-error-unreadable="Не удалось прочитать этот PDF."
+    data-label-pages="страница|страницы|страниц"
+    data-label-words="слово|слова|слов"
+    data-label-headings="заголовок|заголовка|заголовков"
+    data-label-footnotes="сноска|сноски|сносок"
+    data-label-lists="список|списка|списков"
+    data-label-tables="таблица|таблицы|таблиц"
+    data-label-images="картинка|картинки|картинок"
+    data-label-drawings="рисунок|рисунка|рисунков"
+    data-label-links="ссылка|ссылки|ссылок"
+    data-label-header="верхний колонтитул"
+    data-label-footer="нижний колонтитул"
+    data-label-scanned="Страница {list} — скан без текста: в файле Word она стоит картинкой, править её нельзя."
+    data-label-scanned-many="Страницы {list} — сканы без текста: в файле Word они стоят картинками, править их нельзя."
+    data-label-scanned-all="Этот PDF — скан: текста в нём нет, в файле Word только картинки страниц."
+    data-label-scanned-plain="Сканы без текста, страницы: {list}."
+    data-label-loose-notes="Сноски внизу страницы остались в тексте, потому что их знак выше не найден, страницы: {list}."
+    data-label-unreadable="Страницы повреждены, часть содержимого пропущена: {list}."
+    data-label-recognized="Распознано, страницы: {list}. Проверьте имена и числа."
+    data-label-ocr-loading="Загружаем движок OCR…"
+    data-label-ocr-page="Распознаём страницу {n} ({i} из {count})…"
+    data-label-ocr-blocked="Не удалось загрузить движок OCR. Проверьте сеть или блокировщик."
+    data-label-ocr-failed="Распознать этот файл не удалось."
+    data-label-ocr-nothing="На этих страницах текст не найден."
+    data-label-lost="Не прочитано: {count} без кода символа, часть букв пропала."
+    data-label-lost-forms="знак|знака|знаков"
+    data-label-skipped="Пропущено: {count} в формате JPEG 2000, JBIG2 или CCITT."
+    data-label-skipped-forms="картинка|картинки|картинок"
+    data-label-dropped="Пропущены строки у края страницы, которые меняются от страницы к странице: {list}."
+    data-label-moved="{percent} % текста повторяется на страницах и ушло в колонтитулы Word. Если это сам текст, выберите «Оставить в тексте»."
+    data-label-drawn="Внутри графиков и схем осталось: {count}. Чтобы получить их текстом, снимите галочку «Картинки и графики»."
+    data-label-edge="Пропущен диагональный текст или текст на полях, страницы: {list}."
+    data-label-missing="Около {percent} % прочитанного текста не попало в файл: сравните его с оригиналом."
+    data-label-engine-failed="Конвертер не загрузился. Проверьте сеть и обновите страницу."
+    data-label-no-inflate="Этот браузер не умеет распаковывать страницы PDF. Обновите его."
+    data-label-done="Готово: {name}"
+    data-label-done-scan="В файле {name} пока нет текста: распознайте сканы, чтобы его править."
+  >
+    <div
+      data-drop-zone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p data-drop-hint class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите PDF-файлы сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-100"
+      >
+        Выбрать PDF
+        <input
+          aria-label="Выбрать PDF-файлы"
+          data-file-input
+          type="file"
+          accept="application/pdf,.pdf"
+          multiple
+          class="sr-only"
+        />
+      </label>
+      <button type="button" data-sample data-drop-hint class={`${btn2Class} ml-2`}>
+        Открыть пример
+      </button>
+      <p data-drop-hint class="text-xs text-zinc-500 dark:text-zinc-400 mt-3">
+        До 50 файлов. Их читает эта страница, на сервер они не отправляются.
+      </p>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <div data-list class="space-y-3"></div>
+
+    <template data-item-template>
+      <section class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4 space-y-3" data-item>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span data-name class="text-sm font-medium min-w-0 break-all"></span>
+          <span data-size class="text-xs text-zinc-500 dark:text-zinc-400"></span>
+          <div class="ml-auto flex items-center gap-2">
+            <a data-download href="#" class={`hidden ${btnClass}`}>Скачать .docx</a>
+            <button
+              type="button"
+              data-remove
+              title="Убрать"
+              class="px-3 py-2 text-sm rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+        <progress
+          data-progress
+          max="1"
+          value="0"
+          aria-label="Ход конвертации"
+          class="hidden w-full h-2 accent-zinc-900 dark:accent-zinc-100"></progress>
+        <p data-progress-text class="hidden text-sm text-zinc-500 dark:text-zinc-400"></p>
+        <p data-item-error role="alert" class="hidden text-sm text-red-600 dark:text-red-400"></p>
+        <div
+          data-ocr
+          class="hidden rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-3 flex flex-wrap items-end gap-3"
+        >
+          <p data-ocr-text class="basis-full text-sm font-medium text-amber-900 dark:text-amber-200"></p>
+          <button type="button" data-ocr-run class={btnClass}>Распознать текст (OCR)</button>
+          <label>
+            <span class={labelClass}>Язык скана</span>
+            <select data-ocr-lang data-default="rus" class={inputClass}></select>
+          </label>
+          <label>
+            <span class={labelClass}>Второй язык</span>
+            <select data-ocr-lang2 data-default="eng" class={inputClass}>
+              <option value="">Нет</option>
+            </select>
+          </label>
+          <p class="basis-full text-xs text-zinc-600 dark:text-zinc-400">
+            При первом запуске с публичного CDN cdn.jsdelivr.net скачиваются Tesseract и данные языка: около 7 МБ для русского с английским, около 4 МБ для одного языка. Сами страницы остаются на этом устройстве.
+          </p>
+        </div>
+        <p data-report class="text-sm text-zinc-600 dark:text-zinc-400"></p>
+        <p data-notes class="hidden text-sm text-amber-800 dark:text-amber-300"></p>
+        <form data-password-box class="hidden flex flex-wrap items-end gap-3" novalidate>
+          <label class="min-w-[12rem]">
+            <span class={labelClass}>Пароль</span>
+            <input data-password type="password" autocomplete="off" class={inputClass} />
+          </label>
+          <button type="submit" class={btnClass}>Открыть</button>
+        </form>
+        <details data-preview class="hidden">
+          <summary class="cursor-pointer text-sm text-zinc-600 dark:text-zinc-400">Посмотреть текст</summary>
+          <pre
+            data-preview-text
+            tabindex="0"
+            class="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-3 text-xs leading-relaxed"></pre>
+        </details>
+      </section>
+    </template>
+
+    <div data-actions class="hidden flex flex-wrap gap-2">
+      <button type="button" data-download-all class={btnClass}>Скачать всё (.zip)</button>
+      <button type="button" data-clear class={btn2Class}>Очистить</button>
+    </div>
+
+    <form data-options class="hidden rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 space-y-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label for="p2w-mode" class={labelClass}>Что перенести</label>
+          <select id="p2w-mode" data-mode class={inputClass}>
+            <option value="layout" selected>Вёрстку: шрифты, таблицы, картинки</option>
+            <option value="plain">Только текст: абзацы и списки</option>
+          </select>
+        </div>
+        <div>
+          <label for="p2w-pages" class={labelClass}>Страницы (для одного файла)</label>
+          <input
+            id="p2w-pages"
+            data-pages
+            type="text"
+            autocomplete="off"
+            placeholder="Все или, например, 1-3, 7"
+            class={inputClass}
+          />
+        </div>
+        <div>
+          <label for="p2w-running" class={labelClass}>Колонтитулы</label>
+          <select id="p2w-running" data-running class={inputClass}>
+            <option value="word" selected>Перенести в колонтитулы Word</option>
+            <option value="remove">Убрать</option>
+            <option value="text">Оставить в тексте</option>
+          </select>
+        </div>
+        <div>
+          <label for="p2w-breaks" class={labelClass}>Новая страница в Word</label>
+          <select id="p2w-breaks" data-breaks class={inputClass}>
+            <option value="auto" selected>Там, где текст в PDF обрывается</option>
+            <option value="all">После каждой страницы PDF</option>
+            <option value="none">Никогда: сплошной текст</option>
+          </select>
+        </div>
+      </div>
+      <fieldset class="flex flex-wrap gap-x-6 gap-y-2">
+        <legend class="sr-only">Ещё настройки</legend>
+        <label class={checkClass}>
+          <input type="checkbox" data-images checked class="rounded" />
+          Картинки и графики
+        </label>
+        <label class={checkClass}>
+          <input type="checkbox" data-dehyphenate checked class="rounded" />
+          Склеивать слова с переносом
+        </label>
+      </fieldset>
+    </form>
+  </div>
+
+  <div slot="lead" class="max-w-2xl space-y-3">
+    <p class="text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+      <strong>Добавьте PDF и скачайте .docx: без регистрации, почты, водяных знаков и дневного лимита.</strong>
+      Файл конвертирует сама страница на вашем устройстве, поэтому она работает и с выключенным интернетом.
+    </p>
+    <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-1">
+      <table class="w-full text-sm" data-lead-table>
+        <tbody>
+          <tr>
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Регистрация, почта</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">Не нужны</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Без интернета</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">Да, когда страница загружена</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Большие файлы</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">Лимита нет, всё решает память устройства</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Сканы</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">OCR на 34 языках, бесплатно</td>
+          </tr>
+          <tr class="border-t border-zinc-200 dark:border-zinc-800">
+            <th scope="row" class="py-1 pr-4 text-left font-medium">Несколько файлов</th>
+            <td class="py-1 text-zinc-600 dark:text-zinc-400">До 50 сразу, одним ZIP</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что восстанавливает конвертер</h2>
+      <p class={prose}>
+        В PDF нет абзацев. Там записано «поставь эти буквы в эту точку», а таблица — это несколько линий с текстом между ними. Пример по кнопке «Открыть пример» состоит из таких команд на {sample.pages} страницах; вот что из него получается.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Пример PDF и файл Word из него">
+        <table class="w-full text-sm border-collapse" data-sample-table>
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Часть</th>
+              <th class={th}>В PDF</th>
+              <th class="py-2 font-medium">В файле Word</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              found.map(([part, pdf, word]) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <th scope="row" class={`${td} text-left font-medium`}>{part}</th>
+                  <td class={`${td} text-zinc-600 dark:text-zinc-400`}>{pdf}</td>
+                  <td class="py-1.5 align-top text-zinc-600 dark:text-zinc-400">{word}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class={`${prose} mt-4`}>
+        Разработчики могут встроить тот же конвертер в свой код: это npm-пакет
+        <a href="https://www.npmjs.com/package/pdf-to-docx-browser" class="underline">pdf-to-docx-browser</a>
+        (MIT, код на <a href="https://github.com/belun-app/pdf-to-docx-browser" class="underline">GitHub</a>),
+        только без распознавания сканов и без графиков, которые эта страница добавляет картинками.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Что переносится, что примерно, что теряется</h2>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Что переносится в Word">
+        <table class="w-full text-sm border-collapse">
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <th scope="row" class={`${td} text-left font-medium whitespace-nowrap`}>Переносится</th>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Текст в порядке чтения, полужирный, курсив, подчёркивание, цвет, размер, индексы, заголовки (по разметке и закладкам PDF, по размеру и начертанию), сноски, маркированные и нумерованные списки, таблицы с линиями, объединёнными ячейками и заливкой, две и три колонки, картинки, ссылки, размер страницы и поля, повторяющиеся колонтитулы с номером страницы.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <th scope="row" class={`${td} text-left font-medium whitespace-nowrap`}>Примерно</th>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Шрифты (по названию; чего нет на компьютере, Word заменит), таблицы без линий, графики и схемы (картинками), текст рядом с картинками, точное место переноса строк и страниц.
+              </td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800">
+              <th scope="row" class={`${td} text-left font-medium whitespace-nowrap`}>Теряется</th>
+              <td class="py-1.5 text-zinc-600 dark:text-zinc-400">
+                Формулы как объекты (их символы приходят текстом), поля форм, комментарии, закладки, фоновые фигуры, диагональные водяные знаки и текст, напечатанный вдоль поля, картинки в форматах JPEG 2000, JBIG2 и CCITT.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Проверка на открытых документах</h2>
+      <p class={prose}>
+        Измерено 25 ноября 2026 года в Chromium на компьютере с отключённой сетью. «Слов сохранено» — доля слов, прочитанных библиотекой MuPDF (PyMuPDF, <code>get_text</code>), которые есть в тексте файла Word; колонтитулы оставлены в тексте. Слово — любая цепочка букв или цифр; повторы считаются, регистр, дефисы и лигатуры не важны, номера списков Word считаются текстом. Слова внутри графиков и схем становятся частью картинки и считаются потерянными; «Без картинок» — тот же подсчёт со снятой галочкой «Картинки и графики». Остальное — в основном буквы, слипшиеся с формулами, а в ГОСТе — слова вразрядку («П р и м е р»), которые попадают в Word то слитно, то кусками. Все файлы прошли проверку Open XML SDK, которую Microsoft публикует для .docx, без ошибок.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Проверка конвертации">
+        <table class={cards} data-tests-table>
+          <thead class="max-sm:hidden">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Документ</th>
+              <th class={th}>Страниц</th>
+              <th class={th}>Время</th>
+              <th class={th}>Что найдено</th>
+              <th class={th}>Слов сохранено</th>
+              <th class={th}>Без картинок</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              tests.map(([doc, url, pages, time, what, kept, plain]) => (
+                <tr class={`${cardRow} max-sm:grid max-sm:grid-cols-4 max-sm:gap-x-3`}>
+                  <th scope="row" class={`${cardHead} max-sm:col-span-4 max-sm:py-0.5`}>
+                    {url ? <a href={url} rel="nofollow noopener" target="_blank" class="underline">{doc}</a> : doc}
+                  </th>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2`} data-label="Страниц">{pages}</td>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2 whitespace-nowrap`} data-label="Время">{time}</td>
+                  <td class={`${cardStat} max-sm:order-1 max-sm:col-span-4`} data-label="Что найдено">{what}</td>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2`} data-label="Слов сохранено">{kept}</td>
+                  <td class={`${cardStat} tabular-nums max-sm:order-2`} data-label="Без картинок">{plain}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Бесплатные лимиты сервисов с загрузкой</h2>
+      <p class={prose}>
+        Это условия с сайтов самих сервисов на 24 ноября 2026 года. Они часто меняются; «не указано» значит, что на странице ответа нет. Все шесть получают копию вашего файла.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Бесплатные лимиты онлайн-конвертеров PDF в Word">
+        <table class={cards} data-limits-table>
+          <thead class="max-sm:hidden">
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Сервис</th>
+              <th class={th}>Когда удаляют файл</th>
+              <th class={th}>Лимит</th>
+              <th class={th}>Аккаунт</th>
+              <th class={th}>Сканы</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              limits.map((l) => (
+                <tr class={cardRow}>
+                  <th scope="row" class={`${cardHead} whitespace-nowrap`}>
+                    <a href={l.url} rel="nofollow noopener" target="_blank" class="underline">{l.name}</a>
+                  </th>
+                  <td class={cardCell} data-label="Когда удаляют файл">{l.deleted}</td>
+                  <td class={cardCell} data-label="Лимит">{l.limit}</td>
+                  <td class={cardCell} data-label="Аккаунт">{l.account}</td>
+                  <td class={cardCell} data-label="Сканы">{l.scans}</td>
+                </tr>
+              ))
+            }
+            <tr class={`${cardRow} border-t-2 border-t-zinc-300 dark:border-t-zinc-700`}>
+              <th scope="row" class={`${cardHead} whitespace-nowrap`}>belun.app</th>
+              <td class={cardCell} data-label="Когда удаляют файл">Не загружается</td>
+              <td class={cardCell} data-label="Лимит">Не задан; память устройства</td>
+              <td class={cardCell} data-label="Аккаунт">Аккаунтов нет</td>
+              <td class={cardCell} data-label="Сканы">OCR включён</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        «Не загружается» можно проверить самому: откройте инструменты разработчика (F12), вкладку «Сеть» и конвертируйте файл, или сначала выключите Wi-Fi. Обещание удалить файл так не проверить.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Другие бесплатные способы</h2>
+      <p class={prose}>
+        <strong>Microsoft Word 2016 и новее</strong>: «Файл» → «Открыть» и выберите PDF. <a
+          href="https://support.microsoft.com/en-us/office/opening-pdfs-in-word-1d1d2acc-afa0-46ef-891d-b76bcd83d9c8"
+          rel="noopener"
+          target="_blank"
+          class="underline">Справка Microsoft</a
+        > говорит, что лучше всего это работает с файлами, где в основном текст, а страница с графиками может стать одной картинкой. <strong>Google Документы</strong>: загрузите файл на Диск и откройте в Документах; <a
+          href="https://support.google.com/drive/answer/176692"
+          rel="noopener"
+          target="_blank"
+          class="underline">справка о преобразовании PDF в текст</a
+        > просит файлы до 2 МБ и предупреждает, что списки, таблицы и колонки вряд ли распознаются. <strong>LibreOffice Draw</strong> открывает PDF постранично как рисунок: этого хватит для мелкой правки.
+      </p>
+      <p class={prose}>
+        Если на PDF нужна только подпись, конвертировать его незачем: <a href="/ru/pdf/sign-pdf/" class="underline">подпишите PDF</a> сразу. Чтобы вернуть документ обратно после правки, есть <a href="/ru/pdf/word-to-pdf-converter/" class="underline">Word в PDF</a>.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/pdf-to-word-converter/mount";
+  const el = document.getElementById("pdf-to-word-converter");
+  if (el) mount(el);
+</script>

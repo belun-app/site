@@ -1,0 +1,119 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/color-palette-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/color-palette-generator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="color-palette-generator"
+  name="Генератор цветовых палитр"
+  heading="Генератор цветовых палитр — гармоничные цвета из одного"
+  title="Генератор цветовых палитр онлайн | belun.app"
+  description="Создавайте комплементарные, аналоговые, триадные, тетрадные и монохромные палитры из любого базового цвета. Коды HEX, RGB и HSL, копирование в один клик."
+  intro="Выберите базовый цвет и получите палитру по классическим правилам гармонии цветового круга: комплементарную, аналоговую, триадную, тетрадную или монохромную. У каждого образца — коды HEX, RGB и HSL, любой копируется одним кликом. Всё работает в браузере, ничего никуда не загружается."
+  faq={[
+    {
+      question: "Что означают правила гармонии?",
+      answer: "Это позиции на цветовом круге. Комплементарная схема берёт оттенок напротив базового (через 180°). Аналоговая — соседей в 30° с каждой стороны. Триадная расставляет три оттенка через 120°, тетрадная — четыре через 90°, а монохромная сохраняет оттенок и меняет только светлоту.",
+    },
+    {
+      question: "Почему некоторые цвета палитры выглядят блёклыми?",
+      answer: "Правила гармонии поворачивают оттенок, но сохраняют насыщенность и светлоту базового цвета. Если база приглушённая, все производные цвета тоже будут приглушёнными. Начните с достаточно насыщенного базового цвета, а мягкие тона получайте, меняя светлоту.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-color-picker",
+      category: "image",
+      name: "Пипетка цвета по картинке",
+      description: "Цвет любого пикселя фото: HEX, RGB, OKLCH и ближайшее имя CSS.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Конвертер цветов",
+      description: "Конвертация цветов между форматами HEX, RGB, HSL и HSV.",
+    },
+    {
+      slug: "color-contrast-checker",
+      category: "dev",
+      name: "Проверка контрастности",
+      description: "Проверка контраста текста и фона по стандартам WCAG AA и AAA.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Визуальный конструктор линейных и радиальных CSS-градиентов.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "Генератор CSS-теней",
+      description: "Визуальный конструктор с готовым кодом CSS box-shadow.",
+    },
+  ]}
+>
+  <div id="color-palette-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-6" data-label-copied="Скопировано!">
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="block">
+        <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+          Базовый цвет
+        </span>
+        <input
+          data-color-picker
+          type="color"
+          value="#3b82f6"
+          class="h-10 w-14 cursor-pointer rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1"
+        />
+      </label>
+      <label class="block">
+        <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+          HEX-код
+        </span>
+        <input
+          data-hex
+          type="text"
+          value="#3b82f6"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+          Правило гармонии
+        </span>
+        <select
+          data-type
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="complementary">Комплементарная</option>
+          <option value="analogous">Аналоговая</option>
+          <option value="triadic">Триадная</option>
+          <option value="tetradic">Тетрадная</option>
+          <option value="monochromatic">Монохромная</option>
+        </select>
+      </label>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400">
+      Введите корректный HEX-цвет, например #3b82f6 или #f80.
+    </p>
+
+    <div
+      data-palette
+      class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+      aria-live="polite"
+    ></div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/color-palette-generator/mount";
+  const el = document.getElementById("color-palette-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,145 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/file/file-hash-checker"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/file/file-hash-checker" }]}
+  category="file"
+  categoryLabel="Файловые инструменты"
+  slug="file-hash-checker"
+  name="Проверка хеша файла"
+  heading="Проверка хеша файла — MD5, SHA-1 и SHA-256 онлайн"
+  title="Проверка хеша файла — MD5 и SHA-256 | belun.app"
+  description="Контрольная сумма файла MD5, SHA-1 и SHA-256 прямо в браузере. Вставьте хеш с сайта разработчика и сразу увидите, совпал ли он."
+  intro="Перетащите файл — и получите его MD5, SHA-1 и SHA-256 за один проход. Вставьте контрольную сумму, опубликованную на странице загрузки, и инструмент сразу скажет, совпадают ли они: так вы убедитесь, что установщик или образ диска скачался целиком и его никто не подменил. Файл читается кусками по 4 МБ прямо в браузере — ничего никуда не отправляется, поэтому образ на 6 ГБ обрабатывается так же спокойно, как текстовый файл."
+  faq={[
+    {
+      question: "Что на самом деле доказывает контрольная сумма?",
+      answer: "Что байты у вас на диске ровно те, которые хешировал издатель. Один перевёрнутый бит даёт совершенно другой SHA-256, поэтому совпадение исключает обрыв загрузки, сбой записи на диск и подмену файла. О добросовестности самого издателя хеш ничего не говорит.",
+    },
+    {
+      question: "С каким алгоритмом сверяться?",
+      answer: "С тем, который указал издатель: совпасть может только тот же алгоритм. Для защиты от подмены полагайтесь на SHA-256: RFC 6151 считает MD5 неприемлемым там, где нужна стойкость к коллизиям, а NIST выводит SHA-1 из употребления до 2030 года. Случайные повреждения MD5 и SHA-1 ловят, поэтому здесь показаны все три.",
+    },
+    {
+      question: "Есть ли ограничение на размер файла?",
+      answer: "Нет. Файл хешируется кусками по 4 МБ, и в памяти одновременно лежит только один кусок, поэтому многогигабайтные образы обрабатываются на обычном ноутбуке. Счётчик рядом с именем файла показывает прогресс.",
+    },
+    {
+      question: "В каком виде можно вставлять сумму?",
+      answer: "Годится и голый хеш, и целая строка из sha256sum вида «e3b0c442…  *ubuntu.iso», и вывод certutil из Windows с пробелами между парами байтов. Хеш вытаскивается из любой такой строки, регистр не важен: заглавные буквы из certutil нормально сверяются со строчными из Linux. Алгоритм определяется по длине хеша.",
+    },
+    {
+      question: "Как получить тот же хеш в командной строке?",
+      answer: "В Linux выполните sha256sum file.iso, в macOS shasum -a 256 file.iso, в PowerShell Get-FileHash file.iso -Algorithm SHA256. Все три выведут ту же строку, что и этот инструмент, так что результат легко перепроверить.",
+    },
+    {
+      question: "Хеши совпали, но Windows всё равно ругается на файл. Почему?",
+      answer: "SmartScreen и Gatekeeper смотрят на подпись кода и репутацию разработчика, а не на контрольные суммы. Установщик небольшого проекта без подписи вызовет предупреждение даже при идеальном SHA-256. Это разные вопросы: хеш говорит, что загрузка целая, подпись — кто её собрал.",
+    },
+    {
+      question: "Можно проверить несколько файлов сразу?",
+      answer: "Да. Выберите или перетащите несколько файлов, и они посчитаются один за другим, у каждого будет свой набор хешей. Если сумма вставлена, зелёную отметку получит совпавший файл: так видно, какая из пяти загрузок соответствует странице релиза.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Генератор хешей",
+      description: "Генерация хешей MD5, SHA-1, SHA-256 и SHA-512 из текста.",
+    },
+    {
+      slug: "pdf-merger",
+      category: "file",
+      name: "Объединение PDF",
+      description: "Склейте несколько PDF в один файл без загрузки на сервер.",
+    },
+    {
+      slug: "text-encryption",
+      category: "dev",
+      name: "Шифрование текста",
+      description: "Шифрование и расшифровка текста паролем по AES-256-GCM.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+  ]}
+>
+  <div id="file-hash-checker" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-empty-text="Файлов пока нет — перетащите один выше."
+      data-hashing-text="Считаем…"
+      data-failed-text="Не удалось прочитать этот файл."
+      data-copy-text="Копировать"
+      data-copied-text="Скопировано!"
+      data-remove-text="Удалить"
+      data-match-text="Совпадает"
+      data-mismatch-text="Не совпадает"
+      data-verdict-match-text="Контрольная сумма совпадает"
+      data-verdict-mismatch-text="Контрольная сумма не совпадает"
+      data-verdict-invalid-text="Это не похоже на контрольную сумму — нужны 32, 40 или 64 шестнадцатеричных символа."
+      data-verdict-waiting-text="Добавьте файл, чтобы сверить его с этой суммой."
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите сюда любой файл или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выберите файлы
+        <input aria-label="Выбрать файлы" data-file-input type="file" multiple class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Файлы читаются на вашем устройстве — ничего не загружается на сервер.
+      </p>
+    </div>
+
+    <!-- Expected checksum -->
+    <div class="space-y-2">
+      <label
+        for="expected-hash"
+        class="block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+      >
+        Ожидаемая контрольная сумма (необязательно)
+      </label>
+      <input
+        data-expected
+        id="expected-hash"
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="Вставьте MD5, SHA-1 или SHA-256 со страницы загрузки…"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+    </div>
+
+    <div data-verdict class="hidden"></div>
+
+    <div data-list class="space-y-3"></div>
+
+    <div class="flex justify-end">
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        Очистить
+      </button>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/file-hash-checker/mount";
+  const el = document.getElementById("file-hash-checker");
+  if (el) mount(el);
+</script>

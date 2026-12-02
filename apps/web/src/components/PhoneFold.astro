@@ -1,0 +1,30 @@
+---
+/**
+ * A long reference table that is folded on phones only. From `sm` up the block is open and has
+ * no summary, so nothing changes there. Put one <PhoneFoldScript /> after the last fold of the
+ * page: it closes the folds on a phone and opens the one an anchor leads to. Without scripts
+ * the blocks stay open.
+ */
+interface Props {
+  summary: string;
+}
+
+const { summary } = Astro.props;
+---
+
+<details
+  open
+  data-phone-fold
+  class="group max-sm:rounded-xl max-sm:border border-zinc-200 dark:border-zinc-700 max-sm:px-3 max-sm:py-1"
+>
+  <summary
+    class="sm:hidden min-h-11 flex items-center gap-2 cursor-pointer text-sm font-medium text-zinc-700 dark:text-zinc-300"
+  >
+    <span
+      aria-hidden="true"
+      class="flex-none text-zinc-500 dark:text-zinc-400 group-open:rotate-90">▸</span
+    >
+    {summary}
+  </summary>
+  <slot />
+</details>

@@ -1,0 +1,150 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/file/pdf-merger"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/file/pdf-merger" }]}
+  category="file"
+  categoryLabel="File Tools"
+  slug="pdf-merger"
+  name="PDF Merger"
+  heading="Merge PDF Files Online"
+  title="Merge PDF Files Online | belun.app"
+  description="Combine multiple PDFs into one file in your browser. Reorder files before merging and download. No upload, no signup, no watermark, no page limit."
+  intro="Drop in as many PDFs as you like, put them in order with the arrows, and download a single combined file. The merge runs inside your browser using a PDF engine written from scratch — your documents are never uploaded, so contracts, invoices, and medical records never leave your machine."
+  faq={[
+    {
+      question: "How many PDFs and pages can I merge at once?",
+      answer: "The tool sets no limit on files or pages. Every file is held in memory while merging, so the ceiling is your device's RAM: a phone gives up sooner than a laptop.",
+    },
+    {
+      question: "Will the merged PDF lose quality?",
+      answer: "No. Page content streams and embedded images are copied byte-for-byte with their original compression. Nothing is re-encoded, so a scanned page comes out exactly as sharp as it went in. Every page keeps its own size and rotation.",
+    },
+    {
+      question: "Can I merge a password-protected PDF?",
+      answer: "Not directly. Encrypted files are rejected with a clear message. Open the PDF in a reader, save an unprotected copy, then merge that.",
+    },
+    {
+      question: "What happens to bookmarks and form fields?",
+      answer: "Page content, annotations and links are carried over. Document-level features, such as the bookmark outline, AcroForm field definitions and named destinations, are not merged, because they belong to the source document as a whole.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "file-hash-checker",
+      category: "file",
+      name: "File Hash Checker",
+      description: "Verify a download with MD5, SHA-1, and SHA-256 checksums, no upload.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Image Compressor",
+      description: "Shrink JPEG, PNG, and WebP files in the browser.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert WebP, PNG, AVIF, and GIF images to JPG, PNG, or WebP.",
+    },
+    {
+      slug: "svg-to-png-converter",
+      category: "convert",
+      name: "SVG to PNG Converter",
+      description: "Rasterise SVG vectors to PNG with no upload.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop to a rectangle or fixed aspect ratio.",
+    },
+    {
+      slug: "sign-pdf",
+      category: "pdf",
+      name: "Sign PDF",
+      description: "Drop a drawn or typed signature straight onto a PDF page.",
+    },
+  ]}
+>
+  <div id="pdf-merger" class="space-y-4">
+    <!-- Drop zone -->
+    <div
+      data-drop-zone
+      data-empty-text="No PDFs added yet."
+      data-pages-text="pages"
+      data-page-text="page"
+      data-reading-text="Reading…"
+      data-merging-text="Merging…"
+      data-need-two-text="Add at least one PDF."
+      data-done-text="Merged"
+      data-up-text="Move up"
+      data-down-text="Move down"
+      data-remove-text="Remove"
+      data-not-pdf-text="not a PDF"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Drop PDF files here, or
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Choose files
+        <input aria-label="Choose files" data-file-input type="file" accept="application/pdf,.pdf" multiple class="sr-only" />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        Files stay on your device — nothing is uploaded.
+      </p>
+    </div>
+
+    <!-- File list -->
+    <div data-list class="space-y-2"></div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-merge
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Merge PDFs
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Clear all
+      </button>
+      <span data-summary class="text-sm text-zinc-500 dark:text-zinc-400"></span>
+    </div>
+
+    <div data-status aria-live="polite"></div>
+
+    <!-- Result -->
+    <div
+      data-result
+      class="hidden flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4"
+    >
+      <span data-result-text class="text-sm font-medium"></span>
+      <a
+        data-download
+        href="#"
+        class="ml-auto px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Download merged.pdf
+      </a>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/pdf-merger/mount";
+  const el = document.getElementById("pdf-merger");
+  if (el) mount(el);
+</script>

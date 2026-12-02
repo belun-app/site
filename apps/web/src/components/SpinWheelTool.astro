@@ -1,0 +1,629 @@
+---
+import { wheelTemplates } from "@belun/tool-engines/utility/spin-the-wheel";
+
+/**
+ * The spinning wheel, one markup for EN and RU. Behaviour lives in
+ * tools/spin-the-wheel/mount.ts; odds and list syntax come from the engine.
+ *
+ * On an embed page `?view=wheel` leaves only the wheel (`data-view="wheel"` on the root)
+ * and `?bg=none` makes the page transparent for an OBS browser source.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const templates = wheelTemplates(lang);
+/** One-tap wheels at the top of the editor; the short name fits a phone. */
+const READY: [id: string, name: string][] = ru
+  ? [
+      ["yes-no", "Да или нет"],
+      ["1-10", "1–10"],
+      ["1-100", "1–100"],
+      ["names", "Имена"],
+      ["prizes-odds", "Призы в процентах"],
+      ["prizes-stock", "Призы с остатком"],
+      ["knockout", "На вылет"],
+    ]
+  : [
+      ["yes-no", "Yes or no"],
+      ["1-10", "1–10"],
+      ["1-100", "1–100"],
+      ["names", "Names"],
+      ["prizes-odds", "Prizes in percent"],
+      ["prizes-stock", "Prizes that run out"],
+      ["knockout", "Knockout"],
+    ];
+for (const [id] of READY) {
+  if (!templates.some((x) => x.id === id)) throw new Error(`spin-the-wheel: no template ${id}`);
+}
+const START = ru
+  ? ["Пицца", "Суши", "Бургеры", "Том-ям", "Рамен", "Шаурма"]
+  : ["Pizza", "Sushi", "Burgers", "Thai", "Ramen", "Tacos"];
+
+const t = ru
+  ? {
+      wheel: "Колесо фортуны: нажмите, чтобы крутить",
+      spin: "Крутить колесо",
+      sound: "Звук",
+      full: "На весь экран",
+      result: "Результат",
+      placeholder: "Нажмите на колесо или на кнопку",
+      out: "Выбыли",
+      restore: "Вернуть всех",
+      stop: "Остановить серию",
+      entries: "Варианты — по одному в строке",
+      syntax: "Шанс в той же строке: «Кружка *3» — втрое чаще, «Приз | 5%» — ровно 5 %",
+      ready: "Готовые колёса",
+      template: "Готовое колесо",
+      pickTemplate: "Выбрать…",
+      numbers: "Числа от и до",
+      from: "От",
+      to: "До",
+      step: "Шаг",
+      fill: "Заполнить",
+      shuffle: "Перемешать",
+      sort: "По алфавиту",
+      unique: "Убрать повторы",
+      clear: "Очистить",
+      file: "Открыть файл",
+      undo: "Вернуть прежний список",
+      sectors: "Секторов на колесе:",
+      mode: "После вращения",
+      modes: {
+        keep: "вариант остаётся на колесе",
+        remove: "выпавший убирается",
+        stock: "число в строке — запас, убавить на 1",
+        knockout: "на вылет: побеждает последний",
+      },
+      series: "Крутить подряд",
+      once: "1 раз",
+      times: (n: number) => `${n} ${n < 5 ? "раза" : "раз"}`,
+      toEnd: "до конца списка",
+      odds: "Шансы вариантов",
+      option: "Вариант",
+      weight: "Вес или %",
+      chance: "Шанс",
+      settings: "Настройки: время, цвета, заголовок",
+      seconds: "Время вращения, с",
+      title: "Заголовок над колесом",
+      titlePh: "Розыгрыш 25 декабря",
+      colors: "Цвета секторов (hex-коды)",
+      palette: "Набор цветов",
+      palettes: { default: "Обычный", pastel: "Пастельный", bright: "Яркий", mono: "Серый" },
+      png: "Скачать колесо (PNG)",
+      history: "История вращений",
+      empty: "Пока пусто: покрутите колесо.",
+      tally: "Кто сколько раз выпал",
+      copyHistory: "Копировать",
+      csv: "Скачать CSV",
+      clearHistory: "Очистить",
+      saved: "Мои колёса",
+      savedHint: "Хранятся в этом браузере, на сервер не уходят.",
+      savedName: "Название",
+      save: "Сохранить",
+      fairness: "Проверить честность",
+      fairnessHint:
+        "Колесо прокрутится много раз подряд без анимации, тем же генератором, и сравнит обещанные шансы с тем, что выпало.",
+      share: "Ссылка на это колесо",
+      copy: "Копировать",
+      site: "Колесо на сайт и в OBS",
+      onlyWheel: "Показывать только колесо, без списка и настроек",
+      getCode: "Код для сайта",
+      obs: "Ссылка для источника «Браузер» в OBS (прозрачный фон)",
+    }
+  : {
+      wheel: "Prize wheel: press to spin",
+      spin: "Spin the wheel",
+      sound: "Sound",
+      full: "Full screen",
+      result: "Result",
+      placeholder: "Press the wheel or the button",
+      out: "Out",
+      restore: "Bring everyone back",
+      stop: "Stop the series",
+      entries: "Entries — one per line",
+      syntax:
+        "Odds go in the same line: “Mug *3” is three times as likely, “Prize | 5%” is exactly 5%",
+      ready: "Ready-made wheels",
+      template: "Ready-made wheel",
+      pickTemplate: "Choose…",
+      numbers: "Number range",
+      from: "From",
+      to: "To",
+      step: "Step",
+      fill: "Fill",
+      shuffle: "Shuffle",
+      sort: "Sort A–Z",
+      unique: "Remove duplicates",
+      clear: "Clear",
+      file: "Open a file",
+      undo: "Bring back the previous list",
+      sectors: "Slices on the wheel:",
+      mode: "After a spin",
+      modes: {
+        keep: "the entry stays on the wheel",
+        remove: "remove the winner",
+        stock: "the number is stock: use up one",
+        knockout: "knockout: last one standing wins",
+      },
+      series: "Spins in a row",
+      once: "1",
+      times: (n: number) => String(n),
+      toEnd: "until the list ends",
+      odds: "Odds of each entry",
+      option: "Entry",
+      weight: "Weight or %",
+      chance: "Chance",
+      settings: "Settings: time, colours, title",
+      seconds: "Spin time, s",
+      title: "Title above the wheel",
+      titlePh: "Friday giveaway",
+      colors: "Slice colours (hex codes)",
+      palette: "Colour set",
+      palettes: { default: "Default", pastel: "Pastel", bright: "Bright", mono: "Grey" },
+      png: "Download the wheel (PNG)",
+      history: "Spin history",
+      empty: "Nothing yet: spin the wheel.",
+      tally: "How often each won",
+      copyHistory: "Copy",
+      csv: "Download CSV",
+      clearHistory: "Clear",
+      saved: "My wheels",
+      savedHint: "Kept in this browser, never sent to a server.",
+      savedName: "Name",
+      save: "Save",
+      fairness: "Check the fairness",
+      fairnessHint:
+        "The wheel runs many spins in a row without the animation, on the same generator, and compares the promised odds with what came up.",
+      share: "Link to this wheel",
+      copy: "Copy",
+      site: "Wheel on your site and in OBS",
+      onlyWheel: "Show the wheel only, without the list and settings",
+      getCode: "Code for a site",
+      obs: "Link for an OBS Browser source (transparent background)",
+    };
+
+/** Texts the mount writes itself. */
+const strings = ru
+  ? {
+      winner: "Выпало",
+      out: "Выбывает",
+      last: "Победитель",
+      place: "место {n}",
+      skip: "Пропустить анимацию",
+      needTwo: "Добавьте хотя бы два варианта, прежде чем крутить.",
+      empty: "На колесе пусто: впишите варианты или верните выбывших.",
+      oneLeft: "Остался один участник. Верните выбывших, чтобы сыграть ещё раз.",
+      truncated: "Не поместилось строк: {n}. На колесе не больше 500 вариантов.",
+      scaled: "Проценты дают в сумме {n}, а не 100: шансы пересчитаны пропорционально.",
+      crowded: "Проценты заняли весь круг. Строк без процента не попало на колесо: {n}.",
+      rest: "Строки без процента делят между собой остаток: {n} %.",
+      duplicates: "Повторов: {n}.",
+      zero: "С нулевым весом, не на колесе: {n}.",
+      longLink: "Ссылка длинная, {n} символов: мессенджер может её обрезать.",
+      oneIn: "1 из {n}",
+      dropsNow: "вылетит сейчас",
+      wins: "победит в итоге",
+      more: "и ещё {n}",
+      rangeNotInteger: "Нужны целые числа.",
+      rangeEmpty: "«До» должно быть не меньше «От», шаг — от 1.",
+      rangeTooMany: "Получается больше 500 чисел: увеличьте шаг.",
+      fileTooBig: "Файл больше 1 МБ.",
+      saved: "Сохранено",
+      noStorage: "Браузер не даёт сохранять данные. Скопируйте ссылку на колесо.",
+      remove: "Удалить",
+      untitled: "Колесо",
+      spins: "{n} вращений",
+      games: "{n} игр на вылет",
+      colOption: "Вариант",
+      colExpected: "Обещано",
+      colActual: "Выпало",
+      colRange: "Обычный разброс",
+      inside: "в норме",
+      outside: "вне разброса",
+      verdict:
+        "В пределах обычного разброса: {a} из {b}. Границы рассчитаны на 95 случаев из 100, поэтому примерно один вариант из двадцати может выйти за них и у честного колеса.",
+      csvHeader: ["№", "Вариант", "Итог", "Время"],
+      kindWin: "выпал",
+      kindOut: "выбыл",
+      kindLast: "победил",
+      soundOn: "Звук включён",
+      soundOff: "Звук выключен",
+      exitFull: "Выйти из полного экрана",
+      enterFull: "На весь экран",
+      weightOf: "Вес варианта «{n}»",
+    }
+  : {
+      winner: "Winner",
+      out: "Out",
+      last: "Last one standing",
+      place: "place {n}",
+      skip: "Skip the animation",
+      needTwo: "Add at least two entries before spinning.",
+      empty: "The wheel is empty: add entries or bring back the ones that are out.",
+      oneLeft: "One entry is left. Bring everyone back to play again.",
+      truncated: "Lines that did not fit: {n}. The wheel holds 500 entries.",
+      scaled: "The percentages add up to {n}, not 100: they are used as proportions.",
+      crowded:
+        "The percentages take the whole wheel. Lines without a percentage, left off it: {n}.",
+      rest: "Lines without a percentage share the rest: {n}%.",
+      duplicates: "Duplicates: {n}.",
+      zero: "With weight 0, not on the wheel: {n}.",
+      longLink: "The link is {n} characters long: a chat app may cut it.",
+      oneIn: "1 in {n}",
+      dropsNow: "out now",
+      wins: "wins in the end",
+      more: "and {n} more",
+      rangeNotInteger: "Whole numbers only.",
+      rangeEmpty: "“To” must not be smaller than “From”, the step is 1 or more.",
+      rangeTooMany: "That is more than 500 numbers: use a bigger step.",
+      fileTooBig: "The file is larger than 1 MB.",
+      saved: "Saved",
+      noStorage: "The browser does not allow saving. Copy the link to the wheel instead.",
+      remove: "Delete",
+      untitled: "Wheel",
+      spins: "{n} spins",
+      games: "{n} knockout games",
+      colOption: "Entry",
+      colExpected: "Promised",
+      colActual: "Came up",
+      colRange: "Usual spread",
+      inside: "as expected",
+      outside: "outside the spread",
+      verdict:
+        "Within the usual spread: {a} of {b}. The limits cover 95 cases in 100, so about one entry in twenty may fall outside on an honest wheel too.",
+      csvHeader: ["#", "Entry", "Result", "Time"],
+      kindWin: "won",
+      kindOut: "out",
+      kindLast: "last one standing",
+      soundOn: "Sound is on",
+      soundOff: "Sound is off",
+      exitFull: "Exit full screen",
+      enterFull: "Full screen",
+      weightOf: "Weight of “{n}”",
+    };
+
+const label = "block text-sm font-medium text-zinc-700 dark:text-zinc-300";
+const field =
+  "w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const primary =
+  "px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors";
+const ghost =
+  "px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors";
+const chip =
+  "px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors";
+const icon =
+  "flex-none w-11 h-11 inline-flex items-center justify-center rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors";
+const panel = "rounded-2xl border border-zinc-200 dark:border-zinc-700";
+const summary = "cursor-pointer select-none px-4 py-3 text-sm font-medium";
+const body = "px-4 pb-4 space-y-3 text-sm";
+---
+
+<div
+  id="spin-the-wheel"
+  data-lang={lang}
+  data-locale={lang}
+  data-copied-label={ru ? "Скопировано!" : "Copied!"}
+  data-copy-failed-label={ru
+    ? "Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    : "Copy failed. Select the text and press Ctrl+C."}
+  class="space-y-6 scroll-mt-20"
+>
+  <script
+    is:inline
+    type="application/json"
+    data-strings
+    set:html={JSON.stringify(strings).replace(/</g, "\\u003c")}
+  />
+  <div data-grid class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] items-start">
+    <div data-stage class="min-w-0">
+      <p data-title hidden class="mb-3 text-center text-xl font-semibold"></p>
+      <div data-wheel-box class="relative mx-auto w-full max-w-md">
+        <canvas
+          data-canvas
+          tabindex="0"
+          role="button"
+          aria-label={t.wheel}
+          class="aspect-square w-full cursor-pointer rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900 dark:focus-visible:outline-zinc-100"
+        ></canvas>
+        <canvas
+          data-confetti
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 aspect-square w-full"></canvas>
+      </div>
+      <div data-stage-controls class="mx-auto mt-4 w-full max-w-md space-y-3">
+        <div class="flex gap-2">
+          <button data-spin data-idle={t.spin} type="button" class={`${primary} flex-1 min-h-11`}
+            >{t.spin}</button
+          >
+          <button data-sound type="button" aria-pressed="false" aria-label={t.sound} title={t.sound} class={icon}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"></path><path data-sound-on class="hidden" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"></path><path data-sound-off d="m22 9-6 6M16 9l6 6"></path></svg>
+          </button>
+          <button data-full-btn type="button" aria-pressed="false" aria-label={t.full} title={t.full} class={icon}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"></path></svg>
+          </button>
+        </div>
+        <p data-error hidden role="alert" class="text-sm text-red-600 dark:text-red-400"></p>
+        <div
+          data-winner-wrap
+          aria-live="polite"
+          class="min-h-24 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-4 text-center"
+        >
+          <div data-winner-label class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+            {t.result}
+          </div>
+          <div data-winner class="mt-1 text-2xl font-semibold" hidden></div>
+          <div data-winner-empty class="mt-2 text-sm text-zinc-500">{t.placeholder}</div>
+        </div>
+        <button data-stop hidden type="button" class={`${ghost} w-full`}>{t.stop}</button>
+        <div data-out-wrap hidden class="text-sm">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-medium">{t.out}: <span data-out-count class="font-mono"></span></span>
+            <button data-restore type="button" class={chip}>{t.restore}</button>
+          </div>
+          <ol data-out-list class="mt-2 max-h-32 overflow-y-auto space-y-0.5 text-zinc-600 dark:text-zinc-400"></ol>
+        </div>
+      </div>
+    </div>
+
+    <div data-editor class="min-w-0 space-y-4">
+      <div data-ready data-embed-hide role="group" aria-label={t.ready} class="flex flex-wrap gap-1.5">
+        {
+          READY.map(([id, name]) => (
+            <button type="button" data-wheel-load={id} class={chip}>
+              {name}
+            </button>
+          ))
+        }
+      </div>
+      <div class="space-y-2">
+        <label for="stw-entries" class={label}>{t.entries}</label>
+        <textarea
+          id="stw-entries"
+          data-entries
+          rows="8"
+          spellcheck="false"
+          aria-describedby="stw-syntax"
+          class={field}
+          set:text={START.join("\n")}
+        />
+        <p id="stw-syntax" class="text-xs text-zinc-500">{t.syntax}</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-shuffle type="button" class={chip}>{t.shuffle}</button>
+          <button data-sort type="button" class={chip}>{t.sort}</button>
+          <button data-unique type="button" hidden class={chip}>{t.unique}</button>
+          <button data-clear type="button" class={chip}>{t.clear}</button>
+          <button data-file-btn type="button" class={chip}>{t.file}</button>
+          <input data-file type="file" accept=".txt,.csv,.tsv,text/plain,text/csv" aria-label={t.file} tabindex="-1" class="sr-only" />
+          <button data-undo type="button" hidden class={chip}>{t.undo}</button>
+        </div>
+        <p class="text-xs text-zinc-500">
+          {t.sectors} <span data-count class="font-mono">{START.length}</span>
+          <span data-note></span>
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="stw-template" class={label}>{t.template}</label>
+          <select id="stw-template" data-template class={field}>
+            <option value="">{t.pickTemplate}</option>
+            {templates.map((tpl) => <option value={tpl.id}>{tpl.name}</option>)}
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label for="stw-series" class={label}>{t.series}</label>
+          <select id="stw-series" data-series class={field}>
+            <option value="1">{t.once}</option>
+            {[2, 3, 5, 10].map((n) => <option value={n}>{t.times(n)}</option>)}
+            <option value="all">{t.toEnd}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="stw-mode" class={label}>{t.mode}</label>
+        <select id="stw-mode" data-mode class={field}>
+          {
+            Object.entries(t.modes).map(([value, text]) => (
+              <option value={value}>{text}</option>
+            ))
+          }
+        </select>
+      </div>
+
+      <div class="space-y-1">
+        <label for="stw-share" class={label}>{t.share}</label>
+        <div class="flex gap-2">
+          <input id="stw-share" data-share-url type="text" readonly class={`${field} flex-1 font-mono text-xs`} />
+          <button data-share type="button" class={`${primary} shrink-0`}>{t.copy}</button>
+        </div>
+        <p data-share-note hidden class="text-xs text-amber-700 dark:text-amber-400"></p>
+      </div>
+    </div>
+  </div>
+
+  <div data-panels class="grid gap-3 md:grid-cols-2 items-start">
+    <details data-odds-panel class={panel}>
+      <summary class={summary}>{t.odds}</summary>
+      <div class={body}>
+        <div class="max-h-80 overflow-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-zinc-500">
+                <th scope="col" class="py-1 pr-2 font-medium">{t.option}</th>
+                <th scope="col" class="py-1 pr-2 font-medium w-24">{t.weight}</th>
+                <th scope="col" class="py-1 font-medium text-right" data-odds-head>{t.chance}</th>
+              </tr>
+            </thead>
+            <tbody data-odds></tbody>
+          </table>
+        </div>
+        <p data-odds-more hidden class="text-xs text-zinc-500"></p>
+      </div>
+    </details>
+
+    <details class={panel}>
+      <summary class={summary}>{t.numbers}</summary>
+      <div class={body}>
+        <div class="grid grid-cols-3 gap-2">
+          <label class="text-xs text-zinc-500">{t.from}<input data-range-from type="text" inputmode="numeric" value="1" class={`${field} mt-1`} /></label>
+          <label class="text-xs text-zinc-500">{t.to}<input data-range-to type="text" inputmode="numeric" value="100" class={`${field} mt-1`} /></label>
+          <label class="text-xs text-zinc-500">{t.step}<input data-range-step type="text" inputmode="numeric" value="1" class={`${field} mt-1`} /></label>
+        </div>
+        <button data-range-fill type="button" class={ghost}>{t.fill}</button>
+        <p data-range-error hidden role="alert" class="text-sm text-red-600 dark:text-red-400"></p>
+      </div>
+    </details>
+
+    <details class={panel}>
+      <summary class={summary}>{t.settings}</summary>
+      <div class={body}>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="text-xs text-zinc-500">{t.seconds}<input data-seconds type="text" inputmode="numeric" value="5" class={`${field} mt-1`} /></label>
+          <label class="text-xs text-zinc-500">{t.palette}
+            <select data-palette class={`${field} mt-1`}>
+              {Object.entries(t.palettes).map(([value, text]) => <option value={value}>{text}</option>)}
+            </select>
+          </label>
+        </div>
+        <label class="block text-xs text-zinc-500">{t.colors}<input data-colors type="text" placeholder="#0f766e, #b45309, #1d4ed8" class={`${field} mt-1`} /></label>
+        <label class="block text-xs text-zinc-500">{t.title}<input data-title-input type="text" maxlength="80" placeholder={t.titlePh} class={`${field} mt-1`} /></label>
+        <button data-png type="button" data-embed-hide class={ghost}>{t.png}</button>
+      </div>
+    </details>
+
+    <details data-history-panel class={panel}>
+      <summary class={summary}>{t.history} <span data-history-count class="font-mono text-zinc-500"></span></summary>
+      <div class={body}>
+        <p data-history-empty class="text-zinc-500">{t.empty}</p>
+        <div data-history-wrap hidden class="space-y-3">
+          <div class="grid gap-4 sm:grid-cols-2">
+            <ol data-history class="max-h-48 space-y-1 overflow-y-auto"></ol>
+            <div>
+              <p class="mb-1 text-xs text-zinc-500">{t.tally}</p>
+              <ul data-tally class="max-h-44 space-y-1 overflow-y-auto"></ul>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-copy-history type="button" class={chip}>{t.copyHistory}</button>
+            <button data-csv type="button" data-embed-hide class={chip}>{t.csv}</button>
+            <button data-clear-history type="button" class={chip}>{t.clearHistory}</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details data-fair-panel class={panel}>
+      <summary class={summary}>{t.fairness}</summary>
+      <div class={body}>
+        <p class="text-zinc-500">{t.fairnessHint}</p>
+        <div class="flex flex-wrap gap-1.5">
+          {[1000, 10000, 100000].map((n) => (
+            <button data-fair={n} type="button" class={chip}>
+              {n.toLocaleString(ru ? "ru-RU" : "en-US")}
+            </button>
+          ))}
+        </div>
+        <div data-fair-out aria-live="polite" class="space-y-2"></div>
+      </div>
+    </details>
+
+    <details data-saved-panel data-embed-hide class={panel}>
+      <summary class={summary}>{t.saved}</summary>
+      <div class={body}>
+        <div class="flex gap-2">
+          <input data-save-name type="text" maxlength="60" aria-label={t.savedName} placeholder={t.savedName} class={`${field} flex-1`} />
+          <button data-save type="button" class={ghost}>{t.save}</button>
+        </div>
+        <p data-save-status role="status" class="text-xs text-zinc-500">{t.savedHint}</p>
+        <ul data-saved class="space-y-1"></ul>
+      </div>
+    </details>
+
+    <details data-site-panel data-embed-hide class={`${panel} md:col-span-2`}>
+      <summary class={summary}>{t.site}</summary>
+      <div class={body}>
+        <label class="inline-flex items-center gap-2">
+          <input data-only-wheel type="checkbox" checked class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100" />
+          {t.onlyWheel}
+        </label>
+        <div><button data-get-code type="button" class={ghost}>{t.getCode}</button></div>
+        <label for="stw-obs" class="block text-xs text-zinc-500">{t.obs}</label>
+        <div class="flex gap-2">
+          <input id="stw-obs" data-obs-url type="text" readonly class={`${field} flex-1 font-mono text-xs`} />
+          <button data-obs type="button" class={ghost}>{t.copy}</button>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<style is:global>
+  #spin-the-wheel[data-view="wheel"] [data-editor],
+  #spin-the-wheel[data-view="wheel"] [data-panels] {
+    display: none;
+  }
+  #spin-the-wheel[data-view="wheel"] [data-grid] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* OBS browser source: nothing but the wheel on a transparent page. */
+  html[data-wheel-bg="none"],
+  html[data-wheel-bg="none"] body {
+    background: transparent !important;
+    border: 0;
+  }
+  html[data-wheel-bg="none"] [data-embed-footer] {
+    display: none;
+  }
+  [data-stage][data-full] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    overflow: auto;
+    padding: 1rem;
+    background: var(--color-white);
+  }
+  .dark [data-stage][data-full] {
+    background: var(--color-zinc-950);
+  }
+  [data-stage][data-full] [data-title] {
+    font-size: clamp(1.25rem, 4vmin, 2.5rem);
+    margin: 0;
+  }
+  [data-stage][data-full] [data-wheel-box] {
+    flex: none;
+    margin: 0;
+    max-width: none;
+    width: min(calc(100vw - 2rem), max(12rem, calc(100dvh - 16rem)));
+  }
+  [data-stage][data-full] [data-stage-controls] {
+    flex: none;
+    margin: 0;
+  }
+  [data-stage][data-full] [data-winner] {
+    font-size: clamp(1.5rem, 5vmin, 3rem);
+    line-height: 1.15;
+  }
+  @media (orientation: landscape) and (max-height: 560px) {
+    [data-stage][data-full] {
+      flex-flow: row wrap;
+    }
+    [data-stage][data-full] [data-title] {
+      width: 100%;
+    }
+    [data-stage][data-full] [data-wheel-box] {
+      width: min(50vw, calc(100dvh - 2rem));
+    }
+    [data-stage][data-full] [data-stage-controls] {
+      max-width: 40vw;
+    }
+  }
+</style>

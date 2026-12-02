@@ -1,0 +1,116 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/css-box-shadow-generator"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/css-box-shadow-generator" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="css-box-shadow-generator"
+  name="Генератор CSS-теней"
+  heading="Генератор CSS-теней — готовый код box-shadow"
+  title="Генератор CSS box-shadow — визуальный конструктор теней | belun.app"
+  description="Создавайте код CSS box-shadow визуально: смещение, размытие, растяжение, цвет и прозрачность, несколько слоёв."
+  intro="Визуальный конструктор свойства CSS box-shadow. Двигайте ползунки смещения, размытия и растяжения, выберите цвет и прозрачность, включите inset — и скопируйте готовую строку. Несколько слоёв дают мягкую, реалистичную глубину, которой не добиться одной тенью. Превью обновляется, пока вы крутите настройки."
+  relatedTools={[
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Визуальная сборка линейных и радиальных градиентов с готовым кодом.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Конвертер цветов",
+      description: "Конвертация цветов между форматами HEX, RGB, HSL и HSV.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "Минификатор CSS",
+      description: "Минификация и сжатие CSS-кода для уменьшения размера файла.",
+    },
+    {
+      slug: "favicon-generator",
+      category: "dev",
+      name: "Генератор фавиконов",
+      description: "Создание фавиконов из текста или изображения во всех нужных размерах.",
+    },
+  ]}
+>
+  <div
+    id="css-box-shadow-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-5"
+    data-labels='{"layer":"Слой","color":"цвет","remove":"Удалить слой","offsetX":"Сдвиг X","offsetY":"Сдвиг Y","blur":"Размытие","spread":"Растяжение","opacity":"Прозрачн.","copied":"Скопировано!"}'
+  >
+    <div
+      class="flex h-56 sm:h-64 w-full items-center justify-center rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-700/40"
+    >
+      <div
+        data-preview-box
+        aria-label="Превью тени"
+        style="box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.25);"
+        class="h-28 w-44 rounded-xl bg-white"
+      >
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Слои тени</span>
+        <button
+          data-add-layer
+          type="button"
+          class="px-3 py-1.5 text-xs font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >+ Добавить слой</button
+        >
+      </div>
+      <div data-layers class="space-y-3"></div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >box-shadow: 0px 8px 24px 0px rgba(0, 0, 0, 0.25);</code
+      >
+      <button
+        data-copy
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Копировать</button
+      >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Значения box-shadow по умолчанию и привычные настройки</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Растяжение можно не указывать, тогда оно равно нулю. Отсюда и популярность записей из трёх длин
+        вроде 0 4px 12px. В интерфейсах X обычно оставляют нулевым, а Y делают небольшим положительным:
+        свет как будто падает сверху. При размытии 0 тень превращается в резкую копию блока. Дуги
+        border-radius тень повторяет сама, так что неудачные углы видны и в ней. Если тень выглядит
+        грязной, виновата чаще всего слишком высокая непрозрачность, а не размер.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Как дизайн-системы наслаивают тени</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Класс shadow-md в Tailwind состоит из двух слоёв чёрного цвета с непрозрачностью 10%:
+        0 4px 6px -1px и 0 2px 4px -2px. У обоих растяжение отрицательное, поэтому тень не вылезает
+        по бокам. В Material Design на один уровень высоты приходится до трёх слоёв. Маленький резкий
+        слой изображает точку контакта, большой мягкий добавляет рассеянный ореол.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/css-box-shadow-generator/mount";
+  const el = document.getElementById("css-box-shadow-generator");
+  if (el) mount(el);
+</script>

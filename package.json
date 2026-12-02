@@ -1,0 +1,36 @@
+{
+  "name": "belun-site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The belun.app website: free browser tools that work on your files without uploading them",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Dmitriy Semenkevich",
+  "homepage": "https://belun.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/belun-app/site.git"
+  },
+  "bugs": {
+    "url": "https://github.com/belun-app/site/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @belun/web dev",
+    "build": "pnpm --filter @belun/web build",
+    "preview": "pnpm --filter @belun/web preview",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "test": "pnpm test:engines && pnpm test:site",
+    "test:engines": "pnpm --filter @belun/tool-engines test",
+    "test:site": "node --test \"scripts/tests/*.test.mjs\"",
+    "check:processing": "node apps/web/scripts/check-processing.mjs",
+    "check:built": "node apps/web/scripts/check-seo.mjs && node apps/web/scripts/check-meta.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "1.9.4"
+  },
+  "packageManager": "pnpm@9.15.4"
+}

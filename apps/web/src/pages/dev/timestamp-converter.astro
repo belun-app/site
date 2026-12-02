@@ -1,0 +1,170 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/timestamp-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/timestamp-converter" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="timestamp-converter"
+  name="Timestamp Converter"
+  heading="Unix Timestamp Converter — Epoch to Date & Date to Epoch"
+  title="Unix Timestamp Converter — Epoch to Date Online | belun.app"
+  description="Convert Unix timestamps to readable dates and back, in seconds or milliseconds. Shows ISO 8601, UTC, local and relative time."
+  intro="Convert Unix timestamps to readable dates or turn any date into a Unix epoch — instantly in your browser. Paste a timestamp to see the full formatted date, or pick a date to get the corresponding epoch value. Automatically detects whether the input is in seconds or milliseconds."
+  faq={[
+    {
+      question: "Is my timestamp in seconds or milliseconds?",
+      answer: "A 10-digit number is almost certainly Unix seconds (e.g. 1700000000). A 13-digit number is almost certainly milliseconds (e.g. 1700000000000). This tool auto-detects: numbers above 10 billion are treated as milliseconds.",
+    },
+    {
+      question: "Why does the converted time not match my timezone?",
+      answer: "The ISO 8601 and UTC outputs are always in UTC. The 'Local' row shows the time in your browser's current timezone. If you are in UTC+3, your local time will be 3 hours ahead of the UTC output.",
+    },
+    {
+      question: "Can I convert negative timestamps?",
+      answer: "Yes. Negative Unix timestamps represent dates before 1970. For example, -86400 is December 31, 1969 at 00:00:00 UTC.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format and validate JSON in the browser.",
+    },
+    {
+      slug: "uuid-generator",
+      category: "dev",
+      name: "UUID Generator",
+      description: "Generate random UUID v4 identifiers.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes.",
+    },
+  ]}
+>
+  <div id="timestamp-converter" class="space-y-6">
+    <!-- Current timestamp -->
+    <div
+      class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-5 py-4"
+    >
+      <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1 uppercase tracking-wide">
+        Current Unix timestamp
+      </div>
+      <div
+        data-current-ts
+        class="text-3xl font-mono font-bold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100"
+      >
+        —
+      </div>
+    </div>
+
+    <!-- Timestamp → Date -->
+    <div class="space-y-3">
+      <div class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        Unix timestamp → Date
+      </div>
+      <input
+        data-ts-input
+        type="text"
+        inputmode="numeric"
+        placeholder="e.g. 1700000000 or 1700000000000"
+        aria-label="Unix timestamp"
+        spellcheck="false"
+        autocorrect="off"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <p
+        data-ts-error
+        class="hidden text-sm text-red-600 dark:text-red-400"
+      >
+        Not a valid timestamp. Enter a number like 1700000000 (seconds) or 1700000000000 (ms).
+      </p>
+      <div data-ts-result class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+        <table class="w-full text-sm">
+          <tbody>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400 w-32 shrink-0">ISO 8601</td>
+              <td data-ts-iso class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">UTC</td>
+              <td data-ts-utc class="px-4 py-2 text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Local</td>
+              <td data-ts-local class="px-4 py-2 text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Relative</td>
+              <td data-ts-relative class="px-4 py-2 text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Milliseconds</td>
+              <td data-ts-ms class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Date → Timestamp -->
+    <div class="space-y-3">
+      <div class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        Date → Unix timestamp
+      </div>
+      <input
+        data-date-input
+        type="datetime-local"
+        aria-label="Date and time"
+        class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <p
+        data-date-error
+        class="hidden text-sm text-red-600 dark:text-red-400"
+      >
+        Could not parse this date. Try a different format.
+      </p>
+      <div data-date-result class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden">
+        <table class="w-full text-sm">
+          <tbody>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400 w-36 shrink-0">Unix (seconds)</td>
+              <td data-date-sec class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Unix (ms)</td>
+              <td data-date-ms class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-800">
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">ISO 8601</td>
+              <td data-date-iso class="px-4 py-2 font-mono text-zinc-900 dark:text-zinc-100 break-all"></td>
+            </tr>
+            <tr>
+              <td class="px-4 py-2 text-zinc-500 dark:text-zinc-400">Relative</td>
+              <td data-date-relative class="px-4 py-2 text-zinc-900 dark:text-zinc-100"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/timestamp-converter/mount";
+  const el = document.getElementById("timestamp-converter");
+  if (el) mount(el);
+</script>

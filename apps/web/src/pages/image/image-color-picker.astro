@@ -1,0 +1,495 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+import {
+  CSS_KEYWORD_COUNT,
+  MIXED_SPREAD,
+  SAMPLE_BASE_HEX,
+  formatRows,
+  namedRows,
+  sampleRows,
+} from "../../lib/color-picker-tables";
+
+const FORMATS = formatRows("en");
+const SAMPLES = sampleRows();
+const NAMED = namedRows();
+const LAST = SAMPLES[SAMPLES.length - 1];
+const sizeLabel = (n: number) => (n === 1 ? "1 pixel" : `${n}×${n} average`);
+
+const th = "text-left font-medium px-2 sm:px-3 py-2 border-b border-zinc-200 dark:border-zinc-700";
+const td = "px-2 sm:px-3 py-2 border-b border-zinc-100 dark:border-zinc-800 align-top";
+const mono = "font-mono text-[13px]";
+const note = "block text-xs text-zinc-500 dark:text-zinc-400 tabular-nums";
+const dot = "inline-block w-3 h-3 rounded-sm align-middle mr-1.5 border border-zinc-300";
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+const select =
+  "min-h-11 px-3 py-2 text-sm rounded-lg border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/image-color-picker/"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/image-color-picker/" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="image-color-picker"
+  name="Image Color Picker"
+  heading="Image Color Picker — Get HEX, RGB & Color Names From Any Image"
+  title="Image Color Picker — HEX, RGB & Color Name From Any Image"
+  description="Click a pixel or average a 5×5 area to get HEX, RGB, HSL, OKLCH and the closest CSS color name. Paste a screenshot, export the palette."
+  intro="One click gives six codes (HEX, RGB, HSL, HSV, CMYK and OKLCH) and the closest CSS color name. The main colors of the image are collected into a palette you can copy as a HEX list, CSS or SCSS variables, a Tailwind theme or JSON."
+  howTo={[
+    {
+      name: "Load or paste an image",
+      text: "Click the upload area, drop an image on it, or paste a screenshot from the clipboard. It opens at once, with nothing sent to a server.",
+    },
+    {
+      name: "Hover to zoom, click to pick",
+      text: "Move the cursor over the image and watch the magnifier show the surrounding pixels, then click the pixel you want. On a phone, drag a finger and lift it to pick. With the keyboard, focus the image, move with the arrows and press Enter.",
+    },
+    {
+      name: "Copy the color code",
+      text: "Each format has its own copy button, and the closest CSS color name is below the swatch. Recent picks stay in the history row, also after you open another image, so you can compare shades.",
+    },
+  ]}
+  faq={[
+    {
+      question: "How do I find the name of a color in an image?",
+      answer: `Pick the color and read the line under the swatch: it shows the closest of the ${NAMED.length} CSS named colors with its HEX and the distance ΔE. ΔE 0 is an exact match, and below about 2 most people see no difference. A larger number means the name is only the nearest family, such as cadetblue for #3FA2C4 (ΔE 5.4).`,
+    },
+    {
+      question: "How do I pick a single-pixel detail, like a thin border?",
+      answer: "Use the magnifier. It shows an 11×11 pixel area around the cursor with the target pixel outlined in the center, so you can position the crosshair on exactly one pixel before clicking.",
+    },
+    {
+      question: "Which image formats can I pick colors from?",
+      answer: "Anything your browser can decode: JPG, PNG, WebP, GIF, BMP, SVG, and AVIF in modern browsers. Images up to about 16.7 megapixels, a 5K screenshot included, keep every pixel. Larger photos are scaled down without blending, so each pixel you pick is still a real pixel of the file.",
+    },
+    {
+      question: "Can I pick several colors and compare them?",
+      answer: "Yes. Each click adds the color to a history row of up to 12 swatches, and clicking any swatch brings its values back, so you can build a palette from one photo.",
+    },
+    {
+      question: "How do I pick a color from an image on my phone?",
+      answer: "Open the image from your gallery with the upload area, then drag a finger over it. A round loupe floats above your finger, so the pixel stays visible, and the color is picked when you lift the finger.",
+    },
+    {
+      question: "How do I get the color code from a screenshot?",
+      answer: "Take the screenshot to the clipboard (PrtSc or Win+Shift+S on Windows, Cmd+Ctrl+Shift+4 on a Mac), then press Ctrl+V or Cmd+V on this page. No file needs to be saved; click the pixel to read its code.",
+    },
+    {
+      question: "How do I extract a color palette from an image?",
+      answer: "Load the image and the palette row fills with up to 8 of its main colors, most common first, each with its share of the image. Click a swatch to see its codes. Choose a format next to Copy palette: a HEX list, CSS custom properties, SCSS variables, a Tailwind v4 @theme block or a JSON array.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+    {
+      slug: "color-palette-generator",
+      category: "dev",
+      name: "Color Palette Generator",
+      description: "Generate harmonious color palettes from a base color.",
+    },
+    {
+      slug: "color-contrast-checker",
+      category: "dev",
+      name: "Color Contrast Checker",
+      description: "Check color contrast against WCAG accessibility standards.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop images to a custom rectangle or fixed aspect ratio.",
+    },
+  ]}
+>
+  <div slot="lead">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-6 text-zinc-700 dark:text-zinc-300">
+        <strong>To get the color code from an image,</strong> open it here or press Ctrl+V with
+        a screenshot, click the pixel and copy the HEX. For a photo or a JPEG, set Sample to
+        5×5 average first. A single JPEG pixel carries compression noise, so the average is
+        closer to the color you see.
+      </p>
+      <p class="text-xs leading-5 text-zinc-500 dark:text-zinc-400">
+        <a href="#color-formats" class={link}>Which format to copy ↓</a> ·
+        <a href="#sample-size" class={link}>one pixel or an average ↓</a> ·
+        <a href="#css-color-names" class={link}>{NAMED.length} CSS color names ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="image-color-picker" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." data-msg-paste-empty="No image on the clipboard. Copy a screenshot, then press Ctrl+V." data-msg-paste-denied="The browser did not allow reading the clipboard. Press Ctrl+V instead." data-label-transparent="transparent" data-label-exact="CSS name:" data-label-nearest="Closest CSS name:" class="space-y-4">
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      aria-label="Upload an image: press Enter to choose a file"
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-12 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 focus-visible:outline-2 focus-visible:outline-zinc-500 transition-colors ring-zinc-900 dark:ring-zinc-100"
+    >
+      <p class="text-sm font-medium">Click to choose an image — or drag & drop it here</p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        JPG, PNG, WebP, GIF, BMP, SVG, AVIF · or press Ctrl+V to paste a screenshot · processed in your browser, never uploaded
+      </p>
+    </div>
+
+    <button
+      data-paste-btn="start"
+      type="button"
+      hidden
+      class="min-h-11 px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+    >
+      Paste image
+    </button>
+
+    <input aria-label="Choose a file" data-file-input type="file" accept="image/*" class="sr-only" tabindex="-1" aria-hidden="true" />
+
+    <div
+      data-error
+      role="alert"
+      class="hidden text-xs px-3 py-2 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50"
+    >
+    </div>
+
+    <div data-workspace class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 max-w-xl">
+          Hover or drag a finger to magnify, click or lift to pick. On the focused image, arrows move by a pixel (Shift: 10) and Enter picks.
+        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-2 text-sm">
+            <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Sample</span>
+            <select data-sample class={select}>
+              {SAMPLES.map((r) => <option value={r.size}>{sizeLabel(r.size)}</option>)}
+            </select>
+          </label>
+          <button
+            data-paste-btn
+            type="button"
+            hidden
+            class="min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Paste image
+          </button>
+          <button
+            data-change-btn
+            type="button"
+            class="min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Change image
+          </button>
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-[1fr_auto]">
+        <div
+          data-stage
+          class="relative rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-zinc-900"
+        >
+          <canvas
+            data-canvas
+            tabindex="0"
+            role="img"
+            aria-label="Image. Use the arrow keys to move the cursor and Enter to pick a color."
+            class="block max-w-full max-h-[70vh] w-auto h-auto cursor-crosshair mx-auto touch-none focus-visible:outline-2 focus-visible:outline-zinc-500"
+          ></canvas>
+          <div
+            data-marker
+            hidden
+            class="pointer-events-none absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white outline outline-2 outline-zinc-900"
+          ></div>
+          <canvas
+            data-touch-loupe
+            width="224"
+            height="224"
+            hidden
+            aria-hidden="true"
+            class="pointer-events-none absolute w-28 h-28 rounded-full border-2 border-white shadow-lg"
+          ></canvas>
+        </div>
+        <div class="flex md:flex-col items-center gap-2">
+          <canvas
+            data-zoom
+            width="132"
+            height="132"
+            role="img"
+            aria-label="Magnified pixels around the cursor"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+          ></canvas>
+          <div data-live class="text-xs font-mono text-zinc-500 dark:text-zinc-400">—</div>
+        </div>
+      </div>
+
+      <div
+        data-swatch
+        aria-live="polite"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 h-16 flex items-center justify-center font-mono text-sm bg-zinc-50 dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400"
+      >
+        Click the image to pick a color
+      </div>
+      <p data-name class="-mt-2 min-h-4 text-xs font-mono text-zinc-500 dark:text-zinc-400"></p>
+      <p
+        data-mixed
+        hidden
+        class="text-xs px-3 py-2 rounded-lg text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50"
+      >
+        This square crosses an edge or a texture, so the average blends two colors. Switch to 1
+        pixel or click inside a flat area.
+      </p>
+
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">HEX</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-hex class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="hex"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">RGB</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-rgb class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="rgb"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">HSL</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-hsl class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="hsl"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">HSV</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-hsv class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="hsv"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">CMYK</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-cmyk class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="cmyk"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">OKLCH</div>
+          <div class="flex items-center justify-between gap-2">
+            <code data-oklch class="text-sm min-w-0 wrap-anywhere">—</code>
+            <button
+              data-copy="oklch"
+              type="button"
+              class="shrink-0 min-h-11 px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Main colors in the image</div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select data-palette-format aria-label="Palette format" class={select}>
+              <option value="hex">HEX list</option>
+              <option value="css">CSS variables</option>
+              <option value="scss">SCSS variables</option>
+              <option value="tailwind">Tailwind v4 @theme</option>
+              <option value="json">JSON array</option>
+            </select>
+            <button
+              data-copy-palette
+            type="button"
+            class="min-h-11 px-4 py-2 text-sm font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+              Copy palette
+            </button>
+          </div>
+        </div>
+        <div data-palette class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">Recent picks</div>
+        <div data-history class="flex flex-wrap gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section id="color-formats">
+      <h2 class="text-xl font-semibold mb-2">One color in seven formats: which to copy</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        All seven describe the same pixel, {FORMATS[0].value}, computed by the code the picker
+        runs. The choice depends on where you paste it. When in doubt, take HEX. A transparent
+        pixel keeps its alpha, as #RRGGBBAA and rgba().
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Color formats table">
+        <table class="text-sm min-w-full">
+          <thead>
+            <tr><th class={th}>Format</th><th class={th}>Value</th><th class={th}>Use it for</th></tr>
+          </thead>
+          <tbody>
+            {
+              FORMATS.map((r) => (
+                <tr>
+                  <td class={td}>{r.format}</td>
+                  <td class={`${td} ${mono}`}>{r.value}</td>
+                  <td class={td}>{r.use}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="sample-size">
+      <h2 class="text-xl font-semibold mb-2">One pixel or an average: what each sample reads</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        An average is the mean color of a square around the pixel, like Sample Size of the
+        Photoshop eyedropper. Below are two 11×11 test patches, read by the picker's engine at
+        the center pixel. The first is a flat <span class={mono}>{SAMPLE_BASE_HEX}</span> fill with up to ±4 units of JPEG-like
+        noise. The second is the same fill with a white area three pixels right of the center.
+        Spread is the largest channel range inside the square; above {MIXED_SPREAD} the tool
+        shows the edge warning.
+      </p>
+      <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Sample size table">
+        <table class="text-sm min-w-full">
+          <thead>
+            <tr>
+              <th class={th}>Sample</th>
+              <th class={th}>Flat fill</th>
+              <th class={th}>Near an edge</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              SAMPLES.map((r) => (
+                <tr>
+                  <td class={td}>{sizeLabel(r.size)}</td>
+                  <td class={td}>
+                    <span class={`${mono} whitespace-nowrap`}>
+                      <span class={dot} style={`background:${r.flatHex}`} />
+                      {r.flatHex}
+                    </span>
+                    <span class={note}>spread {r.flatSpread}</span>
+                  </td>
+                  <td class={td}>
+                    <span class={`${mono} whitespace-nowrap`}>
+                      <span class={dot} style={`background:${r.edgeHex}`} />
+                      {r.edgeHex}
+                    </span>
+                    <span class={note}>
+                      spread {r.edgeSpread}{r.edgeMixed ? ", warning" : ""}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mt-4 max-w-2xl">
+        On the flat fill one pixel misses the true color by a few units, and the 11×11 average
+        lands on {LAST.flatHex}. Next to the edge the bigger squares take in white and drift
+        towards {LAST.edgeHex}. Use 5×5 on photos and flat areas, 1 pixel on logos, text and thin
+        lines.
+      </p>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why a picked color can differ from the original</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Screen eyedroppers such as Digital Color Meter on macOS or the PowerToys picker on Windows
+        sample the display, not the file. On a wide-gamut screen, which most MacBooks since 2016
+        have, a tool without color management can read sRGB #FF0000 as roughly #FB0007. Sampling
+        the decoded file data avoids that shift.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Shape and text edges carry a blend of one to three pixels from anti-aliasing, and those
+        in-between shades are not part of the design. JPEG compression adds noise near hard
+        edges, so adjacent pixels in a flat area may read #2A6FD1, #2B70D2 and #2A6ED0. Sample the
+        center of a solid region, or request a PNG. Images with a wide-gamut profile such as
+        Display P3 are converted to sRGB by the browser, which also changes the numbers slightly.
+      </p>
+    </section>
+
+    <section id="css-color-names">
+      <h2 class="text-xl font-semibold mb-2">CSS color names with HEX and RGB</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        CSS has {CSS_KEYWORD_COUNT} color keywords for {NAMED.length} distinct values: aqua and cyan, fuchsia and
+        magenta, and the seven gray and grey pairs are the same colors. The picker shows the
+        closest of them for every pick, measured in OKLab.
+      </p>
+      <details class="group">
+        <summary class="cursor-pointer select-none min-h-11 inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg border border-zinc-300 dark:border-zinc-600 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+          Show all {NAMED.length} names
+        </summary>
+        <ul class="mt-4 grid gap-x-4 gap-y-2 grid-cols-1 min-[420px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 text-xs">
+          {
+            NAMED.map((c) => (
+              <li class="flex items-center gap-2 min-w-0">
+                <span
+                  class="shrink-0 w-7 h-7 rounded-md border border-zinc-200 dark:border-zinc-700"
+                  style={`background:${c.hex}`}
+                />
+                <span class="min-w-0">
+                  <span class="block font-medium break-words">{c.names}</span>
+                  <span class="block text-zinc-500 dark:text-zinc-400 font-mono">
+                    {c.hex} · {c.rgb}
+                  </span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/image-color-picker/mount";
+  const el = document.getElementById("image-color-picker");
+  if (el) mount(el);
+</script>

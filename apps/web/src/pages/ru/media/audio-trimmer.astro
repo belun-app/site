@@ -1,0 +1,288 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+
+const labels = {
+  unsupported:
+    "Этот браузер не умеет декодировать звук. Попробуйте свежий Chrome, Edge, Firefox или Safari.",
+  idle: "Перетащите файл MP3, WAV, M4A, OGG или FLAC, чтобы начать.",
+  reading: "Читаем файл…",
+  decoding: "Декодируем звук…",
+  notAudio: "Это не похоже на аудиофайл. Выберите MP3, WAV, M4A, OGG или FLAC.",
+  decodeFailed: "Браузер не смог декодировать файл. Сначала переведите его в MP3 или WAV.",
+  empty: "В файле нет звука.",
+  ready: "Тяните маркеры по осциллограмме или введите точные таймкоды ниже.",
+  losslessReady: "Это MP3 — обрезка копирует исходные кадры целиком, без перекодирования.",
+  noLossless:
+    "Для этого формата копия без потерь недоступна, но экспорт в WAV работает с любым файлом.",
+  fadeNote: "Копия MP3 без потерь не умеет накладывать фейды — для них скачайте WAV.",
+  encoding: "Собираем файл…",
+  exportFailed: "Не удалось собрать файл. Попробуйте более короткий фрагмент.",
+  snapped: "Выровнено по ближайшему кадру MP3:",
+  play: "Прослушать фрагмент",
+  stop: "Стоп",
+  mono: "Моно",
+  stereo: "Стерео",
+  khz: "кГц",
+  kbps: "кбит/с",
+};
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/media/audio-trimmer"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/media/audio-trimmer" }]}
+  category="media"
+  categoryLabel="Медиаинструменты"
+  slug="audio-trimmer"
+  name="Обрезка аудио (обрезать MP3)"
+  heading="Обрезка аудио онлайн — обрезать MP3 без перекодирования"
+  title="Обрезать MP3 онлайн — обрезка аудио в браузере | belun.app"
+  description="Обрежьте MP3, WAV или M4A в браузере: маркеры на осциллограмме, точные таймкоды, фейды. MP3 — без перекодирования, файл не уходит на сервер."
+  intro="Загрузите аудиофайл, растяните два маркера по осциллограмме и скачайте только нужный фрагмент. MP3 обрезается копированием целых MPEG-кадров, поэтому сохранённый звук побитово совпадает с исходным: ни перекодирования, ни потери качества. Всё считается в самой вкладке через Web Audio API — файл никуда не загружается, значит нет ни ограничения на размер, ни очереди, ни следов на чужом сервере."
+  faq={[
+    {
+      question: "Почему срез MP3 сдвинулся на несколько миллисекунд?",
+      answer: "Копия без потерь может начинаться и заканчиваться только на границе кадра MP3. В кадре 1152 сэмпла, около 26 мс при 44,1 кГц, поэтому маркеры выравниваются по ближайшей границе, а строка статуса показывает, куда они встали. Для среза внутри этих 26 мс скачивайте WAV: он точен до одного сэмпла.",
+    },
+    {
+      question: "Какой максимальный размер файла?",
+      answer: "В самом инструменте ограничения нет, потолок задаёт оперативная память устройства. Декодированный звук хранится 32-битными числами с плавающей точкой, и стерео 44,1 кГц занимает около 21 МБ на минуту, то есть получасовая запись просит примерно 635 МБ. Копия кадров MP3 почти не тратит память, но осциллограмму рисует декодированная версия.",
+    },
+    {
+      question: "Какие форматы можно загрузить?",
+      answer: "Любые, которые умеет декодировать браузер: MP3, WAV, M4A/AAC, OGG, Opus, FLAC и звук в WebM. Копирование кадров без потерь работает только с MP3, потому что опирается на структуру MPEG-кадров. Для WAV, M4A или FLAC кнопка MP3 скрывается и остаётся экспорт в WAV.",
+    },
+    {
+      question: "Откуда щелчок в начале обрезанного MP3?",
+      answer: "Из-за резервуара битов MP3: кадр Layer III может хранить часть своих данных в предыдущих кадрах, а при обрезке они остаются за бортом. Первый кадр тогда декодируется с коротким сбоем. Начните выделение в тихом месте или возьмите WAV с коротким фейдом в начале.",
+    },
+    {
+      question: "Почему WAV получился намного больше исходного MP3?",
+      answer: "WAV хранит каждый сэмпл без сжатия: 16 бит, стерео, 44,1 кГц дают около 10,6 МБ на минуту независимо от источника. Четырёхминутный трек, который весил 4,8 МБ в MP3 на 160 кбит/с, превращается примерно в 42 МБ. Инструмент показывает будущий размер WAV рядом с выделением.",
+    },
+    {
+      question: "Можно вырезать кусок из середины, а не оставить его?",
+      answer: "В один проход нет: инструмент оставляет выделенное, а не удаляет. Чтобы выбросить середину, сохраните отдельно часть до неё и часть после, а затем склейте два файла. Для MP3 подойдёт и простая склейка: команда copy /b часть1.mp3 + часть2.mp3 итог.mp3 в Windows даёт рабочий файл, хотя на стыке может быть короткий щелчок.",
+    },
+    {
+      question: "Остаются ли в обрезанном MP3 название, исполнитель и обложка?",
+      answer: "Нет. Теги ID3 лежат вне звуковых кадров и намеренно отбрасываются вместе с заголовком Xing, который описывает исходную длительность: если его перенести, плееры покажут неверное время. Теги можно вписать заново в плеере или менеджере музыки, самого звука это не касается.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Диктофон онлайн",
+      description: "Запись с микрофона с живой осциллограммой и скачиванием в WebM или WAV.",
+    },
+    {
+      slug: "screen-recorder",
+      category: "media",
+      name: "Запись экрана",
+      description: "Запись экрана, окна или вкладки со звуком и скачивание файла WebM.",
+    },
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Метроном онлайн",
+      description: "Клик с тап-темпом, размерами, дроблением и акцентом на любой доле.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Проверка микрофона",
+      description: "Уровень сигнала и перегрузка — проверьте до того, как начнёте запись.",
+    },
+    {
+      slug: "text-to-speech",
+      category: "utility",
+      name: "Текст в речь",
+      description: "Озвучивание набранного текста прямо в браузере.",
+    },
+  ]}
+>
+  <div id="audio-trimmer" class="space-y-5" data-labels={JSON.stringify(labels)}>
+    <!-- Область загрузки -->
+    <div
+      data-drop-zone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-8 text-center transition-colors"
+    >
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-3">
+        Перетащите аудиофайл сюда или
+      </p>
+      <label
+        class="inline-block cursor-pointer px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Выбрать файл
+        <input aria-label="Выбрать файл"
+          data-file-input
+          type="file"
+          accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.opus,.flac"
+          class="sr-only"
+        />
+      </label>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500 mt-3">
+        MP3, WAV, M4A, OGG, FLAC — файл остаётся на вашем устройстве, никуда не отправляется.
+      </p>
+    </div>
+
+    <p data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400"></p>
+
+    <!-- Редактор -->
+    <div data-editor class="hidden space-y-5">
+      <!-- Сведения о файле -->
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-3"
+      >
+        <p data-info-name class="text-sm font-medium break-all"></p>
+        <dl class="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-x-4 gap-y-2 text-xs">
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Формат</dt>
+            <dd data-info-format class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Длительность</dt>
+            <dd data-info-duration class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Частота</dt>
+            <dd data-info-samplerate class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Каналы</dt>
+            <dd data-info-channels class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+          <div>
+            <dt class="uppercase tracking-wide text-zinc-400">Битрейт</dt>
+            <dd data-info-bitrate class="font-medium text-zinc-700 dark:text-zinc-300">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Осциллограмма -->
+      <canvas
+        data-waveform
+        aria-label="Осциллограмма с перетаскиваемым выделением для обрезки"
+        class="h-32 w-full touch-none rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
+      ></canvas>
+
+      <!-- Таймкоды и фейды -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-sm mb-1" for="trim-start">Начало</label>
+          <input
+            id="trim-start"
+            data-start-input
+            type="text"
+            inputmode="decimal"
+            placeholder="0:00.000"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-sm mb-1" for="trim-end">Конец</label>
+          <input
+            id="trim-end"
+            data-end-input
+            type="text"
+            inputmode="decimal"
+            placeholder="0:30.000"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-sm mb-1" for="trim-fade-in">Фейд в начале (с)</label>
+          <input
+            id="trim-fade-in"
+            data-fade-in
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+        <div>
+          <label class="block text-sm mb-1" for="trim-fade-out">Фейд в конце (с)</label>
+          <input
+            id="trim-fade-out"
+            data-fade-out
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="0"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+        </div>
+      </div>
+
+      <!-- Сводка по выделению -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">С</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-start>0:00.000</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">По</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-end>0:00.000</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Останется</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-length>0:00.000</span></div>
+        </div>
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3">
+          <div class="text-xs uppercase tracking-wide text-zinc-400">Размер WAV</div>
+          <div class="text-base font-semibold tabular-nums"><span data-out-size>0 B</span></div>
+        </div>
+      </div>
+
+      <!-- Действия -->
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-btn-play
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Прослушать фрагмент
+        </button>
+        <button
+          data-btn-reset
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Выделить всё
+        </button>
+        <button
+          data-btn-mp3
+          type="button"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Скачать MP3 (без потерь)
+        </button>
+        <button
+          data-btn-wav
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+        >
+          Скачать WAV
+        </button>
+        <button
+          data-btn-clear
+          type="button"
+          class="hidden px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Сбросить
+        </button>
+      </div>
+
+      <p data-note class="hidden text-xs text-amber-600 dark:text-amber-400"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/audio-trimmer/mount";
+  const el = document.getElementById("audio-trimmer");
+  if (el) mount(el);
+</script>

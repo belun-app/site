@@ -1,0 +1,520 @@
+---
+import {
+  frequencyPresets,
+  hearingRangeByAge,
+  tuningPresets,
+} from "@belun/tool-engines/media/online-tone-generator";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const presets = frequencyPresets();
+const tunings = tuningPresets();
+const hearing = hearingRangeByAge();
+
+const bands = [
+  {
+    range: "20–60 Hz",
+    name: "Sub-bass",
+    note: "Felt in the chest. Most laptop and phone speakers produce nothing here at all.",
+  },
+  {
+    range: "60–250 Hz",
+    name: "Bass",
+    note: "Kick drum, bass guitar, the lower half of a male voice. Room modes live here.",
+  },
+  {
+    range: "250–500 Hz",
+    name: "Low midrange",
+    note: "Body of most instruments. Too much of it sounds boxy.",
+  },
+  {
+    range: "500 Hz–2 kHz",
+    name: "Midrange",
+    note: "Where speech intelligibility is decided, and where the ear is already sensitive.",
+  },
+  {
+    range: "2–4 kHz",
+    name: "Upper midrange",
+    note: "Peak ear sensitivity. A baby's cry and a smoke alarm both sit here on purpose.",
+  },
+  {
+    range: "4–6 kHz",
+    name: "Presence",
+    note: "Consonants, attack, clarity. The 4 kHz notch of noise damage starts here.",
+  },
+  {
+    range: "6–20 kHz",
+    name: "Treble and air",
+    note: "Cymbals, sibilance, hiss. The first band to go with age.",
+  },
+];
+
+const labels = {
+  unsupported: "This browser has no Web Audio support, so no tone can be generated.",
+  idle: "Press Play, or hit the space bar. Turn your volume down first.",
+  playing: "Playing. Space stops it, the arrow keys move the frequency.",
+  stopped: "Stopped.",
+  sweeping: "Sweeping {from} to {to} over {seconds} s.",
+  sweepDone: "Sweep finished.",
+  play: "Play",
+  stop: "Stop",
+  sweep: "Play sweep",
+  invalid: "Enter a frequency in hertz (1–20000) or a note name such as A4.",
+  centsSharp: "{cents} cents sharp of {note}",
+  centsFlat: "{cents} cents flat of {note}",
+  inTune: "{note}, in tune",
+  left: "L",
+  right: "R",
+  silent: "silent",
+  unitHz: "Hz",
+  unitKHz: "kHz",
+  unitMeters: "m",
+  unitCentimeters: "cm",
+};
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const ghostButton =
+  "px-3 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/media/online-tone-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/media/online-tone-generator" }]}
+  category="media"
+  categoryLabel="Media Tools"
+  slug="online-tone-generator"
+  name="Online Tone Generator"
+  heading="Online Tone Generator — Sine Wave, 1 Hz to 20 kHz"
+  title="Online Tone Generator — Sine Wave Hz Test | belun.app"
+  description="Free online tone generator: play any frequency from 1 Hz to 20 kHz as sine, square, sawtooth or triangle, with volume, balance and a sweep."
+  intro="A frequency generator that runs on your browser's own audio engine, so there is nothing to download and no sound file to stream. Type a frequency in hertz or a note name like A4, pick a waveform, and send the tone to both speakers or just one. The slider is logarithmic, so the musically useful 100 Hz to 2 kHz region gets the middle of the travel instead of the first few millimetres, and a built-in sweep walks 20 Hz to 20 kHz at equal time per octave for hearing and speaker checks."
+  faq={[
+    {
+      question: "Why does nothing come out at 20 Hz?",
+      answer: "Because small speakers cannot move enough air that low. A 20 Hz wave is about 17 metres long in air at 20 °C, and laptop, phone and most bookshelf speakers reproduce very little of it. What you hear at the bottom of the range is often a harmonic, not the 20 Hz tone itself.",
+    },
+    {
+      question: "What does the cents reading mean?",
+      answer: "How far your frequency sits from the nearest equal-tempered note, in hundredths of a semitone. Anything within 5 cents is shown as in tune. The notes are counted from A4 = 440 Hz, the ISO 16 standard, so an instrument tuned to A = 415 or 442 reads flat or sharp here.",
+    },
+    {
+      question: "What is the difference between the waveforms?",
+      answer: "A sine wave holds one frequency. A square wave adds every odd harmonic and a sawtooth every harmonic, so a 10 kHz square also plays 30 kHz and 50 kHz, which makes it useless for finding the top of your hearing. Use sine for any test. Each shape is level-trimmed, so switching does not jump in loudness.",
+    },
+    {
+      question: "Why does the sweep get faster as it rises?",
+      answer: "It does not: it spends equal time per octave, and each octave holds twice the hertz of the one below. A 20 Hz to 20 kHz sweep is 9.97 octaves, so a 30-second run gives about three seconds each to 20–40 Hz and to 10–20 kHz. A linear sweep would give the bottom three octaves about 0.2 seconds in total.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "online-metronome",
+      category: "media",
+      name: "Online Metronome",
+      description: "BPM click with tap tempo, time signatures and per-beat accents.",
+    },
+    {
+      slug: "microphone-test",
+      category: "system",
+      name: "Microphone Test",
+      description: "Check your mic input level and latency before you record.",
+    },
+    {
+      slug: "voice-recorder",
+      category: "media",
+      name: "Online Voice Recorder",
+      description: "Record your microphone with a live waveform, then download WebM or WAV.",
+    },
+    {
+      slug: "audio-trimmer",
+      category: "media",
+      name: "Audio Trimmer (MP3 Cutter)",
+      description: "Cut MP3, WAV and M4A on a waveform — no upload.",
+    },
+  ]}
+>
+  <div id="online-tone-generator" class="space-y-6" data-labels={JSON.stringify(labels)}>
+    <div
+      class="rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-5"
+    >
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="flex items-baseline gap-2">
+            <span
+              data-freq-display
+              class="text-6xl font-semibold tabular-nums tracking-tight text-zinc-900 dark:text-zinc-100"
+              >440</span
+            >
+            <span data-freq-unit class="text-sm font-medium text-zinc-500 dark:text-zinc-400"
+              >Hz</span
+            >
+          </div>
+          <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <span data-note class="font-medium text-zinc-700 dark:text-zinc-300">A4, in tune</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            data-btn-play
+            type="button"
+            aria-pressed="false"
+            class="px-7 py-3 text-base font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            Play
+          </button>
+          <button
+            data-btn-sweep
+            type="button"
+            class="px-5 py-3 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50"
+          >
+            Play sweep
+          </button>
+        </div>
+      </div>
+
+      <canvas
+        data-scope
+        width="900"
+        height="130"
+        aria-hidden="true"
+        class="w-full h-[130px] rounded-xl bg-zinc-50 dark:bg-zinc-800/60"></canvas>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          data-freq-step="-1"
+          type="button"
+          aria-label="Lower the frequency by 1 Hz"
+          class={ghostButton}>−1 Hz</button
+        >
+        <input
+          data-freq-slider
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          value="615"
+          aria-label="Frequency, logarithmic scale from 1 Hz to 20 kHz"
+          class="flex-1 min-w-48 accent-zinc-900 dark:accent-zinc-100"
+        />
+        <button
+          data-freq-step="1"
+          type="button"
+          aria-label="Raise the frequency by 1 Hz"
+          class={ghostButton}>+1 Hz</button
+        >
+        <input
+          data-freq-input
+          type="text"
+          inputmode="decimal"
+          value="440"
+          aria-label="Frequency in hertz, or a note name such as A4"
+          class={`w-24 tabular-nums ${inputClass}`}
+        />
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Transpose</span>
+        <button data-semitone="-12" type="button" class={ghostButton}>−1 oct</button>
+        <button data-semitone="-1" type="button" class={ghostButton}>−1 semitone</button>
+        <button data-semitone="1" type="button" class={ghostButton}>+1 semitone</button>
+        <button data-semitone="12" type="button" class={ghostButton}>+1 oct</button>
+      </div>
+
+      <p data-status aria-live="polite" class="text-sm text-zinc-500 dark:text-zinc-400">
+        Press Play, or hit the space bar. Turn your volume down first.
+      </p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <label class="block space-y-1">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Waveform</span>
+        <select data-waveform class={`w-full ${inputClass}`}>
+          <option value="sine">Sine (pure tone)</option>
+          <option value="square">Square</option>
+          <option value="sawtooth">Sawtooth</option>
+          <option value="triangle">Triangle</option>
+        </select>
+      </label>
+
+      <label class="block space-y-1">
+        <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Channel</span>
+        <select data-channel class={`w-full ${inputClass}`}>
+          <option value="both">Both speakers</option>
+          <option value="left">Left only</option>
+          <option value="right">Right only</option>
+        </select>
+      </label>
+
+      <label class="block space-y-1">
+        <span class="flex items-baseline justify-between gap-2">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Volume</span>
+          <span data-volume-display class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
+            >40%</span
+          >
+        </span>
+        <input
+          data-volume
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          value="40"
+          class="w-full h-10 accent-zinc-900 dark:accent-zinc-100"
+        />
+      </label>
+
+      <label class="block space-y-1">
+        <span class="flex items-baseline justify-between gap-2">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Balance</span>
+          <span data-balance-display class="text-xs tabular-nums text-zinc-500 dark:text-zinc-400"
+            >0</span
+          >
+        </span>
+        <input
+          data-balance
+          type="range"
+          min="-100"
+          max="100"
+          step="1"
+          value="0"
+          aria-label="Left and right balance"
+          class="w-full h-10 accent-zinc-900 dark:accent-zinc-100"
+        />
+      </label>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Period</div>
+        <div class="text-lg tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-period>2.27</span><span class="text-sm text-zinc-400 dark:text-zinc-500 ml-1"
+            >ms</span
+          >
+        </div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          Wavelength in air (20 °C)
+        </div>
+        <div class="text-lg tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-wavelength>0.78 m</span>
+        </div>
+      </div>
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Output level</div>
+        <div class="text-lg tabular-nums text-zinc-900 dark:text-zinc-100">
+          <span data-level>−36.0 dBFS</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Frequency presets</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        One click sets the frequency. 1 kHz is the audiometric and line-up reference, 4 kHz is
+        where noise damage carves its notch, and 17.4 kHz is the tone the Mosquito teen deterrent
+        uses — most people over thirty hear nothing there.
+      </p>
+      <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          presets.map((p) => (
+            <button
+              data-preset={p.hz}
+              type="button"
+              class="text-left rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >
+              <span class="block text-sm font-medium tabular-nums text-zinc-900 dark:text-zinc-100">
+                {p.label}
+              </span>
+              <span class="block text-xs text-zinc-500 dark:text-zinc-400">{p.note}</span>
+            </button>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Frequency sweep</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        A logarithmic sweep gives every octave the same number of seconds, which is what a
+        hearing or speaker check needs. 20 Hz to 20 kHz is <span
+          data-sweep-octaves
+          class="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">9.97</span
+        > octaves.
+      </p>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">From (Hz)</span>
+          <input
+            data-sweep-from
+            type="number"
+            min="1"
+            max="20000"
+            step="1"
+            value="20"
+            class={`w-full tabular-nums ${inputClass}`}
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">To (Hz)</span>
+          <input
+            data-sweep-to
+            type="number"
+            min="1"
+            max="20000"
+            step="1"
+            value="20000"
+            class={`w-full tabular-nums ${inputClass}`}
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Duration (s)</span>
+          <input
+            data-sweep-seconds
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            value="20"
+            class={`w-full tabular-nums ${inputClass}`}
+          />
+        </label>
+        <label class="block space-y-1">
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Scale</span>
+          <select data-sweep-mode class={`w-full ${inputClass}`}>
+            <option value="logarithmic">Logarithmic</option>
+            <option value="linear">Linear</option>
+          </select>
+        </label>
+      </div>
+      <p class="text-xs text-zinc-400 dark:text-zinc-500">
+        Space starts and stops · arrow keys move the frequency · Shift with an arrow key steps one
+        semitone
+      </p>
+    </section>
+
+    <section id="tuning" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Open-string tuning frequencies
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Equal temperament with A4 = 440 Hz. Click a frequency to play it, then listen for the
+        beating against your string — when the throb disappears, you are in tune.
+      </p>
+      <div class="space-y-4">
+        {
+          tunings.map((t) => (
+            <div>
+              <h3 class="text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-2">
+                {t.instrument}
+              </h3>
+              <div class="flex flex-wrap gap-2">
+                {t.notes.map((n) => (
+                  <button
+                    data-preset={n.hz}
+                    type="button"
+                    class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                  >
+                    <span class="font-medium text-zinc-900 dark:text-zinc-100">{n.note}</span>
+                    <span class="text-zinc-400 dark:text-zinc-500 mx-1">·</span>
+                    <span class="tabular-nums text-zinc-600 dark:text-zinc-300">{n.hz} Hz</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="hearing-range" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Typical upper hearing limit by age
+      </h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-300">
+        Averages with a wide spread. High-frequency loss starts in your twenties and is normal;
+        noise exposure moves these numbers much further than birthdays do. Test on wired
+        headphones — Bluetooth codecs throw away the top band.
+      </p>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-left">
+            <tr>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Age</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">
+                Highest audible frequency
+              </th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Try it</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            {
+              hearing.map((row) => (
+                <tr>
+                  <td class="px-4 py-2 font-medium text-zinc-900 dark:text-zinc-100">
+                    {row.ageLabel}
+                  </td>
+                  <td class="px-4 py-2 tabular-nums text-zinc-700 dark:text-zinc-200">
+                    about {(row.upperHz / 1000).toFixed(1)} kHz
+                  </td>
+                  <td class="px-4 py-2">
+                    <button
+                      data-preset={row.upperHz}
+                      type="button"
+                      class="text-sm font-medium text-zinc-600 dark:text-zinc-300 underline decoration-zinc-300 dark:decoration-zinc-600 hover:text-zinc-900 dark:hover:text-zinc-100"
+                    >
+                      Set {(row.upperHz / 1000).toFixed(1)} kHz
+                    </button>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="frequency-bands" class="space-y-3 pt-2">
+      <h2 class="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        What each frequency band sounds like
+      </h2>
+      <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead class="bg-zinc-50 dark:bg-zinc-800/60 text-left">
+            <tr>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Range</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">Name</th>
+              <th class="px-4 py-2 font-medium text-zinc-700 dark:text-zinc-200">What lives there</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+            {
+              bands.map((b) => (
+                <tr>
+                  <td class="px-4 py-2 tabular-nums font-medium text-zinc-900 dark:text-zinc-100">
+                    {b.range}
+                  </td>
+                  <td class="px-4 py-2 text-zinc-700 dark:text-zinc-200">{b.name}</td>
+                  <td class="px-4 py-2 text-zinc-600 dark:text-zinc-300">{b.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/online-tone-generator/mount";
+  const el = document.getElementById("online-tone-generator");
+  if (el) mount(el);
+</script>

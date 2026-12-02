@@ -1,0 +1,464 @@
+---
+import { OCR_LANGUAGES } from "@belun/tool-engines/image/image-to-text-ocr";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const languages = OCR_LANGUAGES.map((l) => ({ code: l.code, label: l.en }));
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/image/image-to-text-ocr"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/image/image-to-text-ocr" }]}
+  category="image"
+  categoryLabel="Image Tools"
+  slug="image-to-text-ocr"
+  name="Image to Text (OCR)"
+  heading="Image to Text — OCR in Your Browser"
+  title="Image to Text Converter — Online OCR | belun.app"
+  description="Extract text from a photo, screenshot, or scan free online. 34 languages, no upload, no signup, no page limit — the OCR runs inside your own browser."
+  intro="Drop in a screenshot, a photo of a page, or a scanned receipt and the text comes back as something you can select and copy. Recognition runs on a WebAssembly build of Tesseract inside the tab, so the picture itself never leaves your machine — which also means there is no page cap, no watermark, and no email box to fill in. Pick one or two of the 34 languages, choose how the page is laid out, and the cleanup switches turn the ragged line-per-line output into flowing paragraphs."
+  faq={[
+    {
+      question: "Why is my screenshot coming out as gibberish?",
+      answer: "Usually the text is too small in pixels. With Upscale small images on, the tool enlarges any image whose short side is under 1400 px, but enlarging cannot add detail the screenshot never had. Take it at 200% browser zoom, set Page layout to Sparse text, and turn on Invert for light text on dark.",
+    },
+    {
+      question: "Why does OCR text have a line break after every line?",
+      answer: "Because OCR reports one line per printed line and cannot tell the author's breaks from the right margin. Turn on Join wrapped lines: it merges a line into the next unless it ends with sentence punctuation such as a full stop, colon or closing quote, or the next line opens a list item. Dehyphenate rejoins a word split as recog- / nition.",
+    },
+    {
+      question: "Can it read a PDF?",
+      answer: "No, it takes images only. Render a scanned PDF to PNG pages first and drop up to 25 at a time: they come back as one text file with a header per page. A PDF exported from Word or a browser already has a text layer, so select and copy the text instead.",
+    },
+    {
+      question: "How large an image can OCR read?",
+      answer: "Up to 25 images per batch, and each is scaled so its longest side is at most 3500 px before recognition, since larger images only slow Tesseract down. There is no file-size cap beyond what your browser can decode, because every page is held as pixels in the tab.",
+    },
+    {
+      question: "What does the confidence number mean?",
+      answer: "It is Tesseract's mean word confidence from 0 to 100, averaged over the pages by how much text each produced. The note under it uses two cut-offs of this tool: 88 and above is usable after a skim, 75 to 88 means check digits and names, and below 75 is a draft to read line by line.",
+    },
+    {
+      question: "Does it keep the table structure?",
+      answer: "Partly. Inter-word spaces are preserved, so the columns of a receipt or a simple table usually stay visually aligned in the output. You get no cells, tab separators or CSV, only plain text with spaces.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "whitespace-remover",
+      category: "text",
+      name: "Whitespace Remover",
+      description: "Remove the double spaces and broken lines OCR leaves in the text.",
+    },
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Image Converter",
+      description: "Convert images between JPG, PNG, and WebP.",
+    },
+    {
+      slug: "image-cropper",
+      category: "image",
+      name: "Image Cropper",
+      description: "Crop an image down to just the block of text you need.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count the words and characters in the text you just extracted.",
+    },
+    {
+      slug: "spell-checker",
+      category: "text",
+      name: "Spell Checker",
+      description: "Catch the misreads OCR left behind in the extracted text.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Fix the ALL CAPS a scanned heading comes out as.",
+    },
+  ]}
+>
+  <div id="image-to-text-ocr" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." data-lang="en" class="space-y-4">
+    <div
+      data-dropzone
+      class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-6 py-12 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <p class="text-sm font-medium">Click to choose an image — or drag it here, or press Ctrl+V</p>
+      <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+        JPG, PNG, WebP, GIF, BMP, AVIF · up to 25 pages at once · read in your browser, never
+        uploaded
+      </p>
+      <input aria-label="Choose files" data-file-input type="file" accept="image/*" multiple class="hidden" />
+    </div>
+
+    <div
+      data-error
+      class="hidden text-xs px-3 py-2 rounded-lg text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50"
+    >
+    </div>
+
+    <div
+      data-notice
+      class="hidden text-xs px-3 py-2 rounded-lg text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40"
+    >
+    </div>
+
+    <div data-workspace class="hidden space-y-4">
+      <div data-thumbs class="hidden flex gap-3 overflow-x-auto pb-2 pt-1 pr-1"></div>
+
+      <div
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 overflow-hidden bg-zinc-50 dark:bg-zinc-900 max-h-[28rem] overflow-y-auto"
+      >
+        <canvas data-canvas class="block max-w-full h-auto mx-auto"></canvas>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="space-y-1">
+          <label for="ocr-lang-1" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Language of the text</label
+          >
+          <select
+            data-lang-primary
+            id="ocr-lang-1"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            {languages.map((l) => <option value={l.code}>{l.label}</option>)}
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="ocr-lang-2" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Second language (optional)</label
+          >
+          <select
+            data-lang-secondary
+            id="ocr-lang-2"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="">None</option>
+            {languages.map((l) => <option value={l.code}>{l.label}</option>)}
+          </select>
+        </div>
+
+        <div class="space-y-1">
+          <label for="ocr-layout" class="block text-xs font-medium text-zinc-500 dark:text-zinc-400"
+            >Page layout</label
+          >
+          <select
+            data-layout
+            id="ocr-layout"
+            class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="auto">Automatic — a normal page</option>
+            <option value="sparse">Sparse text — screenshots, UI, labels</option>
+            <option value="block">Single block — one paragraph</option>
+            <option value="column">Single column — a narrow column</option>
+            <option value="line">Single line — one line of type</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-x-6 gap-y-2">
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <input
+            data-upscale
+            type="checkbox"
+            checked
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Upscale small images
+        </label>
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <input
+            data-boost
+            type="checkbox"
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Boost contrast
+        </label>
+        <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <input
+            data-invert
+            type="checkbox"
+            class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+          />
+          Invert (light text on dark)
+        </label>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          data-run
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50"
+        >
+          Extract text
+        </button>
+        <button
+          data-add-more
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Add more pages
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Start over
+        </button>
+      </div>
+
+      <div data-progress class="hidden space-y-1.5">
+        <p data-progress-label class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+        <div class="h-1.5 w-full rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+          <div
+            data-progress-bar
+            class="h-full bg-zinc-900 dark:bg-zinc-100 transition-all duration-200"
+            style="width:0%"
+          >
+          </div>
+        </div>
+      </div>
+
+      <div data-result class="hidden space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Words</span>
+            <span data-stat-words class="block text-lg font-semibold tabular-nums">0</span>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Characters</span>
+            <span data-stat-chars class="block text-lg font-semibold tabular-nums">0</span>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Lines</span>
+            <span data-stat-lines class="block text-lg font-semibold tabular-nums">0</span>
+          </div>
+          <div
+            class="rounded-xl border border-zinc-200 dark:border-zinc-800 px-4 py-3 bg-white dark:bg-zinc-900"
+          >
+            <span class="block text-xs text-zinc-500 dark:text-zinc-400">Confidence</span>
+            <span data-stat-confidence class="block text-lg font-semibold tabular-nums">0%</span>
+          </div>
+        </div>
+
+        <p data-confidence-note class="text-xs text-zinc-500 dark:text-zinc-400"></p>
+
+        <div class="flex flex-wrap gap-x-6 gap-y-2">
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <input
+              data-unwrap
+              type="checkbox"
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            Join wrapped lines
+          </label>
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <input
+              data-dehyphenate
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            Dehyphenate
+          </label>
+          <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400">
+            <input
+              data-tidy
+              type="checkbox"
+              checked
+              class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+            />
+            Tidy spacing
+          </label>
+        </div>
+
+        <label for="ocr-output" class="sr-only">Extracted text</label>
+        <textarea
+          data-output
+          id="ocr-output"
+          rows="14"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        ></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            data-copy
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Copy text
+          </button>
+          <button
+            data-download
+            type="button"
+            class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            Download .txt
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-8">
+    <section id="accuracy">
+      <h2 class="text-xl font-semibold mb-3">What accuracy to expect</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed max-w-2xl">
+        Character accuracy depends almost entirely on how many pixels each letter has and how
+        cleanly it separates from the background. These are the ranges Tesseract's LSTM engine
+        typically lands in, and what each one costs you in proofreading.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-left">
+              <th class="py-2 pr-4 font-semibold">Source</th>
+              <th class="py-2 pr-4 font-semibold">Typical accuracy</th>
+              <th class="py-2 font-semibold">What that means in practice</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-400">
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Flatbed scan, printed page, 300 DPI</td>
+              <td class="py-2 pr-4 tabular-nums">98–99%</td>
+              <td class="py-2">A mistake every two or three lines</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Sharp phone photo of a book, flat and lit</td>
+              <td class="py-2 pr-4 tabular-nums">95–98%</td>
+              <td class="py-2">A few words per paragraph need a look</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Screenshot at 2× zoom or on a retina display</td>
+              <td class="py-2 pr-4 tabular-nums">95–99%</td>
+              <td class="py-2">Usually clean; punctuation is the weak point</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Screenshot of 11 px UI text at 100% zoom</td>
+              <td class="py-2 pr-4 tabular-nums">70–90%</td>
+              <td class="py-2">Fix with upscaling, or re-shoot it zoomed in</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Thermal receipt, faded</td>
+              <td class="py-2 pr-4 tabular-nums">60–85%</td>
+              <td class="py-2">Totals and dates have to be checked by hand</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Photo at an angle, or in shadow</td>
+              <td class="py-2 pr-4 tabular-nums">50–80%</td>
+              <td class="py-2">Re-shoot it square to the page instead</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4">Cursive handwriting</td>
+              <td class="py-2 pr-4 tabular-nums">near zero</td>
+              <td class="py-2">Not what the model was trained on</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="layout">
+      <h2 class="text-xl font-semibold mb-3">Which page layout to pick</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 mb-4 leading-relaxed max-w-2xl">
+        This setting is Tesseract's page segmentation mode, and it is the single control that
+        changes results the most. Automatic runs full layout analysis, which is the right call on a
+        document and the wrong one on a screenshot with six words scattered across it — there,
+        Tesseract looks for columns that do not exist and throws text away.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-200 dark:border-zinc-800 text-left">
+              <th class="py-2 pr-4 font-semibold">Option</th>
+              <th class="py-2 pr-4 font-semibold">Tesseract PSM</th>
+              <th class="py-2 font-semibold">Use it for</th>
+            </tr>
+          </thead>
+          <tbody class="text-zinc-600 dark:text-zinc-400">
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Automatic</td>
+              <td class="py-2 pr-4 tabular-nums">3</td>
+              <td class="py-2">Book pages, letters, articles, anything page-shaped</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Sparse text</td>
+              <td class="py-2 pr-4 tabular-nums">11</td>
+              <td class="py-2">App screenshots, error dialogs, signs, memes, labels</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Single block</td>
+              <td class="py-2 pr-4 tabular-nums">6</td>
+              <td class="py-2">A cropped paragraph, a quote, a code snippet</td>
+            </tr>
+            <tr class="border-b border-zinc-100 dark:border-zinc-900">
+              <td class="py-2 pr-4">Single column</td>
+              <td class="py-2 pr-4 tabular-nums">4</td>
+              <td class="py-2">Receipts, invoices, a narrow column of mixed type sizes</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-4">Single line</td>
+              <td class="py-2 pr-4 tabular-nums">7</td>
+              <td class="py-2">A serial number, a licence plate, one heading</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2 class="text-xl font-semibold mb-3">If the output is wrong</h2>
+      <ul class="space-y-2.5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Nothing came back at all.</strong> Switch
+          the layout to Sparse text. Automatic mode can decide a whole screenshot is a picture and
+          return an empty string.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Letters are right, accents are
+          missing.</strong> The wrong language is loaded. English traineddata has no model for ä, ş
+          or я, so it substitutes the closest Latin shape it knows.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Random punctuation between
+          letters.</strong> JPEG artefacts around the glyph edges. Turn on Boost contrast, and if
+          you still have the original, save it as PNG instead of re-saving a JPEG.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Dark-mode screenshot is unreadable.</strong>
+          Turn on Invert. The tool guesses this from the first image, but it only guesses once.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">0 and O, 1 and l are swapped.</strong>
+          Those pairs are identical in many sans-serif fonts, and without a dictionary word around
+          them the model has nothing to go on. Serial numbers and codes always need checking.
+        </li>
+        <li>
+          <strong class="text-zinc-900 dark:text-zinc-100">Columns are interleaved.</strong> Crop the
+          page to one column at a time and run them separately. Two-column layout analysis fails
+          when the gutter is narrow or the text is skewed.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/image-to-text-ocr/mount";
+  const el = document.getElementById("image-to-text-ocr");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,351 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+import { bigNumberDemo, errorRows, indentRows } from "../../../lib/json-tables";
+import { STACKED } from "../../../lib/stacked-table";
+
+const ERRORS = errorRows("ru");
+const INDENTS = indentRows("ru");
+const BIG = bigNumberDemo();
+const MIN_BYTES = INDENTS[INDENTS.length - 1].bytes;
+const FOUR_BYTES = INDENTS[1].bytes;
+const SAVED = Math.round((1 - MIN_BYTES / FOUR_BYTES) * 100);
+
+const btn =
+  "px-4 py-2 text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors";
+const btnSm =
+  "px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50";
+const viewBtn =
+  "px-2.5 py-1 text-xs font-medium rounded-md border border-zinc-200 dark:border-zinc-700 aria-pressed:bg-zinc-900 aria-pressed:text-white dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900";
+const mono = "font-mono text-[13px]";
+/** The error table: one card per row on phones, with the column's name above each value. */
+const errTd = `py-1.5 pr-4 ${STACKED.cell} ${STACKED.above} [overflow-wrap:anywhere]`;
+const link = "underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/json-formatter/"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/json-formatter/" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="json-formatter"
+  name="Форматировщик JSON"
+  heading="Форматирование и проверка JSON онлайн"
+  title="Форматирование JSON онлайн: проверка и исправление"
+  description="Вставьте JSON: он сразу форматируется и проверяется. Ошибка показана со строкой, столбцом и причиной, а «Исправить JSON» убирает висячие запятые и кавычки."
+  intro="Вставьте JSON или откройте файл .json. Проверка идёт по мере ввода: корректный JSON сразу выводится с отступом в 2, 3 или 4 пробела либо табуляцией, а для ошибки видны строка, столбец и понятная причина. Кнопка «Исправить JSON» превращает объект из JavaScript, словарь Python, конфиг с комментариями или оборванный ответ API в корректный JSON и перечисляет все правки. Режим «Дерево» сворачивает вложенные объекты и показывает путь JSONPath до любого значения."
+  howTo={[
+    {
+      name: "Вставьте или откройте JSON",
+      text: "Вставьте текст в поле ввода, перетащите на него файл .json или нажмите «Открыть файл». Строка статуса сразу покажет, корректен ли JSON.",
+    },
+    {
+      name: "Прочитайте ошибку или нажмите «Исправить JSON»",
+      text: "У ошибки указаны строка и столбец, сама строка со стрелкой под проблемным местом и что исправить. Кнопка «К ошибке» выделяет это место в поле ввода. «Исправить JSON» правит типовые ошибки и перечисляет изменения.",
+    },
+    {
+      name: "Выберите оформление",
+      text: "Выберите отступ в 2, 3 или 4 пробела либо табуляцию, отметьте «Сортировать ключи», чтобы упорядочить объекты по алфавиту, или нажмите «Минифицировать» для одной компактной строки. «Дерево» сворачивает и разворачивает вложенные объекты.",
+    },
+    {
+      name: "Скопируйте или скачайте",
+      text: "«Скопировать» кладёт результат в буфер обмена, «Скачать» сохраняет его файлом .json с именем открытого файла.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Как исправить ошибку в JSON?",
+      answer: "Нажмите «Исправить JSON». Инструмент удалит комментарии, висячие и двойные запятые; заменит одинарные и типографские кавычки на двойные; возьмёт в кавычки ключи и текст без кавычек; заменит True, False и None на true, false и null, а NaN и undefined на null; исправит числа вроде +1, .5 и 007; закроет скобки и строки, оборванные на середине ответа; уберёт обёртку ``` из чата с нейросетью или JSONP. Все правки перечислены, а «Вернуть исходный» возвращает ваш текст.",
+    },
+    {
+      question: "Меняет ли форматирование числа и порядок ключей?",
+      answer: "Нет. Текст переформатируется по токенам, поэтому 12345678901234567890 остаётся 12345678901234567890, 1.0 остаётся 1.0, а повторяющиеся ключи сохраняют порядок. Форматировщик на JSON.parse и JSON.stringify вернёт для такого id 12345678901234567000: число в JavaScript хранит около 15–17 значащих цифр. Ключи переставляются, только если отмечено «Сортировать ключи».",
+    },
+    {
+      question: "Как отформатировать JSON в VS Code или в командной строке?",
+      answer: "В VS Code откройте файл и нажмите Shift+Alt+F в Windows, Shift+Option+F в macOS или Ctrl+Shift+I в Linux. В терминале python -m json.tool file.json выводит JSON с отступом в 4 пробела, а jq . file.json в 2. Оба останавливаются на первой ошибке с коротким сообщением; чтобы увидеть причину и исправить файл, вставьте его сюда.",
+    },
+    {
+      question: "Чем JSON отличается от JSONC и JSON5?",
+      answer: "JSONC (так написаны settings.json в VS Code и tsconfig.json) разрешает комментарии и висячие запятые. JSON5 вдобавок допускает одинарные кавычки, ключи без кавычек, шестнадцатеричные числа и Infinity. Обычный JSON по RFC 8259 не допускает ничего из этого, поэтому JSON.parse и большинство API отвергают такие файлы. «Исправить JSON» переводит JSONC и JSON5 в строгий JSON.",
+    },
+    {
+      question: "Файл какого размера можно обработать?",
+      answer: "Жёсткого ограничения нет: файл в 10 МБ форматируется за одну-две секунды на современном ноутбуке. Ввод длиннее 500 000 символов и вывод длиннее 200 000 показаны частями, но копируется и скачивается всё целиком; после правки такого ввода нажмите «Форматировать». Дерево рисует по 200 элементов. JSON с вложенностью глубже примерно 8000 уровней выводится минифицированным.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-to-yaml-converter",
+      category: "convert",
+      name: "Конвертер JSON в YAML",
+      description: "JSON в YAML и обратно.",
+    },
+    {
+      slug: "json-to-csv-converter",
+      category: "convert",
+      name: "Конвертер JSON в CSV",
+      description: "Массив JSON в таблицу.",
+    },
+    {
+      slug: "jwt-decoder",
+      category: "dev",
+      name: "Декодер JWT",
+      description: "Заголовок и полезная нагрузка JSON Web Token.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+  ]}
+>
+  <div slot="lead">
+    <div
+      class="max-w-2xl rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-5 space-y-3"
+    >
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        <strong>У корректного JSON шесть правил.</strong> Ключи и строки в двойных кавычках
+        (<span class={mono}>"name"</span>, а не <span class={mono}>'name'</span>). После последнего
+        элемента нет запятой. Нет комментариев. Только <span class={mono}>true</span>,
+        <span class={mono}>false</span> и <span class={mono}>null</span>, строчными буквами. Числа
+        без ведущих нулей, <span class={mono}>NaN</span> и <span class={mono}>Infinity</span>. Одно
+        значение на верхнем уровне.
+      </p>
+      <p class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+        Если правило нарушено, форматировщик назовёт его и покажет строку и столбец. «Исправить
+        JSON» чинит все шесть случаев.
+      </p>
+      <p class="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <a href="#json-errors" class={link}>12 частых ошибок и их исправление ↓</a> ·
+        <a href="#indent-size" class={link}>отступы и размер файла ↓</a> ·
+        <a href="#big-numbers" class={link}>почему ломаются большие числа ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <div
+    id="json-formatter"
+    data-copied-label="Скопировано!"
+    data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C."
+    class="space-y-3"
+  >
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        data-btn-format
+        type="button"
+        class="px-4 py-2 text-sm font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Форматировать
+      </button>
+      <button data-btn-minify type="button" class={btn}>Минифицировать</button>
+      <button data-btn-fix type="button" class={btn}>Исправить JSON</button>
+      <div class="flex flex-wrap items-center gap-3 sm:ml-auto text-sm">
+        <label class="flex items-center gap-1.5">
+          <span class="text-zinc-500">Отступ</span>
+          <select
+            data-indent
+            class="rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm"
+          >
+            <option value="2" selected>2 пробела</option>
+            <option value="3">3 пробела</option>
+            <option value="4">4 пробела</option>
+            <option value="tab">Табуляция</option>
+          </select>
+        </label>
+        <label class="flex items-center gap-1.5 cursor-pointer">
+          <input data-sort type="checkbox" class="rounded" />
+          <span>Сортировать ключи</span>
+        </label>
+      </div>
+    </div>
+    <div data-status aria-live="polite" class=""></div>
+    <div data-error hidden class="space-y-1.5">
+      <pre
+        data-error-excerpt
+        tabindex="0"
+        class="text-xs font-mono px-3 py-2 rounded-lg bg-zinc-50 dark:bg-zinc-900 border border-red-200 dark:border-red-900 overflow-x-auto"></pre>
+      <button data-btn-goto type="button" class={btnSm}>К ошибке</button>
+    </div>
+    <div
+      data-fixes
+      hidden
+      class="text-xs px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 space-y-1.5"
+    >
+      <p data-fixes-title class="font-medium"></p>
+      <ul data-fixes-list class="list-disc pl-5 space-y-0.5"></ul>
+      <button data-btn-undo-fix type="button" class={btnSm}>Вернуть исходный</button>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-medium text-zinc-500 select-none mr-auto" for="json-input-ru"
+            >Ввод</label
+          >
+          <button data-btn-open type="button" class={btnSm}>Открыть файл</button>
+          <input data-file type="file" accept=".json,application/json,text/plain" hidden />
+          <button data-btn-sample type="button" class={btnSm}>Пример</button>
+          <button data-btn-clear type="button" class={btnSm}>Очистить</button>
+        </div>
+        <textarea
+          id="json-input-ru"
+          data-input
+          rows="18"
+          placeholder="Вставьте JSON или перетащите файл .json"
+          aria-label="Ввод JSON"
+          spellcheck="false"
+          autocorrect="off"
+          autocapitalize="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 leading-relaxed"
+        ></textarea>
+        <div
+          data-input-page
+          hidden
+          role="group"
+          aria-label="Показанная часть ввода"
+          class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
+        >
+          <span data-page-text class="mr-auto"></span>
+          <button data-page-prev type="button" class={btnSm}>Назад</button>
+          <button data-page-next type="button" class={btnSm}>Дальше</button>
+        </div>
+      </div>
+      <div class="flex flex-col gap-1.5 min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-medium text-zinc-500 select-none mr-auto">Вывод</span>
+          <div class="flex gap-1" role="group" aria-label="Вид вывода">
+            <button data-view="text" type="button" aria-pressed="true" class={viewBtn}>Текст</button>
+            <button data-view="tree" type="button" aria-pressed="false" class={viewBtn}>Дерево</button>
+          </div>
+          <button data-btn-copy type="button" class={btnSm}>Скопировать</button>
+          <button data-btn-download type="button" class={btnSm} disabled>Скачать</button>
+        </div>
+        <pre
+          data-output
+          role="region"
+          tabindex="0"
+          aria-label="Отформатированный JSON"
+          class="w-full min-h-72 max-h-[36rem] rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono whitespace-pre-wrap break-all overflow-auto leading-relaxed"></pre>
+        <div
+          data-tree
+          hidden
+          role="region"
+          tabindex="0"
+          aria-label="Дерево JSON"
+          class="w-full min-h-72 max-h-[36rem] rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900 px-4 py-3 text-sm font-mono overflow-auto leading-relaxed"
+        >
+        </div>
+        <div
+          data-output-page
+          hidden
+          role="group"
+          aria-label="Показанная часть вывода"
+          class="flex flex-wrap items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400"
+        >
+          <span data-page-text class="mr-auto"></span>
+          <button data-page-prev type="button" class={btnSm}>Назад</button>
+          <button data-page-next type="button" class={btnSm}>Дальше</button>
+        </div>
+        <div data-path-bar hidden class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-zinc-500">Путь</span>
+          <code data-path-value class="font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 [overflow-wrap:anywhere]"
+          ></code>
+          <button data-btn-copy-path type="button" class={btnSm}>Скопировать путь</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-12">
+    <section id="json-errors">
+      <h2 class="text-xl font-semibold mb-2">12 частых ошибок JSON и их исправление</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Каждая строка таблицы прогоняется через форматировщик при сборке страницы: сообщение и
+        позиция совпадают с тем, что покажет инструмент, а последний столбец — результат кнопки
+        «Исправить JSON». Чаще всего такие ошибки появляются, когда вставляют объект из JavaScript,
+        словарь Python или конфиг с комментариями.
+      </p>
+      <div class="overflow-x-auto" role="region" tabindex="0" aria-label="Частые ошибки JSON">
+        <table role="table" class={STACKED.table} data-error-table>
+          <thead role="rowgroup" class={STACKED.head}>
+            <tr role="row" class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Ошибочный JSON</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Стр.:стлб.</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">Что пишет форматировщик</th>
+              <th role="columnheader" scope="col" class="py-2 pr-4 font-medium">После исправления</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup" class={STACKED.body}>
+            {
+              ERRORS.map((row) => (
+                <tr
+                  role="row"
+                  class={`border-t border-zinc-200 dark:border-zinc-800 align-top ${STACKED.row}`}
+                >
+                  <td role="cell" data-label="Ошибочный JSON" class={`${errTd} whitespace-pre-wrap ${mono}`}>{row.broken}</td>
+                  <td role="cell" data-label="Стр.:стлб." class={`${errTd} ${mono}`}>{row.at}</td>
+                  <td role="cell" data-label="Что пишет форматировщик" class={`${errTd} md:min-w-48`}>{row.message}</td>
+                  <td role="cell" data-label="После исправления" class={`${errTd} ${mono}`}>{row.fixed}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="indent-size">
+      <h2 class="text-xl font-semibold mb-2">Отступы и размер файла</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Один и тот же небольшой ответ API в четырёх вариантах оформления. Минифицированный он
+        занимает {MIN_BYTES} байт, на {SAVED}% меньше, чем с отступом в 4 пробела ({FOUR_BYTES} байт).
+        Чем глубже вложенность, тем больше разница: каждый уровень добавляет отступ ко всем строкам
+        под ним. При передаче по HTTP со сжатием gzip или Brotli разница почти исчезает, поэтому
+        минифицируйте JSON для хранения и URL, а то, что читает человек, оставляйте с отступами.
+      </p>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {
+          INDENTS.map((row) => (
+            <figure class="rounded-lg border border-zinc-200 dark:border-zinc-800 p-3 min-w-0">
+              <figcaption class="text-xs text-zinc-500 mb-1.5">
+                {row.label} · {row.bytes} байт
+              </figcaption>
+              <pre class={`${mono} whitespace-pre-wrap break-all [tab-size:4]`}>{row.text}</pre>
+            </figure>
+          ))
+        }
+      </div>
+    </section>
+
+    <section id="big-numbers">
+      <h2 class="text-xl font-semibold mb-2">Почему некоторые форматировщики меняют большие числа</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-3 max-w-2xl">
+        Число в JavaScript хранится как 64-битное с плавающей точкой: целые точны только до
+        2<sup>53</sup> − 1 = 9 007 199 254 740 991. Форматировщик, который разбирает текст и печатает
+        его заново, округляет более длинные числа и незаметно портит 64-битные id из базы данных.
+        Из-за этого Twitter API отдаёт каждый id ещё и строкой, в поле id_str.
+      </p>
+      <dl class="text-sm space-y-1.5 max-w-2xl">
+        <div class="flex flex-wrap gap-x-2">
+          <dt class="text-zinc-500 w-44 shrink-0">Исходный JSON</dt>
+          <dd class={mono}>{BIG.input}</dd>
+        </div>
+        <div class="flex flex-wrap gap-x-2">
+          <dt class="text-zinc-500 w-44 shrink-0">JSON.parse + stringify</dt>
+          <dd class={mono}>{BIG.viaParse}</dd>
+        </div>
+        <div class="flex flex-wrap gap-x-2">
+          <dt class="text-zinc-500 w-44 shrink-0">Этот форматировщик</dt>
+          <dd class={mono}>{BIG.ours}</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/json-formatter/mount";
+  const el = document.getElementById("json-formatter");
+  if (el) mount(el);
+</script>

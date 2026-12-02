@@ -1,0 +1,161 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/color-palette-generator"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/dev/color-palette-generator" },
+  ]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="color-palette-generator"
+  name="Color Palette Generator"
+  heading="Color Palette Generator — Harmonious Palettes from Any Color"
+  title="Color Palette Generator | belun.app"
+  description="Generate complementary, analogous, triadic, tetradic, and monochromatic color palettes from any base color. HEX, RGB, and HSL codes, one-click copy."
+  intro="Pick a base color and get a matching palette built on classic color-wheel harmony rules: complementary, analogous, triadic, tetradic, or monochromatic. Every swatch shows its HEX, RGB, and HSL codes, and a single click copies any of them. Everything runs in your browser — nothing is uploaded anywhere."
+  faq={[
+    {
+      question: "Why do some generated colors look dull or gray?",
+      answer: "Harmony rules rotate the hue but keep your base color's saturation and lightness. If the base is muted, every derived color is muted too. Start from a fairly saturated base and adjust lightness afterwards if you need softer tones.",
+    },
+    {
+      question: "How does the monochromatic palette pick its shades?",
+      answer: "It keeps the hue and saturation of the base and returns five swatches at its lightness minus 30, minus 15, plus 0, plus 15 and plus 30 points. Lightness is held between 5% and 95%, so a very light or very dark base gives some swatches that look almost the same.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-color-picker",
+      category: "image",
+      name: "Image Color Picker",
+      description: "Pick a color from any image: HEX, RGB, OKLCH and the closest CSS name.",
+    },
+    {
+      slug: "color-converter",
+      category: "dev",
+      name: "Color Converter",
+      description: "Convert colors between HEX, RGB, HSL, and HSV formats.",
+    },
+    {
+      slug: "color-contrast-checker",
+      category: "dev",
+      name: "Color Contrast Checker",
+      description: "Check text and background contrast against WCAG AA and AAA.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "CSS Gradient Generator",
+      description: "Visual builder for copy-paste CSS linear and radial gradients.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "CSS Box Shadow Generator",
+      description: "Visual builder that outputs copy-paste CSS box-shadow code.",
+    },
+  ]}
+>
+  <div id="color-palette-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-6" data-label-copied="Copied!">
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="block">
+        <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+          Base color
+        </span>
+        <input
+          data-color-picker
+          type="color"
+          value="#3b82f6"
+          class="h-10 w-14 cursor-pointer rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1"
+        />
+      </label>
+      <label class="block">
+        <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+          HEX code
+        </span>
+        <input
+          data-hex
+          type="text"
+          value="#3b82f6"
+          spellcheck="false"
+          autocomplete="off"
+          class="w-36 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </label>
+      <label class="block">
+        <span class="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-2">
+          Harmony rule
+        </span>
+        <select
+          data-type
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="complementary">Complementary</option>
+          <option value="analogous">Analogous</option>
+          <option value="triadic">Triadic</option>
+          <option value="tetradic">Tetradic</option>
+          <option value="monochromatic">Monochromatic</option>
+        </select>
+      </label>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400">
+      Enter a valid HEX color like #3b82f6 or #f80.
+    </p>
+
+    <div
+      data-palette
+      class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"
+      aria-live="polite"
+    ></div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Harmony hues for the default blue #3b82f6</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">The base color sits at a hue of 217°. Its complement at 37° is a warm amber, produced by arithmetic alone.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Scheme</th>
+              <th class="py-2 pr-4 font-medium">Hues</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Complementary</td>
+              <td class="py-1.5 pr-4 font-mono">217°, 37°</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Analogous</td>
+              <td class="py-1.5 pr-4 font-mono">187°, 217°, 247°</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Triadic</td>
+              <td class="py-1.5 pr-4 font-mono">217°, 337°, 97°</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">Tetradic</td>
+              <td class="py-1.5 pr-4 font-mono">217°, 307°, 37°, 127°</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">From a color harmony to an interface palette</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">A common split is 60-30-10, borrowed from interior design. Roughly 60% of the screen goes to a neutral or the palest tint of the base, 30% to the base itself and 10% to the accent. An accent draws the eye because it appears nowhere else, so a complementary orange belongs on buttons rather than on every border and icon. Hover states, borders and disabled text can come from a monochromatic run of the base.</p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">HSL treats every hue as equal, but vision is most sensitive around green-yellow. Yellow at 50% lightness looks much brighter than blue at the same setting, so a triadic set from a mid blue may return a neon yellow. Lower the lightness of any swatch that shouts; OKLCH was designed to remove this unevenness. Before setting one swatch as text on another, run the pair through the <a href="/dev/color-contrast-checker/" class="underline underline-offset-2">color contrast checker</a>, since nearly equal lightness values usually fail WCAG.</p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/color-palette-generator/mount";
+  const el = document.getElementById("color-palette-generator");
+  if (el) mount(el);
+</script>

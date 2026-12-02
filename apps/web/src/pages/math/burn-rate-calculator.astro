@@ -1,0 +1,365 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+
+const inputClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const labelClass = "block text-xs font-medium text-zinc-500 dark:text-zinc-400";
+const cardClass =
+  "rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-900/50 p-4";
+const th = "py-2 pr-4 font-medium";
+const td = "py-1.5 pr-4 align-top";
+
+const spendRows = [
+  {
+    item: "Payroll and contractors",
+    verdict: "Include",
+    note: "Gross salaries plus employer taxes and benefits — the amount that actually leaves the account.",
+  },
+  {
+    item: "Rent, hosting, software",
+    verdict: "Include",
+    note: "Every recurring bill, including annual plans paid upfront, spread across the months they cover.",
+  },
+  {
+    item: "Marketing and sales spend",
+    verdict: "Include",
+    note: "Ad budgets, agencies, events. Usually the line you can cut fastest when runway gets short.",
+  },
+  {
+    item: "Loan and interest payments",
+    verdict: "Include",
+    note: "Principal repayments are cash out, even though an income statement puts them below the line.",
+  },
+  {
+    item: "Taxes collected but not remitted",
+    verdict: "Include",
+    note: "VAT and payroll tax sitting in your account is not your money. Model the month it leaves.",
+  },
+  {
+    item: "Depreciation and amortisation",
+    verdict: "Exclude",
+    note: "No cash moves. It belongs in the P&L, not in a burn number.",
+  },
+  {
+    item: "Invoices received but unpaid",
+    verdict: "Exclude",
+    note: "Count them in the month you actually pay, not the month the invoice arrived.",
+  },
+  {
+    item: "The round you hope to close",
+    verdict: "Exclude",
+    note: "Runway is what you have, not what you expect. Model the raise separately as a scenario.",
+  },
+];
+
+const benchmarks = [
+  {
+    band: "Under 6 months",
+    label: "Critical",
+    what: "Too late to raise from strength. Cut costs now and treat every week as a decision point.",
+  },
+  {
+    band: "6–12 months",
+    label: "Raise now",
+    what: "A round takes three to six months from first meeting to money in the bank. This is the window.",
+  },
+  {
+    band: "12–18 months",
+    label: "Comfortable",
+    what: "Enough time to hit a milestone that changes the story before you need the next cheque.",
+  },
+  {
+    band: "18–24 months",
+    label: "Target after a round",
+    what: "What most seed and Series A investors expect you to plan for once the money is wired.",
+  },
+];
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/math/burn-rate-calculator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/math/burn-rate-calculator" }]}
+  category="math"
+  categoryLabel="Math Tools"
+  slug="burn-rate-calculator"
+  name="Burn Rate Calculator"
+  heading="Burn Rate & Runway Calculator — Months of Cash Left"
+  title="Burn Rate & Runway Calculator | belun.app"
+  description="Free burn rate and runway calculator: enter cash, revenue, and monthly spend to get gross and net burn, months of runway, and your cash-out date."
+  intro="Enter your cash balance, monthly revenue, and monthly spend to see gross burn, net burn, and how many months of runway are left. Add month-over-month growth for revenue and for costs and the projection bends the way a real plan does — it tells you whether you reach break-even before the money runs out. Everything is calculated in your browser; your numbers are never uploaded."
+  faq={[
+    {
+      question: "How is cash runway calculated when revenue is growing?",
+      answer: "Month by month. The tool grows revenue and spend by their own monthly rates, subtracts one from the other and takes the result off the cash balance. Runway is where the balance crosses zero, interpolated inside the last month. The projection stops at 60 months, so a longer runway shows only as over 60 months.",
+    },
+    {
+      question: "What does default alive mean?",
+      answer: "The term is Paul Graham's, from his 2015 essay: a company is default alive if its current growth and costs get it to profitability before the money runs out. The calculator flags it when revenue overtakes spend inside the projection before the balance reaches zero, and then shows the break-even month.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "compound-interest-calculator",
+      category: "math",
+      name: "Compound Interest Calculator",
+      description: "Final amount, total interest, and year-by-year growth.",
+    },
+    {
+      slug: "loan-calculator",
+      category: "math",
+      name: "Loan Calculator",
+      description: "Monthly payments, total interest, and amortization schedule.",
+    },
+    {
+      slug: "percentage-calculator",
+      category: "math",
+      name: "Percentage Calculator",
+      description: "Percentage of a number, change, and difference.",
+    },
+    {
+      slug: "invoice-generator",
+      category: "file",
+      name: "Invoice Generator",
+      description: "Create and download a clean PDF invoice in the browser.",
+    },
+  ]}
+>
+  <div
+    id="burn-rate-calculator"
+    class="space-y-6"
+    data-locale="en-US"
+    data-label-month="Month"
+    data-label-revenue="Revenue"
+    data-label-spend="Spend"
+    data-label-net-burn="Net burn"
+    data-label-cash="Cash left"
+    data-label-months="month|months"
+    data-label-beyond="over 60 months"
+    data-label-cash-positive="Cash-flow positive"
+    data-label-default-alive="Default alive"
+    data-label-default-dead="Default dead"
+    data-label-break-even="break-even in month"
+    data-label-no-break-even="revenue never covers spend at this growth rate"
+    data-label-raise-soon="Still burning at month 60 — plan the next raise"
+  >
+    <!-- Inputs -->
+    <div class="flex flex-wrap gap-5">
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-cash">Cash in the bank</label>
+        <div class="flex items-center gap-2">
+          <select
+            data-currency
+            aria-label="Currency"
+            class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          >
+            <option value="$">$</option>
+            <option value="€">€</option>
+            <option value="£">£</option>
+            <option value="₽">₽</option>
+            <option value="¥">¥</option>
+            <option value="₹">₹</option>
+          </select>
+          <input
+            id="brc-cash"
+            data-cash
+            type="text" inputmode="decimal"
+            min="0"
+            placeholder="500000"
+            class={`w-40 ${inputClass}`}
+          />
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-revenue">Monthly revenue</label>
+        <input
+          id="brc-revenue"
+          data-revenue
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="20000"
+          class={`w-36 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-spend">Monthly spend</label>
+        <input
+          id="brc-spend"
+          data-spend
+          type="text" inputmode="decimal"
+          min="0"
+          placeholder="70000"
+          class={`w-36 ${inputClass}`}
+        />
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-revenue-growth">Revenue growth</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="brc-revenue-growth"
+            data-revenue-growth
+            type="text" inputmode="text"
+            placeholder="0"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% / mo</span>
+        </div>
+      </div>
+      <div class="space-y-1">
+        <label class={labelClass} for="brc-spend-growth">Spend growth</label>
+        <div class="flex items-center gap-2">
+          <input
+            id="brc-spend-growth"
+            data-spend-growth
+            type="text" inputmode="text"
+            placeholder="0"
+            class={`w-24 ${inputClass}`}
+          />
+          <span class="text-sm text-zinc-500 dark:text-zinc-400">% / mo</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Runway</div>
+        <div data-runway class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Out of cash on</div>
+        <div
+          data-zero-date
+          class="text-lg font-bold tabular-nums text-zinc-900 dark:text-zinc-100 pt-1"
+        >
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">Net burn / month</div>
+        <div data-net-burn class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
+          —
+        </div>
+      </div>
+      <div class={cardClass}>
+        <div class="text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+          Gross burn / month
+        </div>
+        <div
+          data-gross-burn
+          class="text-2xl font-bold tabular-nums text-zinc-900 dark:text-zinc-100"
+        >
+          —
+        </div>
+      </div>
+    </div>
+
+    <div><span data-status class="hidden"></span></div>
+
+    <!-- Month-by-month projection -->
+    <div class="space-y-3">
+      <h2 class="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+        Month-by-month cash projection
+      </h2>
+      <div class="max-h-80 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+        <table class="w-full text-sm">
+          <thead data-schedule-head class="sticky top-0 bg-white dark:bg-zinc-900"></thead>
+          <tbody data-schedule></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">What belongs in monthly spend</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Burn is a cash number, not an accounting one. The test for every line is the same: does money
+        leave the bank account this month? Optimistic runway estimates usually trace back to one of
+        the rows below being left out.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Line item</th>
+              <th class={th}>In or out</th>
+              <th class="py-2 font-medium">Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              spendRows.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium`}>{row.item}</td>
+                  <td
+                    class={`${td} whitespace-nowrap ${row.verdict === "Include" ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}
+                  >
+                    {row.verdict}
+                  </td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.note}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="text-xl font-semibold mb-2">How much runway is enough</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Runway is only half an answer — the other half is what you plan to do with it. These bands are
+        the rough consensus among seed and Series A investors.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class={th}>Runway</th>
+              <th class={th}>Read</th>
+              <th class="py-2 font-medium">What it means in practice</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              benchmarks.map((row) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+                  <td class={`${td} font-medium whitespace-nowrap`}>{row.band}</td>
+                  <td class={`${td} whitespace-nowrap`}>{row.label}</td>
+                  <td class="py-1.5 text-zinc-600 dark:text-zinc-400">{row.what}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section
+      class="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900"
+    >
+      <h2 class="text-base font-semibold mb-1.5">When one number stops being enough</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        This calculator moves your costs along a single growth curve. Real plans do not: two hires
+        land in March, a price change hits in Q3, churn drifts up a point. If you are keeping that in
+        a spreadsheet, <a
+          href="https://adlega.com/"
+          rel="noopener"
+          class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2 hover:no-underline"
+          >Adlega</a
+        > does the same job as a connected 36-month model — MRR, hiring, costs, cash flow and runway
+        all recalculate from one changed assumption, and the output comes out in the shape investors
+        ask for. Built for SaaS founders who have outgrown a tab per scenario.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/burn-rate-calculator/mount";
+  const el = document.getElementById("burn-rate-calculator");
+  if (el) mount(el);
+</script>

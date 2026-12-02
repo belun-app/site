@@ -1,0 +1,298 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/image/heic-to-jpg-converter"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/image/heic-to-jpg-converter" }]}
+  category="image"
+  categoryLabel="Инструменты для изображений"
+  slug="heic-to-jpg-converter"
+  name="Конвертер HEIC в JPG"
+  heading="Конвертер HEIC в JPG"
+  title="HEIC в JPG онлайн — конвертер фото с iPhone | belun.app"
+  description="Конвертируйте фото HEIC с iPhone в JPG, PNG или WebP прямо в браузере. Пакетная обработка, выбор качества, без регистрации — файлы не покидают устройство."
+  intro="Перетащите файлы .heic, выберите JPG, PNG или WebP и скачайте результат по одному или архивом. Конвертация идёт на вашем устройстве через декодер браузера — ничего не загружается на сервер. Это важно: снимки с телефона несут в себе GPS-координаты, и при конвертации они стираются. Ещё инструмент разбирает сам контейнер HEIC и показывает, что внутри: настоящее разрешение, раскладку плиток, глубину цвета, наличие карты глубины."
+  faq={[
+    {
+      question: "Почему написано, что браузер не умеет раскодировать HEIC?",
+      answer: "Страница конвертирует через встроенный декодер браузера, а для HEIC нужен декодер HEVC, которого во многих браузерах нет; Safari поддерживает HEIC с версии 17. Откройте страницу в Safari или включите на iPhone «Настройки» → «Камера» → «Форматы» → «Наиболее совместимый», и новые снимки будут сохраняться в JPEG.",
+    },
+    {
+      question: "Что означает пометка «только превью»?",
+      answer: "Полный кадр раскодировать не удалось, и инструмент взял JPEG-превью, которое лежит внутри контейнера HEIC отдельным элементом или миниатюрой в EXIF. Картинка настоящая, но намного меньше оригинала, а пометка показывает её реальный размер.",
+    },
+    {
+      question: "Теряется ли качество при переводе HEIC в JPG?",
+      answer: "Немного. HEIC уже сжат с потерями, и при выводе в JPG или WebP фото сжимается второй раз. PNG новых потерь не добавляет, зато файл получается намного больше, поэтому выбирайте его, если снимок пойдёт в дальнейшую обработку.",
+    },
+    {
+      question: "Почему JPG получился больше исходного HEIC?",
+      answer: "Потому что HEIC сжимает лучше JPEG: по данным Apple, HEIF занимает меньше места при том же качестве. JPG того же снимка этого преимущества лишён, так что больший файл ожидаем. Уменьшить его помогут более низкое «Качество» или вывод в WebP.",
+    },
+    {
+      question: "Что происходит с EXIF, геолокацией и Live Photo?",
+      answer: "EXIF отбрасывается: canvas хранит только пиксели, поэтому модель камеры, параметры съёмки, дата и GPS-координаты не сохраняются. Видеочасть Live Photo лежит на телефоне отдельным файлом .mov и в .heic не входит, так что здесь ничего не пропадает.",
+    },
+    {
+      question: "Почему в сведениях написано, что фото собрано из плиток?",
+      answer: "Снимки HEIC с iPhone хранятся сеткой из отдельно сжатых плиток: при плитке 512×512 кадр 12 Мп размером 4032×3024 занимает 8 столбцов и 6 строк. Полный размер записан в элементе grid контейнера, и панель берёт его оттуда.",
+    },
+    {
+      question: "Можно ли конвертировать HEIC с серией или несколькими кадрами?",
+      answer: "Конвертируется только основной кадр, который контейнер помечает для показа. Для последовательности .heics или серии в сведениях видно, сколько кадров нашлось, но остальные не выгружаются.",
+    },
+    {
+      question: "Есть ли ограничение на размер и количество файлов?",
+      answer: "Жёсткого лимита на размер и число файлов нет: они конвертируются по одному, и каждый раскодированный кадр освобождается до следующего. Кадр больше 16,7 мегапикселя или 8192 пикселей по стороне уменьшается перед отрисовкой, поэтому снимок на 48 Мп выйдет меньше.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "image-converter",
+      category: "image",
+      name: "Конвертер изображений",
+      description: "Перевод WebP, PNG, AVIF и GIF в JPG, PNG или WebP.",
+    },
+    {
+      slug: "image-compressor",
+      category: "image",
+      name: "Сжатие изображений",
+      description: "Сжатие JPG, PNG и WebP с ползунком качества.",
+    },
+    {
+      slug: "exif-metadata-remover",
+      category: "image",
+      name: "Удаление метаданных EXIF",
+      description: "Удаление GPS, данных камеры и даты из фотографий.",
+    },
+    {
+      slug: "image-resizer",
+      category: "image",
+      name: "Изменение размера изображений",
+      description: "Изменение размера изображений до точных значений в пикселях.",
+    },
+    {
+      slug: "rotate-flip-image",
+      category: "image",
+      name: "Поворот и отражение изображений",
+      description: "Поворот фото на 90°, 180° или любой угол и зеркальное отражение.",
+    },
+    {
+      slug: "image-to-pdf",
+      category: "convert",
+      name: "Изображения в PDF",
+      description: "Сборка фотографий в один документ PDF.",
+    },
+  ]}
+>
+  <div id="heic-to-jpg-converter" data-lang="ru" class="space-y-5">
+    <!-- Drop zone -->
+    <input
+      type="file"
+      data-file-input
+      multiple
+      accept=".heic,.heif,.hif,.avci,image/heic,image/heif,image/heic-sequence"
+      aria-label="Выбрать файлы HEIC"
+      tabindex="-1"
+      class="sr-only"
+    />
+    <div
+      data-dropzone
+      role="button"
+      tabindex="0"
+      class="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-6 py-14 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-zinc-500 transition-colors"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="36"
+        height="36"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-zinc-400"
+        aria-hidden="true"
+      >
+        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+        <circle cx="9" cy="9" r="2"></circle>
+        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+      </svg>
+      <div>
+        <p class="text-sm text-zinc-700 dark:text-zinc-300">
+          Перетащите фото HEIC сюда или <span
+            class="font-medium text-zinc-900 dark:text-zinc-100 underline underline-offset-2"
+            >выберите файлы</span
+          >
+        </p>
+        <p class="mt-1 text-xs text-zinc-400">
+          .heic · .heif · .hif — можно несколько сразу, ничего не загружается на сервер
+        </p>
+      </div>
+    </div>
+
+    <!-- Workspace -->
+    <div data-workspace class="hidden space-y-5">
+      <!-- Settings -->
+      <div
+        class="space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-4"
+      >
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-medium uppercase tracking-wide text-zinc-400 mr-1"
+            >Формат</span
+          >
+          <button data-format="jpeg" type="button">JPG</button>
+          <button data-format="png" type="button">PNG</button>
+          <button data-format="webp" type="button">WebP</button>
+        </div>
+
+        <div data-quality-group class="flex flex-wrap items-center gap-3">
+          <label for="heic-quality" class="text-sm text-zinc-500 shrink-0">Качество</label>
+          <input
+            id="heic-quality"
+            type="range"
+            data-quality
+            min="40"
+            max="100"
+            step="1"
+            value="90"
+            class="w-full max-w-xs accent-zinc-900 dark:accent-zinc-100"
+          />
+          <span data-quality-label class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+            >90%</span
+          >
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <label for="heic-max-side" class="text-sm text-zinc-500 shrink-0"
+            >Ограничить длинную сторону</label
+          >
+          <input
+            id="heic-max-side"
+            type="number"
+            data-max-side
+            min="64"
+            max="8192"
+            step="1"
+            placeholder="как есть"
+            class="w-32 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <span class="text-xs text-zinc-400">px — оставьте пустым, чтобы сохранить разрешение</span>
+        </div>
+      </div>
+
+      <!-- Notice (decoder support / preview fallback) -->
+      <p
+        data-notice
+        class="hidden rounded-xl border border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-900/20 px-4 py-3 text-sm text-amber-800 dark:text-amber-200"
+      >
+      </p>
+
+      <!-- File list -->
+      <div data-list class="space-y-2"></div>
+
+      <template data-row-template>
+        <div
+          class="flex items-center gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 px-3 py-2.5"
+        >
+          <img
+            data-row-thumb
+            alt=""
+            class="h-12 w-12 shrink-0 rounded-lg object-cover bg-zinc-100 dark:bg-zinc-800"
+          />
+          <div class="min-w-0 flex-1">
+            <p
+              data-row-name
+              class="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200"
+            >
+            </p>
+            <p data-row-meta class="truncate text-xs text-zinc-400"></p>
+          </div>
+          <button
+            data-row-info
+            type="button"
+            title="Подробно о файле"
+            aria-label="Подробно о файле"
+            class="shrink-0 rounded-lg px-2 py-1 text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          >
+            Подробно
+          </button>
+          <a
+            data-row-download
+            class="shrink-0 cursor-pointer rounded-lg bg-zinc-900 dark:bg-zinc-100 px-3 py-1.5 text-xs font-medium text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+          >
+            Скачать
+          </a>
+          <button
+            data-row-remove
+            type="button"
+            title="Убрать"
+            aria-label="Убрать файл"
+            class="shrink-0 rounded-lg px-2 py-1 text-base leading-none text-zinc-400 hover:text-red-500 transition-colors"
+          >
+            ×
+          </button>
+        </div>
+      </template>
+
+      <!-- Details panel -->
+      <div
+        data-details
+        class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3"
+      >
+        <div class="mb-1 flex items-center justify-between gap-3">
+          <h2 class="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+            Что внутри файла
+          </h2>
+          <button
+            data-details-close
+            type="button"
+            aria-label="Закрыть сведения"
+            class="rounded-lg px-2 py-1 text-base leading-none text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+          >
+            ×
+          </button>
+        </div>
+        <div data-details-body></div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button
+          data-zip
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Скачать всё архивом
+        </button>
+        <button
+          data-add-more
+          type="button"
+          class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+        >
+          Добавить файлы
+        </button>
+        <button
+          data-clear
+          type="button"
+          class="text-xs text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors"
+        >
+          Очистить
+        </button>
+        <span data-summary class="text-xs text-zinc-400"></span>
+      </div>
+
+      <p data-status class="hidden text-sm text-zinc-500"></p>
+      <p data-error class="hidden text-sm text-red-500"></p>
+    </div>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/heic-to-jpg-converter/mount";
+  const el = document.getElementById("heic-to-jpg-converter");
+  if (el) mount(el);
+</script>

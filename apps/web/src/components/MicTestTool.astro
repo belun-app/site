@@ -1,0 +1,405 @@
+---
+import { MIC_STRINGS } from "../lib/mic-test-strings";
+import { CHECK_SECONDS } from "../tools/microphone-test/check-run";
+
+/**
+ * The microphone test, one markup for EN and RU. Behaviour lives in
+ * tools/microphone-test/, levels and verdicts come from the engine.
+ */
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const labels = MIC_STRINGS[lang];
+
+const t = ru
+  ? {
+      ready:
+        "Нажмите «Начать проверку» и разрешите доступ к микрофону. Звук не покидает ваше устройство.",
+      start: "Начать проверку",
+      stop: "Остановить",
+      mic: "Микрофон",
+      input: "Устройство ввода:",
+      meter: "Громкость микрофона",
+      level: "Уровень (dBFS)",
+      peak: "Пик",
+      top: "Макс. пик (dBFS)",
+      clipped: "Перегрузок",
+      wave: "Осциллограмма микрофона",
+      check: `Проверить качество (${CHECK_SECONDS} с)`,
+      length: "Длина записи",
+      secondsUnit: "с",
+      autoplay: "Сразу включить запись",
+      checkHint: `${CHECK_SECONDS} секунд: сначала тишина, потом одна фраза вслух`,
+      report: "Скопировать отчёт",
+      db: "дБ",
+      numbers: {
+        noise: "Фоновый шум",
+        speech: "Уровень голоса",
+        snr: "Голос над шумом",
+        peak: "Самый высокий пик",
+        reach: "Верхняя частота",
+      },
+      filters: "Обработка звука браузером",
+      ec: "Эхоподавление",
+      ns: "Шумоподавление",
+      agc: "Автоусиление",
+      filtersHint:
+        "Выключите все три, чтобы услышать микрофон без обработки; в звонках они обычно включены.",
+      compare: "Сравнить с обработкой и без",
+      hear: "Слышать себя в реальном времени",
+      hearHint:
+        "Наденьте наушники: через колонки звук вернётся в микрофон и загудит. С задержкой свой голос легче оценить, потому что вы уже молчите.",
+      delay: "Задержка",
+      noDelay: "нет",
+      volume: "Громкость",
+      speakers: "Динамики и наушники",
+      speakersHint:
+        "Тон звучит с одной стороны. Вы проверяете, с той ли, а тест смотрит, слышит ли его микрофон.",
+      left: "Левый динамик",
+      right: "Правый динамик",
+      clips: "Записи",
+    }
+  : {
+      ready:
+        'Click "Start mic test" and allow microphone access when the browser asks. Audio never leaves your device.',
+      start: "Start mic test",
+      stop: "Stop test",
+      mic: "Microphone",
+      input: "Input device:",
+      meter: "Microphone level",
+      level: "Level (dBFS)",
+      peak: "Peak",
+      top: "Highest peak (dBFS)",
+      clipped: "Times clipped",
+      wave: "Microphone waveform",
+      check: `Check sound quality (${CHECK_SECONDS} s)`,
+      length: "Clip length",
+      secondsUnit: "s",
+      autoplay: "Play the clip right away",
+      checkHint: `${CHECK_SECONDS} seconds: silence first, then one sentence read aloud`,
+      report: "Copy the report",
+      db: "dB",
+      numbers: {
+        noise: "Noise floor",
+        speech: "Voice level",
+        snr: "Voice over noise",
+        peak: "Highest peak",
+        reach: "Top of the sound",
+      },
+      filters: "Browser sound filters",
+      ec: "Echo cancellation",
+      ns: "Noise suppression",
+      agc: "Auto gain",
+      filtersHint: "Turn the three off to hear the raw microphone; calls usually keep them on.",
+      compare: "Compare with and without filters",
+      hear: "Hear yourself live",
+      hearHint:
+        "Put on headphones: through speakers the sound returns to the mic and howls. A delay makes your voice easier to judge, because you have stopped talking by then.",
+      delay: "Delay",
+      noDelay: "none",
+      volume: "Volume",
+      speakers: "Speakers and headphones",
+      speakersHint:
+        "A tone plays on one side. You check that it is the right side; the test checks whether the mic hears it.",
+      left: "Left speaker",
+      right: "Right speaker",
+      clips: "Recordings",
+    };
+
+const help = ru
+  ? {
+      chromium: "Нажмите значок слева от адреса страницы, включите «Микрофон» и обновите страницу.",
+      yandex:
+        "В Умной строке нажмите значок соединения слева от адреса, включите «Микрофон» и обновите страницу.",
+      firefox:
+        "Нажмите значок разрешений слева от адреса, снимите блокировку микрофона и начните проверку снова.",
+      safari:
+        "Откройте Safari → Настройки → Веб-сайты → Микрофон, выберите для belun.app «Разрешить» и обновите страницу.",
+      ios: "Откройте меню страницы в адресной строке → Настройки веб-сайта → Микрофон → Разрешить. Если запрещено браузеру целиком: Настройки → Приложения → ваш браузер → Микрофон.",
+      android:
+        "Меню браузера → Настройки → Настройки сайтов → Микрофон: найдите belun.app среди запрещённых и разрешите. Если браузеру запретила система: Настройки → Приложения → браузер → Разрешения.",
+      system:
+        "Windows 11: Параметры → Конфиденциальность и защита → Микрофон, включите доступ к микрофону и доступ для классических приложений. macOS: Системные настройки → Конфиденциальность и безопасность → Микрофон, включите браузер. Потом перезапустите браузер.",
+      busy: "Закройте Zoom, Teams, Discord, OBS и другие вкладки с микрофоном, затем нажмите «Начать проверку» снова.",
+      notFound: [
+        "Гарнитура не подключена: проверьте штекер, USB или Bluetooth. В настольном компьютере своего микрофона обычно нет.",
+        "Вход отключён в системе. Windows: Win + R, mmsys.cpl, вкладка «Запись», правый клик по списку, «Показать отключенные устройства», затем «Включить». Mac: микрофон должен быть в списке Системные настройки → Звук → Вход.",
+      ],
+      failed:
+        "Переподключите микрофон, обновите страницу и начните проверку снова. Если не помогло, перезапустите браузер и проверьте, какой микрофон выбран в настройках звука системы.",
+      unsupported:
+        "Во встроенном браузере Telegram, VK и других приложений микрофона часто нет. Откройте страницу в Chrome, Яндекс Браузере, Firefox или Safari.",
+    }
+  : {
+      chromium:
+        "Click the icon to the left of the page address, switch Microphone on and reload the page.",
+      yandex:
+        "Click the icon to the left of the page address, switch Microphone on and reload the page.",
+      firefox:
+        "Click the permissions icon to the left of the address, clear the microphone block (the X next to Blocked) and press Start again.",
+      safari:
+        "Open Safari → Settings → Websites → Microphone, choose Allow for belun.app and reload the page.",
+      ios: "Open the page menu in the address bar → Website Settings → Microphone → Allow. If the browser itself is blocked: Settings → Privacy & Security → Microphone.",
+      android:
+        "Browser menu → Settings → Site settings → Microphone: find belun.app under Blocked and allow it. If the system blocks the browser: Settings → Apps → the browser → Permissions.",
+      system:
+        "Windows 11: Settings → Privacy & security → Microphone, switch on Microphone access and Let desktop apps access your microphone. macOS: System Settings → Privacy & Security → Microphone, switch on your browser. Then restart the browser.",
+      busy: "Close Zoom, Teams, Discord, OBS and other tabs that use the microphone, then press Start again.",
+      notFound: [
+        "The headset is not connected: check the plug, USB or Bluetooth. Desktop computers usually have no microphone of their own.",
+        "The input is disabled in the system. Windows: Win + R, mmsys.cpl, Recording tab, right-click the list, Show Disabled Devices, then Enable. Mac: the microphone has to be listed in System Settings → Sound → Input.",
+      ],
+      failed:
+        "Reconnect the microphone, reload the page and press Start again. If that fails, restart the browser and check which microphone is selected in the system sound settings.",
+      unsupported:
+        "Browsers built into Telegram, Instagram and other apps often have no microphone. Open this page in Chrome, Edge, Firefox or Safari.",
+    };
+
+const hint = ru
+  ? {
+      muted:
+        "Идут одни нули: звук выключен до браузера. Проверьте кнопку на гарнитуре, клавишу микрофона на ноутбуке и вход в настройках звука.",
+      faint:
+        "Микрофон открыт, но почти ничего не слышит. Выберите другой микрофон в списке или прибавьте громкость входа в настройках звука.",
+    }
+  : {
+      muted:
+        "Only zeros arrive: the sound is switched off before it reaches the browser. Check the headset switch, the mic key on the laptop and the input in the sound settings.",
+      faint:
+        "The microphone is open but hears almost nothing. Pick another microphone in the list, or raise the input volume in the sound settings.",
+    };
+
+const primaryBtn =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const secondaryBtn =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+const smallBtn =
+  "min-h-11 inline-flex items-center px-4 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors [&[hidden]]:hidden";
+const selectCls =
+  "min-h-11 max-w-full rounded-xl border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-zinc-900 px-3 text-sm";
+const box = "rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 pb-4 space-y-3";
+const small = "text-xs text-zinc-600 dark:text-zinc-400";
+
+const tiles = [
+  { attr: "data-db", name: t.level, value: "−∞" },
+  { attr: "data-peak", name: t.peak, value: "0%" },
+  { attr: "data-top", name: t.top, value: "−∞" },
+  { attr: "data-clips-count", name: t.clipped, value: "0" },
+];
+---
+
+<div id="microphone-test" class="space-y-4" data-labels={JSON.stringify(labels)}>
+  <div
+    data-status
+    aria-live="polite"
+    class="text-sm text-zinc-600 dark:text-zinc-300 data-[problem]:font-medium data-[problem]:text-amber-800 dark:data-[problem]:text-amber-300"
+  >
+    {t.ready}
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <button data-btn-start type="button" class={primaryBtn}>{t.start}</button>
+    <button data-btn-stop type="button" class={`hidden ${secondaryBtn}`}>{t.stop}</button>
+  </div>
+
+  <div
+    data-help
+    hidden
+    class="max-w-2xl rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200"
+  >
+    <div data-help-code="blocked dismissed" hidden>
+      {
+        (["chromium", "yandex", "firefox", "safari", "ios", "android"] as const).map((family) => (
+          <p data-help-browser={family}>{help[family]}</p>
+        ))
+      }
+    </div>
+    <p data-help-code="blockedSystem" hidden>{help.system}</p>
+    <p data-help-code="busy" hidden>{help.busy}</p>
+    <ol data-help-code="notFound" hidden class="list-decimal space-y-1 pl-5">
+      {help.notFound.map((cause) => <li>{cause}</li>)}
+    </ol>
+    <p data-help-code="failed" hidden>{help.failed}</p>
+    <p data-help-code="unsupported" hidden>{help.unsupported}</p>
+  </div>
+
+  <div data-panel class="hidden space-y-4">
+    <div class="space-y-2">
+      <label data-mic-wrap hidden class="block text-sm max-w-full">
+        <span class="block text-xs text-zinc-600 dark:text-zinc-400 mb-1">{t.mic}</span>
+        <select data-mic class={selectCls}></select>
+      </label>
+      <div class={small}>
+        {t.input}
+        <span data-device class="font-medium text-zinc-700 dark:text-zinc-200">—</span>
+      </div>
+    </div>
+
+    <div
+      data-meter-box
+      role="meter"
+      aria-label={t.meter}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      class="relative h-4 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
+    >
+      <div data-meter class="h-full w-0 rounded-full bg-emerald-500 transition-[width] duration-75">
+      </div>
+      <div
+        data-hold
+        class="absolute inset-y-0 left-0 w-0.5 bg-zinc-700 dark:bg-zinc-200"
+        aria-hidden="true"
+      >
+      </div>
+    </div>
+    <div data-verdict class="text-sm font-medium text-zinc-700 dark:text-zinc-200"></div>
+    <div
+      data-hint
+      hidden
+      aria-live="polite"
+      class="max-w-2xl rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 p-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-200"
+    >
+      <p data-hint-kind="muted" hidden>{hint.muted}</p>
+      <p data-hint-kind="faint" hidden>{hint.faint}</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      {
+        tiles.map((tile) => (
+          <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <div class={small}>{tile.name}</div>
+            <span {...{ [tile.attr]: "" }} class="text-lg font-semibold tabular-nums">
+              {tile.value}
+            </span>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="relative">
+      <canvas
+        data-waveform
+        role="img"
+        aria-label={t.wave}
+        class="block h-28 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900"
+      >
+      </canvas>
+      <span data-zoom class="absolute right-3 top-2 text-xs text-zinc-600 dark:text-zinc-400"></span>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
+      <button data-btn-record type="button" class={primaryBtn}>{labels.recordIdle}</button>
+      <label class="text-sm">
+        <span class="block text-xs text-zinc-600 dark:text-zinc-400 mb-1">{t.length}</span>
+        <select data-length class={selectCls}>
+          {[5, 10, 30].map((s) => <option value={s}>{`${s} ${t.secondsUnit}`}</option>)}
+        </select>
+      </label>
+      <label class="flex min-h-11 items-center gap-2 text-sm">
+        <input data-autoplay type="checkbox" checked class="h-4 w-4" />
+        {t.autoplay}
+      </label>
+    </div>
+
+    <div class="space-y-2">
+      <button data-btn-check type="button" class={primaryBtn}>{t.check}</button>
+      <p class={small}>{t.checkHint}</p>
+      <div
+        data-check
+        data-state="wait"
+        hidden
+        class="group scroll-mb-4 min-h-32 space-y-3 rounded-xl border border-zinc-300 dark:border-zinc-700 p-4 text-sm leading-relaxed data-[state=ok]:border-emerald-500 data-[state=warn]:border-amber-500 data-[state=fail]:border-red-500"
+      >
+        <div aria-live="polite">
+          <p data-check-title class="text-base font-medium"></p>
+          <ul data-check-list class="list-disc space-y-1 pl-5 text-zinc-700 dark:text-zinc-300">
+          </ul>
+        </div>
+        <div class="hidden items-center gap-3 group-data-[state=run]:flex">
+          <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div data-check-bar class="h-full w-0 bg-zinc-700 dark:bg-zinc-300"></div>
+          </div>
+          <span data-check-timer class="text-xs tabular-nums text-zinc-600 dark:text-zinc-400"></span>
+        </div>
+        <div data-check-numbers data-db={t.db} hidden>
+          <dl class="grid gap-x-6 gap-y-1 sm:grid-cols-[auto_1fr]">
+            {
+              Object.entries(t.numbers).map(([key, name]) => (
+                <>
+                  <dt class="text-zinc-600 dark:text-zinc-400">{name}</dt>
+                  <dd data-number={key} class="font-medium tabular-nums" />
+                </>
+              ))
+            }
+          </dl>
+        </div>
+        <button data-btn-report type="button" hidden class={smallBtn}>{t.report}</button>
+      </div>
+    </div>
+
+    <fieldset class={box}>
+      <legend class="px-1 text-sm font-medium">{t.filters}</legend>
+      <div class="flex flex-wrap gap-x-4">
+        <label class="flex min-h-11 items-center gap-2 text-sm">
+          <input data-ec type="checkbox" checked class="h-4 w-4" />
+          {t.ec}
+        </label>
+        <label class="flex min-h-11 items-center gap-2 text-sm">
+          <input data-ns type="checkbox" checked class="h-4 w-4" />
+          {t.ns}
+        </label>
+        <label class="flex min-h-11 items-center gap-2 text-sm">
+          <input data-agc type="checkbox" checked class="h-4 w-4" />
+          {t.agc}
+        </label>
+      </div>
+      <p class={small}>{t.filtersHint}</p>
+      <p data-settings class="text-xs font-mono text-zinc-600 dark:text-zinc-400 break-words"></p>
+      <button data-btn-compare type="button" class={secondaryBtn}>{t.compare}</button>
+    </fieldset>
+
+    <fieldset class={box}>
+      <legend class="px-1 text-sm font-medium">{t.hear}</legend>
+      <p class={small}>{t.hearHint}</p>
+      <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <button data-btn-hear type="button" aria-pressed="false" class={secondaryBtn}>
+          {labels.hearOn}
+        </button>
+        <label class="text-sm">
+          <span class="block text-xs text-zinc-600 dark:text-zinc-400 mb-1">{t.delay}</span>
+          <select data-delay class={selectCls}>
+            <option value="0">{t.noDelay}</option>
+            {[1, 2, 3].map((s) => <option value={s}>{`${s} ${t.secondsUnit}`}</option>)}
+          </select>
+        </label>
+        <label class="text-sm">
+          <span class="block text-xs text-zinc-600 dark:text-zinc-400 mb-1">{t.volume}</span>
+          <input data-volume type="range" min="0" max="200" step="5" value="100" class="h-11 w-40" />
+        </label>
+      </div>
+      <p data-hear-text aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+    </fieldset>
+
+    <fieldset class={box}>
+      <legend class="px-1 text-sm font-medium">{t.speakers}</legend>
+      <p class={small}>{t.speakersHint}</p>
+      <div class="flex flex-wrap gap-2">
+        <button data-speaker="left" type="button" class={secondaryBtn}>{t.left}</button>
+        <button data-speaker="right" type="button" class={secondaryBtn}>{t.right}</button>
+      </div>
+      <p data-speaker-text aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+    </fieldset>
+  </div>
+
+  <ul data-clips hidden data-button-class={smallBtn} aria-label={t.clips} class="space-y-3"></ul>
+</div>
+
+<script>
+  import { mount } from "../tools/microphone-test/mount";
+  const el = document.getElementById("microphone-test");
+  if (el) mount(el);
+</script>

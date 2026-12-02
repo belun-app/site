@@ -1,0 +1,145 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/dns-lookup"
+  alternates={[{ lang: "en", label: "EN", url: "https://belun.app/dev/dns-lookup" }]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="dns-lookup"
+  name="Проверка DNS-записей"
+  heading="Проверка DNS-записей A, MX, TXT, CNAME, NS онлайн"
+  title="Проверка DNS-записей домена онлайн (DNS Lookup)"
+  description="Проверьте DNS-записи любого домена мгновенно. Запросы A, AAAA, MX, TXT, CNAME и NS. Бесплатный DNS-чекер без регистрации."
+  intro="Введите доменное имя, чтобы в реальном времени получить его DNS-записи. Поддерживаются типы A, AAAA, MX, TXT, CNAME и NS. Результаты поступают напрямую от DNS-резолвера — удобно для отладки доставки почты, проверки владения доменом или мониторинга распространения записей."
+  faq={[
+    {
+      question: "Что означает приоритет MX?",
+      answer: "Меньшее число важнее: по RFC 5321 отправитель сначала пробует MX с наименьшим приоритетом, а остальные служат запасными. Инструмент сортирует MX-записи по этому числу, поэтому первая строка, например 10 mx1.example.com, и есть сервер, куда почта пойдёт сначала.",
+    },
+    {
+      question: "Почему проверка DNS не нашла записи?",
+      answer: "Либо у имени нет записей этого типа, либо запрос завершился ошибкой. Инструмент показывает оба случая одинаково: любая ошибка резолвера, в том числе несуществующий домен, возвращается как пустой результат. Проверьте написание и попробуйте «Все записи».",
+    },
+    {
+      question: "Показывает ли проверка DNS значение TTL?",
+      answer: "Нет. Запрос возвращает только значения записей, без TTL, поэтому срок кэширования записи инструмент не покажет. Чтобы узнать TTL, выполните dig для нужного имени, например dig example.com A, и посмотрите на число после имени.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "Форматировщик JSON",
+      description: "Форматирование и валидация JSON в браузере.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL-кодировщик / декодировщик",
+      description: "Кодирование и декодирование URL-компонентов.",
+    },
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 кодировщик / декодировщик",
+      description: "Кодирование текста в Base64 и обратно.",
+    },
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Счётчик слов",
+      description: "Подсчёт слов, символов и времени чтения.",
+    },
+  ]}
+>
+  <div id="dns-lookup" class="space-y-4">
+    <div class="flex flex-wrap gap-2">
+      <input
+        data-domain
+        type="text"
+        placeholder="github.com"
+        aria-label="Доменное имя"
+        spellcheck="false"
+        autocorrect="off"
+        autocapitalize="off"
+        class="flex-1 min-w-48 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      />
+      <select
+        data-type
+        aria-label="Тип записи"
+        class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+      >
+        <option value="">Все записи</option>
+        <option value="A">A</option>
+        <option value="AAAA">AAAA</option>
+        <option value="MX">MX</option>
+        <option value="TXT">TXT</option>
+        <option value="CNAME">CNAME</option>
+        <option value="NS">NS</option>
+      </select>
+      <button
+        data-btn-lookup
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        Найти
+      </button>
+    </div>
+
+    <div data-status aria-live="polite" class=""></div>
+    <div data-results class="hidden space-y-3"></div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">TXT-записи почтовой аутентификации и их адреса</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Запись</th>
+              <th class="py-2 pr-4 font-medium">Начало значения</th>
+              <th class="py-2 pr-4 font-medium">Какое имя запрашивать</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">SPF: кому разрешено отправлять почту</td>
+              <td class="py-1.5 pr-4 font-mono">v=spf1</td>
+              <td class="py-1.5 pr-4 font-mono">example.com</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">DKIM: открытый ключ подписи</td>
+              <td class="py-1.5 pr-4 font-mono">v=DKIM1</td>
+              <td class="py-1.5 pr-4 font-mono">selector._domainkey.example.com</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4">DMARC: что делать с непрошедшими проверку письмами</td>
+              <td class="py-1.5 pr-4 font-mono">v=DMARC1</td>
+              <td class="py-1.5 pr-4 font-mono">_dmarc.example.com</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">TTL и распространение DNS-записей</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Резолвер держит старое значение, пока не истечёт TTL. На время миграции ставят 60–300 секунд,
+        чтобы быстро откатиться. Для большинства записей хватает 3600 секунд, для редко меняющихся
+        берут 86400. Перед плановым переездом TTL снижают за 24–48 часов. При смене DNS-провайдера
+        меняют NS-записи у регистратора. CNAME на корневом домене стандарт DNS не допускает, только
+        на поддоменах; CNAME Flattening у Cloudflare — их собственное обходное решение.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/dns-lookup/mount";
+  const el = document.getElementById("dns-lookup");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,132 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/text/lorem-ipsum-generator"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/text/lorem-ipsum-generator" }]}
+  category="text"
+  categoryLabel="Text Tools"
+  slug="lorem-ipsum-generator"
+  name="Lorem Ipsum Generator"
+  heading="Lorem Ipsum Generator — Placeholder Text Online"
+  title="Lorem Ipsum Generator — Placeholder Text | belun.app"
+  description="Generate Lorem Ipsum placeholder text instantly. Choose number of paragraphs and length."
+  intro="Generate Lorem Ipsum placeholder text for mockups, wireframes, and design projects. Choose how many paragraphs you need, pick a length, and click Generate. All text is produced locally in your browser — no server, no signup."
+  faq={[
+    {
+      question: "How many words does one lorem ipsum paragraph contain?",
+      answer: "Exactly the number you pick: 50, 100 or 200 words. The generator fills each paragraph to that count, the classic opening sentence included, so three Medium paragraphs give exactly 300 words.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "word-counter",
+      category: "text",
+      name: "Word Counter",
+      description: "Count words, characters, sentences, and reading time.",
+    },
+    {
+      slug: "character-counter",
+      category: "text",
+      name: "Character Counter",
+      description: "Count characters with and without spaces.",
+    },
+    {
+      slug: "text-case-converter",
+      category: "text",
+      name: "Text Case Converter",
+      description: "Convert text to UPPER, lower, Title, camelCase, and more.",
+    },
+  ]}
+>
+  <div id="lorem-ipsum-generator" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="flex flex-wrap gap-4 items-end">
+      <div class="space-y-1">
+        <label
+          for="lip-paragraphs"
+          class="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          Paragraphs
+        </label>
+        <input
+          id="lip-paragraphs"
+          data-paragraphs
+          type="number"
+          min="1"
+          max="20"
+          value="3"
+          aria-label="Number of paragraphs"
+          class="w-24 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        />
+      </div>
+
+      <div class="space-y-1">
+        <label
+          for="lip-words"
+          class="block text-xs font-medium text-zinc-600 dark:text-zinc-400"
+        >
+          Words per paragraph
+        </label>
+        <select
+          id="lip-words"
+          data-words-per-paragraph
+          aria-label="Words per paragraph"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="50">Short (~50 words)</option>
+          <option value="100" selected>Medium (~100 words)</option>
+          <option value="200">Long (~200 words)</option>
+        </select>
+      </div>
+
+      <label class="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300 pb-2">
+        <input
+          data-start-classic
+          type="checkbox"
+          checked
+          aria-label="Start with Lorem ipsum"
+          class="rounded border-zinc-300 dark:border-zinc-600 accent-zinc-900 dark:accent-zinc-100"
+        />
+        Start with "Lorem ipsum…"
+      </label>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-generate
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Generate
+      </button>
+      <button
+        data-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Copy
+      </button>
+      <span class="ml-auto text-sm text-zinc-500">
+        <span data-word-count>0</span> words
+      </span>
+    </div>
+
+    <textarea
+      data-output
+      readonly
+      rows="14"
+      placeholder="Generated text will appear here…"
+      aria-label="Generated Lorem Ipsum text"
+      aria-live="polite"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 px-4 py-3 text-sm font-[inherit] leading-relaxed focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+    ></textarea>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/lorem-ipsum-generator/mount";
+  const el = document.getElementById("lorem-ipsum-generator");
+  if (el) mount(el);
+</script>

@@ -1,0 +1,559 @@
+---
+/**
+ * The barcode widget, one markup for EN and RU: one barcode, many (labels), read one from a
+ * picture or the camera. Behaviour lives in tools/barcode-generator/.
+ */
+import {
+  BARCODE_SAMPLES,
+  type BarcodeSymbology,
+  SHEETS,
+} from "@belun/tool-engines/utility/barcode-generator";
+import { BARCODE_NAMES } from "../lib/barcode-names";
+import { barcodeLabels } from "../tools/barcode-generator/labels";
+
+interface Props {
+  lang: "en" | "ru";
+}
+
+const { lang } = Astro.props;
+const ru = lang === "ru";
+const labels = barcodeLabels(lang);
+
+const en = {
+  modes: "What to do",
+  one: "One barcode",
+  many: "Many, labels",
+  read: "Read a barcode",
+  value: "Text or number to encode",
+  type: "Barcode type",
+  groupShop: "Products in a shop",
+  groupLabel: "Labels, parcels, stock",
+  groupOther: "Other formats",
+  random: "Random number",
+  size: "Size in",
+  px: "pixels (screen)",
+  mm: "millimetres (print)",
+  barWidth: "Bar width (px)",
+  barHeight: "Bar height (px)",
+  xMm: "Bar width (mm)",
+  heightMm: "Bar height (mm)",
+  dpi: "Printer, dpi",
+  showText: "Show text",
+  more: "More options: colours, caption, code set, add-on",
+  set: "Code set",
+  setAuto: "Auto, shortest",
+  escapes: "Read \\t, \\r, \\n, \\xHH as Tab, Enter and control characters",
+  check39: "Add the mod 43 check character",
+  checkItf: "Add the mod 10 check digit",
+  fullAscii: "Full ASCII (lowercase as +A pairs)",
+  addon: "Add-on, 2 or 5 digits",
+  caption: "Caption under the code",
+  captionPh: "Blue mug, 350 ml",
+  bars: "Bars",
+  background: "Background",
+  transparent: "Transparent background",
+  svg: "Download SVG",
+  png: "Download PNG",
+  pdf: "PDF",
+  copyImg: "Copy image",
+  print: "Print",
+  facts: "This number in other forms",
+  encoding: "How it is encoded",
+  copyFont: "Copy as text for a Code 128 font",
+  weight: "Price or weight label (random weight)",
+  weightHint:
+    "For goods weighed in the shop. The prefix 2 means the price or the weight sits inside the code, and the till must be set up to read it.",
+  weightLayout: "Layout",
+  layoutUpca: "UPC-A, price (GS1 US)",
+  layoutPlain: "EAN-13, 5 + 5 digits",
+  layoutVerified: "EAN-13 with a price check digit",
+  weightPrefix: "Prefix",
+  weightItem: "Item number",
+  weightField: "Price or weight, digits only",
+  weightMake: "Make the label",
+  listLabel: "One value per line; a caption after a tab or a semicolon",
+  listType: "Type for the list",
+  detect: "Detect by length",
+  openFile: "Open CSV or TXT",
+  series: "Number a series",
+  prefix: "Prefix",
+  start: "First number",
+  step: "Step",
+  count: "How many",
+  suffix: "Suffix",
+  addSeries: "Add the series",
+  addRandom: "Add random numbers",
+  clear: "Clear",
+  sheet: "Label sheet or roll",
+  copies: "Copies of each",
+  skip: "Labels already used",
+  sheetPdf: "PDF with labels",
+  zipSvg: "ZIP of SVG",
+  zipPng: "ZIP of PNG",
+  csv: "CSV",
+  listCaption: "Barcodes in the list",
+  thLine: "Line",
+  thValue: "Encoded value",
+  thType: "Type",
+  thState: "Check",
+  readHint:
+    "Choose a photo or a screenshot, drop it here, or paste it with Ctrl+V. The picture stays in your browser.",
+  choose: "Choose a picture",
+  camera: "Use the camera",
+  stop: "Stop the camera",
+  wide: "in",
+};
+const ruT: typeof en = {
+  modes: "Что сделать",
+  one: "Один штрихкод",
+  many: "Много, этикетки",
+  read: "Прочитать",
+  value: "Текст или номер для кодирования",
+  type: "Тип штрихкода",
+  groupShop: "Товары в магазине",
+  groupLabel: "Этикетки, посылки, склад",
+  groupOther: "Другие форматы",
+  random: "Случайный номер",
+  size: "Размер в",
+  px: "пикселях (экран)",
+  mm: "миллиметрах (печать)",
+  barWidth: "Ширина штриха (px)",
+  barHeight: "Высота штрихов (px)",
+  xMm: "Ширина штриха (мм)",
+  heightMm: "Высота штрихов (мм)",
+  dpi: "Принтер, dpi",
+  showText: "Показывать текст",
+  more: "Ещё: цвета, подпись, набор символов, дополнение",
+  set: "Набор символов",
+  setAuto: "Авто, самый короткий",
+  escapes: "Читать \\t, \\r, \\n, \\xHH как Tab, Enter и управляющие символы",
+  check39: "Добавить контрольный символ mod 43",
+  checkItf: "Добавить контрольную цифру mod 10",
+  fullAscii: "Full ASCII (строчные буквы парами +A)",
+  addon: "Дополнение, 2 или 5 цифр",
+  caption: "Подпись под кодом",
+  captionPh: "Кружка синяя, 350 мл",
+  bars: "Штрихи",
+  background: "Фон",
+  transparent: "Прозрачный фон",
+  svg: "Скачать SVG",
+  png: "Скачать PNG",
+  pdf: "PDF",
+  copyImg: "Копировать картинку",
+  print: "Печать",
+  facts: "Этот номер в других формах",
+  encoding: "Как он закодирован",
+  copyFont: "Копировать текст для шрифта Code 128",
+  weight: "Этикетка с ценой или весом (весовой товар)",
+  weightHint:
+    "Для товара, который взвешивают в магазине. Префикс 2 значит, что цена или вес стоят внутри кода; касса должна быть настроена их читать.",
+  weightLayout: "Структура",
+  layoutUpca: "UPC-A с ценой (GS1 US)",
+  layoutPlain: "EAN-13, 5 + 5 цифр",
+  layoutVerified: "EAN-13 с контрольной цифрой цены",
+  weightPrefix: "Префикс",
+  weightItem: "Номер товара",
+  weightField: "Цена или вес, только цифры",
+  weightMake: "Собрать код",
+  listLabel: "По одному значению в строке; подпись после табуляции или точки с запятой",
+  listType: "Тип для списка",
+  detect: "Определять по длине",
+  openFile: "Открыть CSV или TXT",
+  series: "Пронумеровать серию",
+  prefix: "Префикс",
+  start: "Первый номер",
+  step: "Шаг",
+  count: "Сколько",
+  suffix: "Суффикс",
+  addSeries: "Добавить серию",
+  addRandom: "Добавить случайные",
+  clear: "Очистить",
+  sheet: "Лист этикеток или рулон",
+  copies: "Копий каждого",
+  skip: "Занятых этикеток",
+  sheetPdf: "PDF с этикетками",
+  zipSvg: "ZIP из SVG",
+  zipPng: "ZIP из PNG",
+  csv: "CSV",
+  listCaption: "Штрихкоды списка",
+  thLine: "Строка",
+  thValue: "Что закодировано",
+  thType: "Тип",
+  thState: "Проверка",
+  readHint:
+    "Выберите фото или снимок экрана, перетащите сюда или вставьте через Ctrl+V. Картинка остаётся в браузере.",
+  choose: "Выбрать картинку",
+  camera: "Включить камеру",
+  stop: "Выключить камеру",
+  wide: "дюйм.",
+};
+const t = ru ? ruT : en;
+
+const groups: Array<[string, BarcodeSymbology[]]> = [
+  [t.groupShop, ["ean13", "upca", "ean8", "upce", "isbn"]],
+  [t.groupLabel, ["code128", "gs1128", "itf14"]],
+  [t.groupOther, ["code39", "code93", "itf", "codabar", "msi", "pharmacode"]],
+];
+const num = (n: number, digits = 2) =>
+  n.toLocaleString(ru ? "ru-RU" : "en-US", { maximumFractionDigits: digits });
+const sheetName = (s: (typeof SHEETS)[number]) => {
+  const mm = `${num(s.label[0], 1)} × ${num(s.label[1], 1)} ${ru ? "мм" : "mm"}`;
+  const inch = `${num(s.label[0] / 25.4)} × ${num(s.label[1] / 25.4)} in`;
+  const size =
+    !ru && (s.page[0] > 215 || s.id.startsWith("roll-4") || s.id === "roll-225x125")
+      ? `${inch}`
+      : mm;
+  if (s.cols * s.rows === 1) return `${ru ? "Рулон" : "Roll"} ${size}`;
+  const page = s.page[0] === 210 ? "A4" : "Letter";
+  return `${page}, ${s.cols} × ${s.rows}, ${size} (${s.stock})`;
+};
+const sheets = ru
+  ? [...SHEETS].sort((a, b) => Number(b.page[0] === 210) - Number(a.page[0] === 210))
+  : SHEETS;
+
+const label = "flex flex-col gap-1 text-xs text-zinc-600 dark:text-zinc-400";
+const input =
+  "min-h-11 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100";
+const numInput = `${input} w-24 px-3 font-mono tabular-nums aria-invalid:border-rose-600 dark:aria-invalid:border-rose-400`;
+const primary =
+  "min-h-11 px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const secondary =
+  "min-h-11 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors disabled:opacity-40 disabled:cursor-not-allowed";
+const tab =
+  "min-h-11 px-2 sm:px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors aria-pressed:bg-zinc-900 aria-pressed:text-white aria-pressed:border-zinc-900 dark:aria-pressed:bg-zinc-100 dark:aria-pressed:text-zinc-900 dark:aria-pressed:border-zinc-100";
+const check = "inline-flex items-center gap-2 min-h-11 text-sm text-zinc-700 dark:text-zinc-300";
+const box = "size-4 rounded border-zinc-300 dark:border-zinc-700";
+const small = "text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed";
+const summary =
+  "cursor-pointer select-none min-h-11 flex items-center text-sm font-medium text-zinc-700 dark:text-zinc-300 underline underline-offset-4 decoration-zinc-300 dark:decoration-zinc-600";
+const swatch =
+  "h-11 w-14 cursor-pointer rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-1";
+---
+
+<div
+  id="barcode-generator"
+  data-lang={lang}
+  data-labels={JSON.stringify(labels)}
+  data-names={JSON.stringify(BARCODE_NAMES)}
+  data-copied-label={ru ? "Скопировано" : "Copied"}
+  data-copy-failed-label={ru ? "Не удалось скопировать" : "Copy failed"}
+  class="space-y-5 scroll-mt-20"
+>
+  <div class="grid grid-cols-3 gap-2 sm:flex" role="group" aria-label={t.modes}>
+    <button type="button" data-tab="one" aria-pressed="true" class={tab}>{t.one}</button>
+    <button type="button" data-tab="many" aria-pressed="false" class={tab}>{t.many}</button>
+    <button type="button" data-tab="read" aria-pressed="false" class={tab}>{t.read}</button>
+  </div>
+
+  <div data-panel="one" class="space-y-4">
+    <div class="space-y-1.5">
+      <div class="flex flex-wrap gap-2">
+        <input
+          data-input
+          type="text"
+          placeholder={BARCODE_SAMPLES.code128}
+          aria-label={t.value}
+          spellcheck="false"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          class={`flex-1 min-w-48 font-mono ${input}`}
+        />
+        <select data-symbology aria-label={t.type} autocomplete="off" class={input}>
+          {
+            groups.map(([name, list]) => (
+              <optgroup label={name}>
+                {list.map((s) => (
+                  <option value={s} selected={s === "code128"}>
+                    {BARCODE_NAMES[s]}
+                  </option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+        <button data-random type="button" class={secondary}>{t.random}</button>
+      </div>
+      <p data-hint class={small}></p>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-3">
+      <label class={label} data-px-field>
+        {t.barWidth}
+        <input data-scale type="number" min="1" max="10" step="1" value="2" inputmode="numeric" class={numInput} />
+      </label>
+      <label class={label} data-px-field>
+        {t.barHeight}
+        <input data-height type="number" min="40" max="300" value="100" inputmode="numeric" class={numInput} />
+      </label>
+      <label class={label} data-mm-field hidden>
+        {t.xMm}
+        <input data-x-mm type="text" inputmode="decimal" value={ru ? "0,33" : "0.33"} autocomplete="off" class={numInput} />
+      </label>
+      <label class={label} data-mm-field hidden>
+        {t.heightMm}
+        <input data-height-mm type="text" inputmode="decimal" value="15" autocomplete="off" class={numInput} />
+      </label>
+      <label class={label} data-mm-field hidden>
+        {t.dpi}
+        <select data-dpi autocomplete="off" class={input}>
+          {["203", "300", "600", "1200"].map((d) => <option selected={d === "300"}>{d}</option>)}
+        </select>
+      </label>
+      <label class={check}>
+        <input data-show-text type="checkbox" checked class={box} />
+        {t.showText}
+      </label>
+      <label class={label}>
+        {t.size}
+        <select data-unit autocomplete="off" class={input}>
+          <option value="px">{t.px}</option>
+          <option value="mm">{t.mm}</option>
+        </select>
+      </label>
+    </div>
+
+    <details data-more class="space-y-3">
+      <summary class={summary}>{t.more}</summary>
+      <div class="flex flex-wrap items-end gap-3 pt-2">
+        <label class={label}>
+          {t.bars}
+          <input data-color type="color" value="#000000" class={swatch} />
+        </label>
+        <label class={label}>
+          {t.background}
+          <input data-background type="color" value="#ffffff" class={swatch} />
+        </label>
+        <label class={check}>
+          <input data-transparent type="checkbox" class={box} />
+          {t.transparent}
+        </label>
+        <label class={`${label} flex-1 min-w-48`}>
+          {t.caption}
+          <input data-caption type="text" maxlength="60" placeholder={t.captionPh} autocomplete="off" class={input} />
+        </label>
+      </div>
+      <div class="flex flex-wrap items-end gap-3">
+        <label class={label} data-for="code128">
+          {t.set}
+          <select data-set autocomplete="off" class={input}>
+            <option value="auto">{t.setAuto}</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+          </select>
+        </label>
+        <label class={check} data-for="code128">
+          <input data-escapes type="checkbox" class={box} />
+          {t.escapes}
+        </label>
+        <label class={check} data-for="code39" hidden>
+          <input data-check39 type="checkbox" class={box} />
+          {t.check39}
+        </label>
+        <label class={check} data-for="code39" hidden>
+          <input data-full-ascii type="checkbox" class={box} />
+          {t.fullAscii}
+        </label>
+        <label class={check} data-for="itf" hidden>
+          <input data-check-itf type="checkbox" class={box} />
+          {t.checkItf}
+        </label>
+        <label class={label} data-for="ean13 upca upce isbn" hidden>
+          {t.addon}
+          <input data-addon type="text" inputmode="numeric" maxlength="5" placeholder="52495" autocomplete="off" class={numInput} />
+        </label>
+      </div>
+    </details>
+
+    <div data-status role="status" aria-live="polite" class="hidden text-sm text-rose-700 dark:text-rose-400"></div>
+
+    <div
+      data-preview-wrap
+      class="hidden p-4 sm:p-6 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white overflow-x-auto"
+    >
+      <div data-svg-container></div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button data-btn-download-svg type="button" disabled class={primary}>{t.svg}</button>
+      <button data-btn-download-png type="button" disabled class={secondary}>{t.png}</button>
+      <button data-btn-pdf type="button" disabled class={secondary}>{t.pdf}</button>
+      <button data-btn-copy type="button" disabled class={secondary}>{t.copyImg}</button>
+      <button data-btn-print type="button" disabled class={secondary}>{t.print}</button>
+    </div>
+
+    <ul data-checks aria-live="polite" class="space-y-1 text-sm text-zinc-700 dark:text-zinc-300"></ul>
+
+    <details data-facts hidden open>
+      <summary class={summary}>{t.facts}</summary>
+      <div class="space-y-2 pt-2">
+        <dl data-forms class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm"></dl>
+        <p data-prefix class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <p data-arith class="text-sm font-mono break-words text-zinc-600 dark:text-zinc-400"></p>
+        <p data-weight-info class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+      </div>
+    </details>
+
+    <details data-encoding hidden>
+      <summary class={summary}>{t.encoding}</summary>
+      <div class="space-y-3 pt-2">
+        <div class="relative overflow-x-auto" tabindex="0">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr data-encoding-head class="text-left text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400"></tr>
+            </thead>
+            <tbody data-encoding-rows></tbody>
+          </table>
+        </div>
+        <p data-encoding-sum class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+        <button data-copy-font type="button" class={secondary}>{t.copyFont}</button>
+      </div>
+    </details>
+
+    <details data-weight hidden>
+      <summary class={summary}>{t.weight}</summary>
+      <div class="space-y-3 pt-2">
+        <p class={small}>{t.weightHint}</p>
+        <div class="flex flex-wrap items-end gap-3">
+          <label class={label}>
+            {t.weightLayout}
+            <select data-weight-layout autocomplete="off" class={input}>
+              <option value="upca">{t.layoutUpca}</option>
+              <option value="ean13-plain">{t.layoutPlain}</option>
+              <option value="ean13-verified">{t.layoutVerified}</option>
+            </select>
+          </label>
+          <label class={label} data-weight-prefix-field hidden>
+            {t.weightPrefix}
+            <input data-weight-prefix type="text" inputmode="numeric" maxlength="2" value="20" autocomplete="off" class={numInput} />
+          </label>
+          <label class={label}>
+            {t.weightItem}
+            <input data-weight-item type="text" inputmode="numeric" maxlength="5" value="12345" autocomplete="off" class={numInput} />
+          </label>
+          <label class={label}>
+            {t.weightField}
+            <input data-weight-field type="text" inputmode="numeric" maxlength="5" value="0399" autocomplete="off" class={numInput} />
+          </label>
+          <button data-weight-make type="button" class={secondary}>{t.weightMake}</button>
+        </div>
+        <p data-weight-status role="status" aria-live="polite" class="text-sm text-rose-700 dark:text-rose-400"></p>
+      </div>
+    </details>
+  </div>
+
+  <div data-panel="many" hidden class="space-y-4">
+    <div class="space-y-1.5">
+      <label for="barcode-list" class="block text-sm text-zinc-700 dark:text-zinc-300">{t.listLabel}</label>
+      <textarea
+        data-list
+        id="barcode-list"
+        rows="6"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="off"
+        placeholder={ru ? "4006381333931;Кружка\nWH3-A102" : "4006381333931;Mug\nWH3-A102"}
+        class={`w-full font-mono ${input}`}></textarea>
+    </div>
+    <div class="flex flex-wrap items-end gap-3">
+      <label class={label}>
+        {t.listType}
+        <select data-list-type autocomplete="off" class={input}>
+          <option value="auto">{t.detect}</option>
+          {
+            groups.map(([name, list]) => (
+              <optgroup label={name}>
+                {list.map((s) => (
+                  <option value={s}>{BARCODE_NAMES[s]}</option>
+                ))}
+              </optgroup>
+            ))
+          }
+        </select>
+      </label>
+      <label class={`${secondary} inline-flex items-center cursor-pointer focus-within:ring-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-100`}>
+        <input data-list-file type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" class="sr-only" />
+        {t.openFile}
+      </label>
+      <button data-list-clear type="button" class={secondary}>{t.clear}</button>
+    </div>
+    <details data-series>
+      <summary class={summary}>{t.series}</summary>
+      <div class="flex flex-wrap items-end gap-3 pt-2">
+        <label class={label}>{t.prefix}<input data-series-prefix type="text" value="A-" autocomplete="off" class={numInput} /></label>
+        <label class={label}>{t.start}<input data-series-start type="text" inputmode="numeric" value="0001" autocomplete="off" class={numInput} /></label>
+        <label class={label}>{t.step}<input data-series-step type="number" value="1" class={numInput} /></label>
+        <label class={label}>{t.suffix}<input data-series-suffix type="text" autocomplete="off" class={numInput} /></label>
+        <label class={label}>{t.count}<input data-series-count type="number" min="1" max="2000" value="30" class={numInput} /></label>
+        <button data-series-add type="button" class={secondary}>{t.addSeries}</button>
+        <button data-random-add type="button" class={secondary}>{t.addRandom}</button>
+      </div>
+    </details>
+    <p data-list-status role="status" aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+    <div data-list-table class="hidden relative max-h-72 overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-800" tabindex="0" role="region" aria-label={t.listCaption}>
+      <table class="w-full text-sm border-collapse">
+        <caption class="sr-only">{t.listCaption}</caption>
+        <thead>
+          <tr class="text-left text-xs uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+            <th class="py-2 px-3 font-medium">{t.thLine}</th>
+            <th class="py-2 px-3 font-medium">{t.thValue}</th>
+            <th class="py-2 px-3 font-medium">{t.thType}</th>
+            <th class="py-2 px-3 font-medium">{t.thState}</th>
+          </tr>
+        </thead>
+        <tbody data-list-rows></tbody>
+      </table>
+    </div>
+    <div class="flex flex-wrap items-end gap-3">
+      <label class={`${label} min-w-0 max-w-full`}>
+        {t.sheet}
+        <select data-sheet autocomplete="off" class={`${input} max-w-full`}>
+          {sheets.map((s) => <option value={s.id}>{sheetName(s)}</option>)}
+        </select>
+      </label>
+      <label class={label}>{t.copies}<input data-copies type="number" min="1" max="100" value="1" class={numInput} /></label>
+      <label class={label}>{t.skip}<input data-skip type="number" min="0" max="79" value="0" class={numInput} /></label>
+      <label class={label}>
+        {t.dpi}
+        <select data-list-dpi autocomplete="off" class={input}>
+          {["203", "300", "600", "1200"].map((d) => <option selected={d === "300"}>{d}</option>)}
+        </select>
+      </label>
+      <label class={check}>
+        <input data-list-text type="checkbox" checked class={box} />
+        {t.showText}
+      </label>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button data-sheet-pdf type="button" disabled class={primary}>{t.sheetPdf}</button>
+      <button data-zip-svg type="button" disabled class={secondary}>{t.zipSvg}</button>
+      <button data-zip-png type="button" disabled class={secondary}>{t.zipPng}</button>
+      <button data-list-csv type="button" disabled class={secondary}>{t.csv}</button>
+    </div>
+    <p data-sheet-status role="status" aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+    <div data-sheet-preview class="hidden max-w-sm rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white p-2"></div>
+  </div>
+
+  <div data-panel="read" hidden class="space-y-4">
+    <div data-drop class="rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 p-5 space-y-3">
+      <p class="text-sm text-zinc-700 dark:text-zinc-300">{t.readHint}</p>
+      <div class="flex flex-wrap gap-2">
+        <label class={`${primary} inline-flex items-center cursor-pointer focus-within:ring-2 focus-within:ring-zinc-900 dark:focus-within:ring-zinc-100`}>
+          <input data-read-file type="file" accept="image/*" class="sr-only" />
+          {t.choose}
+        </label>
+        <button data-camera data-start={t.camera} data-stop={t.stop} type="button" class={secondary}>{t.camera}</button>
+      </div>
+    </div>
+    <video data-video hidden playsinline muted class="w-full max-w-md rounded-xl bg-black"></video>
+    <p data-read-status role="status" aria-live="polite" class="text-sm text-zinc-700 dark:text-zinc-300"></p>
+    <ul data-read-results class="space-y-3"></ul>
+  </div>
+</div>
+
+<script>
+  import { mount } from "../tools/barcode-generator/mount";
+  const el = document.getElementById("barcode-generator");
+  if (el) mount(el);
+</script>

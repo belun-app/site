@@ -1,0 +1,140 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/convert/html-to-markdown"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/convert/html-to-markdown" }]}
+  category="convert"
+  categoryLabel="Converter Tools"
+  slug="html-to-markdown"
+  name="HTML to Markdown"
+  heading="HTML to Markdown Converter"
+  title="HTML to Markdown Converter | belun.app"
+  description="Convert HTML to clean Markdown instantly in your browser. Handles headings, links, lists, tables, code blocks, bold, and italic."
+  intro="Paste HTML and get clean Markdown out the other side. The converter handles headings, paragraphs, bold and italic, links, images, ordered and unordered lists (including nested ones), tables, blockquotes, and code blocks. It runs entirely in your browser — nothing is uploaded anywhere."
+  faq={[
+    {
+      question: "Does it keep the language tag on code blocks?",
+      answer: "Yes. If a code block uses class=\"language-js\" (the Prism and Highlight.js convention), the converter writes a fenced block with the language tag, like ```js.",
+    },
+    {
+      question: "How are HTML tables handled?",
+      answer: "Tables become GitHub-flavored Markdown tables. The first row is treated as the header, a separator row is added, and pipe characters inside cells are escaped so the table stays valid.",
+    },
+    {
+      question: "What happens to scripts, styles, and unknown tags?",
+      answer: "Script, style and similar elements are dropped entirely. Unknown wrapper tags such as div or section are unwrapped: their text content is kept and the tag itself is discarded.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "markdown-to-html",
+      category: "text",
+      name: "Markdown to HTML",
+      description: "Convert Markdown text to formatted HTML instantly.",
+    },
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON in the browser.",
+    },
+    {
+      slug: "url-encoder",
+      category: "dev",
+      name: "URL Encoder / Decoder",
+      description: "Percent-encode and decode URL strings.",
+    },
+  ]}
+>
+  <div id="html-to-markdown" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="space-y-2">
+        <label
+          for="html-input"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          HTML input
+        </label>
+        <textarea
+          id="html-input"
+          data-input
+          rows="16"
+          placeholder={"<h2>Hello World</h2>\n<p>Type or paste your <strong>HTML</strong> here.</p>\n<ul>\n  <li>Item one</li>\n  <li>Item two</li>\n</ul>"}
+          spellcheck="false"
+          autocorrect="off"
+          autocomplete="off"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+
+      <div class="space-y-2">
+        <label
+          for="md-output"
+          class="text-sm font-medium text-zinc-700 dark:text-zinc-300"
+        >
+          Markdown output
+        </label>
+        <textarea
+          id="md-output"
+          data-output
+          rows="16"
+          readonly
+          placeholder="Generated Markdown will appear here…"
+          spellcheck="false"
+          class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-4 py-3 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100 resize-y"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2 items-center">
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Copy Markdown
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+      <span class="text-sm text-zinc-500 dark:text-zinc-400 ml-1">
+        <span data-lines>0</span> lines &middot; <span data-chars>0</span> chars
+      </span>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Limits of HTML to Markdown conversion</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Markdown tables have no merged cells and cannot hold block content such as lists or
+        paragraphs inside a cell. Each cell is therefore reduced to plain text. Ordinary data tables
+        come through intact, but a table built as a page layout has no Markdown equivalent.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Browsers collapse runs of spaces and line breaks, while a text file keeps them. Copying
+        that whitespace literally would leave indented lines that a Markdown parser reads as code
+        blocks, so whitespace is collapsed first, as a browser would do.
+      </p>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        A Markdown to HTML to Markdown round trip is not byte-for-byte. HTML allows several
+        spellings of the same formatting, so bold written as __text__ may return as **text**. The
+        rendered result stays identical. Before converting a large blog export from WordPress or
+        Ghost for Astro or Hugo, test a few typical posts first.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/html-to-markdown/mount";
+  const el = document.getElementById("html-to-markdown");
+  if (el) mount(el);
+</script>

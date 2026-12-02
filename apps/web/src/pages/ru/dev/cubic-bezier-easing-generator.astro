@@ -1,0 +1,287 @@
+---
+import ToolPage from "../../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="ru"
+  canonicalUrl="https://belun.app/ru/dev/cubic-bezier-easing-generator"
+  alternates={[
+    { lang: "en", label: "EN", url: "https://belun.app/dev/cubic-bezier-easing-generator" },
+  ]}
+  category="dev"
+  categoryLabel="Инструменты разработчика"
+  slug="cubic-bezier-easing-generator"
+  name="Генератор кривых cubic-bezier"
+  heading="Генератор кривых cubic-bezier — свои кривые CSS-анимации"
+  title="Генератор кривых cubic-bezier — свои timing-функции | belun.app"
+  description="Генератор cubic-bezier: настройте кривую плавности CSS, перетаскивая контрольные точки. Живое превью движения и готовая функция."
+  intro="Визуальный редактор для функции плавности CSS cubic-bezier(). Перетаскивайте две контрольные точки на графике, чтобы задать форму кривой, начните с одного из стандартных пресетов ease и смотрите, как шарик скользит по дорожке превью с вашей кривой. Когда движение выглядит так, как нужно, скопируйте готовое объявление timing-function прямо в свой CSS."
+  faq={[
+    {
+      question: "Почему x ограничен диапазоном 0–1, а y нет?",
+      answer: "x означает время, и по спецификации CSS Easing Level 1 функция cubic-bezier() с x вне отрезка от 0 до 1 недействительна, браузер её отбросит. Поэтому генератор держит x от 0 до 1, а y разрешает от −2 до 2: это нужно для проскока и замаха.",
+    },
+    {
+      question: "Работает ли cubic-bezier() в animation, а не только в transition?",
+      answer: "Да. cubic-bezier() работает везде, где допустима timing-функция: в свойстве transition-timing-function, в animation-timing-function и в timing-функциях отдельных кадров внутри блока @keyframes.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "css-flexbox-generator",
+      category: "dev",
+      name: "Генератор Flexbox",
+      description: "Визуальная сборка flex-раскладки с готовым CSS контейнера.",
+    },
+    {
+      slug: "css-gradient-generator",
+      category: "dev",
+      name: "Генератор CSS-градиентов",
+      description: "Визуальная сборка линейных и радиальных градиентов с готовым кодом.",
+    },
+    {
+      slug: "css-box-shadow-generator",
+      category: "dev",
+      name: "Генератор CSS-теней",
+      description: "Визуальная сборка многослойного box-shadow с готовым кодом.",
+    },
+    {
+      slug: "css-border-radius-generator",
+      category: "dev",
+      name: "Генератор border-radius",
+      description: "Визуальный конструктор скруглённых углов с ползунком на каждый угол.",
+    },
+  ]}
+>
+  <div id="cubic-bezier-easing-generator" data-copied-label="Скопировано!" data-copy-failed-label="Не удалось скопировать. Выделите текст и нажмите Ctrl+C." class="space-y-5">
+    <div class="grid gap-5 sm:grid-cols-[240px_1fr]">
+      <div
+        class="flex items-center justify-center rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4"
+      >
+        <svg
+          data-graph
+          viewBox="0 0 240 240"
+          width="240"
+          height="240"
+          aria-label="Редактор кривой cubic-bezier — перетащите две точки, чтобы задать форму кривой"
+          class="overflow-visible touch-none select-none"
+        >
+          <rect
+            x="0"
+            y="0"
+            width="240"
+            height="240"
+            class="fill-zinc-50 dark:fill-zinc-800/50 stroke-zinc-200 dark:stroke-zinc-700"
+          ></rect>
+          <line x1="0" y1="180" x2="240" y2="60" class="stroke-zinc-300 dark:stroke-zinc-600" stroke-dasharray="4 4"
+          ></line>
+          <line data-handle-line="p1" class="stroke-indigo-400 dark:stroke-indigo-500"></line>
+          <line data-handle-line="p2" class="stroke-pink-400 dark:stroke-pink-500"></line>
+          <path data-curve d="" fill="none" class="stroke-zinc-900 dark:stroke-zinc-100" stroke-width="2.5"
+          ></path>
+          <circle cx="0" cy="180" r="4" class="fill-zinc-400"></circle>
+          <circle cx="240" cy="60" r="4" class="fill-zinc-400"></circle>
+          <circle
+            data-handle="p1"
+            r="7"
+            tabindex="0"
+            aria-label="Первая контрольная точка"
+            class="cursor-grab fill-indigo-500 stroke-white dark:stroke-zinc-900 stroke-2 active:cursor-grabbing"
+          ></circle>
+          <circle
+            data-handle="p2"
+            r="7"
+            tabindex="0"
+            aria-label="Вторая контрольная точка"
+            class="cursor-grab fill-pink-500 stroke-white dark:stroke-zinc-900 stroke-2 active:cursor-grabbing"
+          ></circle>
+        </svg>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            data-preset="ease"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease</button
+          >
+          <button
+            data-preset="ease-in"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease-in</button
+          >
+          <button
+            data-preset="ease-out"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease-out</button
+          >
+          <button
+            data-preset="ease-in-out"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >ease-in-out</button
+          >
+          <button
+            data-preset="linear"
+            type="button"
+            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+            >linear</button
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-indigo-500">x1</span>
+            <input
+              data-x1
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="0,25"
+              aria-label="X первой контрольной точки"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-indigo-500">y1</span>
+            <input
+              data-y1
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value="0,1"
+              aria-label="Y первой контрольной точки"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-pink-500">x2</span>
+            <input
+              data-x2
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              value="0,25"
+              aria-label="X второй контрольной точки"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+          <div class="flex items-center gap-2 rounded-xl border border-zinc-200 dark:border-zinc-700 p-3">
+            <span class="flex-none text-xs font-mono text-pink-500">y2</span>
+            <input
+              data-y2
+              type="text"
+              inputmode="text"
+              autocomplete="off"
+              value="1"
+              aria-label="Y второй контрольной точки"
+              class="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+            />
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">Превью</span>
+            <button
+              data-play
+              type="button"
+              class="px-3 py-1.5 text-xs font-medium rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+              >Играть</button
+            >
+          </div>
+          <div
+            data-track
+            class="relative h-10 w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50"
+          >
+            <div data-ball class="absolute left-0 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-zinc-900 dark:bg-zinc-100"
+            >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="flex items-start gap-3 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4"
+    >
+      <code data-output class="flex-1 break-all font-mono text-sm text-zinc-800 dark:text-zinc-200"
+        >transition-timing-function: cubic-bezier(0.25, 0.1, 0.25, 1);</code
+      >
+      <button
+        data-copy
+        data-copied-label="Скопировано!"
+        type="button"
+        class="flex-none rounded-lg bg-zinc-200 px-3 py-1 text-xs transition-colors hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600"
+        >Копировать</button
+      >
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Ключевые слова плавности в виде cubic-bezier()</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        За каждым именованным значением стоит конкретная пара контрольных точек. Если в transition
+        не указать timing-функцию, браузер возьмёт ease.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Слово</th>
+              <th class="py-2 pr-4 font-medium">Эквивалент</th>
+              <th class="py-2 pr-4 font-medium">Характер движения</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">linear</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0, 0, 1, 1)</td>
+              <td class="py-1.5 pr-4">Скорость не меняется</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0.25, 0.1, 0.25, 1)</td>
+              <td class="py-1.5 pr-4">Резвый старт, мягкая остановка</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease-in</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0.42, 0, 1, 1)</td>
+              <td class="py-1.5 pr-4">Медленный разгон, резкий финиш</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease-out</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0, 0, 0.58, 1)</td>
+              <td class="py-1.5 pr-4">Резкий старт, плавное торможение</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">ease-in-out</td>
+              <td class="py-1.5 pr-4 font-mono">cubic-bezier(0.42, 0, 0.58, 1)</td>
+              <td class="py-1.5 pr-4">Разгон и торможение зеркальны</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Готовая кривая с проскоком</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Значение cubic-bezier(0.34, 1.56, 0.64, 1) проносит элемент чуть дальше цели и возвращает
+        обратно. Такой пружинистый финал хорошо смотрится на всплывающих уведомлениях и галочке
+        успешного действия. Это по-прежнему одно CSS-значение, вес кода не растёт. Открытию и закрытию
+        можно дать разные кривые: более резкую для появления, спокойную для исчезновения. JavaScript
+        для этого не нужен.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../../tools/cubic-bezier-easing-generator/mount";
+  const el = document.getElementById("cubic-bezier-easing-generator");
+  if (el) mount(el);
+</script>

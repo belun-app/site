@@ -1,0 +1,276 @@
+---
+import { convertBase } from "@belun/tool-engines/dev/number-base-converter";
+import ToolPage from "../../layouts/ToolPage.astro";
+
+// The 0–15 table is produced by the converter's own engine.
+const table16 = Array.from({ length: 16 }, (_, i) => convertBase(String(i), 10));
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/number-base-converter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/number-base-converter" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="number-base-converter"
+  name="Number Base Converter"
+  heading="Number Base Converter — Binary, Octal, Decimal, Hex Online"
+  title="Number Base Converter with Steps — Binary, Decimal, Hex"
+  description="Convert binary, octal, decimal and hex with a step-by-step solution: powers of the base, division with remainders or 4-bit groups. Exact to 64 bits."
+  intro="Type any value into the binary, octal, decimal, or hexadecimal field — all other representations update instantly as you type. Works entirely in your browser with no server involved. Useful for programming, debugging bit fields, reading memory addresses, or understanding how computers represent numbers."
+  faq={[
+    {
+      question: "What numbers can this tool handle?",
+      answer: "Whole numbers from 0 to 2^64 − 1 (18,446,744,073,709,551,615 in decimal, the full unsigned 64-bit range), computed exactly as big integers. A longer value gets a too-large error instead of a rounded result.",
+    },
+    {
+      question: "Can I convert negative numbers?",
+      answer: "No. A minus sign gives an error, because the tool converts only non-negative whole numbers. Signed values in code are stored as two's complement, which depends on the word size (8, 16 or 32 bits).",
+    },
+    {
+      question: "What does the 0x prefix in hex literals mean?",
+      answer: "The 0x prefix is a convention from C and the languages that descend from it: the following digits are hexadecimal, so 0xFF means 255. In the same way 0b marks binary and 0o octal. The converter accepts numbers with or without these prefixes and skips spaces and underscores between digits, so 1101 0011 and 1_000 are read correctly.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "base64",
+      category: "dev",
+      name: "Base64 Encoder / Decoder",
+      description: "Encode text to Base64 or decode it back.",
+    },
+    {
+      slug: "hash-generator",
+      category: "dev",
+      name: "Hash Generator",
+      description: "Generate MD5, SHA-1, SHA-256, and SHA-512 hashes from text.",
+    },
+    {
+      slug: "timestamp-converter",
+      category: "dev",
+      name: "Timestamp Converter",
+      description: "Convert Unix timestamps to human-readable dates and vice versa.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Regex Tester",
+      description: "Test regular expressions against sample text with live match highlighting.",
+    },
+  ]}
+>
+  <div id="number-base-converter" data-msg-bad-digit2="Binary uses only the digits 0 and 1." data-msg-bad-digit8="Octal uses only the digits 0–7." data-msg-bad-digit10="Decimal uses only the digits 0–9." data-msg-bad-digit16="Hex uses only 0–9 and A–F." data-msg-negative="Negative numbers are not converted: enter the number without the minus sign." data-msg-fraction="Fractions are not converted: enter a whole number." data-msg-too-large="The limit is 64 bits (up to 18,446,744,073,709,551,615)." data-sol-dividend="Number" data-sol-remainder="Remainder" data-sol-read-up="Read the remainders from the bottom up:" data-sol-pack="Split the binary number into groups of {n} bits from the right and replace each group with one digit:" data-sol-unpack="Replace each digit with its group of {n} bits:" data-sol-step1="Step 1. To binary:" data-sol-step2="Step 2. From binary:" data-sol-letters="Letters are digits above 9: A = 10, B = 11, C = 12, D = 13, E = 14, F = 15." data-sol-too-long="Step-by-step solutions are shown for numbers up to 64 bits." data-sol-same="Pick two different bases." data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <p class="text-sm text-zinc-500 dark:text-zinc-400">
+      Type a value in any field — the other three update instantly.
+    </p>
+
+    <div class="space-y-3">
+      <div class="space-y-1">
+        <label for="nbc-binary" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Binary <span class="font-normal text-zinc-500 dark:text-zinc-400">(base 2)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-binary"
+            data-binary
+            type="text"
+            placeholder="e.g. 1101"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-binary
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="nbc-octal" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Octal <span class="font-normal text-zinc-500 dark:text-zinc-400">(base 8)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-octal"
+            data-octal
+            type="text"
+            placeholder="e.g. 15"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-octal
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="nbc-decimal" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Decimal <span class="font-normal text-zinc-500 dark:text-zinc-400">(base 10)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-decimal"
+            data-decimal
+            type="text"
+            placeholder="e.g. 13"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-decimal
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="nbc-hex" class="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          Hexadecimal <span class="font-normal text-zinc-500 dark:text-zinc-400">(base 16)</span>
+        </label>
+        <div class="flex gap-2">
+          <input
+            id="nbc-hex"
+            data-hex
+            type="text"
+            placeholder="e.g. D"
+            spellcheck="false"
+            autocorrect="off"
+            autocapitalize="off"
+            autocomplete="off"
+            class="flex-1 min-w-0 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+          />
+          <button
+            data-copy-hex
+            type="button"
+            class="shrink-0 px-4 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors"
+          >
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p data-error class="hidden text-sm text-red-600 dark:text-red-400" role="status"></p>
+
+    <section
+      data-solution-wrap
+      class="hidden rounded-xl border border-zinc-200 dark:border-zinc-700 p-4 space-y-3 text-sm text-zinc-700 dark:text-zinc-300"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-100 mr-2">Step-by-step solution</h2>
+        <label for="nbc-sol-from" class="text-zinc-600 dark:text-zinc-400">From</label>
+        <select id="nbc-sol-from" data-sol-from class="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="2">binary</option>
+          <option value="8">octal</option>
+          <option value="10" selected>decimal</option>
+          <option value="16">hex</option>
+        </select>
+        <label for="nbc-sol-to" class="text-zinc-600 dark:text-zinc-400">To</label>
+        <select id="nbc-sol-to" data-sol-to class="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100">
+          <option value="2" selected>binary</option>
+          <option value="8">octal</option>
+          <option value="10">decimal</option>
+          <option value="16">hex</option>
+        </select>
+      </div>
+      <div data-solution class="space-y-3 min-w-0"></div>
+    </section>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Decimal, binary, octal and hex from 0 to 15</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">The sixteen hex digits and their 4-bit codes: any binary number converts to hex by replacing every group of four bits with the digit from this table.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse font-mono">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500 font-sans">
+              <th class="py-2 pr-4 font-medium">Decimal</th>
+              <th class="py-2 pr-4 font-medium">Binary (4 bits)</th>
+              <th class="py-2 pr-4 font-medium">Octal</th>
+              <th class="py-2 font-medium">Hex</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              table16.map((r) => (
+                <tr class="border-t border-zinc-200 dark:border-zinc-800">
+                  <td class="py-1.5 pr-4">{r.decimal}</td>
+                  <td class="py-1.5 pr-4">{r.binary.padStart(4, "0")}</td>
+                  <td class="py-1.5 pr-4">{r.octal}</td>
+                  <td class="py-1.5 font-semibold">{r.hex}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Octal digits in chmod permissions</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Unix file modes are the main place octal survives. Each octal digit covers three bits, one each for read, write and execute. In <code>chmod 755</code> the owner gets 7 while group and others get 5.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Octal</th>
+              <th class="py-2 pr-4 font-medium">Binary</th>
+              <th class="py-2 pr-4 font-medium">Permission</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">7</td>
+              <td class="py-1.5 pr-4 font-mono">111</td>
+              <td class="py-1.5 pr-4">read, write, execute</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">5</td>
+              <td class="py-1.5 pr-4 font-mono">101</td>
+              <td class="py-1.5 pr-4">read and execute, no write</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">4</td>
+              <td class="py-1.5 pr-4 font-mono">100</td>
+              <td class="py-1.5 pr-4">read only</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Converting between number bases by hand</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        To read binary 1101, weight each bit from the right by 1, 2, 4 and 8, then add: 8 + 4 + 0 + 1 = 13. To go from decimal to hex, divide by 16 repeatedly and write the remainders in reverse. 13 ÷ 16 leaves remainder 13, which is the hex digit D. A byte spans 0 to 255, so a CSS color like #FF8800 splits into red 255, green 136 and blue 0. A SHA-256 hash prints as 64 hex characters, one per four bits.
+      </p>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/number-base-converter/mount";
+  const el = document.getElementById("number-base-converter");
+  if (el) mount(el);
+</script>

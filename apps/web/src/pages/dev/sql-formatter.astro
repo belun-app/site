@@ -1,0 +1,225 @@
+---
+import ToolPage from "../../layouts/ToolPage.astro";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/dev/sql-formatter"
+  alternates={[{ lang: "ru", label: "RU", url: "https://belun.app/ru/dev/sql-formatter" }]}
+  category="dev"
+  categoryLabel="Dev Tools"
+  slug="sql-formatter"
+  name="SQL Formatter"
+  heading="SQL Formatter — Beautify & Minify SQL Queries"
+  title="SQL Formatter Online — Beautify & Minify SQL Free | belun.app"
+  description="Format, beautify, and minify SQL queries in your browser. Supports MySQL, PostgreSQL, and SQL Server."
+  intro="Paste a messy one-line query and get readable, indented SQL back — or collapse a formatted query down to a single minified line. The formatter understands MySQL back-ticks, SQL Server brackets, and PostgreSQL casts, and everything runs in your browser, so a query with real table and column names never leaves your machine."
+  faq={[
+    {
+      question: "Which SQL dialects are supported?",
+      answer: "Standard SQL plus MySQL (back-tick identifiers and # comments), PostgreSQL (:: casts and dollar-quoting), and SQL Server (square-bracket identifiers). The formatter works on token shape rather than a full grammar, so most dialect-specific syntax passes through untouched.",
+    },
+    {
+      question: "Does formatting change what my query does?",
+      answer: "No. Only whitespace, line breaks, and keyword letter-case change. String literals, comments, numbers, and identifiers are preserved exactly. Minifying also removes comments. That changes the query when a comment is executable: a MySQL /*! … */ block or an optimizer hint /*+ … */.",
+    },
+    {
+      question: "Can it handle multiple statements at once?",
+      answer: "Yes. Separate statements with semicolons and each one is formatted independently, with a blank line between them. This works for full migration scripts and seed files too.",
+    },
+    {
+      question: "What happens if my SQL has a syntax error?",
+      answer: "The formatter still formats it and shows a warning, for example when parentheses are unbalanced or a string quote is left open. It never rejects input outright, so you can format a work-in-progress query and spot the problem.",
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "json-formatter",
+      category: "dev",
+      name: "JSON Formatter",
+      description: "Format, validate, and minify JSON.",
+    },
+    {
+      slug: "xml-formatter",
+      category: "dev",
+      name: "XML Formatter",
+      description: "Pretty-print and validate XML documents.",
+    },
+    {
+      slug: "html-formatter",
+      category: "dev",
+      name: "HTML Formatter",
+      description: "Indent and prettify HTML markup.",
+    },
+    {
+      slug: "css-minifier",
+      category: "dev",
+      name: "CSS Minifier",
+      description: "Minify and compress CSS to shrink file size.",
+    },
+    {
+      slug: "regex-tester",
+      category: "dev",
+      name: "Regex Tester",
+      description: "Test regular expressions with live highlighting.",
+    },
+  ]}
+>
+  <div id="sql-formatter" data-copied-label="Copied!" data-copy-failed-label="Copy failed. Select the text and press Ctrl+C." class="space-y-4">
+    <textarea
+      data-input
+      rows="8"
+      spellcheck="false"
+      autocorrect="off"
+      autocapitalize="off"
+      placeholder="select id, name from users where active = 1 order by name;"
+      aria-label="SQL input"
+      class="w-full rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-4 py-3 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+    ></textarea>
+
+    <!-- Options -->
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+        Dialect
+        <select
+          data-dialect
+          aria-label="SQL dialect"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="standard">Standard SQL</option>
+          <option value="mysql">MySQL</option>
+          <option value="postgresql">PostgreSQL</option>
+          <option value="sqlserver">SQL Server</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+        Keywords
+        <select
+          data-case
+          aria-label="Keyword case"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="upper">UPPERCASE</option>
+          <option value="lower">lowercase</option>
+          <option value="preserve">Preserve</option>
+        </select>
+      </label>
+      <label class="flex flex-col gap-1 text-xs text-zinc-500 dark:text-zinc-400">
+        Indent
+        <select
+          data-indent
+          aria-label="Indent width"
+          class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
+        >
+          <option value="2">2 spaces</option>
+          <option value="4">4 spaces</option>
+          <option value="tab">Tab</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button
+        data-btn-format
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 hover:bg-zinc-700 dark:hover:bg-zinc-300 transition-colors"
+      >
+        Format
+      </button>
+      <button
+        data-btn-minify
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Minify
+      </button>
+      <button
+        data-btn-copy
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Copy
+      </button>
+      <button
+        data-btn-clear
+        type="button"
+        class="px-5 py-2 text-sm font-medium rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors"
+      >
+        Clear
+      </button>
+      <span data-status aria-live="polite"></span>
+    </div>
+
+    <!-- Output -->
+    <pre
+      data-output
+      data-formatted-text="Formatted"
+      data-minified-text="Minified"
+      data-ready-text="Ready to format"
+      data-unbalanced-text="Check parentheses / quotes"
+      data-copy-text="Copy"
+      data-copied-text="Copied!"
+      class="min-h-[8rem] w-full overflow-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 px-4 py-3 text-sm font-mono whitespace-pre text-zinc-900 dark:text-zinc-100"></pre>
+
+    <!-- Stats -->
+    <div class="flex flex-wrap gap-6 text-sm">
+      <div class="flex items-baseline gap-1.5">
+        <span data-lines class="font-semibold tabular-nums">0</span>
+        <span class="text-zinc-500 dark:text-zinc-400">lines</span>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <span data-chars class="font-semibold tabular-nums">0</span>
+        <span class="text-zinc-500 dark:text-zinc-400">characters</span>
+      </div>
+      <div class="flex items-baseline gap-1.5">
+        <span data-keywords class="font-semibold tabular-nums">0</span>
+        <span class="text-zinc-500 dark:text-zinc-400">keywords</span>
+      </div>
+    </div>
+  </div>
+
+  <div slot="reference" class="space-y-10">
+    <section>
+      <h2 class="text-xl font-semibold mb-2">SQL layout conventions that make bugs visible</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+        Put each selected column on its own line, so a long select list reads as a list. Keep every ON beside its JOIN and start each AND on a fresh line under its clause. Laid out this way, a missing join condition or an accidental cross join stands out. Formatted SQL also gives cleaner diffs: renaming one column changes one line in the pull request. Minified output fits places where line breaks get in the way, like a config value or a log message.
+      </p>
+    </section>
+    <section>
+      <h2 class="text-xl font-semibold mb-2">Why SQL column names use snake_case</h2>
+      <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl">
+        Unquoted identifiers are case-folded, and databases fold in different directions. A camelCase name loses its word breaks, while underscores keep the words apart in either case.
+      </p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="text-left text-xs uppercase tracking-wide text-zinc-500">
+              <th class="py-2 pr-4 font-medium">Written unquoted</th>
+              <th class="py-2 pr-4 font-medium">PostgreSQL stores</th>
+              <th class="py-2 pr-4 font-medium">Oracle stores</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">userId</td>
+              <td class="py-1.5 pr-4 font-mono">userid</td>
+              <td class="py-1.5 pr-4 font-mono">USERID</td>
+            </tr>
+            <tr class="border-t border-zinc-200 dark:border-zinc-800 align-top">
+              <td class="py-1.5 pr-4 font-mono">user_id</td>
+              <td class="py-1.5 pr-4 font-mono">user_id</td>
+              <td class="py-1.5 pr-4 font-mono">USER_ID</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/sql-formatter/mount";
+  const el = document.getElementById("sql-formatter");
+  if (el) mount(el);
+</script>

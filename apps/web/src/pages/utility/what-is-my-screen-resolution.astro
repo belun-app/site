@@ -1,0 +1,357 @@
+---
+import ScreenJumpList from "../../components/ScreenJumpList.astro";
+import ScreenResolutionTool from "../../components/ScreenResolutionTool.astro";
+import ScreenTables from "../../components/ScreenTables.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
+import { DESKTOP_ROWS, MOBILE_ROWS, shareOf } from "../../lib/screen-tables";
+
+const desktop = (key: string) => shareOf(DESKTOP_ROWS, key).toFixed(1);
+const mobile = (key: string) => shareOf(MOBILE_ROWS, key).toFixed(1);
+
+const h2 = "text-xl font-semibold mb-2";
+const p = "text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed mb-4 max-w-2xl";
+const details = "rounded-xl border border-zinc-200 dark:border-zinc-700 px-4 py-3";
+const summary = "cursor-pointer font-medium text-sm min-h-6";
+const steps =
+  "mt-3 list-decimal pl-5 space-y-1.5 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl";
+const code =
+  "font-mono text-xs rounded bg-zinc-100 dark:bg-zinc-800 px-1.5 py-0.5 [overflow-wrap:anywhere]";
+---
+
+<ToolPage
+  lang="en"
+  canonicalUrl="https://belun.app/utility/what-is-my-screen-resolution/"
+  alternates={[
+    { lang: "ru", label: "RU", url: "https://belun.app/ru/utility/what-is-my-screen-resolution/" },
+  ]}
+  category="utility"
+  categoryLabel="Utility Tools"
+  slug="what-is-my-screen-resolution"
+  name="What Is My Screen Resolution"
+  heading="What Is My Screen Resolution?"
+  title="What Is My Screen Resolution? Pixels, Size, Ratio & Hz"
+  description="Your screen resolution in real pixels, with zoom and scaling taken out: is it 4K, aspect ratio, viewport, refresh rate, inches and PPI, every monitor."
+  intro="The check covers what a display tells the browser and what it does not. Reported values: resolution, viewport, available screen, device pixel ratio, aspect ratio, color depth and gamut, HDR, touch. Measured or worked out here: refresh rate, system scale, the zoom-free resolution, and the size in inches with a bank card as the ruler. Move the window to another monitor, rotate the phone or drag the window edge, and the numbers follow."
+  howTo={[
+    {
+      name: "Read the resolution",
+      text: "The large number is the resolution in real pixels with its name, for example 1920 × 1080, Full HD (1080p). Under it is the smaller size web pages work with when the system scales the picture.",
+    },
+    {
+      name: "Find the size in inches and the PPI",
+      text: "Type the diagonal, or hold a bank card against the screen and drag the slider until the drawn card is as wide as the real one. The tool gives inches, centimeters and pixels per inch.",
+    },
+    {
+      name: "Check the native resolution and other monitors",
+      text: "Choose the resolution from the specification of your monitor to see whether it runs below native. In Chrome and Edge, Show all my monitors lists every connected screen.",
+    },
+    {
+      name: "Copy the values",
+      text: "Copy puts the resolution (1920x1080) on the clipboard. Copy all adds every value, the browser and the date, ready for a bug report.",
+    },
+  ]}
+  faq={[
+    {
+      question: "Why is the resolution here different from my display settings?",
+      answer:
+        "The large number should match the settings. The smaller CSS number differs whenever the system scales the picture: Windows at 125% makes a 1920 × 1080 monitor report 1536 × 864, and at 150% a 4K monitor reports 2560 × 1440. On a Mac the large number is what macOS draws, which can be more than the panel has.",
+    },
+    {
+      question: "Is my screen 4K?",
+      answer:
+        "It is 4K when it has at least 3840 × 2160 real pixels; the 4K box under the result gets a check mark. A 1080p screen has a quarter of the pixels of 4K and a 1440p screen has 44%. If a 4K monitor fails the test, it is probably running below its native resolution: check the cable, the dock and the display settings.",
+    },
+    {
+      question: "What is my screen size in inches?",
+      answer:
+        "Browsers cannot read it, so any page that shows inches on its own is guessing from 96 pixels per inch. Two things work: the diagonal from the model name (a Dell U2723QE is 27 inches), or the bank card method on this page. Every bank card is 85.6 × 53.98 mm, so once the drawing matches the card, the diagonal follows from the pixel count.",
+    },
+    {
+      question: "What is my native resolution and how do I check it?",
+      answer:
+        "Native is the number of pixels the panel physically has. Windows marks it (Recommended) in the resolution list; Advanced display shows it as the active signal mode. Pick it from the list on this page and the tool says whether the screen runs at native, below it, or with the wrong proportions.",
+    },
+    {
+      question: "What aspect ratio is my monitor?",
+      answer:
+        "It is the width divided by the height, shown on its own card: 1920 × 1080, 2560 × 1440 and 3840 × 2160 are 16:9, 1920 × 1200 and 2560 × 1600 are 16:10, 3440 × 1440 is sold as 21:9 and 5120 × 1440 as 32:9. The ratio of the browser window is listed separately because it is rarely the same.",
+    },
+    {
+      question: "Does browser zoom change my screen resolution?",
+      answer:
+        "The screen stays the same, the reports do not. Chrome and Edge multiply the device pixel ratio by the zoom, so checkers that multiply it back show a 1920 × 1080 monitor at 150% zoom as 2880 × 1620. This page detects the zoom from the window size and takes it out before it shows the resolution.",
+    },
+    {
+      question: "Why does my iPhone report 414 × 896?",
+      answer:
+        "Either it is an iPhone XR, 11, XS Max or 11 Pro Max, or the tab is private. With fingerprinting protection on, Safari reports one of four fixed sizes (320 × 568, 375 × 667, 390 × 844, 414 × 896) instead of the real one, and every iPhone wider than 390 points gets the last. In portrait this page works the real size out from the width of the layout.",
+    },
+    {
+      question: "What is the most common screen resolution?",
+      answer: `On desktops it is 1920 × 1080 with ${desktop("1920 × 1080")}% of page views, and the second place, 1536 × 864 with ${desktop("1536 × 864")}%, is the same Full HD panel at 125% scaling. On phones 414 × 896 leads with ${mobile("414 × 896")}%, then 360 × 800 with ${mobile("360 × 800")}%. Source: StatCounter, worldwide, October 2026.`,
+    },
+  ]}
+  relatedTools={[
+    {
+      slug: "aspect-ratio-calculator",
+      category: "math",
+      name: "Aspect Ratio Calculator",
+      description: "Find the equivalent dimensions when scaling a rectangle.",
+    },
+    {
+      slug: "dead-pixel-test",
+      category: "system",
+      name: "Dead Pixel Test",
+      description: "Full-screen colors that show dead and stuck pixels on this monitor.",
+    },
+    {
+      slug: "what-is-my-user-agent",
+      category: "utility",
+      name: "What Is My User Agent",
+      description: "See your browser's user-agent string and decode it into browser, OS, and device.",
+    },
+    {
+      slug: "px-to-rem-converter",
+      category: "dev",
+      name: "PX to REM Converter",
+      description: "Convert between px, rem, and em CSS units with a live table.",
+    },
+    {
+      slug: "webcam-test",
+      category: "system",
+      name: "Webcam Test",
+      description: "The resolution and frame rate your camera really gives, mode by mode.",
+    },
+  ]}
+>
+  <p slot="answer" class="text-zinc-700 dark:text-zinc-300 leading-relaxed">
+    The large number is your screen resolution in real pixels, the figure on the box and in your
+    display settings. The smaller one is what web pages see after scaling.
+  </p>
+
+  <ScreenResolutionTool lang="en" />
+  <ScreenJumpList lang="en" />
+
+  <div slot="reference" class="space-y-10">
+    <section id="steps" class="scroll-mt-20">
+      <h2 class={h2}>How to check screen resolution on any device</h2>
+      <p class={p}>
+        The steps for the system you are on are open. They give the same number as the top of this
+        page; use them when a program or a support agent asks what the settings say.
+      </p>
+      <div class="space-y-2">
+        <details class={details} data-os="windows" open>
+          <summary class={summary}>Windows 11 and 10</summary>
+          <ol class={steps}>
+            <li>Right-click the desktop and choose Display settings.</li>
+            <li>Display resolution is the size in use. The entry marked (Recommended) is native.</li>
+            <li>
+              Scale, on the same page, is why browsers report fewer pixels: 125% divides both sides
+              by 1.25.
+            </li>
+            <li>
+              Advanced display shows the refresh rate, and Desktop mode next to Active signal mode.
+              When the two differ, the graphics card is stretching the picture.
+            </li>
+            <li>
+              From PowerShell: <code class={code}
+                >Get-CimInstance Win32_VideoController | Select CurrentHorizontalResolution, CurrentVerticalResolution</code
+              >
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="macos">
+          <summary class={summary}>Mac</summary>
+          <ol class={steps}>
+            <li>Apple menu, System Settings, Displays.</li>
+            <li>
+              The thumbnails are scaled sizes, not pixels. Hover one to see its "looks like"
+              resolution; Control-click, Show List lists them as text.
+            </li>
+            <li>
+              For the built-in panel run <code class={code}>system_profiler SPDisplaysDataType</code>
+              in Terminal. A MacBook Air 13 lists 2560 × 1664 while it draws 2940 × 1912 at the default
+              1470 × 956. For a monitor, trust its specification.
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="iphone ipad">
+          <summary class={summary}>iPhone and iPad</summary>
+          <ol class={steps}>
+            <li>iOS has no resolution setting. Settings, General, About gives the model name.</li>
+            <li>Find the model in the iPhone table below, or open this page on the phone.</li>
+            <li>
+              Display Zoom set to Larger Text makes the phone report a smaller size than the
+              table. It is under Settings, Appearance in iOS 27 and Display and Brightness before.
+            </li>
+          </ol>
+        </details>
+        <details class={details} data-os="android">
+          <summary class={summary}>Android</summary>
+          <ol class={steps}>
+            <li>Settings, Display, Screen resolution on Samsung and other phones that can switch.</li>
+            <li>
+              Elsewhere open this page. Android reports 412 × 915 or so; multiplied by the pixel
+              ratio and corrected for rounding that gives the panel, usually 1080 × 2400.
+            </li>
+            <li>Display size in Settings changes the reported size but not the panel.</li>
+          </ol>
+        </details>
+        <details class={details} data-os="chromeos">
+          <summary class={summary}>Chromebook</summary>
+          <ol class={steps}>
+            <li>Settings, Device, Displays. Each monitor has its own display size and resolution.</li>
+            <li>Ctrl+Shift+Plus and Ctrl+Shift+Minus change the scale, not the panel.</li>
+          </ol>
+        </details>
+        <details class={details} data-os="linux">
+          <summary class={summary}>Linux</summary>
+          <ol class={steps}>
+            <li>GNOME and KDE: Settings, Displays.</li>
+            <li>
+              X11: <code class={code}>xrandr | grep '*'</code>. KDE on Wayland: <code class={code}
+                >kscreen-doctor -o</code
+              >.
+            </li>
+            <li>xrandr on Wayland answers with the scaled desktop, so trust the settings there.</li>
+          </ol>
+        </details>
+        <details class={details} data-os="monitor">
+          <summary class={summary}>The monitor itself</summary>
+          <ol class={steps}>
+            <li>
+              Open the monitor's own menu with its buttons and look for Information. It shows the
+              signal that arrives, for example 1920 × 1080 at 60 Hz.
+            </li>
+            <li>
+              A lower figure than the specification points at the cable, adapter or dock: HDMI 1.4
+              carries 4K at 30 Hz at most, and many docks drop to 1080p without saying so.
+            </li>
+          </ol>
+        </details>
+      </div>
+    </section>
+
+    <section id="names" class="scroll-mt-20">
+      <h2 class={h2}>Screen resolution chart: names, ratios and megapixels</h2>
+      <p class={p}>
+        If your screen is one of the standard sizes, its row is marked. The letter p counts rows of
+        pixels, so 1080p is 1080 rows high whatever the width.
+      </p>
+      <ScreenTables lang="en" table="names" />
+    </section>
+
+    <section id="scaling" class="scroll-mt-20">
+      <h2 class={h2}>What Windows scaling does to the reported size</h2>
+      <p class={p}>
+        Columns are the Scale setting. The same 1280 × 720 in a report can be a Full HD laptop at
+        150% or a QHD monitor at 200%, which is why the pixel ratio is needed to tell them apart.
+        Sizes are rounded to whole pixels, so 4K at 175% becomes 2194 × 1234, and multiplying back
+        gives 3839.5 × 2159.5. The tool looks for the panel within that rounding.
+      </p>
+      <ScreenTables lang="en" table="scales" />
+    </section>
+
+    <section id="ppi" class="scroll-mt-20">
+      <h2 class={h2}>How big is my screen: PPI by diagonal and resolution</h2>
+      <p class={p}>
+        Density is the diagonal in pixels divided by the diagonal in inches. The second line of a
+        cell is the distance from which one pixel takes up a sixtieth of a degree, the limit of
+        20/20 vision; from farther away the grid is invisible. A 27-inch Full HD monitor needs more
+        than a meter, and 4K of the same size half of that.
+      </p>
+      <ScreenTables lang="en" table="ppi" />
+    </section>
+
+    <section id="iphone" class="scroll-mt-20">
+      <h2 class={h2}>iPhone screen resolutions and sizes</h2>
+      <p class={p}>
+        Browsers report points; multiplied by the ratio they give pixels. The iPhone 8 Plus and the
+        minis draw at 3× and shrink the picture to a slightly smaller panel. The last column is what
+        Safari 17 and later reports when its fingerprinting protection is on, which is the case in
+        private tabs. It is computed from the rule in the WebKit source; the iPhone 8, 8 Plus and X
+        stop at iOS 16 and always report their own size.
+      </p>
+      <ScreenTables lang="en" table="iphone" />
+      <h3 id="ipad" class="text-base font-semibold mt-6 mb-2 scroll-mt-20">iPad</h3>
+      <ScreenTables lang="en" table="ipad" />
+      <p class="text-xs text-zinc-500 mt-3 max-w-2xl leading-relaxed">
+        Sources: <a
+          class="underline underline-offset-2"
+          href="https://www.ios-resolution.com/"
+          rel="nofollow noopener">ios-resolution.com</a
+        > (18 September 2026), <a
+          class="underline underline-offset-2"
+          href="https://useyourloaf.com/blog/iphone-17-screen-sizes/"
+          rel="nofollow noopener">useyourloaf.com</a
+        >, Apple tech specs for <a
+          class="underline underline-offset-2"
+          href="https://www.apple.com/iphone-18-pro/specs/"
+          rel="nofollow noopener">iPhone 18 Pro</a
+        > and <a
+          class="underline underline-offset-2"
+          href="https://www.apple.com/iphone-duo/specs/"
+          rel="nofollow noopener">iPhone Duo</a
+        >. Private-tab sizes: <a
+          class="underline underline-offset-2"
+          href="https://github.com/WebKit/WebKit/blob/main/Source/WebKit/WebProcess/WebPage/ios/WebPageIOS.mm"
+          rel="nofollow noopener">WebKit source</a
+        >, read on 24 November 2026.
+      </p>
+    </section>
+
+    <section id="popular" class="scroll-mt-20">
+      <h2 class={h2}>Most common screen resolutions in 2026</h2>
+      <p class={p}>
+        StatCounter counts the size browsers report, so one panel is spread over several rows. Full
+        HD holds both first and second place on desktops: {desktop("1920 × 1080")}% at 100% scaling
+        and {desktop("1536 × 864")}% at 125%. The {desktop("800 × 600")}% for 800 × 600 is hardly
+        old monitors; it is the default window of headless browsers, and the last column gives
+        1280 × 1200 no monitor at all.
+      </p>
+      <ScreenTables lang="en" table="desktop" />
+      <h3 class="text-base font-semibold mt-6 mb-2">Phones</h3>
+      <p class={p}>
+        The lead of 414 × 896, the size of phones from 2018 and 2019, fits the private-tab behavior
+        above: Safari gives that size to known tracking scripts on any iPhone wider than 390 points.
+      </p>
+      <ScreenTables lang="en" table="mobile" />
+      <p class="text-xs text-zinc-500 mt-3 max-w-2xl leading-relaxed">
+        Shares: <a
+          class="underline underline-offset-2"
+          href="https://gs.statcounter.com/screen-resolution-stats/desktop/worldwide"
+          rel="nofollow noopener">StatCounter Global Stats</a
+        >, worldwide, October 2026. The last column is computed from the reported size and the
+        common scales.
+      </p>
+    </section>
+
+    <section id="limits" class="scroll-mt-20">
+      <h2 class={h2}>When a browser cannot tell</h2>
+      <ul class="list-disc pl-5 space-y-2 text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl leading-relaxed">
+        <li>
+          The native resolution of the panel is never exposed. A monitor fed 1080p reports 1080p even
+          if it has 4K pixels.
+        </li>
+        <li>
+          Tor Browser, Firefox with resistFingerprinting and Safari private windows on a Mac report
+          the window as the screen. The page warns when the two are identical.
+        </li>
+        <li>
+          In mirror mode two monitors are one screen with one resolution, usually the lower of the
+          two.
+        </li>
+        <li>
+          Refresh rate is measured from animation frames. Battery savers and some browsers cap it at
+          60 Hz, so a lower figure than the monitor's is possible and a higher one is not.
+        </li>
+      </ul>
+    </section>
+  </div>
+</ToolPage>
+
+<script>
+  import { mount } from "../../tools/what-is-my-screen-resolution/mount";
+  const el = document.getElementById("what-is-my-screen-resolution");
+  if (el) mount(el);
+</script>
